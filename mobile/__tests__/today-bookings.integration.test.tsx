@@ -4,6 +4,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -120,7 +121,7 @@ describe('예약', () => {
     expectNoWrite(library);
   });
 
-  it('is one line with 로그인 while logged out, and the seat’s stay stays in 오늘 일정', async () => {
+  it('is one line with 로그인 while logged out, and the seat’s stay stays in 오늘 퀘스트', async () => {
     library.addBooking(SEAT);
     await openToday({ loggedIn: false });
 
@@ -144,10 +145,10 @@ describe('예약', () => {
   });
 });
 
-// A seat's stay leaves 오늘 일정 only while 예약 lists its booking.
+// A seat's stay leaves 오늘 퀘스트 only while 예약 lists its booking.
 describe('a seat’s stay and 예약', () => {
   // Decided on 2026-12-01: with no booking the section stays, saying there is none, on every visit.
-  it('says there is no booking with none, and its seat stay stays in 오늘 일정', async () => {
+  it('says there is no booking with none, and its seat stay stays in 오늘 퀘스트', async () => {
     await openToday();
 
     expect(bookings().getByText(NONE_LINE)).toBeVisible();
@@ -155,7 +156,7 @@ describe('a seat’s stay and 예약', () => {
     expect(day().getByText(STAY.title)).toBeVisible();
   });
 
-  it('takes the seat’s stay out of 오늘 일정 while it lists the seat', async () => {
+  it('takes the seat’s stay out of 오늘 퀘스트 while it lists the seat', async () => {
     library.addBooking(SEAT);
     await openToday();
 
@@ -163,7 +164,7 @@ describe('a seat’s stay and 예약', () => {
     expect(day().queryByText(STAY.title)).toBeNull();
   });
 
-  it('keeps the seat’s stay in 오늘 일정 while it lists only another booking', async () => {
+  it('keeps the seat’s stay in 오늘 퀘스트 while it lists only another booking', async () => {
     library.addBooking(ROOM);
     await openToday();
 

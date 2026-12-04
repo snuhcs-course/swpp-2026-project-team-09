@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -50,23 +51,26 @@ describe('watchInterest', () => {
 
     const response = await send(user, '채용 관련 행사 뜨면 알려 줘', [
       { tool: 'watchInterest', input: { words: '채용 관련 행사' } },
-      topics('채용'),
+      topics('진로·취업'),
       { text: '채용 관련 행사를 지켜볼게요.' },
     ]);
 
     expect(response.status).toBe(200);
-    expect(model.toolResults()).toEqual([{ result: 'watching', words: '채용 관련 행사', topics: ['채용'] }]);
-    expect((await interestsOf(user)).body).toMatchObject([{ words: '채용 관련 행사', topics: ['채용'] }]);
+    expect(model.toolResults()).toEqual([{ result: 'watching', words: '채용 관련 행사', topics: ['진로·취업'] }]);
+    expect((await interestsOf(user)).body).toMatchObject([{ words: '채용 관련 행사', topics: ['진로·취업'] }]);
   });
 });
 
+// Keeps the words as an interest, the topics call answering this list topic.
+async function watchAs(user: TestUser, words: string, topic: string): Promise<void> {
+  model.script(topics(topic));
+  await withAccessToken(request(app.getHttpServer()).post('/interests'), user.accessToken).send({ words });
+}
+
 describe('unwatchInterest', () => {
-  it('removes the interest whose topic is the words', async () => {
+  it('removes the interest whose words hold the kind said', async () => {
     const user = await signInUser(app);
-    model.script(topics('배드민턴'));
-    await withAccessToken(request(app.getHttpServer()).post('/interests'), user.accessToken).send({
-      words: '배드민턴 모임',
-    });
+    await watchAs(user, '배드민턴 모임', '운동');
 
     const response = await send(user, '배드민턴 이제 그만 알려 줘', [
       { tool: 'unwatchInterest', input: { words: '배드민턴' } },
@@ -76,6 +80,37 @@ describe('unwatchInterest', () => {
     expect(response.status).toBe(200);
     expect(model.toolResults()).toEqual([{ result: 'removed', words: '배드민턴 모임' }]);
     expect((await interestsOf(user)).body).toEqual([]);
+  });
+
+  it.each(['운동', 'AI·코딩'])(
+    'removes the interest whose list topic is %s, written as the list writes it',
+    async (name) => {
+      const user = await signInUser(app);
+      await watchAs(user, '관심 있는 것', name);
+
+      await send(user, `${name} 이제 그만 알려 줘`, [
+        { tool: 'unwatchInterest', input: { words: name } },
+        { text: '이제 알려 드리지 않아요.' },
+      ]);
+
+      expect(model.toolResults()).toEqual([{ result: 'removed', words: '관심 있는 것' }]);
+      expect((await interestsOf(user)).body).toEqual([]);
+    },
+  );
+});
+
+describe('unwatchInterest finding nothing', () => {
+  it('leaves an interest whose words hold the words said only inside a word', async () => {
+    const user = await signInUser(app);
+    await watchAs(user, '미술 전시', '미술·사진');
+
+    await send(user, '술 그만 알려 줘', [
+      { tool: 'unwatchInterest', input: { words: '술' } },
+      { text: '지켜보던 게 없어요.' },
+    ]);
+
+    expect(model.toolResults()).toMatchObject([{ result: 'none' }]);
+    expect((await interestsOf(user)).body).toMatchObject([{ words: '미술 전시' }]);
   });
 
   it('answers none when nothing is watched by the words', async () => {

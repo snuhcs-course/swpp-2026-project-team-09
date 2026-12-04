@@ -1,0 +1,185 @@
+items:
+  - id: c-002
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: A
+    why: 'One sitting, and the title already carries the concert''s own name "〈포르테피아노, 시간의 음악〉".'
+  - id: c-013
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: A
+    why: 'One sitting; "최종 발표 · 시상식" only repeats words of the post title.'
+  - id: c-016
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: A
+    why: 'One sitting; "〈AI 시대의 민속문화〉 학술대회" is already in the title.'
+  - id: c-043
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: A
+    why: 'One sitting; "시상식 및 수상기념강연회" only repeats the title.'
+  - id: c-048
+    sessions:
+      - n: 1
+        name: '한국사회의 메타문제, 정치와 행정 관계'
+    periods: []
+    took: A
+    why: 'The title carries only the forum number; the text gives the talk: "이번 포럼은 \"한국사회의 메타문제, 정치와 행정 관계\" 주제로".'
+  - id: c-054
+    sessions:
+      - n: 1
+        name: '동서독과 남북한 비교, 그 차이가 주는 함의'
+    periods: []
+    took: A
+    why: 'The title names the series and the speaker only; "□ 주제: 동서독과 남북한 비교, 그 차이가 주는 함의" says what the talk is.'
+  - id: c-056
+    sessions:
+      - n: 1
+        name: '학령인구 감소 시대의 학교 체제 변화와 정책 대응 과제'
+    periods: []
+    took: A
+    why: 'The title says only "11월 학술세미나"; "* 주제: 학령인구 감소 시대의 학교 체제 변화와 정책 대응 과제" adds what it is.'
+  - id: c-076
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: A
+    why: 'The title already holds the talk "《Dieter Rams and the Future of Industrial Design》"; the longer body variant adds nothing on the map.'
+  - id: c-077
+    sessions:
+      - n: 1
+        name: '유전자변형 작물 상업화 30년과 유전자교정 작물의 새로운 미래'
+    periods: []
+    took: A
+    why: 'The title carries only "제6회 그린백세미나"; the talk is "🌱주제: 유전자변형 작물 상업화 30년과 유전자교정 작물의 새로운 미래", while "GMO 규제정책" is the round''s theme label.'
+  - id: c-079
+    sessions:
+      - n: 1
+        name: '시선, 매개, 픽션 – 보들레르의 「창문들」과 이창동의 《버닝》'
+    periods: []
+    took: A
+    why: 'The title is the colloquium number only; "* 강연 주제: 시선, 매개, 픽션 – 보들레르의 「창문들」과 이창동의 《버닝》".'
+  - id: c-082
+    sessions:
+      - n: 1
+        name: 'Understanding consumer demand with a microeconomic model'
+    periods: []
+    took: A
+    why: 'The title gives series, date and speaker only; "Title: Understanding consumer demand with a microeconomic model".'
+  - id: c-087
+    sessions:
+      - n: 1
+        name: '기억은 어떻게 고쳐지는가: 해마와 언어모델 사이에서'
+    periods: []
+    took: A
+    why: 'The title names the SIG only; the seminar''s topic is "「기억은 어떻게 고쳐지는가: 해마와 언어모델 사이에서」".'
+  - id: c-091
+    sessions:
+      - n: 1
+        name: '도서관 정책의 현황과 전망'
+    periods: []
+    took: A
+    why: 'Forum number and date only in the title; "이번 포럼은 \"도서관 정책의 현황과 전망\" 주제로".'
+  - id: c-094
+    sessions:
+      - n: 1
+        name: '왕부지의 유학 체계(The Outline of Wang Fuzhi’s Confucian System)'
+    periods: []
+    took: A
+    why: 'The title gives the colloquium number and speaker; "제   목: 왕부지의 유학 체계(The Outline of Wang Fuzhi’s Confucian System)".'
+  - id: c-095
+    sessions:
+      - n: 1
+        name: 'Simple Ideas in Visual AI: Beyond Scaling and Complexity'
+    periods: []
+    took: A
+    why: 'Series, date and speaker only in the title; "Title: Simple Ideas in Visual AI: Beyond Scaling and Complexity".'
+  - id: c-096
+    sessions:
+      - n: 1
+        name: '한중 관계의 구조적 전환과 불안정한 균형'
+    periods: []
+    took: A
+    why: 'Forum number and date only in the title; "이번 포럼은 \"한중 관계의 구조적 전환과 불안정한 균형\" 주제로".'
+  - id: c-119
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+    periods: []
+    took: A
+    why: 'Both sittings are the same "리크루팅 설명회: 대면 … 18시 /비대면 … 22시", so the app numbers them.'
+  - id: c-145
+    sessions:
+      - n: 1
+        name: 'Where to Next? What Might Be the Next Generation of Dementia Caregiver Interventions?'
+    periods: []
+    took: B
+    why: 'The title says only "Master 특강"; "- 주제: Where to Next? What Might Be the Next Generation of Dementia Caregiver Interventions?".'
+  - id: c-154
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: B
+    why: 'One sitting; "연기" only repeats the title "[2시간, 9/18] 연기 OpenLnL".'
+  - id: c-158
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: B
+    why: 'One sitting; "DIY Crafts" only repeats the title.'
+  - id: c-173
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: B
+    why: 'One sitting; "어반드로잉" only repeats the title.'
+  - id: c-174
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: own
+    why: 'The title already ends with the talk "AI 신뢰성에 대한 기술적 담론", so both readings only repeat it.'
+  - id: c-176
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: B
+    why: 'One sitting; "아크릴화" only repeats the title.'
+  - id: c-181
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: B
+    why: 'One sitting; "보컬" only repeats the title.'
+  - id: c-191
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+    took: B
+    why: 'One sitting; "보컬" only repeats the title.'
+  - id: c-194
+    sessions:
+      - n: 1
+        name: '인크레틴 비만 치료제 시대의 영양'
+    periods: []
+    took: A
+    why: 'The title says only "식품영양학과 심포지엄"; the body names it "학술심포지엄: 인크레틴 비만 치료제 시대의 영양", the short form without the subtitle.'

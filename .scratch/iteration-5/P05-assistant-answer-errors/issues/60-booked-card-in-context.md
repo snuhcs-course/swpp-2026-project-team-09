@@ -9,6 +9,7 @@ Native files: none. Releases: the main server. No wire change, so the app needs 
 ## What happened
 
 These are read from the code; there is no log.
+
 - The app sends the card back as the User left it, by reference `{ kind: 'library', id: <key> }`, with the 8층 key.
 - `run-messages.ts` gave the model its own earlier words, which named 7A, and a bare `[Cards shown: library <key>]`. Nothing said that the User can change a card on the phone, or that they booked it.
 - The done message is the app's own bubble and is never sent, and the rules say that the model never sees bookings. So the model read an 8층 key beside its 7A words and called its words wrong. The seat-stay Quest, titled with 8층 8A, was in `[Ahead: …]`.

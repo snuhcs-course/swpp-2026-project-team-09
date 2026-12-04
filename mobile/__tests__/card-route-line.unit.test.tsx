@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -67,7 +68,7 @@ async function shown(card: CardView, onRoute?: () => void, extra = false): Promi
   await render(
     <Card
       card={card}
-      {...(extra ? { extra: { label: '일정 보기', onPress: noop } } : {})}
+      {...(extra ? { extra: { label: '퀘스트 보기', onPress: noop } } : {})}
       onClose={noop}
       onPrimary={noop}
       {...(onRoute === undefined ? {} : { onRoute })}
@@ -77,13 +78,13 @@ async function shown(card: CardView, onRoute?: () => void, extra = false): Promi
 }
 
 describe('길찾기 on a card over the map', () => {
-  it('stands at the end of the place line, and leaves a Quest’s row its 일정 보기 alone, filled', async () => {
+  it('stands at the end of the place line, and leaves a Quest’s row its 퀘스트 보기 alone, filled', async () => {
     const route = jest.fn<void, []>();
     await shown(QUEST, route, true);
 
     const link = screen.getByRole('button', { name: '길찾기' });
     expect(screen.getByTestId('route-link')).toHaveTextContent('길찾기 ›');
-    expect(rowWords()).toEqual([null, '일정 보기']);
+    expect(rowWords()).toEqual([null, '퀘스트 보기']);
     await userEvent.press(link);
     expect(route).toHaveBeenCalledTimes(1);
   });
@@ -153,5 +154,27 @@ describe('길찾기 on a building’s facts', () => {
 
     expect(screen.getByTestId('route-link')).toBeVisible();
     expect(within(screen.getByTestId('card-fact')).queryByTestId('route-link')).toBeNull();
+  });
+});
+
+describe('a Quest’s 완료 on its card over the map', () => {
+  // The user, 2026-12-02 (P06 ticket 190): "완료" outlined on the left of a Quest's "퀘스트 보기".
+  it('leaves room on the left of 퀘스트 보기 for the Quest’s 완료, which a press runs', async () => {
+    const done = jest.fn<void, []>();
+    await render(
+      <Card
+        card={QUEST}
+        extra={{ label: '퀘스트 보기', onPress: noop }}
+        onClose={noop}
+        onPrimary={noop}
+        onRoute={noop}
+        side={{ label: '완료', onPress: done }}
+      />,
+      { wrapper },
+    );
+
+    expect(rowWords()).toEqual(['완료', '퀘스트 보기']);
+    await userEvent.press(screen.getByRole('button', { name: '완료' }));
+    expect(done).toHaveBeenCalledTimes(1);
   });
 });

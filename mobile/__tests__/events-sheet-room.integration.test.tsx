@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -57,8 +58,10 @@ function sideOf(style: unknown): number {
 function inset(element: Host): number {
   let total = 0;
   for (let at: Host | null = element.parent; at !== null && at.props.testID !== 'sheet-body'; at = at.parent) {
+    // A scroll's room is its content's, which the jest ScrollView keeps apart from its own style.
     const style: unknown = at.props.style;
-    total += sideOf(style);
+    const content: unknown = at.props.contentContainerStyle;
+    total += sideOf(style) + sideOf(content);
   }
   return total;
 }
@@ -90,7 +93,8 @@ describe('the 모집 중인 파티 sheet', () => {
   });
 
   // The user: "눌렀을 때 음영이 양옆이 짤리는게 아쉽긴 한데".
-  it("runs a row's ground from side to side, its words and the button 20 in", async () => {
+  // The button stands on the footer floor, 16 in from each side as every floor's (P06-187).
+  it("runs a row's ground from side to side, its words 20 in and the button 16", async () => {
     const user = await openEvents();
 
     await user.press(card(CAREER).getByRole('button', { name: /^모집 중인 파티 \d$/u }));
@@ -99,7 +103,7 @@ describe('the 모집 중인 파티 sheet', () => {
     const row = screen.getByRole('button', { name: /^내 파티 1\/1명/u });
     expect(inset(row)).toBe(0);
     expect(inset(within(row).getByText(MY_CAREER.title))).toBe(space[5]);
-    expect(inset(screen.getByRole('button', { name: '파티 모집' }))).toBe(space[5]);
+    expect(inset(screen.getByRole('button', { name: '파티 모집' }))).toBe(space[4]);
   });
 });
 

@@ -3,6 +3,8 @@
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -45,8 +47,9 @@ function session(changes: Partial<AnsweredSession> = {}): AnsweredSession {
     start: '2085-11-05T14:00',
     end: '2085-11-05T16:00',
     place: NOWHERE,
-    overPeriod: false,
-    lines: { start: [TIME_LINE], end: [TIME_LINE], place: [NOWHERE_LINE] },
+    name: null,
+    period: null,
+    lines: { start: [TIME_LINE], end: [TIME_LINE], place: [NOWHERE_LINE], name: [], period: [] },
     ...changes,
   };
 }
@@ -104,7 +107,7 @@ describe('A session whose place names no Place, attached', () => {
     expect((await world.judgementOf(Number(post.key)))?.sessions).toMatchObject([{ globalEventId: eventId }]);
   });
 
-  it('is attached when the AI answers same, the start is equal to the minute and one title holds the other', async () => {
+  it('is attached when the AI answers same', async () => {
     const title = world.uniqueTitle();
     const eventId = await eventAt(title);
     const post = judgedPost(`${title} 참가 안내`);
@@ -115,27 +118,34 @@ describe('A session whose place names no Place, attached', () => {
     expect(await world.onlySession('snu_events', post)).toMatchObject({
       globalEventId: eventId,
       attachedBy: 'ai',
-      reason: 'same_minute_and_contained_title',
+      reason: 'same_by_ai_without_place',
     });
     expect(JSON.stringify(world.scripted.received()[1]?.prompt)).toContain(`place: ${NOWHERE}`);
   });
 });
 
 describe('A session whose place names no Place, held', () => {
+  // Since P05-144 the AI's same is enough (ADR 0014): another minute and titles apart no longer hold it.
+  // Another time flags the event, as for a session that may be published (review of #1009).
   it.each([
-    ['another minute', NEXT_DAY, (title: string): string => `${title} 참가 안내`],
-    ['titles that do not hold one another', START, (): string => world.uniqueTitle()],
-  ])('is held, not attached, when the AI answers same with %s', async (_, start, titleOf) => {
+    ['another minute', NEXT_DAY, (title: string): string => `${title} 참가 안내`, true],
+    ['titles that do not hold one another', START, (): string => world.uniqueTitle(), false],
+  ])('is attached, not held, when the AI answers same with %s', async (_, start, titleOf, flagged) => {
     const title = world.uniqueTitle();
-    await eventAt(title, start);
+    const eventId = await eventAt(title, start);
     const post = judgedPost(titleOf(title));
     world.scripted.script(UNPLACED, SAME);
 
     await world.collectedOf('snu_events', post);
 
-    const held = await world.onlySession('snu_events', post);
-    expect(held).toMatchObject({ attachedBy: 'own', heldFor: 'place_unchecked', globalEvent: { state: 'draft' } });
-    expect((await world.queue()).map(({ sessionId }) => sessionId)).toContain(held.id);
+    expect(await world.onlySession('snu_events', post)).toMatchObject({
+      globalEventId: eventId,
+      attachedBy: 'ai',
+      reason: 'same_by_ai_without_place',
+    });
+    expect(await world.prisma.globalEvent.findUniqueOrThrow({ where: { id: eventId } })).toMatchObject({
+      needsAdministrator: flagged,
+    });
   });
 
   it.each([
@@ -224,7 +234,7 @@ describe('A session whose time fails and whose place passes', () => {
         session({
           start: '2085-11-05T15:00',
           place: PLACE,
-          lines: { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE] },
+          lines: { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE], name: [], period: [] },
         }),
       ]),
     );
@@ -248,7 +258,12 @@ describe('A session that passes every check', () => {
   it('is published as before', async () => {
     const post = judgedPost(world.uniqueTitle(), PLACE_LINE);
     world.scripted.script(
-      answer([session({ place: PLACE, lines: { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE] } })]),
+      answer([
+        session({
+          place: PLACE,
+          lines: { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE], name: [], period: [] },
+        }),
+      ]),
     );
 
     await world.collectedOf('snu_events', post);
@@ -270,8 +285,8 @@ describe('With automatic publication off', () => {
       place: null,
       description: `${TIME_LINE}\n${later}\n${PLACE_LINE}\n${NOWHERE_LINE}`,
     });
-    const placed = { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE] };
-    const unplaced = { start: [later], end: [later], place: [NOWHERE_LINE] };
+    const placed = { start: [TIME_LINE], end: [TIME_LINE], place: [PLACE_LINE], name: [], period: [] };
+    const unplaced = { start: [later], end: [later], place: [NOWHERE_LINE], name: [], period: [] };
     world.scripted.script(
       answer([
         session({ place: PLACE, lines: placed }),

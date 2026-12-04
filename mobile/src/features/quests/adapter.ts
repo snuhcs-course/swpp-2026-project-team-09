@@ -18,6 +18,8 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { stepEnd } from './step-end';
@@ -30,7 +32,7 @@ import { KIND_WORDS } from './kind-words';
 // What a row of the Quest list is drawn as, which gives its colour, by the Quest's own Join Policy: a class; `open`, a
 // 공개 파티, an Open or an Approval Quest; `closed`, a 비공개 파티, a Closed Quest. Whether its Party is switched on
 // changes neither.
-export type QuestRowTone = 'class' | 'open' | 'closed';
+export type QuestRowTone = 'class' | 'open' | 'closed' | 'alone';
 
 // One row of the Quest list, on the map and on the whole screen.
 export interface QuestRowView {
@@ -68,6 +70,8 @@ export interface QuestRowView {
   pastDay: boolean;
   // Every Sub Quest of it ended or was cancelled.
   ended: boolean;
+  // Done for the User (P06 ticket 190), by hand: the Quest list folds it under 완료, with an ended one. Never a class.
+  done: boolean;
   // It is over by now: it ended, or the end of the Sub Quest it shows has passed, as a class in the morning is by the
   // afternoon. 오늘 folds such rows (A04 ticket 10).
   over: boolean;
@@ -271,7 +275,7 @@ function kindLabel(tone: QuestRowTone, quest: Quest, meId: string): string {
   if (tone === 'open') {
     return KIND_WORDS.openParty;
   }
-  if (heldAlone(quest)) {
+  if (tone === 'alone') {
     return KIND_WORDS.alone;
   }
   const others = otherHolders(quest, meId);
@@ -281,6 +285,9 @@ function kindLabel(tone: QuestRowTone, quest: Quest, meId: string): string {
 function toneOf(quest: Quest): QuestRowTone {
   if (quest.classQuest) {
     return 'class';
+  }
+  if (heldAlone(quest)) {
+    return 'alone';
   }
   return quest.joinPolicy === 'closed' ? 'closed' : 'open';
 }
@@ -357,6 +364,7 @@ export function toQuestRows(sources: QuestSources): QuestRowView[] {
         koreaDaysAfter(now, new Date(start)) < 0 &&
         !(Date.parse(subQuest?.endsAt ?? '') > now.getTime()),
       ended: subQuest === null && quest.subQuests.length > 0,
+      done: quest.done === true && !quest.classQuest,
       over: subQuest === null ? quest.subQuests.length > 0 : (stepEnd(subQuest) ?? Infinity) <= now.getTime(),
       position: positionOf(subQuest),
       placeId: subQuest?.place?.placeId ?? null,

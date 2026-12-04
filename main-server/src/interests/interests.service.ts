@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, type ConflictException, Inject, Injectable } from '@nestjs/common';
@@ -49,7 +50,7 @@ export class InterestsService {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  // Keeps the words with their topics, or answers the interest of the same words the User already has.
+  // Keeps the words with their list topics, or answers the interest of the same words the User already has.
   async watch(userId: string, said: string): Promise<InterestDto> {
     const parsed = watchSchema.shape.words.safeParse(said);
     if (!parsed.success) {
@@ -63,8 +64,8 @@ export class InterestsService {
     if ((await this.prisma.watchedInterest.count({ where: { userId } })) >= INTERESTS_MAX) {
       throw interestsFull();
     }
-    const read = await this.reader.read(words);
-    const topics = read.length === 0 ? normalisedTopics([words]) : read;
+    // A failed read keeps the words themselves, as before the list: they match no post the list tagged.
+    const topics = (await this.reader.readWords(words)) ?? normalisedTopics([words]);
     const kept = await this.prisma.$transaction(async (tx) => {
       await this.users.lock(userId, tx);
       const again = await this.sameWords(userId, words, tx);
@@ -95,11 +96,16 @@ export class InterestsService {
     }
   }
 
-  // Removes each interest whose words or one of whose topics are the words, and answers the words of those removed.
+  // Removes each interest whose words, or one of whose words, start with the words said, or one of whose topics is them,
+  // all compared normalised, and answers the words of those removed: "배드민턴" removes 배드민턴 모임, kept under 운동,
+  // and "ai·코딩" what is kept under AI·코딩, while "술" leaves 미술 전시.
   async unwatch(userId: string, said: string): Promise<string[]> {
     const topic = normalisedTopic(said);
+    const startsWithSaid = (words: string): boolean =>
+      [words, ...words.split(/\s+/u)].some((part) => normalisedTopic(part).startsWith(topic));
     const removed = (await this.prisma.watchedInterest.findMany({ where: { userId } })).filter(
-      ({ words, topics }) => normalisedTopic(words) === topic || topics.includes(topic),
+      ({ words, topics }) =>
+        topic !== '' && (startsWithSaid(words) || topics.some((kept) => normalisedTopic(kept) === topic)),
     );
     await this.prisma.watchedInterest.deleteMany({ where: { id: { in: removed.map(({ id }) => id) }, userId } });
     return removed.map(({ words }) => words);
@@ -132,7 +138,7 @@ export class InterestsService {
     const { hashtags } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     const interests = await this.prisma.watchedInterest.findMany({ where: { userId } });
     const watched = new Set(interests.flatMap(({ topics }) => topics));
-    const all = [...new Set([...normalisedTopics(hashtags), ...watched])];
+    const all = [...new Set([...(await this.reader.hashtagTopics(hashtags)), ...watched])];
     const interested = hashtags.length > 0 || interests.length > 0;
     if (all.length === 0) {
       return { events: [], quests: [], watched, interested };

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -20,6 +21,8 @@ export interface CurrentSwitches {
   // Whether the step asks the model about the Drafts the rules left.
   readonly judges: boolean;
   readonly switches: StepSwitches;
+  // DAY_ONLY_PUBLICATION: whether a day alone is published as "시간 미정" (P05-130).
+  readonly daysAlone: boolean;
 }
 
 // The switches of the step after a Collection as they are now. Judgements, the title rule and the AI's choice are
@@ -29,6 +32,7 @@ export interface CurrentSwitches {
 @Injectable()
 export class StepSwitchesService {
   private readonly publishes: boolean;
+  private readonly daysAlone: boolean;
   private readonly settings: StepSwitchSettings;
 
   constructor(
@@ -37,12 +41,14 @@ export class StepSwitchesService {
     settings: ConfigService<Settings, true>,
   ) {
     this.publishes = settings.get('AUTOMATIC_PUBLICATION', { infer: true });
+    this.daysAlone = settings.get('DAY_ONLY_PUBLICATION', { infer: true });
     this.settings = stepSwitchSettings(switchDefaultsOf(settings), keys);
   }
 
   current(): CurrentSwitches {
     return {
       judges: this.globalSettings.get(this.settings.judgement),
+      daysAlone: this.daysAlone,
       switches: {
         publishes: this.publishes,
         comparesTitles: this.globalSettings.get(this.settings.titleRule),

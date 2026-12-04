@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
@@ -268,7 +269,6 @@ describe('joining a 파티 from the answer', () => {
 
 describe('joining a 파티 from 찾기, the map and the 모집글', () => {
   it("from 찾기's 모집글 asks and joins in place, leaving the User on 찾기", async () => {
-    jest.spyOn(apiClient, 'listHiddenPosts').mockResolvedValue([]);
     await shown(<FindTab search={null} />);
     await fireEvent.press(screen.getByTestId(`post-${PARTY.id}`));
     await settle();

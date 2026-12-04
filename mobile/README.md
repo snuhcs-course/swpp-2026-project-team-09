@@ -1005,7 +1005,13 @@ slide in from the right, each a `FullScreenPanel` whose "뒤로" goes back to wh
   its height, which looks the owner up before "추가" sends the Friend Request; each refusal under the field; and
   "초대 링크 보내기", which makes an Invite Link and opens the phone's share sheet (React Native's `Share`).
 - **The accept screen** of an Invite Link (`/invite/[token]`), which slides up: who sent it, "수락" and "거절", or why it
-  cannot be accepted, with "확인". "수락" closes it on 지도 with "{name}님과 친구가 됐어요"; "거절" only closes it.
+  cannot be accepted, with "확인". "수락" closes it on 지도 under the new Friend's sheet; "거절" only closes it.
+- **The friend sheet** (`screens/friends/friend-sheet.tsx`), over every screen, in place of a toast wherever two Users
+  become Friends on this phone (an Invite Link, a request accepted, two requests crossed, a 파티 member's request):
+  the two faces coming together once (0.6 s, still where the phone asks for less motion), "{name}님과 친구가 됐어요",
+  "{name}님에게 보이는 나" as the three levels of 위치 공유 changed in place, what shows now, and "확인". While the Master
+  Switch is off it says only the Timetable shows, with "켜기 ›" through the explanation before the location prompt.
+  오늘's record of the new friendship (`friends-made`, `/main?card=friend:<userId>`) and its push open it again.
 
 Only the friend panel's "+ 친구 추가" opens one of them in the app so far: 내 정보 and its 알림 lead to the others when
 they are built.
@@ -1033,16 +1039,27 @@ once. The accept screen drops the kept token, and a later link replaces it. Andr
 only through App Links (see "Invite Links on Android" above).
 
 **The Quest list on the whole screen** (`src/screens/quests/`, the `MainQuests` frame, `/quests`) is a
-`FullScreenPanel` that comes up from the bottom: ✕ "닫기" and "퀘스트 {n}", n the Quests that have not ended; the
-chips "전체", "강의" and "파티", whose counts stay while one filters; and the rows grouped by the Korean day of the
+white `FullScreenPanel`, opaque, that comes up from the bottom: ✕ "닫기" and "퀘스트 {n}", n the Quests that have not
+ended and are not marked done; the chips "전체", "강의", "파티" and "혼자", whose counts stay while one filters; and the rows grouped by the Korean day of the
 start of the Sub Quest each shows (`toQuestGroups`, `src/features/quests/quest-groups.ts`): first "지난 일정", a
 Quest whose step started on an earlier day and has no end still ahead, its time with its date ("11/29 19:00"); then
 "오늘 · 10월 1일 (목)", where a step that started earlier and is still going on, such as an exhibition of weeks, also
 stands with its date; "내일 · …", "이번 주" (2 to 4 days ahead), "다음 주" (5 to 11), "그 이후", and "시간 미정" last
 for a Quest without a start.
-A Quest whose Sub Quests all ended (past their end time) or were cancelled is not shown; marks of done do not count.
-A row is 72 high: the round of 40 (`QuestRound`, solid, one navy for every Party), the kind ("강의", "공개 파티", "비공개 파티 · 김민준"), the
-title, the place and the time. A class's row closes the screen and goes back to the map by `/main?quest=<id>`, which the
+A Quest whose Sub Quests all ended (past their end time) or were cancelled is not shown.
+A row is 72 high: the round of 40 (`QuestRound`, solid, one navy for every Party, a flag for a Quest taken alone), the
+kind ("강의", "공개 파티", "비공개 파티 · 김민준", "혼자"), the title, the place, then at its end the start (none for a
+Quest without one: its group says "시간 미정 · N") and the circle of done (`quest-row.tsx`, P06 ticket 190), which a
+class has not. A press on the circle sends `POST /quests/:id/done` and fills the circle with ✓ at once; after a beat
+of 0.28 s (`DONE_BEAT_MS`, in which a second press does nothing) the row folds into "완료 · N" at the bottom, folded
+until pressed, with the rows below moving up (Reanimated, none with the phone's reduce motion). Its ✓
+there undoes it the same way, by `DELETE`; a refusal opens the row again in place with a toast. A mark is the User's
+own, Leader or member, and changes no other Holder's list. A Quest that ended by time today, which the main server
+lists until the day ends, is in "완료" too; its ✓ looks the same and does nothing on a press. A class that ended
+leaves the list. Under the list, one filled "퀘스트 만들기" with the 파티 tab's
+pencil opens the form. A Quest marked done is off the map: its mark, its way, its row on the map's
+Quest list and the next Quest's route; its own card on the map has "완료" outlined left of "퀘스트 보기", which closes
+the card and marks it. A class's row closes the screen and goes back to the map by `/main?quest=<id>`, which the
 Quest list on the map carries out as a press of its own row. A booking party's row whose room request is out goes back
 and opens that answer again (`/main?card=party:<id>`). A 파티's or a Quest alone's row goes back and opens its party scene
 on the map (`rowPressOf`, `/main?scene=<questId>`), whose 관리 opens the room. Without a
@@ -1061,10 +1078,9 @@ count is on 오늘 (A04 tickets 09 and 10):
   (`GET /timetable/classes`, with `GET /places` for the numbers) in the colour of the class's place in the timetable
   (`classColors`), reading "운영체제" over "301-118", "301동" or "118호". A press on a block opens its class's 수업
   수정, as the class's row in 시간표 does. Under the week, two tiles of one width: "직접 입력/수정" opens 시간표, and
-  "이미지로 불러오기" reads a timetable screenshot from the album on the phone (`use-import-from-image.ts`), makes a
+  "이미지로 불러오기" has the main server read a timetable screenshot from the album (`use-import-from-image.ts`), makes a
   new version of the timetable from it, switches to it and stays on 내 정보 with "시간표를 만들었어요" or "N개 중
-  15개만 넣었어요", ending in "· M개는 넣지 못했어요" when some could not be put in; it says "준비 중이에요" where the
-  build has no text recognition;
+  15개만 넣었어요", ending in "· M개는 넣지 못했어요" when some could not be put in;
 - 위치 공유 (`sharing-card.tsx`): the switch "위치 공유", which is the Master Switch. While the Master Switch is off,
   the Friends' levels on 위치 공유 and the room's "내 위치 공유" show off and disabled under "전체 위치 공유가 꺼져
   있어요 · 켜기", keeping their stored values; and "캠퍼스 밖이라 위치가 공유되지 않아요" while the last upload was off
@@ -1243,8 +1259,8 @@ mark the Quest while they run, are not told; what happened before the app starte
   "활성화 끄기" for its Leader (`POST /parties/mine/end`) or "활성화에서 나가기". A Party running without the User
   names its Leader, with "거절" and "참여"; "거절" sends nothing and is kept on the phone by the Party's id
   (`declinedParties` of `src/storage/kept.ts`), so the box then says "활성화 중인 파티예요" with "참여";
-- `일정` (`plan-section.tsx`, its rows, "+ 일정 추가" and sheet in `plan-steps.tsx`): the Sub Quests by their start, the next one in the Party's colour, the ended ones and
-  those done dimmed; "완료로 표시" for every Holder, and on one done "완료 취소", which unmarks it; "+ 추가",
+- `일정` (`plan-section.tsx`, its rows, "+ 일정 추가" and sheet in `plan-steps.tsx`): the Sub Quests by their start, the next one in the Party's colour, the ended ones
+  dimmed; a step has no mark of done (a Quest is done as a whole, on the Quest list); "+ 추가",
   "일정 수정" and "일정 삭제" for the Leader alone. The rules of who edits Sub Quests and who opens the Party are in
   one module, `src/features/quests/rules.ts`. The inline form
   (`plan-form.tsx`) asks `내용`, `언제` through the date·time sheet and `어디서`, typed or chosen on the map view; it
@@ -1271,8 +1287,9 @@ again.
 **The 파티 tab** (`src/screens/party/`, the frames `Party`, `PartyPost`, `PartyJoin`, `PartyMine`, `PartyInvites`,
 `PartyCreate` and `PartyAppt`) reads its lists through `src/features/party/`: `posts.ts` makes a post of another's
 recruiting Quest (`GET /quests/recruiting`) or of the User's own, `mine.ts` the cards of 내 파티, `use-party.ts` the
-hooks. The tabs count the User's Quests but the Class Quests (`내 파티 {n}`) and what waits under 초대, the Quest
-invitations (`초대 {n}`, red).
+hooks. The tabs count the 파티 that 내 파티 shows now (`내 파티 {n}`, `heldParties`: no Class Quest, no Quest taken
+alone, and none that ended today unless its Party is on) and what waits under 초대, the Quest invitations (`초대 {n}`,
+red).
 
 - **찾기**: the recruiting Quests with a place left that the User did not hide, those sharing more tags with the User
   first, then the newest. Under the tabs, outside the list that scrolls, the board filters 전체 · 식사 · 진로 · 취미 ·
@@ -1504,8 +1521,8 @@ Behind a hook are three layers:
 | `listShuttleVehicles`                                                | The shuttle's vehicles in service, at their stops            | `GET /shuttle/vehicles`, and the socket's set                           |
 | `getQuest`, `dropQuest`                                              | One Quest, ended or not; nothing                             | `GET`, `DELETE /quests/:questId`                                        |
 | `addSubQuest`, `editSubQuest`                                        | The Sub Quest                                                | `POST /quests/:questId/sub-quests`, `PUT …/:subQuestId`                 |
-| `cancelSubQuest`, `markSubQuestDone`                                 | Nothing                                                      | `DELETE …/:subQuestId`, `POST …/:subQuestId/done`                       |
-| `unmarkSubQuestDone`                                                 | Nothing                                                      | `DELETE …/:subQuestId/done`                                             |
+| `cancelSubQuest`                                                     | Nothing                                                      | `DELETE …/:subQuestId`                                                  |
+| `markQuestDone`, `unmarkQuestDone`                                   | Nothing                                                      | `POST`, `DELETE /quests/:questId/done`                                  |
 | `handOverQuest`, `removeHolder`, `endQuest`                          | Nothing                                                      | `PUT /quests/:questId/leader`, `DELETE …/holders/:userId`, `POST …/end` |
 | `writeHolderNote`                                                    | Nothing                                                      | `PUT /quests/:questId/note`                                             |
 | `acceptJoinRequest`, `declineJoinRequest`                            | Nothing                                                      | `POST /quests/:questId/join-requests/:id/accept`, `/decline`            |
@@ -1698,7 +1715,14 @@ The app's look is the team's design system "SNU Now", the one the wireframes are
     icon in 48.
     A `Button` with an icon and no words is the icon alone in a square of 40, read by its `label`.
   - `FullScreenPanel`: a screen above the tabs, white, with an app bar, what stays under it, a body that scrolls and
-    an optional footer.
+    an optional footer on the footer floor.
+  - `FooterFloor` and `FloorButtons` (P06-187): the one ground under bottom buttons, for every sheet, full screen and
+    map card. It has no colour of its own, so the surface's ground shows (`SurfaceBehind`), and no line over it. The
+    content scrolls above it and fades out over its top edge, 12 high, to that ground, only while more lies below
+    (`useMoreBelow`): content that fits, or is scrolled to its end, has no fade. Sides 16, 12 above the buttons, and
+    the safe area and 16 below (a sheet gives its own). The buttons follow the card button rule: the other on the
+    left, outlined and as wide as its words; the main on the right, filled navy, filling the rest; a button alone is
+    the main one; a danger one stays outlined red. The map cards' fade is `FloorFade`.
   - `SidePanel` (from the left, 324 wide, radius 24 at its right, the scrim) and `BottomSheet` (a handle, its
     `head` under it closed by a thin rule, top radius 24, the scrim). The scrim and Android's back button close
     them; the sheet also closes by a drag down on its handle or head, and by a pull down on its body, which a
@@ -1815,7 +1839,8 @@ out, and the full-screen white pages, such as the chat's first screen, which hav
 
 A shared part whose surface depends on where it is opened, such as `BottomSheet`, reads what lies behind it from
 `SurfaceBehind` (P06-183). The main screen, a glass `FullScreenPanel` and a glass `SidePanel` give `map`, and a sheet
-opened from a sheet passes it on. Then the sheet is the glass panel. Everywhere else, such as the 파티, 행사, 오늘 and
+opened from a sheet passes it on. The app's own question sheets, drawn outside every screen, take it from the tab in
+front (`FrontSurface`, P06-186). Then the sheet is the glass panel. Everywhere else, such as the 파티, 행사, 오늘 and
 내 정보 tabs and the screens pushed over them, it is opaque white. No caller picks a sheet's colour.
 
 A new Assistant panel over the map uses `Glass` at the level that fits, not colours of its own. The catalogue's `Glass`
@@ -2072,8 +2097,9 @@ app does not show it. The native modules are checked on it.
 
 ## Text recognition (OCR)
 
-`modules/snu-now-ocr` is a local Expo module around Google ML Kit Text Recognition v2 with the Korean recogniser, for
-reading a timetable screenshot on the phone (P13). Android uses `com.google.mlkit:text-recognition-korean`, whose
+`modules/snu-now-ocr` is a local Expo module around Google ML Kit Text Recognition v2 with the Korean recogniser, made
+for reading a timetable screenshot on the phone (P13). The phone no longer reads one itself (P06 ticket 212): the module
+is kept for the small copy of the pixels it gives, and its text is not used. Android uses `com.google.mlkit:text-recognition-korean`, whose
 model is bundled in the app, so no download is needed at first use; iOS uses the pod `GoogleMLKit/TextRecognitionKorean`.
 
 `src/features/timetable-ocr/native-ocr.ts` is the one file that touches it. `readImageText(uri)` takes a `file://` or
@@ -2085,40 +2111,30 @@ model is bundled in the app, so no download is needed at first use; iOS uses the
 - `unavailable` where the build has no module: Expo Go, the web and the tests;
 - `failed`, with a message, when the image could not be opened or ML Kit failed.
 
-ML Kit gives a confidence on Android only; on iOS every `confidence` is null. Nothing reads it (P15-52).
-
-`/ocr-check` (`snunow://ocr-check` in a development build) picks an image from the album (`expo-image-picker`, images
-only, no editing), reads it, lists the lines and saves the module's whole answer as JSON in the app's documents folder.
-It is for developers: a released app does not show it. The address can name the image and the file, which is how the
-fixtures in `__tests__/fixtures/timetable-ocr/` were made on the emulator (see their README):
-
-```bash
-adb push snutt-1.png /data/local/tmp/
-adb shell run-as com.bonnieandclaude.snunow cp /data/local/tmp/snutt-1.png files/
-adb shell am start -a android.intent.action.VIEW \
-  -d "'snunow://ocr-check?uri=file:///data/data/com.bonnieandclaude.snunow/files/snutt-1.png&name=snutt-1'"
-adb exec-out run-as com.bonnieandclaude.snunow cat files/snutt-1.json > snutt-1.json
-```
+ML Kit gives a confidence on Android only; on iOS every `confidence` is null. Nothing reads the text or the confidence.
 
 ### Reading a timetable screenshot (`이미지로 불러오기`)
 
 From P15-52 the main server's AI reads the picked screenshot
 ([ADR 0015](../docs/adr/0015-a-timetable-screenshot-is-read-by-the-ai-with-the-phones-blocks.md)). Before the first
-send the app asks once, in a dialog: "시간표 사진을 AI로 읽어요" / "더 정확하게 읽도록 사진을 서버를 거쳐 외부 AI 서비스에
-보내요. 우리 서버에는 저장하지 않아요." with "보내기" and "휴대폰에서 읽기"; a yes is remembered on the phone until a
+send the app asks once, in a confirm sheet: "시간표 사진을 AI로 읽어요" / "더 정확하게 읽도록 사진을 서버를 거쳐 외부 AI
+서비스에 보내요. 우리 서버에는 저장하지 않아요." with "취소" and "보내기"; "취소" ends the import with nothing read, and a
+yes is remembered on the phone until a
 sign-out or the end of the Session (`src/storage/reading-notice.ts`). Then `use-import-from-image.ts`:
 
-1. runs the native module on the picture, as before, for its small copy of the pixels (`readImageText`; the copy comes
-   with ML Kit's answer, which is otherwise not used on this path);
+1. runs the native module on the picture for its small copy of the pixels (`readImageText`; the copy comes with ML
+   Kit's answer, which is not used);
 2. finds the grid from those pixels alone (`grid-geometry.ts`): how many day columns, and each class block's column,
    top and bottom, colour, and whether its bottom fades out. No OCR'd label is used, so a label ML Kit misreads cannot
    misplace a block;
 3. sends the picture in base64 with that grid to `POST /timetable/readings` (`apiClient.readTimetableImage`); the
    server's AI reads the labels and the text, and the server places the blocks. The answer's rooms are linked to
    buildings on the phone (`server-reading.ts`);
-4. reads it with the phone's own pipeline, as P13 did, when the User said no, the main server does not answer within
-   25 s or refuses (a server without the route answers 404), the server's reading has no class, or the build does not
-   ask the main server (the mock build); when neither reading has a class, the User is told 시간표를 찾지 못했어요.
+4. when the server gives no reading, tells the User in a toast, with the way on: "오늘은 사진으로 더 읽을 수 없어요.
+   내일 다시 시도하거나 직접 입력해 주세요" for the daily limit (429), "이 사진은 읽을 수 없어요. 다른 사진으로 시도하거나 직접
+   입력해 주세요" for a picture the model cannot take (422), and "지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접
+   입력해 주세요" for no answer within 25 s, any other refusal, a server without the route (404) and the mock build;
+   a reading with no class says 시간표를 찾지 못했어요. The phone never reads the picture itself (P06 ticket 212).
    Without the native module, or when no grid is found, the server's AI reads the whole picture.
 
 ## Push notifications

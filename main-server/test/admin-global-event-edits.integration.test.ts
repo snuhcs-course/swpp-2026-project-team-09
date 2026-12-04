@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -62,6 +63,22 @@ describe('Editing a Draft', () => {
       version: 2,
     });
     expect((await getAdminGlobalEvent(app, accessToken, draft.id)).body).toEqual(response.body);
+  });
+});
+
+// A Draft whose day alone was read (P05-130).
+describe('Editing a Draft whose time of day is not known', () => {
+  it.each([
+    ['with a start, takes it as a time of day', { startsAt: '2099-10-13T17:00:00+09:00' }, true],
+    ['without a start, leaves it unknown', { place: '제2공학관 101호', ...place302 }, false],
+  ])('%s', async (_case, fields, known) => {
+    const draft = await createDraft(app, accessToken, fullDraft);
+    await prisma.globalEvent.update({ where: { id: draft.id }, data: { timeOfDayKnown: false } });
+
+    const response = await patchGlobalEvent(app, accessToken, draft.id, { version: 1, ...fields });
+
+    expect(response.status).toBe(200);
+    expect(eventDetailSchema.parse(response.body).timeOfDayKnown).toBe(known);
   });
 });
 

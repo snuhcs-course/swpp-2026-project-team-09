@@ -4,6 +4,7 @@
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-10-23  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -208,7 +209,7 @@ describe('the swipe from the left edge over a side panel or a bottom sheet', () 
     await pass(400);
 
     expect(screen.queryByLabelText('친구 초대')).toBeNull();
-    expect(screen.getByRole('header', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();
   });
 
   it('is not over an open card on the map, which leaves the map its edge', async () => {

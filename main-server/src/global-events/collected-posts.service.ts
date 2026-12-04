@@ -3,6 +3,7 @@
  *
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -15,30 +16,87 @@ import { PlacesService } from '../places/places.service.js';
 import { type CollectedPost, type CollectedSession, type EventsCollectedMessage } from './dto/events-collected.dto.js';
 import { type StoredEventPostsDto, type StoredEventPostsQuestion } from './dto/stored-event-posts.dto.js';
 import { namedPlace } from './named-place.js';
+import { POST_SOURCES, type PostSource } from './post-sources.js';
+import { sittingTitles } from './sitting-titles.js';
+
+const A_DAY_MS = 24 * 60 * 60 * 1000;
 
 // The body's time line gave a time of day and the place names one Place. The header's date is often the application
-// period.
+// period. A session over more than 24 hours is no sitting within one day: the Judgement reads on which days it is held.
+// A day alone is left to the Judgement too, even with DAY_ONLY_PUBLICATION, since the post may give its time elsewhere.
 export function isReadByRules(session: CollectedSession, named: PlaceDto | null): boolean {
-  return session.readFrom === 'body' && session.start?.hasTimeOfDay === true && named !== null;
+  const { start, end } = session;
+  const withinADay = end === null || start === null || end.at.getTime() - start.at.getTime() <= A_DAY_MS;
+  return session.readFrom === 'body' && start?.hasTimeOfDay === true && withinADay && named !== null;
+}
+
+// The Place a session's place names, on the Source's campus unless it names another, as a Judgement reads it: "21동
+// 113호" is Gwanak's 21동.
+export function ruleReading(
+  source: PostSource,
+  session: CollectedSession,
+  places: PlaceDto[],
+): { named: PlaceDto | null; readByRules: boolean } {
+  const named = namedPlace(session.place, places, POST_SOURCES[source].campusDefault);
+  return { named, readByRules: isReadByRules(session, named) };
 }
 
 // Every session is stored as a Draft: PublicationStepService publishes after the Collection's answer.
 function toDraft(
   id: string,
-  { title, description }: CollectedPost,
-  { title: sessionTitle, start, end, place }: CollectedSession,
+  title: string,
+  { description }: CollectedPost,
+  { start, end, place }: CollectedSession,
   named: PlaceDto | null,
 ): Prisma.GlobalEventCreateManyInput {
   return {
     id,
-    title: sessionTitle ?? title,
+    title,
     description,
     startsAt: start?.at ?? null,
     endsAt: end?.at ?? null,
+    timeOfDayKnown: start?.hasTimeOfDay ?? true,
     place,
     latitude: named?.latitude ?? null,
     longitude: named?.longitude ?? null,
   };
+}
+
+interface SessionToStore {
+  post: CollectedPost;
+  session: CollectedSession;
+  sourcePostId: string;
+  title: string;
+  globalEventId: string;
+  named: PlaceDto | null;
+  readByRules: boolean;
+}
+
+// Each session of the posts just stored, by the stored post's id, with its title, its event's id and what the rules
+// read of it.
+function toStore(
+  source: PostSource,
+  posts: CollectedPost[],
+  stored: Map<string, string>,
+  places: PlaceDto[],
+): SessionToStore[] {
+  return posts.flatMap((post) => {
+    const sourcePostId = stored.get(post.key);
+    const titles = sittingTitles(
+      post.title,
+      post.sessions.map(({ name, start }) => ({ name: name ?? null, start: start?.at ?? null })),
+    );
+    return sourcePostId === undefined
+      ? []
+      : post.sessions.map((session, index) => ({
+          post,
+          session,
+          sourcePostId,
+          title: titles[index] ?? post.title,
+          globalEventId: randomUUID(),
+          ...ruleReading(source, session, places),
+        }));
+  });
 }
 
 @Injectable()
@@ -64,33 +122,25 @@ export class CollectedPostsService {
         await this.collection.recordSkippedPosts(tx, source, skippedPosts);
       }
       const created = await tx.sourcePost.createManyAndReturn({
-        data: posts.map(({ key, address, links }) => ({ source, key, address, links })),
+        data: posts.map(({ key, address, title, links }) => ({ source, key, address, title, links })),
         skipDuplicates: true,
         select: { id: true, key: true },
       });
       const stored = new Map(created.map(({ id, key }) => [key, id]));
-      const sessions = posts.flatMap((post) => {
-        const sourcePostId = stored.get(post.key);
-        return sourcePostId === undefined
-          ? []
-          : post.sessions.map((session) => ({
-              post,
-              session,
-              sourcePostId,
-              globalEventId: randomUUID(),
-              named: namedPlace(session.place, places),
-            }));
-      });
+      const sessions = toStore(source, posts, stored, places);
       await tx.globalEvent.createMany({
-        data: sessions.map(({ globalEventId, post, session, named }) => toDraft(globalEventId, post, session, named)),
+        data: sessions.map(({ globalEventId, title, post, session, named }) =>
+          toDraft(globalEventId, title, post, session, named),
+        ),
       });
       await tx.sourcePostSession.createMany({
-        data: sessions.map(({ sourcePostId, session, globalEventId, named }) => ({
+        data: sessions.map(({ sourcePostId, session, globalEventId, readByRules }) => ({
           sourcePostId,
           number: session.number,
+          name: session.name ?? null,
           globalEventId,
           attachedBy: SessionAttachment.own,
-          readByRules: isReadByRules(session, named),
+          readByRules,
           timeStated: session.start !== null && session.readFrom !== 'header',
         })),
       });

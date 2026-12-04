@@ -9,6 +9,7 @@ Native files: none. Releases: the main server.
 ## What happened
 
 These are read from the code; there is no log.
+
 - The model called `findLibrarySpace` (the first seat space, 7F-7A-zone2), then `showLibrarySeats`.
 - `showLibrarySeats` checked only the booking window, which is the day, not the opening hours. So at 23:37 it still added a seats card and answered "…오늘 좌석 현황 카드를 보여 줬어요", which the model repeated.
 - A seats card is drawn only inside the reply in the sheet. It is never on the map and never gets a main button (case table item A11). Under four sentences at the low height it stayed out of view.

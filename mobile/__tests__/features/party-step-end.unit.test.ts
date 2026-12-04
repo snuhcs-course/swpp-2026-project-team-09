@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: an edit of the place alone, of the start alone, a new Quest made, a meeting before an event; a stored
@@ -16,8 +17,8 @@ import {
   planChangeOf,
   proposalForm,
   storedEnd,
-  withEvent,
 } from '@/features/party/making';
+import { withEvent } from '@/features/party/quest-day';
 import { rangeWithEnd } from '@/features/party/time-range';
 
 function step(more: Partial<SubQuest> = {}): SubQuest {
@@ -30,7 +31,6 @@ function step(more: Partial<SubQuest> = {}): SubQuest {
     place: null,
     completion: 'by_time',
     cancelled: false,
-    done: false,
     ended: false,
     ...more,
   };

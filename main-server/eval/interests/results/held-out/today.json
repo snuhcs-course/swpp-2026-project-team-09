@@ -1,0 +1,7310 @@
+{
+  "c-054": {
+    "value": ["통일학세미나", "통일", "강연", "한반도"],
+    "raw": {
+      "inUse": 0,
+      "topics": ["통일학세미나", "통일", "강연", "한반도"]
+    },
+    "failure": null,
+    "costUsd": 0.00010059999999999999,
+    "ms": 1497,
+    "inputTokens": 871,
+    "outputTokens": 27
+  },
+  "c-056": {
+    "value": ["학술세미나", "교육정책", "학령인구"],
+    "raw": {
+      "inUse": 4,
+      "topics": ["학술세미나", "교육정책", "학령인구"]
+    },
+    "failure": null,
+    "costUsd": 0.000106,
+    "ms": 1545,
+    "inputTokens": 930,
+    "outputTokens": 26
+  },
+  "c-033": {
+    "value": ["학술세미나", "인공지능", "공정성"],
+    "raw": {
+      "inUse": 7,
+      "topics": ["학술세미나", "인공지능", "공정성"]
+    },
+    "failure": null,
+    "costUsd": 0.00026859999999999997,
+    "ms": 2577,
+    "inputTokens": 1656,
+    "outputTokens": 206
+  },
+  "p-007": {
+    "value": ["게임", "팀원모집"],
+    "raw": {
+      "inUse": 9,
+      "topics": ["게임", "팀원모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0000711,
+    "ms": 1193,
+    "inputTokens": 616,
+    "outputTokens": 19
+  },
+  "c-110": {
+    "value": ["집단상담", "불안", "심리상담"],
+    "raw": {
+      "inUse": 11,
+      "topics": ["집단상담", "불안", "심리상담"]
+    },
+    "failure": null,
+    "costUsd": 0.0002667,
+    "ms": 1924,
+    "inputTokens": 1727,
+    "outputTokens": 188
+  },
+  "c-099": {
+    "value": ["학술세미나", "건강커뮤니케이션", "인공지능", "공정성"],
+    "raw": {
+      "inUse": 14,
+      "topics": ["학술세미나", "건강커뮤니케이션", "인공지능", "공정성"]
+    },
+    "failure": null,
+    "costUsd": 0.0002755,
+    "ms": 1034,
+    "inputTokens": 2575,
+    "outputTokens": 36
+  },
+  "c-144": {
+    "value": ["미술", "수업"],
+    "raw": {
+      "inUse": 15,
+      "topics": ["미술", "수업"]
+    },
+    "failure": null,
+    "costUsd": 0.00018449999999999999,
+    "ms": 1739,
+    "inputTokens": 885,
+    "outputTokens": 192
+  },
+  "c-117": {
+    "value": ["미술", "수업"],
+    "raw": {
+      "inUse": 17,
+      "topics": ["미술", "수업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001347,
+    "ms": 1377,
+    "inputTokens": 897,
+    "outputTokens": 90
+  },
+  "c-101": {
+    "value": ["심리상담", "건강커뮤니케이션", "불안"],
+    "raw": {
+      "inUse": 17,
+      "topics": ["심리상담", "건강커뮤니케이션", "불안"]
+    },
+    "failure": null,
+    "costUsd": 0.0001851,
+    "ms": 1160,
+    "inputTokens": 1706,
+    "outputTokens": 29
+  },
+  "c-152": {
+    "value": ["심리상담", "강연"],
+    "raw": {
+      "inUse": 17,
+      "topics": ["심리상담", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001567,
+    "ms": 986,
+    "inputTokens": 1477,
+    "outputTokens": 18
+  },
+  "p-052": {
+    "value": ["게임", "팀원모집"],
+    "raw": {
+      "inUse": 17,
+      "topics": ["게임", "팀원모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0000764,
+    "ms": 945,
+    "inputTokens": 669,
+    "outputTokens": 19
+  },
+  "p-005": {
+    "value": ["모임", "음주"],
+    "raw": {
+      "inUse": 17,
+      "topics": ["모임", "음주"]
+    },
+    "failure": null,
+    "costUsd": 0.0002057,
+    "ms": 2838,
+    "inputTokens": 662,
+    "outputTokens": 279
+  },
+  "c-063": {
+    "value": ["강연", "인공지능", "건강커뮤니케이션", "공정성"],
+    "raw": {
+      "inUse": 19,
+      "topics": ["강연", "인공지능", "건강커뮤니케이션", "공정성"]
+    },
+    "failure": null,
+    "costUsd": 0.0001537,
+    "ms": 1142,
+    "inputTokens": 1372,
+    "outputTokens": 33
+  },
+  "c-135": {
+    "value": ["심리상담", "건강커뮤니케이션", "모임"],
+    "raw": {
+      "inUse": 19,
+      "topics": ["심리상담", "건강커뮤니케이션", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001828,
+    "ms": 996,
+    "inputTokens": 1683,
+    "outputTokens": 29
+  },
+  "p-019": {
+    "value": ["팀원모집", "운동"],
+    "raw": {
+      "inUse": 19,
+      "topics": ["팀원모집", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0002036,
+    "ms": 2099,
+    "inputTokens": 666,
+    "outputTokens": 274
+  },
+  "p-016": {
+    "value": ["음주", "모임"],
+    "raw": {
+      "inUse": 20,
+      "topics": ["음주", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0000762,
+    "ms": 995,
+    "inputTokens": 682,
+    "outputTokens": 16
+  },
+  "p-057": {
+    "value": ["팀원모집", "음악"],
+    "raw": {
+      "inUse": 20,
+      "topics": ["팀원모집", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001371,
+    "ms": 1809,
+    "inputTokens": 751,
+    "outputTokens": 124
+  },
+  "p-020": {
+    "value": ["모임", "수업"],
+    "raw": {
+      "inUse": 21,
+      "topics": ["모임", "수업"]
+    },
+    "failure": null,
+    "costUsd": 0.00016879999999999998,
+    "ms": 2185,
+    "inputTokens": 693,
+    "outputTokens": 199
+  },
+  "c-018": {
+    "value": ["생태", "반달곰", "강연"],
+    "raw": {
+      "inUse": 21,
+      "topics": ["생태", "반달곰", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0003828,
+    "ms": 2378,
+    "inputTokens": 2203,
+    "outputTokens": 325
+  },
+  "c-097": {
+    "value": ["학술세미나", "강연"],
+    "raw": {
+      "inUse": 23,
+      "topics": ["학술세미나", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.000212,
+    "ms": 1612,
+    "inputTokens": 1145,
+    "outputTokens": 195
+  },
+  "c-042": {
+    "value": ["건강커뮤니케이션", "강연"],
+    "raw": {
+      "inUse": 23,
+      "topics": ["건강커뮤니케이션", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.00009979999999999999,
+    "ms": 2004,
+    "inputTokens": 878,
+    "outputTokens": 24
+  },
+  "c-130": {
+    "value": ["인공지능", "학술세미나", "강연"],
+    "raw": {
+      "inUse": 23,
+      "topics": ["인공지능", "학술세미나", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0000894,
+    "ms": 875,
+    "inputTokens": 774,
+    "outputTokens": 24
+  },
+  "c-133": {
+    "value": ["수업", "미술"],
+    "raw": {
+      "inUse": 23,
+      "topics": ["수업", "미술"]
+    },
+    "failure": null,
+    "costUsd": 0.0001113,
+    "ms": 1495,
+    "inputTokens": 1033,
+    "outputTokens": 16
+  },
+  "c-060": {
+    "value": ["연극", "상실"],
+    "raw": {
+      "inUse": 23,
+      "topics": ["연극", "상실"]
+    },
+    "failure": null,
+    "costUsd": 0.0002647,
+    "ms": 2213,
+    "inputTokens": 1592,
+    "outputTokens": 211
+  },
+  "c-124": {
+    "value": ["강연", "학술세미나", "연구방법론"],
+    "raw": {
+      "inUse": 25,
+      "topics": ["강연", "학술세미나", "연구방법론"]
+    },
+    "failure": null,
+    "costUsd": 0.0001469,
+    "ms": 1964,
+    "inputTokens": 1344,
+    "outputTokens": 25
+  },
+  "p-060": {
+    "value": ["운동", "모임"],
+    "raw": {
+      "inUse": 26,
+      "topics": ["운동", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00007950000000000001,
+    "ms": 1044,
+    "inputTokens": 715,
+    "outputTokens": 16
+  },
+  "c-098": {
+    "value": ["인공지능", "학술세미나", "건강커뮤니케이션"],
+    "raw": {
+      "inUse": 26,
+      "topics": ["인공지능", "학술세미나", "건강커뮤니케이션"]
+    },
+    "failure": null,
+    "costUsd": 0.00040359999999999994,
+    "ms": 2502,
+    "inputTokens": 2076,
+    "outputTokens": 392
+  },
+  "c-053": {
+    "value": ["인공지능", "젠더", "강연"],
+    "raw": {
+      "inUse": 26,
+      "topics": ["인공지능", "젠더", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.00019539999999999998,
+    "ms": 1779,
+    "inputTokens": 979,
+    "outputTokens": 195
+  },
+  "c-185": {
+    "value": ["수업", "심리상담", "교육정책"],
+    "raw": {
+      "inUse": 27,
+      "topics": ["수업", "심리상담", "교육정책"]
+    },
+    "failure": null,
+    "costUsd": 0.0001673,
+    "ms": 1108,
+    "inputTokens": 1558,
+    "outputTokens": 23
+  },
+  "c-021": {
+    "value": ["재정관리", "정책", "포럼", "한국정책지식센터", "재정"],
+    "raw": {
+      "inUse": 27,
+      "topics": ["재정관리", "정책", "포럼", "한국정책지식센터", "재정"]
+    },
+    "failure": null,
+    "costUsd": 0.00012639999999999998,
+    "ms": 1427,
+    "inputTokens": 1094,
+    "outputTokens": 34
+  },
+  "c-040": {
+    "value": ["강연", "학술세미나"],
+    "raw": {
+      "inUse": 32,
+      "topics": ["강연", "학술세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.000139,
+    "ms": 1102,
+    "inputTokens": 1295,
+    "outputTokens": 19
+  },
+  "c-085": {
+    "value": ["강연", "교무처", "모임"],
+    "raw": {
+      "inUse": 32,
+      "topics": ["강연", "교무처", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001226,
+    "ms": 1279,
+    "inputTokens": 1126,
+    "outputTokens": 20
+  },
+  "c-162": {
+    "value": ["인공지능", "강연", "기업"],
+    "raw": {
+      "inUse": 33,
+      "topics": ["인공지능", "강연", "기업"]
+    },
+    "failure": null,
+    "costUsd": 0.00009439999999999999,
+    "ms": 768,
+    "inputTokens": 839,
+    "outputTokens": 21
+  },
+  "c-092": {
+    "value": ["강연", "교무처", "수업"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["강연", "교무처", "수업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001047,
+    "ms": 1091,
+    "inputTokens": 947,
+    "outputTokens": 20
+  },
+  "p-044": {
+    "value": ["운동", "모임"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["운동", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0000835,
+    "ms": 1804,
+    "inputTokens": 755,
+    "outputTokens": 16
+  },
+  "c-112": {
+    "value": ["운동", "수업"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["운동", "수업"]
+    },
+    "failure": null,
+    "costUsd": 0.000105,
+    "ms": 1034,
+    "inputTokens": 970,
+    "outputTokens": 16
+  },
+  "c-158": {
+    "value": ["수업", "미술"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["수업", "미술"]
+    },
+    "failure": null,
+    "costUsd": 0.0001899,
+    "ms": 1885,
+    "inputTokens": 1004,
+    "outputTokens": 179
+  },
+  "c-012": {
+    "value": ["강연", "교무처", "한국정책지식센터"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["강연", "교무처", "한국정책지식센터"]
+    },
+    "failure": null,
+    "costUsd": 0.0001825,
+    "ms": 990,
+    "inputTokens": 1695,
+    "outputTokens": 26
+  },
+  "c-086": {
+    "value": ["심리상담", "건강커뮤니케이션"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["심리상담", "건강커뮤니케이션"]
+    },
+    "failure": null,
+    "costUsd": 0.00022409999999999997,
+    "ms": 2009,
+    "inputTokens": 996,
+    "outputTokens": 249
+  },
+  "p-024": {
+    "value": ["여행", "모임"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["여행", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00017989999999999998,
+    "ms": 2246,
+    "inputTokens": 814,
+    "outputTokens": 197
+  },
+  "c-006": {
+    "value": ["문학창작", "통일", "강연", "수업", "모집"],
+    "raw": {
+      "inUse": 35,
+      "topics": ["문학창작", "통일", "강연", "수업", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.00016989999999999998,
+    "ms": 1042,
+    "inputTokens": 1564,
+    "outputTokens": 27
+  },
+  "c-163": {
+    "value": ["프로그래밍", "인공지능", "수업"],
+    "raw": {
+      "inUse": 37,
+      "topics": ["프로그래밍", "인공지능", "수업"]
+    },
+    "failure": null,
+    "costUsd": 0.0002989,
+    "ms": 2599,
+    "inputTokens": 1649,
+    "outputTokens": 268
+  },
+  "c-084": {
+    "value": ["음악", "공연", "연주회"],
+    "raw": {
+      "inUse": 38,
+      "topics": ["음악", "공연", "연주회"]
+    },
+    "failure": null,
+    "costUsd": 0.0001406,
+    "ms": 1182,
+    "inputTokens": 1306,
+    "outputTokens": 20
+  },
+  "c-034": {
+    "value": ["포럼", "공학", "기술", "정책"],
+    "raw": {
+      "inUse": 40,
+      "topics": ["포럼", "공학", "기술", "정책"]
+    },
+    "failure": null,
+    "costUsd": 0.0001529,
+    "ms": 1682,
+    "inputTokens": 1414,
+    "outputTokens": 23
+  },
+  "c-155": {
+    "value": ["강연", "인공지능", "공학", "모집"],
+    "raw": {
+      "inUse": 42,
+      "topics": ["강연", "인공지능", "공학", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001251,
+    "ms": 1397,
+    "inputTokens": 1131,
+    "outputTokens": 24
+  },
+  "p-003": {
+    "value": ["음악", "모임"],
+    "raw": {
+      "inUse": 42,
+      "topics": ["음악", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0002613,
+    "ms": 2891,
+    "inputTokens": 783,
+    "outputTokens": 366
+  },
+  "c-008": {
+    "value": ["정책포럼", "용수공급", "반도체", "기술", "한반도"],
+    "raw": {
+      "inUse": 42,
+      "topics": ["정책포럼", "용수공급", "반도체", "기술", "한반도"]
+    },
+    "failure": null,
+    "costUsd": 0.0001542,
+    "ms": 1364,
+    "inputTokens": 1382,
+    "outputTokens": 32
+  },
+  "p-049": {
+    "value": ["창업", "강연", "기업"],
+    "raw": {
+      "inUse": 45,
+      "topics": ["창업", "강연", "기업"]
+    },
+    "failure": null,
+    "costUsd": 0.0000915,
+    "ms": 1032,
+    "inputTokens": 820,
+    "outputTokens": 19
+  },
+  "c-145": {
+    "value": ["강연", "치매"],
+    "raw": {
+      "inUse": 46,
+      "topics": ["강연", "치매"]
+    },
+    "failure": null,
+    "costUsd": 0.0002763,
+    "ms": 2637,
+    "inputTokens": 1043,
+    "outputTokens": 344
+  },
+  "c-002": {
+    "value": ["연주회", "음악"],
+    "raw": {
+      "inUse": 47,
+      "topics": ["연주회", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0002861,
+    "ms": 1894,
+    "inputTokens": 1896,
+    "outputTokens": 193
+  },
+  "c-038": {
+    "value": ["모임", "음식", "교류"],
+    "raw": {
+      "inUse": 47,
+      "topics": ["모임", "음식", "교류"]
+    },
+    "failure": null,
+    "costUsd": 0.00014189999999999998,
+    "ms": 988,
+    "inputTokens": 1324,
+    "outputTokens": 19
+  },
+  "p-038": {
+    "value": ["음악", "공연", "모임"],
+    "raw": {
+      "inUse": 49,
+      "topics": ["음악", "공연", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00015089999999999998,
+    "ms": 1700,
+    "inputTokens": 859,
+    "outputTokens": 130
+  },
+  "c-028": {
+    "value": ["학술세미나", "경제", "환경", "기후", "정책"],
+    "raw": {
+      "inUse": 49,
+      "topics": ["학술세미나", "경제", "환경", "기후", "정책"]
+    },
+    "failure": null,
+    "costUsd": 0.0001548,
+    "ms": 1040,
+    "inputTokens": 1408,
+    "outputTokens": 28
+  },
+  "c-059": {
+    "value": ["강연", "진로", "e스포츠"],
+    "raw": {
+      "inUse": 52,
+      "topics": ["강연", "진로", "e스포츠"]
+    },
+    "failure": null,
+    "costUsd": 0.0001716,
+    "ms": 1004,
+    "inputTokens": 1606,
+    "outputTokens": 22
+  },
+  "c-017": {
+    "value": ["강연", "인공지능", "공학"],
+    "raw": {
+      "inUse": 54,
+      "topics": ["강연", "인공지능", "공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001146,
+    "ms": 1080,
+    "inputTokens": 1041,
+    "outputTokens": 21
+  },
+  "c-039": {
+    "value": ["학술세미나", "교육정책", "미래사회"],
+    "raw": {
+      "inUse": 54,
+      "topics": ["학술세미나", "교육정책", "미래사회"]
+    },
+    "failure": null,
+    "costUsd": 0.00014289999999999998,
+    "ms": 1249,
+    "inputTokens": 1299,
+    "outputTokens": 26
+  },
+  "c-149": {
+    "value": ["공예", "수업", "미술"],
+    "raw": {
+      "inUse": 55,
+      "topics": ["공예", "수업", "미술"]
+    },
+    "failure": null,
+    "costUsd": 0.00011999999999999999,
+    "ms": 1738,
+    "inputTokens": 1105,
+    "outputTokens": 19
+  },
+  "c-174": {
+    "value": ["인공지능", "강연", "학술세미나", "연구방법론", "윤리"],
+    "raw": {
+      "inUse": 56,
+      "topics": ["인공지능", "강연", "학술세미나", "연구방법론", "윤리"]
+    },
+    "failure": null,
+    "costUsd": 0.00045799999999999997,
+    "ms": 967,
+    "inputTokens": 4410,
+    "outputTokens": 34
+  },
+  "p-001": {
+    "value": ["음식", "모임"],
+    "raw": {
+      "inUse": 57,
+      "topics": ["음식", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001653,
+    "ms": 1740,
+    "inputTokens": 863,
+    "outputTokens": 158
+  },
+  "c-192": {
+    "value": ["경제", "재정관리", "진로"],
+    "raw": {
+      "inUse": 57,
+      "topics": ["경제", "재정관리", "진로"]
+    },
+    "failure": null,
+    "costUsd": 0.0001305,
+    "ms": 889,
+    "inputTokens": 1200,
+    "outputTokens": 21
+  },
+  "c-076": {
+    "value": ["미술", "디자인", "강연", "기술", "인공지능"],
+    "raw": {
+      "inUse": 57,
+      "topics": ["미술", "디자인", "강연", "기술", "인공지능"]
+    },
+    "failure": null,
+    "costUsd": 0.0002516,
+    "ms": 1121,
+    "inputTokens": 2376,
+    "outputTokens": 28
+  },
+  "p-042": {
+    "value": ["모임", "음주", "모집"],
+    "raw": {
+      "inUse": 58,
+      "topics": ["모임", "음주", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.00016790000000000002,
+    "ms": 1650,
+    "inputTokens": 864,
+    "outputTokens": 163
+  },
+  "p-030": {
+    "value": ["음식", "모임"],
+    "raw": {
+      "inUse": 58,
+      "topics": ["음식", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00021269999999999997,
+    "ms": 2587,
+    "inputTokens": 862,
+    "outputTokens": 253
+  },
+  "c-143": {
+    "value": ["심리상담", "운동", "건강커뮤니케이션"],
+    "raw": {
+      "inUse": 58,
+      "topics": ["심리상담", "운동", "건강커뮤니케이션"]
+    },
+    "failure": null,
+    "costUsd": 0.0002005,
+    "ms": 2013,
+    "inputTokens": 1860,
+    "outputTokens": 29
+  },
+  "c-071": {
+    "value": ["강연", "인공지능", "프로그래밍"],
+    "raw": {
+      "inUse": 58,
+      "topics": ["강연", "인공지능", "프로그래밍"]
+    },
+    "failure": null,
+    "costUsd": 0.0002236,
+    "ms": 1597,
+    "inputTokens": 1321,
+    "outputTokens": 183
+  },
+  "c-016": {
+    "value": [],
+    "raw": {
+      "inUse": 58,
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.0001676,
+    "ms": 1006,
+    "inputTokens": 1481,
+    "outputTokens": 39
+  },
+  "c-129": {
+    "value": ["공예", "수업", "디자인"],
+    "raw": {
+      "inUse": 58,
+      "topics": ["공예", "수업", "디자인"]
+    },
+    "failure": null,
+    "costUsd": 0.0001219,
+    "ms": 933,
+    "inputTokens": 1119,
+    "outputTokens": 20
+  },
+  "c-122": {
+    "value": ["강연", "연구방법론", "학술세미나"],
+    "raw": {
+      "inUse": 58,
+      "topics": ["강연", "연구방법론", "학술세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00025269999999999996,
+    "ms": 2285,
+    "inputTokens": 1422,
+    "outputTokens": 221
+  },
+  "p-045": {
+    "value": ["음식", "모임"],
+    "raw": {
+      "inUse": 58,
+      "topics": ["음식", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.000183,
+    "ms": 2066,
+    "inputTokens": 925,
+    "outputTokens": 181
+  },
+  "c-200": {
+    "value": ["강연", "사회공헌", "기업"],
+    "raw": {
+      "inUse": 58,
+      "topics": ["강연", "사회공헌", "기업"]
+    },
+    "failure": null,
+    "costUsd": 0.0002683,
+    "ms": 2001,
+    "inputTokens": 1618,
+    "outputTokens": 213
+  },
+  "c-191": {
+    "value": ["음악", "수업"],
+    "raw": {
+      "inUse": 59,
+      "topics": ["음악", "수업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001719,
+    "ms": 1776,
+    "inputTokens": 1099,
+    "outputTokens": 124
+  },
+  "c-156": {
+    "value": ["연구방법론", "강연"],
+    "raw": {
+      "inUse": 59,
+      "topics": ["연구방법론", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0002555,
+    "ms": 1820,
+    "inputTokens": 1435,
+    "outputTokens": 224
+  },
+  "p-053": {
+    "value": ["영화", "모임"],
+    "raw": {
+      "inUse": 59,
+      "topics": ["영화", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00016199999999999998,
+    "ms": 1703,
+    "inputTokens": 885,
+    "outputTokens": 147
+  },
+  "c-109": {
+    "value": ["진로", "강연"],
+    "raw": {
+      "inUse": 60,
+      "topics": ["진로", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.00019539999999999998,
+    "ms": 2464,
+    "inputTokens": 1129,
+    "outputTokens": 165
+  },
+  "c-079": {
+    "value": ["문학창작", "연구방법론", "미술", "영화", "강연"],
+    "raw": {
+      "inUse": 60,
+      "topics": ["문학창작", "연구방법론", "미술", "영화", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0002802,
+    "ms": 1081,
+    "inputTokens": 2652,
+    "outputTokens": 30
+  },
+  "c-030": {
+    "value": ["강연", "일본", "미디어", "역사"],
+    "raw": {
+      "inUse": 60,
+      "topics": ["강연", "일본", "미디어", "역사"]
+    },
+    "failure": null,
+    "costUsd": 0.0001577,
+    "ms": 1070,
+    "inputTokens": 1462,
+    "outputTokens": 23
+  },
+  "p-037": {
+    "value": ["모임", "음악"],
+    "raw": {
+      "inUse": 63,
+      "topics": ["모임", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0002249,
+    "ms": 2748,
+    "inputTokens": 874,
+    "outputTokens": 275
+  },
+  "c-136": {
+    "value": ["음식", "수업"],
+    "raw": {
+      "inUse": 63,
+      "topics": ["음식", "수업"]
+    },
+    "failure": null,
+    "costUsd": 0.000118,
+    "ms": 1082,
+    "inputTokens": 1100,
+    "outputTokens": 16
+  },
+  "c-062": {
+    "value": ["강연", "역사"],
+    "raw": {
+      "inUse": 63,
+      "topics": ["강연", "역사"]
+    },
+    "failure": null,
+    "costUsd": 0.0002117,
+    "ms": 2072,
+    "inputTokens": 1142,
+    "outputTokens": 195
+  },
+  "c-082": {
+    "value": ["강연", "학술세미나", "경제", "데이터사이언스"],
+    "raw": {
+      "inUse": 63,
+      "topics": ["강연", "학술세미나", "경제", "데이터사이언스"]
+    },
+    "failure": null,
+    "costUsd": 0.00020360000000000002,
+    "ms": 1579,
+    "inputTokens": 1886,
+    "outputTokens": 30
+  },
+  "c-189": {
+    "value": ["진로", "강연"],
+    "raw": {
+      "inUse": 64,
+      "topics": ["진로", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.00014979999999999998,
+    "ms": 1735,
+    "inputTokens": 1033,
+    "outputTokens": 93
+  },
+  "c-032": {
+    "value": ["진로", "국제기구", "강연", "채용"],
+    "raw": {
+      "inUse": 64,
+      "topics": ["진로", "국제기구", "강연", "채용"]
+    },
+    "failure": null,
+    "costUsd": 0.00023909999999999998,
+    "ms": 868,
+    "inputTokens": 2271,
+    "outputTokens": 24
+  },
+  "p-047": {
+    "value": ["e스포츠", "모임"],
+    "raw": {
+      "inUse": 66,
+      "topics": ["e스포츠", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.000178,
+    "ms": 1945,
+    "inputTokens": 915,
+    "outputTokens": 173
+  },
+  "c-077": {
+    "value": ["강연", "바이오", "식품", "기술", "정책"],
+    "raw": {
+      "inUse": 66,
+      "topics": ["강연", "바이오", "식품", "기술", "정책"]
+    },
+    "failure": null,
+    "costUsd": 0.00018899999999999999,
+    "ms": 819,
+    "inputTokens": 1760,
+    "outputTokens": 26
+  },
+  "p-058": {
+    "value": ["수업", "모집"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["수업", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.00010120000000000001,
+    "ms": 1272,
+    "inputTokens": 932,
+    "outputTokens": 16
+  },
+  "p-022": {
+    "value": ["모임", "음악"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["모임", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001004,
+    "ms": 1152,
+    "inputTokens": 924,
+    "outputTokens": 16
+  },
+  "c-045": {
+    "value": [],
+    "raw": {
+      "inUse": 68,
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.00015199999999999998,
+    "ms": 1110,
+    "inputTokens": 1335,
+    "outputTokens": 37
+  },
+  "c-199": {
+    "value": ["창업", "디자인", "교육", "기술"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["창업", "디자인", "교육", "기술"]
+    },
+    "failure": null,
+    "costUsd": 0.00013780000000000002,
+    "ms": 920,
+    "inputTokens": 1263,
+    "outputTokens": 23
+  },
+  "c-019": {
+    "value": ["교육", "강연", "포럼", "교류", "국제기구"],
+    "raw": {
+      "inUse": 69,
+      "topics": ["교육", "강연", "포럼", "교류", "국제기구"]
+    },
+    "failure": null,
+    "costUsd": 0.00017879999999999998,
+    "ms": 920,
+    "inputTokens": 1648,
+    "outputTokens": 28
+  },
+  "p-004": {
+    "value": ["배드민턴", "운동", "모집"],
+    "raw": {
+      "inUse": 69,
+      "topics": ["배드민턴", "운동", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.00010279999999999999,
+    "ms": 976,
+    "inputTokens": 918,
+    "outputTokens": 22
+  },
+  "p-036": {
+    "value": ["팀원모집", "교육"],
+    "raw": {
+      "inUse": 70,
+      "topics": ["팀원모집", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0001891,
+    "ms": 1966,
+    "inputTokens": 931,
+    "outputTokens": 192
+  },
+  "c-164": {
+    "value": ["전공탐색", "진로", "강연", "전시", "교육과정"],
+    "raw": {
+      "inUse": 70,
+      "topics": ["전공탐색", "진로", "강연", "전시", "교육과정"]
+    },
+    "failure": null,
+    "costUsd": 0.00019109999999999998,
+    "ms": 772,
+    "inputTokens": 1761,
+    "outputTokens": 30
+  },
+  "c-083": {
+    "value": ["강연", "한반도", "통일", "정책"],
+    "raw": {
+      "inUse": 73,
+      "topics": ["강연", "한반도", "통일", "정책"]
+    },
+    "failure": null,
+    "costUsd": 0.0001526,
+    "ms": 913,
+    "inputTokens": 1411,
+    "outputTokens": 23
+  },
+  "c-026": {
+    "value": ["학술세미나", "의학", "수면무호흡증", "연구"],
+    "raw": {
+      "inUse": 73,
+      "topics": ["학술세미나", "의학", "수면무호흡증", "연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00016379999999999997,
+    "ms": 1357,
+    "inputTokens": 1488,
+    "outputTokens": 30
+  },
+  "p-013": {
+    "value": ["팝업", "굿즈", "여행"],
+    "raw": {
+      "inUse": 76,
+      "topics": ["팝업", "굿즈", "여행"]
+    },
+    "failure": null,
+    "costUsd": 0.00010899999999999999,
+    "ms": 1062,
+    "inputTokens": 980,
+    "outputTokens": 22
+  },
+  "c-050": {
+    "value": ["금융범죄", "강연", "경제", "사회공헌"],
+    "raw": {
+      "inUse": 78,
+      "topics": ["금융범죄", "강연", "경제", "사회공헌"]
+    },
+    "failure": null,
+    "costUsd": 0.0003168,
+    "ms": 2666,
+    "inputTokens": 1383,
+    "outputTokens": 357
+  },
+  "p-025": {
+    "value": ["프로그래밍", "모임"],
+    "raw": {
+      "inUse": 79,
+      "topics": ["프로그래밍", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001936,
+    "ms": 2090,
+    "inputTokens": 981,
+    "outputTokens": 191
+  },
+  "c-093": {
+    "value": ["중국", "강연", "정책", "학술세미나"],
+    "raw": {
+      "inUse": 79,
+      "topics": ["중국", "강연", "정책", "학술세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.0001392,
+    "ms": 1179,
+    "inputTokens": 1267,
+    "outputTokens": 25
+  },
+  "c-197": {
+    "value": ["채용", "진로", "금융", "기업", "특강"],
+    "raw": {
+      "inUse": 80,
+      "topics": ["채용", "진로", "금융", "기업", "특강"]
+    },
+    "failure": null,
+    "costUsd": 0.0001947,
+    "ms": 961,
+    "inputTokens": 1822,
+    "outputTokens": 25
+  },
+  "p-008": {
+    "value": ["영화", "모임"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["영화", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001076,
+    "ms": 879,
+    "inputTokens": 996,
+    "outputTokens": 16
+  },
+  "c-179": {
+    "value": ["미술", "디자인", "수업"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["미술", "디자인", "수업"]
+    },
+    "failure": null,
+    "costUsd": 0.00011879999999999999,
+    "ms": 1071,
+    "inputTokens": 1088,
+    "outputTokens": 20
+  },
+  "c-027": {
+    "value": ["인공지능", "대회", "프로그래밍"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["인공지능", "대회", "프로그래밍"]
+    },
+    "failure": null,
+    "costUsd": 0.0001345,
+    "ms": 786,
+    "inputTokens": 1220,
+    "outputTokens": 25
+  },
+  "c-051": {
+    "value": ["포럼", "교육", "인공지능", "미래사회", "교육정책"],
+    "raw": {
+      "inUse": 83,
+      "topics": ["포럼", "교육", "인공지능", "미래사회", "교육정책"]
+    },
+    "failure": null,
+    "costUsd": 0.0001663,
+    "ms": 1081,
+    "inputTokens": 1503,
+    "outputTokens": 32
+  },
+  "p-059": {
+    "value": ["모임", "교류"],
+    "raw": {
+      "inUse": 83,
+      "topics": ["모임", "교류"]
+    },
+    "failure": null,
+    "costUsd": 0.0002036,
+    "ms": 2588,
+    "inputTokens": 1011,
+    "outputTokens": 205
+  },
+  "c-057": {
+    "value": ["교류", "음식", "모임"],
+    "raw": {
+      "inUse": 83,
+      "topics": ["교류", "음식", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001569,
+    "ms": 1251,
+    "inputTokens": 1474,
+    "outputTokens": 19
+  },
+  "c-001": {
+    "value": ["포럼", "교육정책", "정책", "연구", "교무처"],
+    "raw": {
+      "inUse": 83,
+      "topics": ["포럼", "교육정책", "정책", "연구", "교무처"]
+    },
+    "failure": null,
+    "costUsd": 0.0001674,
+    "ms": 1143,
+    "inputTokens": 1529,
+    "outputTokens": 29
+  },
+  "c-176": {
+    "value": ["미술", "수업"],
+    "raw": {
+      "inUse": 83,
+      "topics": ["미술", "수업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001303,
+    "ms": 879,
+    "inputTokens": 1223,
+    "outputTokens": 16
+  },
+  "c-074": {
+    "value": ["교류", "음식", "교육"],
+    "raw": {
+      "inUse": 83,
+      "topics": ["교류", "음식", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00015949999999999997,
+    "ms": 828,
+    "inputTokens": 1500,
+    "outputTokens": 19
+  },
+  "c-139": {
+    "value": ["운동", "심리상담", "건강커뮤니케이션"],
+    "raw": {
+      "inUse": 83,
+      "topics": ["운동", "심리상담", "건강커뮤니케이션"]
+    },
+    "failure": null,
+    "costUsd": 0.000215,
+    "ms": 1261,
+    "inputTokens": 2005,
+    "outputTokens": 29
+  },
+  "p-040": {
+    "value": ["게임", "모임", "모집"],
+    "raw": {
+      "inUse": 83,
+      "topics": ["게임", "모임", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0002257,
+    "ms": 2434,
+    "inputTokens": 997,
+    "outputTokens": 252
+  },
+  "c-007": {
+    "value": ["교육정책", "젠더", "교육", "포럼"],
+    "raw": {
+      "inUse": 83,
+      "topics": ["교육정책", "젠더", "교육", "포럼"]
+    },
+    "failure": null,
+    "costUsd": 0.0001849,
+    "ms": 1063,
+    "inputTokens": 1719,
+    "outputTokens": 26
+  },
+  "c-121": {
+    "value": ["특강", "진로", "연구", "가족상담", "기술"],
+    "raw": {
+      "inUse": 83,
+      "topics": ["특강", "진로", "연구", "가족상담", "기술"]
+    },
+    "failure": null,
+    "costUsd": 0.0001335,
+    "ms": 1324,
+    "inputTokens": 1200,
+    "outputTokens": 27
+  },
+  "c-131": {
+    "value": ["운동", "요가", "교육"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["운동", "요가", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00015189999999999998,
+    "ms": 963,
+    "inputTokens": 1424,
+    "outputTokens": 19
+  },
+  "p-035": {
+    "value": ["음식", "모집", "음주"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["음식", "모집", "음주"]
+    },
+    "failure": null,
+    "costUsd": 0.0001091,
+    "ms": 1283,
+    "inputTokens": 996,
+    "outputTokens": 19
+  },
+  "c-172": {
+    "value": ["진로", "모집", "교육", "심리상담"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["진로", "모집", "교육", "심리상담"]
+    },
+    "failure": null,
+    "costUsd": 0.0001669,
+    "ms": 1232,
+    "inputTokens": 1549,
+    "outputTokens": 24
+  },
+  "c-108": {
+    "value": ["연구방법론", "교육"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["연구방법론", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002605,
+    "ms": 2246,
+    "inputTokens": 1345,
+    "outputTokens": 252
+  },
+  "c-090": {
+    "value": ["인공지능", "미디어", "정책", "교육", "학술세미나"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["인공지능", "미디어", "정책", "교육", "학술세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00015299999999999998,
+    "ms": 899,
+    "inputTokens": 1375,
+    "outputTokens": 31
+  },
+  "c-095": {
+    "value": ["강연", "인공지능", "데이터사이언스", "학술세미나"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["강연", "인공지능", "데이터사이언스", "학술세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.0001999,
+    "ms": 792,
+    "inputTokens": 1839,
+    "outputTokens": 32
+  },
+  "c-102": {
+    "value": ["인공지능", "특강", "기업"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["인공지능", "특강", "기업"]
+    },
+    "failure": null,
+    "costUsd": 0.0002279,
+    "ms": 2220,
+    "inputTokens": 1039,
+    "outputTokens": 248
+  },
+  "c-175": {
+    "value": ["심리상담", "교육", "모집"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["심리상담", "교육", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001833,
+    "ms": 1300,
+    "inputTokens": 1728,
+    "outputTokens": 21
+  },
+  "c-127": {
+    "value": ["강연", "교육", "디자인", "프로그래밍", "인공지능"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["강연", "교육", "디자인", "프로그래밍", "인공지능"]
+    },
+    "failure": null,
+    "costUsd": 0.0002141,
+    "ms": 1286,
+    "inputTokens": 1981,
+    "outputTokens": 32
+  },
+  "p-018": {
+    "value": ["게임", "모집", "모임"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["게임", "모집", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001109,
+    "ms": 1277,
+    "inputTokens": 1014,
+    "outputTokens": 19
+  },
+  "c-168": {
+    "value": ["심리상담", "명상", "요가", "운동"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["심리상담", "명상", "요가", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.000215,
+    "ms": 1328,
+    "inputTokens": 2030,
+    "outputTokens": 24
+  },
+  "c-159": {
+    "value": ["진로", "교육", "강연"],
+    "raw": {
+      "inUse": 86,
+      "topics": ["진로", "교육", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.00016049999999999997,
+    "ms": 1133,
+    "inputTokens": 1510,
+    "outputTokens": 19
+  },
+  "c-161": {
+    "value": ["특강", "연구"],
+    "raw": {
+      "inUse": 86,
+      "topics": ["특강", "연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0002606,
+    "ms": 2454,
+    "inputTokens": 1226,
+    "outputTokens": 276
+  },
+  "c-035": {
+    "value": ["특강", "불교", "한국학", "미디어", "문화"],
+    "raw": {
+      "inUse": 86,
+      "topics": ["특강", "불교", "한국학", "미디어", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.0001918,
+    "ms": 1444,
+    "inputTokens": 1783,
+    "outputTokens": 27
+  },
+  "c-132": {
+    "value": ["수업", "연극", "커뮤니케이션"],
+    "raw": {
+      "inUse": 89,
+      "topics": ["수업", "연극", "커뮤니케이션"]
+    },
+    "failure": null,
+    "costUsd": 0.0003181,
+    "ms": 3031,
+    "inputTokens": 1261,
+    "outputTokens": 384
+  },
+  "c-043": {
+    "value": ["일본", "미디어", "강연", "교류"],
+    "raw": {
+      "inUse": 90,
+      "topics": ["일본", "미디어", "강연", "교류"]
+    },
+    "failure": null,
+    "costUsd": 0.0001974,
+    "ms": 1074,
+    "inputTokens": 1859,
+    "outputTokens": 23
+  },
+  "c-023": {
+    "value": ["역사", "인공지능", "연구", "강연", "데이터사이언스"],
+    "raw": {
+      "inUse": 90,
+      "topics": ["역사", "인공지능", "연구", "강연", "데이터사이언스"]
+    },
+    "failure": null,
+    "costUsd": 0.0001713,
+    "ms": 1372,
+    "inputTokens": 1553,
+    "outputTokens": 32
+  },
+  "c-173": {
+    "value": ["미술", "수업", "디자인"],
+    "raw": {
+      "inUse": 90,
+      "topics": ["미술", "수업", "디자인"]
+    },
+    "failure": null,
+    "costUsd": 0.0001446,
+    "ms": 944,
+    "inputTokens": 1346,
+    "outputTokens": 20
+  },
+  "c-087": {
+    "value": ["인공지능", "학습", "세미나", "교육"],
+    "raw": {
+      "inUse": 90,
+      "topics": ["인공지능", "학습", "세미나", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002394,
+    "ms": 912,
+    "inputTokens": 2269,
+    "outputTokens": 25
+  },
+  "c-170": {
+    "value": ["요가", "운동", "모집"],
+    "raw": {
+      "inUse": 92,
+      "topics": ["요가", "운동", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.00012629999999999998,
+    "ms": 929,
+    "inputTokens": 1168,
+    "outputTokens": 19
+  },
+  "p-056": {
+    "value": ["음식", "모임"],
+    "raw": {
+      "inUse": 92,
+      "topics": ["음식", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001851,
+    "ms": 1823,
+    "inputTokens": 1031,
+    "outputTokens": 164
+  },
+  "c-194": {
+    "value": ["식품", "의학", "세미나", "학술세미나"],
+    "raw": {
+      "inUse": 92,
+      "topics": ["식품", "의학", "세미나", "학술세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00013769999999999999,
+    "ms": 964,
+    "inputTokens": 1247,
+    "outputTokens": 26
+  },
+  "p-027": {
+    "value": ["채용", "진로"],
+    "raw": {
+      "inUse": 92,
+      "topics": ["채용", "진로"]
+    },
+    "failure": null,
+    "costUsd": 0.00020889999999999998,
+    "ms": 2187,
+    "inputTokens": 1054,
+    "outputTokens": 207
+  },
+  "c-119": {
+    "value": ["모집", "교류", "커뮤니케이션"],
+    "raw": {
+      "inUse": 92,
+      "topics": ["모집", "교류", "커뮤니케이션"]
+    },
+    "failure": null,
+    "costUsd": 0.0002805,
+    "ms": 975,
+    "inputTokens": 2680,
+    "outputTokens": 25
+  },
+  "c-073": {
+    "value": ["세미나", "학술세미나", "연구", "교육", "커뮤니케이션"],
+    "raw": {
+      "inUse": 92,
+      "topics": ["세미나", "학술세미나", "연구", "교육", "커뮤니케이션"]
+    },
+    "failure": null,
+    "costUsd": 0.0001716,
+    "ms": 1122,
+    "inputTokens": 1541,
+    "outputTokens": 35
+  },
+  "c-178": {
+    "value": ["봉사", "모집", "교육"],
+    "raw": {
+      "inUse": 92,
+      "topics": ["봉사", "모집", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00019769999999999998,
+    "ms": 895,
+    "inputTokens": 1877,
+    "outputTokens": 20
+  },
+  "c-186": {
+    "value": ["특강", "강연"],
+    "raw": {
+      "inUse": 93,
+      "topics": ["특강", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0002142,
+    "ms": 2710,
+    "inputTokens": 1207,
+    "outputTokens": 187
+  },
+  "c-041": {
+    "value": ["창업", "교육", "강연"],
+    "raw": {
+      "inUse": 93,
+      "topics": ["창업", "교육", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.00028589999999999996,
+    "ms": 2334,
+    "inputTokens": 1624,
+    "outputTokens": 247
+  },
+  "c-107": {
+    "value": ["학술세미나", "연구방법론", "교육", "강연", "교육정책"],
+    "raw": {
+      "inUse": 93,
+      "topics": ["학술세미나", "연구방법론", "교육", "강연", "교육정책"]
+    },
+    "failure": null,
+    "costUsd": 0.00021659999999999998,
+    "ms": 1034,
+    "inputTokens": 2001,
+    "outputTokens": 33
+  },
+  "c-014": {
+    "value": ["연구방법론", "통계분석", "워크숍", "교육"],
+    "raw": {
+      "inUse": 93,
+      "topics": ["연구방법론", "통계분석", "워크숍", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00013979999999999998,
+    "ms": 880,
+    "inputTokens": 1253,
+    "outputTokens": 29
+  },
+  "c-065": {
+    "value": ["반도체", "포럼", "기술", "공학", "기업"],
+    "raw": {
+      "inUse": 95,
+      "topics": ["반도체", "포럼", "기술", "공학", "기업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001762,
+    "ms": 921,
+    "inputTokens": 1627,
+    "outputTokens": 27
+  },
+  "p-032": {
+    "value": ["모임", "모집", "사진"],
+    "raw": {
+      "inUse": 95,
+      "topics": ["모임", "모집", "사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0002902,
+    "ms": 2611,
+    "inputTokens": 1127,
+    "outputTokens": 355
+  },
+  "p-006": {
+    "value": ["진로", "특강"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["진로", "특강"]
+    },
+    "failure": null,
+    "costUsd": 0.0001186,
+    "ms": 909,
+    "inputTokens": 1106,
+    "outputTokens": 16
+  },
+  "c-114": {
+    "value": ["특강", "연구방법론", "데이터사이언스"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["특강", "연구방법론", "데이터사이언스"]
+    },
+    "failure": null,
+    "costUsd": 0.0002688,
+    "ms": 1941,
+    "inputTokens": 1623,
+    "outputTokens": 213
+  },
+  "p-029": {
+    "value": ["팀원모집", "e스포츠", "대회"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["팀원모집", "e스포츠", "대회"]
+    },
+    "failure": null,
+    "costUsd": 0.0001983,
+    "ms": 1760,
+    "inputTokens": 1078,
+    "outputTokens": 181
+  },
+  "p-015": {
+    "value": ["야구", "모임"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["야구", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001146,
+    "ms": 1007,
+    "inputTokens": 1066,
+    "outputTokens": 16
+  },
+  "c-105": {
+    "value": [],
+    "raw": {
+      "inUse": 97,
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.00022059999999999997,
+    "ms": 1509,
+    "inputTokens": 2076,
+    "outputTokens": 26
+  },
+  "p-011": {
+    "value": ["음식", "모임"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["음식", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001141,
+    "ms": 1029,
+    "inputTokens": 1061,
+    "outputTokens": 16
+  },
+  "c-005": {
+    "value": ["한국학", "세미나", "국제기구", "학술세미나"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["한국학", "세미나", "국제기구", "학술세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00019009999999999999,
+    "ms": 998,
+    "inputTokens": 1756,
+    "outputTokens": 29
+  },
+  "c-070": {
+    "value": ["진로", "인공지능", "강연"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["진로", "인공지능", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001944,
+    "ms": 758,
+    "inputTokens": 1839,
+    "outputTokens": 21
+  },
+  "c-138": {
+    "value": ["연극", "인공지능", "공연", "학습", "미래사회"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["연극", "인공지능", "공연", "학습", "미래사회"]
+    },
+    "failure": null,
+    "costUsd": 0.0002107,
+    "ms": 1214,
+    "inputTokens": 1962,
+    "outputTokens": 29
+  },
+  "p-023": {
+    "value": ["영화"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["영화"]
+    },
+    "failure": null,
+    "costUsd": 0.00011269999999999999,
+    "ms": 951,
+    "inputTokens": 1062,
+    "outputTokens": 13
+  },
+  "c-044": {
+    "value": ["바이오", "인공지능", "워크숍", "학술세미나", "연구"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["바이오", "인공지능", "워크숍", "학술세미나", "연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00019759999999999998,
+    "ms": 884,
+    "inputTokens": 1811,
+    "outputTokens": 33
+  },
+  "c-064": {
+    "value": ["대회", "공학", "수업"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["대회", "공학", "수업"]
+    },
+    "failure": null,
+    "costUsd": 0.00022179999999999997,
+    "ms": 1680,
+    "inputTokens": 1443,
+    "outputTokens": 155
+  },
+  "c-183": {
+    "value": ["메이커스", "공학", "교육", "프로그래밍"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["메이커스", "공학", "교육", "프로그래밍"]
+    },
+    "failure": null,
+    "costUsd": 0.000206,
+    "ms": 1284,
+    "inputTokens": 1920,
+    "outputTokens": 28
+  },
+  "c-015": {
+    "value": ["세미나", "의학", "인공지능", "데이터사이언스"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["세미나", "의학", "인공지능", "데이터사이언스"]
+    },
+    "failure": null,
+    "costUsd": 0.0001759,
+    "ms": 1383,
+    "inputTokens": 1609,
+    "outputTokens": 30
+  },
+  "c-103": {
+    "value": ["메이커스", "공학", "교육", "워크숍", "프로그래밍"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["메이커스", "공학", "교육", "워크숍", "프로그래밍"]
+    },
+    "failure": null,
+    "costUsd": 0.0001847,
+    "ms": 1113,
+    "inputTokens": 1682,
+    "outputTokens": 33
+  },
+  "p-043": {
+    "value": ["모임", "문학창작"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["모임", "문학창작"]
+    },
+    "failure": null,
+    "costUsd": 0.0001172,
+    "ms": 1085,
+    "inputTokens": 1082,
+    "outputTokens": 18
+  },
+  "c-052": {
+    "value": ["한국학", "학술세미나", "역사", "워크숍"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["한국학", "학술세미나", "역사", "워크숍"]
+    },
+    "failure": null,
+    "costUsd": 0.0001857,
+    "ms": 983,
+    "inputTokens": 1717,
+    "outputTokens": 28
+  },
+  "interest:AI·코딩": {
+    "value": ["인공지능", "프로그래밍"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["인공지능", "프로그래밍"]
+    },
+    "failure": null,
+    "costUsd": 0.0001651,
+    "ms": 1332,
+    "inputTokens": 1046,
+    "outputTokens": 121
+  },
+  "interest:진로·취업": {
+    "value": ["진로", "채용"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["진로", "채용"]
+    },
+    "failure": null,
+    "costUsd": 0.0002015,
+    "ms": 2179,
+    "inputTokens": 1045,
+    "outputTokens": 194
+  },
+  "interest:창업": {
+    "value": ["창업"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["창업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001107,
+    "ms": 1126,
+    "inputTokens": 1042,
+    "outputTokens": 13
+  },
+  "interest:논문·연구": {
+    "value": ["연구", "논문"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["연구", "논문"]
+    },
+    "failure": null,
+    "costUsd": 0.000205,
+    "ms": 1827,
+    "inputTokens": 1045,
+    "outputTokens": 201
+  },
+  "interest:사회·정치": {
+    "value": ["사회", "정치"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["사회", "정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0001625,
+    "ms": 1668,
+    "inputTokens": 1045,
+    "outputTokens": 116
+  },
+  "interest:경제·금융": {
+    "value": ["경제", "금융"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["경제", "금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0001125,
+    "ms": 960,
+    "inputTokens": 1045,
+    "outputTokens": 16
+  },
+  "interest:역사·철학": {
+    "value": ["역사", "윤리"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["역사", "윤리"]
+    },
+    "failure": null,
+    "costUsd": 0.000113,
+    "ms": 955,
+    "inputTokens": 1045,
+    "outputTokens": 17
+  },
+  "interest:책·글쓰기": {
+    "value": ["문학창작", "독서"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["문학창작", "독서"]
+    },
+    "failure": null,
+    "costUsd": 0.0002852,
+    "ms": 2451,
+    "inputTokens": 1047,
+    "outputTokens": 361
+  },
+  "interest:환경": {
+    "value": ["환경"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["환경"]
+    },
+    "failure": null,
+    "costUsd": 0.0001107,
+    "ms": 1991,
+    "inputTokens": 1042,
+    "outputTokens": 13
+  },
+  "interest:의료·생명": {
+    "value": ["의학", "바이오"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["의학", "바이오"]
+    },
+    "failure": null,
+    "costUsd": 0.0001625,
+    "ms": 1350,
+    "inputTokens": 1045,
+    "outputTokens": 116
+  },
+  "interest:과학·공학": {
+    "value": ["공학", "과학"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["공학", "과학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002185,
+    "ms": 1794,
+    "inputTokens": 1045,
+    "outputTokens": 228
+  },
+  "interest:공연·음악": {
+    "value": ["공연", "음악"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["공연", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001125,
+    "ms": 1003,
+    "inputTokens": 1045,
+    "outputTokens": 16
+  },
+  "interest:미술·사진": {
+    "value": ["미술", "사진"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["미술", "사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001445,
+    "ms": 1307,
+    "inputTokens": 1045,
+    "outputTokens": 80
+  },
+  "interest:만들기": {
+    "value": ["공예", "메이커스"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["공예", "메이커스"]
+    },
+    "failure": null,
+    "costUsd": 0.0001133,
+    "ms": 986,
+    "inputTokens": 1043,
+    "outputTokens": 18
+  },
+  "interest:운동": {
+    "value": ["운동"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001107,
+    "ms": 732,
+    "inputTokens": 1042,
+    "outputTokens": 13
+  },
+  "interest:마음건강": {
+    "value": ["심리상담", "건강", "마음건강"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["심리상담", "건강", "마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.00011589999999999998,
+    "ms": 1298,
+    "inputTokens": 1044,
+    "outputTokens": 23
+  },
+  "interest:봉사": {
+    "value": ["봉사"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["봉사"]
+    },
+    "failure": null,
+    "costUsd": 0.0001113,
+    "ms": 1958,
+    "inputTokens": 1043,
+    "outputTokens": 14
+  },
+  "interest:외국어·교류": {
+    "value": ["교류"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["교류"]
+    },
+    "failure": null,
+    "costUsd": 0.00011109999999999999,
+    "ms": 798,
+    "inputTokens": 1046,
+    "outputTokens": 13
+  },
+  "interest:친목·축제": {
+    "value": ["축제", "모임"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["축제", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00022999999999999998,
+    "ms": 2210,
+    "inputTokens": 1045,
+    "outputTokens": 251
+  },
+  "interest:밥·맛집": {
+    "value": ["음식"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["음식"]
+    },
+    "failure": null,
+    "costUsd": 0.00011109999999999999,
+    "ms": 980,
+    "inputTokens": 1046,
+    "outputTokens": 13
+  },
+  "interest:스터디": {
+    "value": ["학습", "모임"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["학습", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00018429999999999998,
+    "ms": 1639,
+    "inputTokens": 1043,
+    "outputTokens": 160
+  },
+  "interest:게임": {
+    "value": ["게임"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001107,
+    "ms": 1335,
+    "inputTokens": 1042,
+    "outputTokens": 13
+  },
+  "interest:머신러닝": {
+    "value": ["인공지능", "데이터사이언스", "공학"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["인공지능", "데이터사이언스", "공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001175,
+    "ms": 1027,
+    "inputTokens": 1045,
+    "outputTokens": 26
+  },
+  "interest:코테": {
+    "value": ["채용", "프로그래밍"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["채용", "프로그래밍"]
+    },
+    "failure": null,
+    "costUsd": 0.0001737,
+    "ms": 1566,
+    "inputTokens": 1042,
+    "outputTokens": 139
+  },
+  "interest:채용": {
+    "value": ["채용"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["채용"]
+    },
+    "failure": null,
+    "costUsd": 0.0001107,
+    "ms": 802,
+    "inputTokens": 1042,
+    "outputTokens": 13
+  },
+  "interest:등산": {
+    "value": ["등산", "운동", "모임"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["등산", "운동", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001137,
+    "ms": 963,
+    "inputTokens": 1042,
+    "outputTokens": 19
+  },
+  "interest:북한": {
+    "value": ["통일", "한반도"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["통일", "한반도"]
+    },
+    "failure": null,
+    "costUsd": 0.0001127,
+    "ms": 1240,
+    "inputTokens": 1042,
+    "outputTokens": 17
+  },
+  "interest:기후": {
+    "value": ["기후"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["기후"]
+    },
+    "failure": null,
+    "costUsd": 0.0001107,
+    "ms": 925,
+    "inputTokens": 1042,
+    "outputTokens": 13
+  },
+  "interest:주식": {
+    "value": ["금융"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0001107,
+    "ms": 899,
+    "inputTokens": 1042,
+    "outputTokens": 13
+  },
+  "interest:논문": {
+    "value": ["연구"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0002172,
+    "ms": 2262,
+    "inputTokens": 1042,
+    "outputTokens": 226
+  },
+  "interest:반도체": {
+    "value": ["반도체"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["반도체"]
+    },
+    "failure": null,
+    "costUsd": 0.0001113,
+    "ms": 1079,
+    "inputTokens": 1043,
+    "outputTokens": 14
+  },
+  "interest:재즈": {
+    "value": ["음악"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001108,
+    "ms": 1097,
+    "inputTokens": 1043,
+    "outputTokens": 13
+  },
+  "interest:영화": {
+    "value": ["영화"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["영화"]
+    },
+    "failure": null,
+    "costUsd": 0.0001107,
+    "ms": 819,
+    "inputTokens": 1042,
+    "outputTokens": 13
+  },
+  "interest:전시": {
+    "value": ["전시"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["전시"]
+    },
+    "failure": null,
+    "costUsd": 0.0001107,
+    "ms": 970,
+    "inputTokens": 1042,
+    "outputTokens": 13
+  },
+  "interest:베이킹": {
+    "value": ["음식"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["음식"]
+    },
+    "failure": null,
+    "costUsd": 0.00011089999999999999,
+    "ms": 1169,
+    "inputTokens": 1044,
+    "outputTokens": 13
+  },
+  "interest:축구": {
+    "value": ["운동", "대회"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["운동", "대회"]
+    },
+    "failure": null,
+    "costUsd": 0.0001122,
+    "ms": 978,
+    "inputTokens": 1042,
+    "outputTokens": 16
+  },
+  "interest:헬스": {
+    "value": ["운동", "건강"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["운동", "건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0001818,
+    "ms": 1502,
+    "inputTokens": 1043,
+    "outputTokens": 155
+  },
+  "interest:요가": {
+    "value": ["요가", "운동"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["요가", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001122,
+    "ms": 945,
+    "inputTokens": 1042,
+    "outputTokens": 16
+  },
+  "interest:영어": {
+    "value": ["영어", "학습"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["영어", "학습"]
+    },
+    "failure": null,
+    "costUsd": 0.0001987,
+    "ms": 1739,
+    "inputTokens": 1042,
+    "outputTokens": 189
+  },
+  "interest:보드게임": {
+    "value": ["게임"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.00011089999999999999,
+    "ms": 1017,
+    "inputTokens": 1044,
+    "outputTokens": 13
+  },
+  "interest:노래방": {
+    "value": ["음악", "공연"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["음악", "공연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001123,
+    "ms": 949,
+    "inputTokens": 1043,
+    "outputTokens": 16
+  },
+  "interest:맛집": {
+    "value": ["음식"],
+    "raw": {
+      "inUse": 98,
+      "topics": ["음식"]
+    },
+    "failure": null,
+    "costUsd": 0.0001108,
+    "ms": 939,
+    "inputTokens": 1043,
+    "outputTokens": 13
+  },
+  "c-054#2": {
+    "value": ["통일", "강연", "세미나"],
+    "raw": {
+      "inUse": 0,
+      "topics": ["통일", "강연", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00009709999999999999,
+    "ms": 1005,
+    "inputTokens": 871,
+    "outputTokens": 20
+  },
+  "c-056#2": {
+    "value": ["세미나", "교육정책", "학령인구"],
+    "raw": {
+      "inUse": 3,
+      "topics": ["세미나", "교육정책", "학령인구"]
+    },
+    "failure": null,
+    "costUsd": 0.00010419999999999998,
+    "ms": 1088,
+    "inputTokens": 922,
+    "outputTokens": 24
+  },
+  "c-033#2": {
+    "value": ["세미나", "인공지능", "공정성", "강연"],
+    "raw": {
+      "inUse": 5,
+      "topics": ["세미나", "인공지능", "공정성", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001771,
+    "ms": 1192,
+    "inputTokens": 1641,
+    "outputTokens": 26
+  },
+  "p-007#2": {
+    "value": ["게임", "롤", "팀원모집"],
+    "raw": {
+      "inUse": 7,
+      "topics": ["게임", "롤", "팀원모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0000711,
+    "ms": 895,
+    "inputTokens": 601,
+    "outputTokens": 22
+  },
+  "c-110#2": {
+    "value": ["상담", "불안"],
+    "raw": {
+      "inUse": 10,
+      "topics": ["상담", "불안"]
+    },
+    "failure": null,
+    "costUsd": 0.0001796,
+    "ms": 1032,
+    "inputTokens": 1716,
+    "outputTokens": 16
+  },
+  "c-099#2": {
+    "value": ["세미나", "인공지능", "불안"],
+    "raw": {
+      "inUse": 12,
+      "topics": ["세미나", "인공지능", "불안"]
+    },
+    "failure": null,
+    "costUsd": 0.0002666,
+    "ms": 1114,
+    "inputTokens": 2556,
+    "outputTokens": 22
+  },
+  "c-144#2": {
+    "value": ["미술", "강좌"],
+    "raw": {
+      "inUse": 12,
+      "topics": ["미술", "강좌"]
+    },
+    "failure": null,
+    "costUsd": 0.0000939,
+    "ms": 988,
+    "inputTokens": 854,
+    "outputTokens": 17
+  },
+  "c-117#2": {
+    "value": ["미술", "강좌"],
+    "raw": {
+      "inUse": 14,
+      "topics": ["미술", "강좌"]
+    },
+    "failure": null,
+    "costUsd": 0.00012869999999999998,
+    "ms": 1171,
+    "inputTokens": 867,
+    "outputTokens": 84
+  },
+  "c-101#2": {
+    "value": ["상담", "불안", "강좌"],
+    "raw": {
+      "inUse": 14,
+      "topics": ["상담", "불안", "강좌"]
+    },
+    "failure": null,
+    "costUsd": 0.00017759999999999998,
+    "ms": 1078,
+    "inputTokens": 1676,
+    "outputTokens": 20
+  },
+  "c-152#2": {
+    "value": ["명상", "상담", "불안"],
+    "raw": {
+      "inUse": 14,
+      "topics": ["명상", "상담", "불안"]
+    },
+    "failure": null,
+    "costUsd": 0.00015419999999999998,
+    "ms": 919,
+    "inputTokens": 1447,
+    "outputTokens": 19
+  },
+  "p-052#2": {
+    "value": ["게임", "팀원모집"],
+    "raw": {
+      "inUse": 15,
+      "topics": ["게임", "팀원모집"]
+    },
+    "failure": null,
+    "costUsd": 0.00011929999999999999,
+    "ms": 1371,
+    "inputTokens": 643,
+    "outputTokens": 110
+  },
+  "p-005#2": {
+    "value": ["술자리", "모임"],
+    "raw": {
+      "inUse": 15,
+      "topics": ["술자리", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0000721,
+    "ms": 1066,
+    "inputTokens": 636,
+    "outputTokens": 17
+  },
+  "c-063#2": {
+    "value": ["세미나", "인공지능", "간호"],
+    "raw": {
+      "inUse": 17,
+      "topics": ["세미나", "인공지능", "간호"]
+    },
+    "failure": null,
+    "costUsd": 0.0002372,
+    "ms": 2076,
+    "inputTokens": 1347,
+    "outputTokens": 205
+  },
+  "c-135#2": {
+    "value": ["명상", "요가", "상담"],
+    "raw": {
+      "inUse": 18,
+      "topics": ["명상", "요가", "상담"]
+    },
+    "failure": null,
+    "costUsd": 0.0001757,
+    "ms": 1093,
+    "inputTokens": 1662,
+    "outputTokens": 19
+  },
+  "p-019#2": {
+    "value": ["팀원모집", "러닝", "운동"],
+    "raw": {
+      "inUse": 19,
+      "topics": ["팀원모집", "러닝", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001674,
+    "ms": 1773,
+    "inputTokens": 649,
+    "outputTokens": 205
+  },
+  "p-016#2": {
+    "value": ["술자리", "모임"],
+    "raw": {
+      "inUse": 21,
+      "topics": ["술자리", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.000135,
+    "ms": 1582,
+    "inputTokens": 670,
+    "outputTokens": 136
+  },
+  "p-057#2": {
+    "value": ["팀원모집", "음악"],
+    "raw": {
+      "inUse": 21,
+      "topics": ["팀원모집", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.00018889999999999998,
+    "ms": 2283,
+    "inputTokens": 739,
+    "outputTokens": 230
+  },
+  "p-020#2": {
+    "value": ["모임"],
+    "raw": {
+      "inUse": 22,
+      "topics": ["모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001846,
+    "ms": 2188,
+    "inputTokens": 681,
+    "outputTokens": 233
+  },
+  "c-018#2": {
+    "value": ["반달곰", "생태", "공존", "포럼", "환경"],
+    "raw": {
+      "inUse": 22,
+      "topics": ["반달곰", "생태", "공존", "포럼", "환경"]
+    },
+    "failure": null,
+    "costUsd": 0.00023309999999999997,
+    "ms": 944,
+    "inputTokens": 2191,
+    "outputTokens": 28
+  },
+  "c-097#2": {
+    "value": ["세미나", "강연", "생태"],
+    "raw": {
+      "inUse": 27,
+      "topics": ["세미나", "강연", "생태"]
+    },
+    "failure": null,
+    "costUsd": 0.00021109999999999998,
+    "ms": 1783,
+    "inputTokens": 1146,
+    "outputTokens": 193
+  },
+  "c-042#2": {
+    "value": ["건강", "강연"],
+    "raw": {
+      "inUse": 27,
+      "topics": ["건강", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001994,
+    "ms": 1843,
+    "inputTokens": 879,
+    "outputTokens": 223
+  },
+  "c-130#2": {
+    "value": ["세미나", "인공지능"],
+    "raw": {
+      "inUse": 28,
+      "topics": ["세미나", "인공지능"]
+    },
+    "failure": null,
+    "costUsd": 0.0000874,
+    "ms": 1057,
+    "inputTokens": 779,
+    "outputTokens": 19
+  },
+  "c-133#2": {
+    "value": ["강좌", "미술"],
+    "raw": {
+      "inUse": 28,
+      "topics": ["강좌", "미술"]
+    },
+    "failure": null,
+    "costUsd": 0.00020179999999999997,
+    "ms": 1675,
+    "inputTokens": 1038,
+    "outputTokens": 196
+  },
+  "c-060#2": {
+    "value": ["연극", "상실", "미술", "공존"],
+    "raw": {
+      "inUse": 28,
+      "topics": ["연극", "상실", "미술", "공존"]
+    },
+    "failure": null,
+    "costUsd": 0.0001707,
+    "ms": 1001,
+    "inputTokens": 1597,
+    "outputTokens": 22
+  },
+  "c-124#2": {
+    "value": ["강좌", "질적연구", "강연"],
+    "raw": {
+      "inUse": 30,
+      "topics": ["강좌", "질적연구", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0002564,
+    "ms": 2224,
+    "inputTokens": 1349,
+    "outputTokens": 243
+  },
+  "p-060#2": {
+    "value": ["등산", "운동"],
+    "raw": {
+      "inUse": 31,
+      "topics": ["등산", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001474,
+    "ms": 1774,
+    "inputTokens": 719,
+    "outputTokens": 151
+  },
+  "c-098#2": {
+    "value": ["인공지능", "세미나", "건강", "돌봄"],
+    "raw": {
+      "inUse": 32,
+      "topics": ["인공지능", "세미나", "건강", "돌봄"]
+    },
+    "failure": null,
+    "costUsd": 0.0002219,
+    "ms": 945,
+    "inputTokens": 2084,
+    "outputTokens": 27
+  },
+  "c-053#2": {
+    "value": ["인공지능", "세미나"],
+    "raw": {
+      "inUse": 33,
+      "topics": ["인공지능", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.0001088,
+    "ms": 944,
+    "inputTokens": 993,
+    "outputTokens": 19
+  },
+  "c-185#2": {
+    "value": ["상담", "강좌", "교육정책"],
+    "raw": {
+      "inUse": 33,
+      "topics": ["상담", "강좌", "교육정책"]
+    },
+    "failure": null,
+    "costUsd": 0.00016769999999999998,
+    "ms": 938,
+    "inputTokens": 1567,
+    "outputTokens": 22
+  },
+  "c-021#2": {
+    "value": ["포럼", "교육정책"],
+    "raw": {
+      "inUse": 33,
+      "topics": ["포럼", "교육정책"]
+    },
+    "failure": null,
+    "costUsd": 0.0001198,
+    "ms": 1022,
+    "inputTokens": 1103,
+    "outputTokens": 19
+  },
+  "c-040#2": {
+    "value": ["강연", "치의학", "세미나"],
+    "raw": {
+      "inUse": 33,
+      "topics": ["강연", "치의학", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.000138,
+    "ms": 1168,
+    "inputTokens": 1275,
+    "outputTokens": 21
+  },
+  "c-085#2": {
+    "value": ["강연", "생태"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["강연", "생태"]
+    },
+    "failure": null,
+    "costUsd": 0.0001191,
+    "ms": 889,
+    "inputTokens": 1111,
+    "outputTokens": 16
+  },
+  "c-162#2": {
+    "value": ["인공지능", "세미나"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["인공지능", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.0001484,
+    "ms": 1441,
+    "inputTokens": 819,
+    "outputTokens": 133
+  },
+  "c-092#2": {
+    "value": ["강연", "교육"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["강연", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0001913,
+    "ms": 1616,
+    "inputTokens": 923,
+    "outputTokens": 198
+  },
+  "p-044#2": {
+    "value": ["테니스", "운동"],
+    "raw": {
+      "inUse": 35,
+      "topics": ["테니스", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.000082,
+    "ms": 825,
+    "inputTokens": 735,
+    "outputTokens": 17
+  },
+  "c-112#2": {
+    "value": ["러닝", "운동", "강좌"],
+    "raw": {
+      "inUse": 36,
+      "topics": ["러닝", "운동", "강좌"]
+    },
+    "failure": null,
+    "costUsd": 0.00010599999999999999,
+    "ms": 905,
+    "inputTokens": 955,
+    "outputTokens": 21
+  },
+  "c-158#2": {
+    "value": ["강좌", "공예", "환경"],
+    "raw": {
+      "inUse": 36,
+      "topics": ["강좌", "공예", "환경"]
+    },
+    "failure": null,
+    "costUsd": 0.00021289999999999997,
+    "ms": 2025,
+    "inputTokens": 989,
+    "outputTokens": 228
+  },
+  "c-012#2": {
+    "value": ["강연", "교육", "사회학", "학문한류"],
+    "raw": {
+      "inUse": 37,
+      "topics": ["강연", "교육", "사회학", "학문한류"]
+    },
+    "failure": null,
+    "costUsd": 0.0001809,
+    "ms": 799,
+    "inputTokens": 1684,
+    "outputTokens": 25
+  },
+  "c-086#2": {
+    "value": ["상담", "건강", "교육"],
+    "raw": {
+      "inUse": 39,
+      "topics": ["상담", "건강", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00017559999999999999,
+    "ms": 1714,
+    "inputTokens": 996,
+    "outputTokens": 152
+  },
+  "p-024#2": {
+    "value": ["여행", "모임"],
+    "raw": {
+      "inUse": 39,
+      "topics": ["여행", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00018189999999999998,
+    "ms": 1945,
+    "inputTokens": 814,
+    "outputTokens": 201
+  },
+  "c-006#2": {
+    "value": ["강좌", "문학", "통일"],
+    "raw": {
+      "inUse": 40,
+      "topics": ["강좌", "문학", "통일"]
+    },
+    "failure": null,
+    "costUsd": 0.00029889999999999995,
+    "ms": 2395,
+    "inputTokens": 1564,
+    "outputTokens": 285
+  },
+  "c-163#2": {
+    "value": ["교육", "인공지능", "강좌"],
+    "raw": {
+      "inUse": 41,
+      "topics": ["교육", "인공지능", "강좌"]
+    },
+    "failure": null,
+    "costUsd": 0.00017529999999999998,
+    "ms": 974,
+    "inputTokens": 1643,
+    "outputTokens": 22
+  },
+  "c-084#2": {
+    "value": ["음악", "공연", "앙상블", "바로크", "현대음악"],
+    "raw": {
+      "inUse": 41,
+      "topics": ["음악", "공연", "앙상블", "바로크", "현대음악"]
+    },
+    "failure": null,
+    "costUsd": 0.00014419999999999998,
+    "ms": 960,
+    "inputTokens": 1292,
+    "outputTokens": 30
+  },
+  "c-034#2": {
+    "value": ["포럼", "공학", "교육정책"],
+    "raw": {
+      "inUse": 45,
+      "topics": ["포럼", "공학", "교육정책"]
+    },
+    "failure": null,
+    "costUsd": 0.00015219999999999999,
+    "ms": 881,
+    "inputTokens": 1412,
+    "outputTokens": 22
+  },
+  "c-155#2": {
+    "value": ["세미나", "인공지능", "의료"],
+    "raw": {
+      "inUse": 46,
+      "topics": ["세미나", "인공지능", "의료"]
+    },
+    "failure": null,
+    "costUsd": 0.0001235,
+    "ms": 802,
+    "inputTokens": 1125,
+    "outputTokens": 22
+  },
+  "p-003#2": {
+    "value": ["음악", "모임"],
+    "raw": {
+      "inUse": 47,
+      "topics": ["음악", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001511,
+    "ms": 1507,
+    "inputTokens": 781,
+    "outputTokens": 146
+  },
+  "c-008#2": {
+    "value": ["환경", "공학", "포럼", "세미나"],
+    "raw": {
+      "inUse": 47,
+      "topics": ["환경", "공학", "포럼", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00015,
+    "ms": 914,
+    "inputTokens": 1380,
+    "outputTokens": 24
+  },
+  "p-049#2": {
+    "value": ["창업", "강연", "모임"],
+    "raw": {
+      "inUse": 47,
+      "topics": ["창업", "강연", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0000895,
+    "ms": 931,
+    "inputTokens": 800,
+    "outputTokens": 19
+  },
+  "c-145#2": {
+    "value": ["돌봄", "간호", "강연"],
+    "raw": {
+      "inUse": 48,
+      "topics": ["돌봄", "간호", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001873,
+    "ms": 1500,
+    "inputTokens": 1023,
+    "outputTokens": 170
+  },
+  "c-002#2": {
+    "value": ["음악", "공연", "바로크"],
+    "raw": {
+      "inUse": 48,
+      "topics": ["음악", "공연", "바로크"]
+    },
+    "failure": null,
+    "costUsd": 0.0002617,
+    "ms": 1413,
+    "inputTokens": 1872,
+    "outputTokens": 149
+  },
+  "c-038#2": {
+    "value": ["모임", "건강"],
+    "raw": {
+      "inUse": 48,
+      "topics": ["모임", "건강"]
+    },
+    "failure": null,
+    "costUsd": 0.00023099999999999998,
+    "ms": 1906,
+    "inputTokens": 1300,
+    "outputTokens": 202
+  },
+  "p-038#2": {
+    "value": ["공연", "음악"],
+    "raw": {
+      "inUse": 48,
+      "topics": ["공연", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0000907,
+    "ms": 975,
+    "inputTokens": 827,
+    "outputTokens": 16
+  },
+  "c-028#2": {
+    "value": ["세미나", "환경", "경제학"],
+    "raw": {
+      "inUse": 48,
+      "topics": ["세미나", "환경", "경제학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001481,
+    "ms": 965,
+    "inputTokens": 1376,
+    "outputTokens": 21
+  },
+  "c-059#2": {
+    "value": ["강연", "교육"],
+    "raw": {
+      "inUse": 49,
+      "topics": ["강연", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002632,
+    "ms": 2674,
+    "inputTokens": 1567,
+    "outputTokens": 213
+  },
+  "c-017#2": {
+    "value": ["강연", "인공지능", "세미나"],
+    "raw": {
+      "inUse": 49,
+      "topics": ["강연", "인공지능", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.0001102,
+    "ms": 971,
+    "inputTokens": 992,
+    "outputTokens": 22
+  },
+  "c-039#2": {
+    "value": ["교육", "세미나", "교육정책", "미래사회"],
+    "raw": {
+      "inUse": 49,
+      "topics": ["교육", "세미나", "교육정책", "미래사회"]
+    },
+    "failure": null,
+    "costUsd": 0.0001385,
+    "ms": 1095,
+    "inputTokens": 1250,
+    "outputTokens": 27
+  },
+  "c-149#2": {
+    "value": ["공예", "강좌"],
+    "raw": {
+      "inUse": 50,
+      "topics": ["공예", "강좌"]
+    },
+    "failure": null,
+    "costUsd": 0.00017959999999999997,
+    "ms": 1557,
+    "inputTokens": 1056,
+    "outputTokens": 148
+  },
+  "c-174#2": {
+    "value": ["인공지능", "강연", "세미나", "교육"],
+    "raw": {
+      "inUse": 50,
+      "topics": ["인공지능", "강연", "세미나", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00044819999999999994,
+    "ms": 1039,
+    "inputTokens": 4357,
+    "outputTokens": 25
+  },
+  "p-001#2": {
+    "value": ["식사", "모임"],
+    "raw": {
+      "inUse": 50,
+      "topics": ["식사", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0000885,
+    "ms": 966,
+    "inputTokens": 805,
+    "outputTokens": 16
+  },
+  "c-192#2": {
+    "value": ["경제학", "창업"],
+    "raw": {
+      "inUse": 51,
+      "topics": ["경제학", "창업"]
+    },
+    "failure": null,
+    "costUsd": 0.00012309999999999998,
+    "ms": 1165,
+    "inputTokens": 1146,
+    "outputTokens": 17
+  },
+  "c-076#2": {
+    "value": ["디자인", "강연", "미술", "미래사회"],
+    "raw": {
+      "inUse": 51,
+      "topics": ["디자인", "강연", "미술", "미래사회"]
+    },
+    "failure": null,
+    "costUsd": 0.0003987,
+    "ms": 2824,
+    "inputTokens": 2322,
+    "outputTokens": 333
+  },
+  "p-042#2": {
+    "value": ["술자리", "모임"],
+    "raw": {
+      "inUse": 52,
+      "topics": ["술자리", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0000895,
+    "ms": 1417,
+    "inputTokens": 810,
+    "outputTokens": 17
+  },
+  "p-030#2": {
+    "value": ["모임", "카페"],
+    "raw": {
+      "inUse": 52,
+      "topics": ["모임", "카페"]
+    },
+    "failure": null,
+    "costUsd": 0.0002188,
+    "ms": 2445,
+    "inputTokens": 808,
+    "outputTokens": 276
+  },
+  "c-143#2": {
+    "value": ["요가", "명상", "건강"],
+    "raw": {
+      "inUse": 53,
+      "topics": ["요가", "명상", "건강"]
+    },
+    "failure": null,
+    "costUsd": 0.00019049999999999997,
+    "ms": 920,
+    "inputTokens": 1810,
+    "outputTokens": 19
+  },
+  "c-071#2": {
+    "value": ["강연", "인공지능", "교육"],
+    "raw": {
+      "inUse": 53,
+      "topics": ["강연", "인공지능", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0001376,
+    "ms": 991,
+    "inputTokens": 1271,
+    "outputTokens": 21
+  },
+  "c-016#2": {
+    "value": ["인공지능", "민속문화", "세미나"],
+    "raw": {
+      "inUse": 53,
+      "topics": ["인공지능", "민속문화", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00015509999999999998,
+    "ms": 1102,
+    "inputTokens": 1431,
+    "outputTokens": 24
+  },
+  "c-129#2": {
+    "value": ["공예", "강좌"],
+    "raw": {
+      "inUse": 54,
+      "topics": ["공예", "강좌"]
+    },
+    "failure": null,
+    "costUsd": 0.0001705,
+    "ms": 1733,
+    "inputTokens": 1075,
+    "outputTokens": 126
+  },
+  "c-122#2": {
+    "value": ["강연", "교육"],
+    "raw": {
+      "inUse": 54,
+      "topics": ["강연", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002823,
+    "ms": 3858,
+    "inputTokens": 1378,
+    "outputTokens": 289
+  },
+  "p-045#2": {
+    "value": ["식사", "모임"],
+    "raw": {
+      "inUse": 54,
+      "topics": ["식사", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00017460000000000002,
+    "ms": 1840,
+    "inputTokens": 881,
+    "outputTokens": 173
+  },
+  "c-200#2": {
+    "value": ["강연", "사회공헌", "봉사"],
+    "raw": {
+      "inUse": 54,
+      "topics": ["강연", "사회공헌", "봉사"]
+    },
+    "failure": null,
+    "costUsd": 0.0001689,
+    "ms": 869,
+    "inputTokens": 1574,
+    "outputTokens": 23
+  },
+  "c-191#2": {
+    "value": ["음악", "강좌"],
+    "raw": {
+      "inUse": 56,
+      "topics": ["음악", "강좌"]
+    },
+    "failure": null,
+    "costUsd": 0.00018800000000000002,
+    "ms": 1508,
+    "inputTokens": 1060,
+    "outputTokens": 164
+  },
+  "c-156#2": {
+    "value": ["강좌", "강연", "교육"],
+    "raw": {
+      "inUse": 56,
+      "topics": ["강좌", "강연", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00029509999999999996,
+    "ms": 2415,
+    "inputTokens": 1396,
+    "outputTokens": 311
+  },
+  "p-053#2": {
+    "value": ["영화", "모임"],
+    "raw": {
+      "inUse": 56,
+      "topics": ["영화", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001671,
+    "ms": 1653,
+    "inputTokens": 846,
+    "outputTokens": 165
+  },
+  "c-109#2": {
+    "value": ["강연", "교육", "미래사회"],
+    "raw": {
+      "inUse": 57,
+      "topics": ["강연", "교육", "미래사회"]
+    },
+    "failure": null,
+    "costUsd": 0.000227,
+    "ms": 2448,
+    "inputTokens": 1090,
+    "outputTokens": 236
+  },
+  "c-079#2": {
+    "value": ["강연", "문학", "영화"],
+    "raw": {
+      "inUse": 57,
+      "topics": ["강연", "문학", "영화"]
+    },
+    "failure": null,
+    "costUsd": 0.0003788,
+    "ms": 3378,
+    "inputTokens": 2613,
+    "outputTokens": 235
+  },
+  "c-030#2": {
+    "value": ["강연", "일본", "미디어", "전쟁사", "교육"],
+    "raw": {
+      "inUse": 57,
+      "topics": ["강연", "일본", "미디어", "전쟁사", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0001568,
+    "ms": 1188,
+    "inputTokens": 1423,
+    "outputTokens": 29
+  },
+  "p-037#2": {
+    "value": ["음악", "모임"],
+    "raw": {
+      "inUse": 60,
+      "topics": ["음악", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00019329999999999998,
+    "ms": 2040,
+    "inputTokens": 838,
+    "outputTokens": 219
+  },
+  "c-136#2": {
+    "value": ["요리", "강좌", "건강"],
+    "raw": {
+      "inUse": 60,
+      "topics": ["요리", "강좌", "건강"]
+    },
+    "failure": null,
+    "costUsd": 0.00021789999999999998,
+    "ms": 1813,
+    "inputTokens": 1064,
+    "outputTokens": 223
+  },
+  "c-062#2": {
+    "value": ["강연", "법의학", "종교학"],
+    "raw": {
+      "inUse": 61,
+      "topics": ["강연", "법의학", "종교학"]
+    },
+    "failure": null,
+    "costUsd": 0.000254,
+    "ms": 2430,
+    "inputTokens": 1110,
+    "outputTokens": 286
+  },
+  "c-082#2": {
+    "value": ["강연", "경제학", "세미나"],
+    "raw": {
+      "inUse": 63,
+      "topics": ["강연", "경제학", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00019690000000000002,
+    "ms": 987,
+    "inputTokens": 1864,
+    "outputTokens": 21
+  },
+  "c-189#2": {
+    "value": ["강연", "진로", "교육"],
+    "raw": {
+      "inUse": 63,
+      "topics": ["강연", "진로", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00018119999999999999,
+    "ms": 1646,
+    "inputTokens": 1002,
+    "outputTokens": 162
+  },
+  "c-032#2": {
+    "value": ["커리어", "국제기구", "강연", "채용", "진로"],
+    "raw": {
+      "inUse": 64,
+      "topics": ["커리어", "국제기구", "강연", "채용", "진로"]
+    },
+    "failure": null,
+    "costUsd": 0.00023839999999999997,
+    "ms": 951,
+    "inputTokens": 2244,
+    "outputTokens": 28
+  },
+  "p-047#2": {
+    "value": ["롤", "게임", "모임"],
+    "raw": {
+      "inUse": 67,
+      "topics": ["롤", "게임", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0000988,
+    "ms": 1045,
+    "inputTokens": 893,
+    "outputTokens": 19
+  },
+  "c-077#2": {
+    "value": ["세미나", "생태", "공학", "국제기구"],
+    "raw": {
+      "inUse": 67,
+      "topics": ["세미나", "생태", "공학", "국제기구"]
+    },
+    "failure": null,
+    "costUsd": 0.0001863,
+    "ms": 1090,
+    "inputTokens": 1738,
+    "outputTokens": 25
+  },
+  "p-058#2": {
+    "value": ["교육", "모임"],
+    "raw": {
+      "inUse": 67,
+      "topics": ["교육", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00016209999999999998,
+    "ms": 1571,
+    "inputTokens": 901,
+    "outputTokens": 144
+  },
+  "p-022#2": {
+    "value": ["음악", "모임"],
+    "raw": {
+      "inUse": 67,
+      "topics": ["음악", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00019779999999999998,
+    "ms": 1907,
+    "inputTokens": 893,
+    "outputTokens": 217
+  },
+  "c-045#2": {
+    "value": ["인공지능", "노동", "세미나"],
+    "raw": {
+      "inUse": 67,
+      "topics": ["인공지능", "노동", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.0002659,
+    "ms": 2446,
+    "inputTokens": 1304,
+    "outputTokens": 271
+  },
+  "c-199#2": {
+    "value": ["진로", "디자인", "교육", "창업"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["진로", "디자인", "교육", "창업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001351,
+    "ms": 1030,
+    "inputTokens": 1236,
+    "outputTokens": 23
+  },
+  "c-019#2": {
+    "value": ["포럼", "공존", "교육", "강연"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["포럼", "공존", "교육", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001732,
+    "ms": 1146,
+    "inputTokens": 1617,
+    "outputTokens": 23
+  },
+  "p-004#2": {
+    "value": ["배드민턴", "운동", "팀원모집"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["배드민턴", "운동", "팀원모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001497,
+    "ms": 1456,
+    "inputTokens": 887,
+    "outputTokens": 122
+  },
+  "p-036#2": {
+    "value": ["스터디", "영어", "모임"],
+    "raw": {
+      "inUse": 69,
+      "topics": ["스터디", "영어", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00009999999999999999,
+    "ms": 900,
+    "inputTokens": 900,
+    "outputTokens": 20
+  },
+  "c-164#2": {
+    "value": ["전공탐색", "진로", "강연", "전시"],
+    "raw": {
+      "inUse": 71,
+      "topics": ["전공탐색", "진로", "강연", "전시"]
+    },
+    "failure": null,
+    "costUsd": 0.0001864,
+    "ms": 1029,
+    "inputTokens": 1739,
+    "outputTokens": 25
+  },
+  "c-083#2": {
+    "value": ["포럼", "통일", "국제기구", "강연"],
+    "raw": {
+      "inUse": 73,
+      "topics": ["포럼", "통일", "국제기구", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001508,
+    "ms": 1049,
+    "inputTokens": 1383,
+    "outputTokens": 25
+  },
+  "c-026#2": {
+    "value": ["세미나", "의료", "수면", "연구"],
+    "raw": {
+      "inUse": 73,
+      "topics": ["세미나", "의료", "수면", "연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0001575,
+    "ms": 968,
+    "inputTokens": 1460,
+    "outputTokens": 23
+  },
+  "p-013#2": {
+    "value": ["팝업", "굿즈", "여행"],
+    "raw": {
+      "inUse": 75,
+      "topics": ["팝업", "굿즈", "여행"]
+    },
+    "failure": null,
+    "costUsd": 0.0001053,
+    "ms": 905,
+    "inputTokens": 943,
+    "outputTokens": 22
+  },
+  "c-050#2": {
+    "value": ["금융범죄", "교육", "봉사", "식사"],
+    "raw": {
+      "inUse": 77,
+      "topics": ["금융범죄", "교육", "봉사", "식사"]
+    },
+    "failure": null,
+    "costUsd": 0.00014759999999999998,
+    "ms": 1506,
+    "inputTokens": 1346,
+    "outputTokens": 26
+  },
+  "p-025#2": {
+    "value": ["스터디", "팀원모집", "채용"],
+    "raw": {
+      "inUse": 78,
+      "topics": ["스터디", "팀원모집", "채용"]
+    },
+    "failure": null,
+    "costUsd": 0.0002604,
+    "ms": 2344,
+    "inputTokens": 944,
+    "outputTokens": 332
+  },
+  "c-093#2": {
+    "value": ["강연", "중국연구소", "정치"],
+    "raw": {
+      "inUse": 78,
+      "topics": ["강연", "중국연구소", "정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00013399999999999998,
+    "ms": 924,
+    "inputTokens": 1230,
+    "outputTokens": 22
+  },
+  "c-197#2": {
+    "value": ["채용", "커리어", "금융범죄", "경제학"],
+    "raw": {
+      "inUse": 80,
+      "topics": ["채용", "커리어", "금융범죄", "경제학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001927,
+    "ms": 918,
+    "inputTokens": 1792,
+    "outputTokens": 27
+  },
+  "p-008#2": {
+    "value": ["영화"],
+    "raw": {
+      "inUse": 80,
+      "topics": ["영화"]
+    },
+    "failure": null,
+    "costUsd": 0.00010229999999999999,
+    "ms": 753,
+    "inputTokens": 958,
+    "outputTokens": 13
+  },
+  "c-179#2": {
+    "value": ["미술", "강좌"],
+    "raw": {
+      "inUse": 80,
+      "topics": ["미술", "강좌"]
+    },
+    "failure": null,
+    "costUsd": 0.000167,
+    "ms": 1805,
+    "inputTokens": 1050,
+    "outputTokens": 124
+  },
+  "c-027#2": {
+    "value": ["인공지능", "대회", "공학"],
+    "raw": {
+      "inUse": 80,
+      "topics": ["인공지능", "대회", "공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001287,
+    "ms": 1023,
+    "inputTokens": 1182,
+    "outputTokens": 21
+  },
+  "c-051#2": {
+    "value": ["포럼", "교육", "인공지능", "미래사회", "교육정책"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["포럼", "교육", "인공지능", "미래사회", "교육정책"]
+    },
+    "failure": null,
+    "costUsd": 0.0001625,
+    "ms": 1086,
+    "inputTokens": 1465,
+    "outputTokens": 32
+  },
+  "p-059#2": {
+    "value": ["모임"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0002388,
+    "ms": 2155,
+    "inputTokens": 973,
+    "outputTokens": 283
+  },
+  "c-057#2": {
+    "value": ["식사", "교류", "국제교류", "간식"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["식사", "교류", "국제교류", "간식"]
+    },
+    "failure": null,
+    "costUsd": 0.0001556,
+    "ms": 1289,
+    "inputTokens": 1436,
+    "outputTokens": 24
+  },
+  "c-001#2": {
+    "value": ["포럼", "교육정책", "연구"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["포럼", "교육정책", "연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0001615,
+    "ms": 1121,
+    "inputTokens": 1505,
+    "outputTokens": 22
+  },
+  "c-176#2": {
+    "value": ["미술", "강좌"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["미술", "강좌"]
+    },
+    "failure": null,
+    "costUsd": 0.0001284,
+    "ms": 1045,
+    "inputTokens": 1199,
+    "outputTokens": 17
+  },
+  "c-074#2": {
+    "value": ["교류", "간식", "국제교류", "팝업"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["교류", "간식", "국제교류", "팝업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001601,
+    "ms": 1555,
+    "inputTokens": 1476,
+    "outputTokens": 25
+  },
+  "c-139#2": {
+    "value": ["요가", "건강", "명상", "운동"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["요가", "건강", "명상", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0002091,
+    "ms": 944,
+    "inputTokens": 1981,
+    "outputTokens": 22
+  },
+  "p-040#2": {
+    "value": ["게임", "카페", "모임"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["게임", "카페", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00018629999999999997,
+    "ms": 1598,
+    "inputTokens": 973,
+    "outputTokens": 178
+  },
+  "c-007#2": {
+    "value": ["교육정책", "교육", "포럼", "사회학"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["교육정책", "교육", "포럼", "사회학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001825,
+    "ms": 926,
+    "inputTokens": 1695,
+    "outputTokens": 26
+  },
+  "c-121#2": {
+    "value": ["강연", "상담", "연구"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["강연", "상담", "연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0002146,
+    "ms": 1932,
+    "inputTokens": 1176,
+    "outputTokens": 194
+  },
+  "c-131#2": {
+    "value": ["요가", "운동", "건강", "강좌"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["요가", "운동", "건강", "강좌"]
+    },
+    "failure": null,
+    "costUsd": 0.0001509,
+    "ms": 924,
+    "inputTokens": 1394,
+    "outputTokens": 23
+  },
+  "p-035#2": {
+    "value": ["식사"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["식사"]
+    },
+    "failure": null,
+    "costUsd": 0.00010269999999999999,
+    "ms": 966,
+    "inputTokens": 962,
+    "outputTokens": 13
+  },
+  "c-172#2": {
+    "value": ["진로", "교육"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["진로", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.000269,
+    "ms": 2344,
+    "inputTokens": 1515,
+    "outputTokens": 235
+  },
+  "c-108#2": {
+    "value": ["연구", "교육", "스터디"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["연구", "교육", "스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.00022909999999999999,
+    "ms": 2645,
+    "inputTokens": 1311,
+    "outputTokens": 196
+  },
+  "c-090#2": {
+    "value": ["세미나", "인공지능", "미디어"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["세미나", "인공지능", "미디어"]
+    },
+    "failure": null,
+    "costUsd": 0.00014560000000000002,
+    "ms": 1022,
+    "inputTokens": 1341,
+    "outputTokens": 23
+  },
+  "c-095#2": {
+    "value": ["강연", "인공지능", "연구"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["강연", "인공지능", "연구"]
+    },
+    "failure": null,
+    "costUsd": 0.000191,
+    "ms": 928,
+    "inputTokens": 1805,
+    "outputTokens": 21
+  },
+  "c-102#2": {
+    "value": ["인공지능", "세미나", "교육"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["인공지능", "세미나", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00011149999999999999,
+    "ms": 1234,
+    "inputTokens": 1005,
+    "outputTokens": 22
+  },
+  "c-175#2": {
+    "value": ["상담", "연구", "불안"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["상담", "연구", "불안"]
+    },
+    "failure": null,
+    "costUsd": 0.00028839999999999996,
+    "ms": 1922,
+    "inputTokens": 1694,
+    "outputTokens": 238
+  },
+  "c-127#2": {
+    "value": ["교육", "스터디", "디자인"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["교육", "스터디", "디자인"]
+    },
+    "failure": null,
+    "costUsd": 0.0002052,
+    "ms": 1025,
+    "inputTokens": 1947,
+    "outputTokens": 21
+  },
+  "p-018#2": {
+    "value": ["보드게임", "게임"],
+    "raw": {
+      "inUse": 84,
+      "topics": ["보드게임", "게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0002565,
+    "ms": 2102,
+    "inputTokens": 980,
+    "outputTokens": 317
+  },
+  "c-168#2": {
+    "value": ["명상", "요가", "건강", "상담"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["명상", "요가", "건강", "상담"]
+    },
+    "failure": null,
+    "costUsd": 0.00021119999999999998,
+    "ms": 1085,
+    "inputTokens": 2002,
+    "outputTokens": 22
+  },
+  "c-159#2": {
+    "value": ["진로", "교육", "스터디"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["진로", "교육", "스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.0001578,
+    "ms": 735,
+    "inputTokens": 1478,
+    "outputTokens": 20
+  },
+  "c-161#2": {
+    "value": ["강연", "연구", "가족"],
+    "raw": {
+      "inUse": 85,
+      "topics": ["강연", "연구", "가족"]
+    },
+    "failure": null,
+    "costUsd": 0.00025089999999999997,
+    "ms": 1928,
+    "inputTokens": 1194,
+    "outputTokens": 263
+  },
+  "c-035#2": {
+    "value": ["종교학", "강연", "세미나", "미디어", "문학"],
+    "raw": {
+      "inUse": 86,
+      "topics": ["종교학", "강연", "세미나", "미디어", "문학"]
+    },
+    "failure": null,
+    "costUsd": 0.00018949999999999997,
+    "ms": 1043,
+    "inputTokens": 1755,
+    "outputTokens": 28
+  },
+  "c-132#2": {
+    "value": ["강좌", "연극", "교육"],
+    "raw": {
+      "inUse": 86,
+      "topics": ["강좌", "연극", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00029,
+    "ms": 4696,
+    "inputTokens": 1220,
+    "outputTokens": 336
+  },
+  "c-043#2": {
+    "value": ["미디어", "일본", "강연", "국제교류"],
+    "raw": {
+      "inUse": 86,
+      "topics": ["미디어", "일본", "강연", "국제교류"]
+    },
+    "failure": null,
+    "costUsd": 0.0003278,
+    "ms": 2450,
+    "inputTokens": 1808,
+    "outputTokens": 294
+  },
+  "c-023#2": {
+    "value": ["연구", "인공지능", "세미나"],
+    "raw": {
+      "inUse": 86,
+      "topics": ["연구", "인공지능", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00025469999999999996,
+    "ms": 1804,
+    "inputTokens": 1502,
+    "outputTokens": 209
+  },
+  "c-173#2": {
+    "value": ["미술", "강좌", "디자인"],
+    "raw": {
+      "inUse": 86,
+      "topics": ["미술", "강좌", "디자인"]
+    },
+    "failure": null,
+    "costUsd": 0.00014000000000000001,
+    "ms": 864,
+    "inputTokens": 1295,
+    "outputTokens": 21
+  },
+  "c-087#2": {
+    "value": ["인공지능", "학습", "연구", "세미나", "교육"],
+    "raw": {
+      "inUse": 86,
+      "topics": ["인공지능", "학습", "연구", "세미나", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00023579999999999999,
+    "ms": 1019,
+    "inputTokens": 2218,
+    "outputTokens": 28
+  },
+  "c-170#2": {
+    "value": ["요가", "운동", "건강"],
+    "raw": {
+      "inUse": 87,
+      "topics": ["요가", "운동", "건강"]
+    },
+    "failure": null,
+    "costUsd": 0.00012069999999999999,
+    "ms": 1175,
+    "inputTokens": 1112,
+    "outputTokens": 19
+  },
+  "p-056#2": {
+    "value": ["식사", "모임"],
+    "raw": {
+      "inUse": 87,
+      "topics": ["식사", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0002235,
+    "ms": 2369,
+    "inputTokens": 975,
+    "outputTokens": 252
+  },
+  "c-194#2": {
+    "value": ["영양", "식사", "강연", "건강", "세미나"],
+    "raw": {
+      "inUse": 87,
+      "topics": ["영양", "식사", "강연", "건강", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00013209999999999999,
+    "ms": 1148,
+    "inputTokens": 1191,
+    "outputTokens": 26
+  },
+  "p-027#2": {
+    "value": ["채용", "모임"],
+    "raw": {
+      "inUse": 88,
+      "topics": ["채용", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0002127,
+    "ms": 1738,
+    "inputTokens": 1002,
+    "outputTokens": 225
+  },
+  "c-119#2": {
+    "value": ["학생홍보대사", "모집", "교육", "견학", "면접"],
+    "raw": {
+      "inUse": 88,
+      "topics": ["학생홍보대사", "모집", "교육", "견학", "면접"]
+    },
+    "failure": null,
+    "costUsd": 0.0002778,
+    "ms": 919,
+    "inputTokens": 2628,
+    "outputTokens": 30
+  },
+  "c-073#2": {
+    "value": ["세미나", "연구", "학습"],
+    "raw": {
+      "inUse": 92,
+      "topics": ["세미나", "연구", "학습"]
+    },
+    "failure": null,
+    "costUsd": 0.00016099999999999998,
+    "ms": 944,
+    "inputTokens": 1510,
+    "outputTokens": 20
+  },
+  "c-178#2": {
+    "value": ["봉사", "나눔교육", "돌봄"],
+    "raw": {
+      "inUse": 92,
+      "topics": ["봉사", "나눔교육", "돌봄"]
+    },
+    "failure": null,
+    "costUsd": 0.0001971,
+    "ms": 2032,
+    "inputTokens": 1846,
+    "outputTokens": 25
+  },
+  "c-186#2": {
+    "value": ["강연", "가족", "돌봄"],
+    "raw": {
+      "inUse": 93,
+      "topics": ["강연", "가족", "돌봄"]
+    },
+    "failure": null,
+    "costUsd": 0.00024029999999999999,
+    "ms": 2945,
+    "inputTokens": 1178,
+    "outputTokens": 245
+  },
+  "c-041#2": {
+    "value": ["창업", "교육", "강연"],
+    "raw": {
+      "inUse": 93,
+      "topics": ["창업", "교육", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0002565,
+    "ms": 2849,
+    "inputTokens": 1595,
+    "outputTokens": 194
+  },
+  "c-107#2": {
+    "value": ["강연", "연구", "교육", "학습", "진로"],
+    "raw": {
+      "inUse": 93,
+      "topics": ["강연", "연구", "교육", "학습", "진로"]
+    },
+    "failure": null,
+    "costUsd": 0.0002097,
+    "ms": 1002,
+    "inputTokens": 1972,
+    "outputTokens": 25
+  },
+  "c-014#2": {
+    "value": ["연구", "강좌", "학습"],
+    "raw": {
+      "inUse": 93,
+      "topics": ["연구", "강좌", "학습"]
+    },
+    "failure": null,
+    "costUsd": 0.0002619,
+    "ms": 2267,
+    "inputTokens": 1224,
+    "outputTokens": 279
+  },
+  "c-065#2": {
+    "value": ["포럼", "인공지능", "공학", "미래사회"],
+    "raw": {
+      "inUse": 93,
+      "topics": ["포럼", "인공지능", "공학", "미래사회"]
+    },
+    "failure": null,
+    "costUsd": 0.0001721,
+    "ms": 910,
+    "inputTokens": 1586,
+    "outputTokens": 27
+  },
+  "p-032#2": {
+    "value": ["모집", "사진", "모임"],
+    "raw": {
+      "inUse": 93,
+      "topics": ["모집", "사진", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001181,
+    "ms": 1263,
+    "inputTokens": 1086,
+    "outputTokens": 19
+  },
+  "p-006#2": {
+    "value": ["진로", "강연", "모집"],
+    "raw": {
+      "inUse": 94,
+      "topics": ["진로", "강연", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.000116,
+    "ms": 1052,
+    "inputTokens": 1065,
+    "outputTokens": 19
+  },
+  "c-114#2": {
+    "value": ["연구", "강연", "데이터"],
+    "raw": {
+      "inUse": 94,
+      "topics": ["연구", "강연", "데이터"]
+    },
+    "failure": null,
+    "costUsd": 0.0001682,
+    "ms": 794,
+    "inputTokens": 1582,
+    "outputTokens": 20
+  },
+  "p-029#2": {
+    "value": ["팀원모집", "대회", "게임"],
+    "raw": {
+      "inUse": 95,
+      "topics": ["팀원모집", "대회", "게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001152,
+    "ms": 909,
+    "inputTokens": 1042,
+    "outputTokens": 22
+  },
+  "p-015#2": {
+    "value": ["야구", "운동", "모집"],
+    "raw": {
+      "inUse": 95,
+      "topics": ["야구", "운동", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001125,
+    "ms": 1925,
+    "inputTokens": 1030,
+    "outputTokens": 19
+  },
+  "c-105#2": {
+    "value": ["커리어", "채용", "진로", "면접", "교육"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["커리어", "채용", "진로", "면접", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.000217,
+    "ms": 2015,
+    "inputTokens": 2040,
+    "outputTokens": 26
+  },
+  "p-011#2": {
+    "value": ["식사", "모임"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["식사", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001105,
+    "ms": 1121,
+    "inputTokens": 1025,
+    "outputTokens": 16
+  },
+  "c-005#2": {
+    "value": ["강연", "연구", "국제교류", "일본", "정치"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["강연", "연구", "국제교류", "일본", "정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00018549999999999998,
+    "ms": 834,
+    "inputTokens": 1720,
+    "outputTokens": 27
+  },
+  "c-070#2": {
+    "value": ["진로", "강연", "교육", "세미나", "인공지능"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["진로", "강연", "교육", "세미나", "인공지능"]
+    },
+    "failure": null,
+    "costUsd": 0.00019429999999999998,
+    "ms": 912,
+    "inputTokens": 1803,
+    "outputTokens": 28
+  },
+  "c-138#2": {
+    "value": ["연극", "인공지능", "미디어", "공연"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["연극", "인공지능", "미디어", "공연"]
+    },
+    "failure": null,
+    "costUsd": 0.0002051,
+    "ms": 928,
+    "inputTokens": 1926,
+    "outputTokens": 25
+  },
+  "p-023#2": {
+    "value": ["영화", "모임"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["영화", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001106,
+    "ms": 950,
+    "inputTokens": 1026,
+    "outputTokens": 16
+  },
+  "c-044#2": {
+    "value": ["인공지능", "연구", "학습"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["인공지능", "연구", "학습"]
+    },
+    "failure": null,
+    "costUsd": 0.00018800000000000002,
+    "ms": 1224,
+    "inputTokens": 1775,
+    "outputTokens": 21
+  },
+  "c-064#2": {
+    "value": ["대회", "공학", "교육"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["대회", "공학", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002582,
+    "ms": 2398,
+    "inputTokens": 1407,
+    "outputTokens": 235
+  },
+  "c-183#2": {
+    "value": ["공학", "교육", "팀원모집", "창업", "디자인"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["공학", "교육", "팀원모집", "창업", "디자인"]
+    },
+    "failure": null,
+    "costUsd": 0.0002029,
+    "ms": 1142,
+    "inputTokens": 1884,
+    "outputTokens": 29
+  },
+  "c-015#2": {
+    "value": ["세미나", "인공지능", "의료", "강연"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["세미나", "인공지능", "의료", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001692,
+    "ms": 1002,
+    "inputTokens": 1567,
+    "outputTokens": 25
+  },
+  "c-103#2": {
+    "value": ["공학", "교육", "모집"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["공학", "교육", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001735,
+    "ms": 963,
+    "inputTokens": 1640,
+    "outputTokens": 19
+  },
+  "p-043#2": {
+    "value": ["모임", "문학", "독서모임"],
+    "raw": {
+      "inUse": 96,
+      "topics": ["모임", "문학", "독서모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00011449999999999999,
+    "ms": 979,
+    "inputTokens": 1040,
+    "outputTokens": 21
+  },
+  "c-052#2": {
+    "value": ["세미나", "정치", "연구"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["세미나", "정치", "연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0002601,
+    "ms": 1799,
+    "inputTokens": 1681,
+    "outputTokens": 184
+  },
+  "interest:AI·코딩#2": {
+    "value": ["인공지능", "코딩"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["인공지능", "코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.000167,
+    "ms": 1322,
+    "inputTokens": 1010,
+    "outputTokens": 132
+  },
+  "interest:진로·취업#2": {
+    "value": ["진로", "채용"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["진로", "채용"]
+    },
+    "failure": null,
+    "costUsd": 0.0002444,
+    "ms": 2447,
+    "inputTokens": 1009,
+    "outputTokens": 287
+  },
+  "interest:창업#2": {
+    "value": ["창업"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["창업"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 816,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:논문·연구#2": {
+    "value": ["연구"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0001074,
+    "ms": 1126,
+    "inputTokens": 1009,
+    "outputTokens": 13
+  },
+  "interest:사회·정치#2": {
+    "value": ["정치", "사회"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["정치", "사회"]
+    },
+    "failure": null,
+    "costUsd": 0.00016439999999999998,
+    "ms": 1320,
+    "inputTokens": 1009,
+    "outputTokens": 127
+  },
+  "interest:경제·금융#2": {
+    "value": ["경제학", "금융범죄"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["경제학", "금융범죄"]
+    },
+    "failure": null,
+    "costUsd": 0.0001109,
+    "ms": 888,
+    "inputTokens": 1009,
+    "outputTokens": 20
+  },
+  "interest:역사·철학#2": {
+    "value": ["역사", "철학"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["역사", "철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001579,
+    "ms": 1854,
+    "inputTokens": 1009,
+    "outputTokens": 114
+  },
+  "interest:책·글쓰기#2": {
+    "value": ["문학", "독서모임"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["문학", "독서모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0002441,
+    "ms": 2227,
+    "inputTokens": 1011,
+    "outputTokens": 286
+  },
+  "interest:환경#2": {
+    "value": ["환경"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["환경"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 975,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:의료·생명#2": {
+    "value": ["의료", "생명"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["의료", "생명"]
+    },
+    "failure": null,
+    "costUsd": 0.00016439999999999998,
+    "ms": 1549,
+    "inputTokens": 1009,
+    "outputTokens": 127
+  },
+  "interest:과학·공학#2": {
+    "value": ["공학", "과학"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["공학", "과학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001744,
+    "ms": 1376,
+    "inputTokens": 1009,
+    "outputTokens": 147
+  },
+  "interest:공연·음악#2": {
+    "value": ["공연", "음악"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["공연", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001089,
+    "ms": 928,
+    "inputTokens": 1009,
+    "outputTokens": 16
+  },
+  "interest:미술·사진#2": {
+    "value": ["미술", "사진"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["미술", "사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001089,
+    "ms": 830,
+    "inputTokens": 1009,
+    "outputTokens": 16
+  },
+  "interest:만들기#2": {
+    "value": ["공예"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["공예"]
+    },
+    "failure": null,
+    "costUsd": 0.00010719999999999999,
+    "ms": 725,
+    "inputTokens": 1007,
+    "outputTokens": 13
+  },
+  "interest:운동#2": {
+    "value": ["운동"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 1063,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:마음건강#2": {
+    "value": ["건강", "상담"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["건강", "상담"]
+    },
+    "failure": null,
+    "costUsd": 0.0001088,
+    "ms": 916,
+    "inputTokens": 1008,
+    "outputTokens": 16
+  },
+  "interest:봉사#2": {
+    "value": ["봉사"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["봉사"]
+    },
+    "failure": null,
+    "costUsd": 0.00010769999999999999,
+    "ms": 815,
+    "inputTokens": 1007,
+    "outputTokens": 14
+  },
+  "interest:외국어·교류#2": {
+    "value": ["교류", "영어"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["교류", "영어"]
+    },
+    "failure": null,
+    "costUsd": 0.000109,
+    "ms": 762,
+    "inputTokens": 1010,
+    "outputTokens": 16
+  },
+  "interest:친목·축제#2": {
+    "value": ["모임"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001074,
+    "ms": 1018,
+    "inputTokens": 1009,
+    "outputTokens": 13
+  },
+  "interest:밥·맛집#2": {
+    "value": ["식사", "요리"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["식사", "요리"]
+    },
+    "failure": null,
+    "costUsd": 0.000109,
+    "ms": 1030,
+    "inputTokens": 1010,
+    "outputTokens": 16
+  },
+  "interest:스터디#2": {
+    "value": ["스터디"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.00010769999999999999,
+    "ms": 1027,
+    "inputTokens": 1007,
+    "outputTokens": 14
+  },
+  "interest:게임#2": {
+    "value": ["게임"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 1156,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:머신러닝#2": {
+    "value": ["인공지능", "공학"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["인공지능", "공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001099,
+    "ms": 1087,
+    "inputTokens": 1009,
+    "outputTokens": 18
+  },
+  "interest:코테#2": {
+    "value": ["코딩테스트"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["코딩테스트"]
+    },
+    "failure": null,
+    "costUsd": 0.0001091,
+    "ms": 1168,
+    "inputTokens": 1006,
+    "outputTokens": 17
+  },
+  "interest:채용#2": {
+    "value": ["채용"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["채용"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 761,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:등산#2": {
+    "value": ["등산"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["등산"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 965,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:북한#2": {
+    "value": ["통일"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["통일"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 1077,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:기후#2": {
+    "value": ["환경"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["환경"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 972,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:주식#2": {
+    "value": ["금융범죄"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["금융범죄"]
+    },
+    "failure": null,
+    "costUsd": 0.0001086,
+    "ms": 961,
+    "inputTokens": 1006,
+    "outputTokens": 16
+  },
+  "interest:논문#2": {
+    "value": ["연구"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 978,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:반도체#2": {
+    "value": ["공학"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["공학"]
+    },
+    "failure": null,
+    "costUsd": 0.00010719999999999999,
+    "ms": 886,
+    "inputTokens": 1007,
+    "outputTokens": 13
+  },
+  "interest:재즈#2": {
+    "value": ["음악"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0002007,
+    "ms": 1768,
+    "inputTokens": 1007,
+    "outputTokens": 200
+  },
+  "interest:영화#2": {
+    "value": ["영화"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["영화"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 1081,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:전시#2": {
+    "value": ["전시"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["전시"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 973,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:베이킹#2": {
+    "value": ["요리"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["요리"]
+    },
+    "failure": null,
+    "costUsd": 0.00010729999999999999,
+    "ms": 1453,
+    "inputTokens": 1008,
+    "outputTokens": 13
+  },
+  "interest:축구#2": {
+    "value": ["운동"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 1022,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:헬스#2": {
+    "value": ["건강"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["건강"]
+    },
+    "failure": null,
+    "costUsd": 0.00010719999999999999,
+    "ms": 1037,
+    "inputTokens": 1007,
+    "outputTokens": 13
+  },
+  "interest:요가#2": {
+    "value": ["요가"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["요가"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 1137,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:영어#2": {
+    "value": ["영어"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["영어"]
+    },
+    "failure": null,
+    "costUsd": 0.00010709999999999999,
+    "ms": 930,
+    "inputTokens": 1006,
+    "outputTokens": 13
+  },
+  "interest:보드게임#2": {
+    "value": ["보드게임"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["보드게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001083,
+    "ms": 914,
+    "inputTokens": 1008,
+    "outputTokens": 15
+  },
+  "interest:노래방#2": {
+    "value": ["음악"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["음악"]
+    },
+    "failure": null,
+    "costUsd": 0.00010719999999999999,
+    "ms": 1238,
+    "inputTokens": 1007,
+    "outputTokens": 13
+  },
+  "interest:맛집#2": {
+    "value": ["식사"],
+    "raw": {
+      "inUse": 97,
+      "topics": ["식사"]
+    },
+    "failure": null,
+    "costUsd": 0.00010719999999999999,
+    "ms": 1020,
+    "inputTokens": 1007,
+    "outputTokens": 13
+  },
+  "c-054#3": {
+    "value": ["통일", "강연", "세미나"],
+    "raw": {
+      "inUse": 0,
+      "topics": ["통일", "강연", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00009709999999999999,
+    "ms": 1210,
+    "inputTokens": 871,
+    "outputTokens": 20
+  },
+  "c-056#3": {
+    "value": ["세미나", "교육정책", "학술"],
+    "raw": {
+      "inUse": 3,
+      "topics": ["세미나", "교육정책", "학술"]
+    },
+    "failure": null,
+    "costUsd": 0.00010319999999999999,
+    "ms": 907,
+    "inputTokens": 922,
+    "outputTokens": 22
+  },
+  "c-033#3": {
+    "value": ["세미나", "인공지능", "공정성", "학술"],
+    "raw": {
+      "inUse": 5,
+      "topics": ["세미나", "인공지능", "공정성", "학술"]
+    },
+    "failure": null,
+    "costUsd": 0.0001769,
+    "ms": 919,
+    "inputTokens": 1639,
+    "outputTokens": 26
+  },
+  "p-007#3": {
+    "value": ["게임", "롤", "팀원모집"],
+    "raw": {
+      "inUse": 7,
+      "topics": ["게임", "롤", "팀원모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0000709,
+    "ms": 878,
+    "inputTokens": 599,
+    "outputTokens": 22
+  },
+  "c-110#3": {
+    "value": ["상담", "불안", "집단상담"],
+    "raw": {
+      "inUse": 10,
+      "topics": ["상담", "불안", "집단상담"]
+    },
+    "failure": null,
+    "costUsd": 0.0001819,
+    "ms": 1074,
+    "inputTokens": 1714,
+    "outputTokens": 21
+  },
+  "c-099#3": {
+    "value": ["학술", "인공지능", "강연"],
+    "raw": {
+      "inUse": 13,
+      "topics": ["학술", "인공지능", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.00026649999999999997,
+    "ms": 1054,
+    "inputTokens": 2560,
+    "outputTokens": 21
+  },
+  "c-144#3": {
+    "value": ["미술", "취미", "강연"],
+    "raw": {
+      "inUse": 13,
+      "topics": ["미술", "취미", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0000953,
+    "ms": 965,
+    "inputTokens": 858,
+    "outputTokens": 19
+  },
+  "c-117#3": {
+    "value": ["미술", "취미"],
+    "raw": {
+      "inUse": 15,
+      "topics": ["미술", "취미"]
+    },
+    "failure": null,
+    "costUsd": 0.000095,
+    "ms": 965,
+    "inputTokens": 870,
+    "outputTokens": 16
+  },
+  "c-101#3": {
+    "value": ["상담", "불안", "취미"],
+    "raw": {
+      "inUse": 15,
+      "topics": ["상담", "불안", "취미"]
+    },
+    "failure": null,
+    "costUsd": 0.00017739999999999998,
+    "ms": 911,
+    "inputTokens": 1679,
+    "outputTokens": 19
+  },
+  "c-152#3": {
+    "value": ["명상", "상담", "불안"],
+    "raw": {
+      "inUse": 15,
+      "topics": ["명상", "상담", "불안"]
+    },
+    "failure": null,
+    "costUsd": 0.0001545,
+    "ms": 1044,
+    "inputTokens": 1450,
+    "outputTokens": 19
+  },
+  "p-052#3": {
+    "value": ["게임", "팀원모집"],
+    "raw": {
+      "inUse": 16,
+      "topics": ["게임", "팀원모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0000741,
+    "ms": 952,
+    "inputTokens": 646,
+    "outputTokens": 19
+  },
+  "p-005#3": {
+    "value": ["모임", "음주"],
+    "raw": {
+      "inUse": 16,
+      "topics": ["모임", "음주"]
+    },
+    "failure": null,
+    "costUsd": 0.0001704,
+    "ms": 1967,
+    "inputTokens": 639,
+    "outputTokens": 213
+  },
+  "c-063#3": {
+    "value": ["세미나", "인공지능", "학술", "공정성"],
+    "raw": {
+      "inUse": 18,
+      "topics": ["세미나", "인공지능", "학술", "공정성"]
+    },
+    "failure": null,
+    "costUsd": 0.0001479,
+    "ms": 1451,
+    "inputTokens": 1349,
+    "outputTokens": 26
+  },
+  "c-135#3": {
+    "value": ["명상", "취미", "상담"],
+    "raw": {
+      "inUse": 18,
+      "topics": ["명상", "취미", "상담"]
+    },
+    "failure": null,
+    "costUsd": 0.00017549999999999998,
+    "ms": 1002,
+    "inputTokens": 1660,
+    "outputTokens": 19
+  },
+  "p-019#3": {
+    "value": ["러닝", "운동", "모임"],
+    "raw": {
+      "inUse": 18,
+      "topics": ["러닝", "운동", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00016179999999999998,
+    "ms": 1699,
+    "inputTokens": 643,
+    "outputTokens": 195
+  },
+  "p-016#3": {
+    "value": ["음주", "모임"],
+    "raw": {
+      "inUse": 20,
+      "topics": ["음주", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001139,
+    "ms": 1256,
+    "inputTokens": 664,
+    "outputTokens": 95
+  },
+  "p-057#3": {
+    "value": ["팀원모집", "음악", "취미"],
+    "raw": {
+      "inUse": 20,
+      "topics": ["팀원모집", "음악", "취미"]
+    },
+    "failure": null,
+    "costUsd": 0.0002048,
+    "ms": 2139,
+    "inputTokens": 733,
+    "outputTokens": 263
+  },
+  "p-020#3": {
+    "value": ["모임", "점심"],
+    "raw": {
+      "inUse": 21,
+      "topics": ["모임", "점심"]
+    },
+    "failure": null,
+    "costUsd": 0.000234,
+    "ms": 3256,
+    "inputTokens": 675,
+    "outputTokens": 333
+  },
+  "c-018#3": {
+    "value": ["환경", "세미나", "모임"],
+    "raw": {
+      "inUse": 22,
+      "topics": ["환경", "세미나", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00037889999999999994,
+    "ms": 2531,
+    "inputTokens": 2189,
+    "outputTokens": 320
+  },
+  "c-097#3": {
+    "value": ["학술", "강연"],
+    "raw": {
+      "inUse": 23,
+      "topics": ["학술", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.000232,
+    "ms": 2380,
+    "inputTokens": 1125,
+    "outputTokens": 239
+  },
+  "c-042#3": {
+    "value": ["건강", "강연", "탈모"],
+    "raw": {
+      "inUse": 23,
+      "topics": ["건강", "강연", "탈모"]
+    },
+    "failure": null,
+    "costUsd": 0.0001808,
+    "ms": 1737,
+    "inputTokens": 858,
+    "outputTokens": 190
+  },
+  "c-130#3": {
+    "value": ["세미나", "인공지능", "강연"],
+    "raw": {
+      "inUse": 25,
+      "topics": ["세미나", "인공지능", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0000873,
+    "ms": 1578,
+    "inputTokens": 763,
+    "outputTokens": 22
+  },
+  "c-133#3": {
+    "value": ["취미", "모임"],
+    "raw": {
+      "inUse": 25,
+      "topics": ["취미", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001102,
+    "ms": 1042,
+    "inputTokens": 1022,
+    "outputTokens": 16
+  },
+  "c-060#3": {
+    "value": ["연극", "상실", "공연", "워크샵", "참여"],
+    "raw": {
+      "inUse": 25,
+      "topics": ["연극", "상실", "공연", "워크샵", "참여"]
+    },
+    "failure": null,
+    "costUsd": 0.0001716,
+    "ms": 1281,
+    "inputTokens": 1581,
+    "outputTokens": 27
+  },
+  "c-124#3": {
+    "value": ["학술", "강연", "세미나"],
+    "raw": {
+      "inUse": 30,
+      "topics": ["학술", "강연", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.0001447,
+    "ms": 1199,
+    "inputTokens": 1347,
+    "outputTokens": 20
+  },
+  "p-060#3": {
+    "value": ["등산", "운동", "모임"],
+    "raw": {
+      "inUse": 30,
+      "topics": ["등산", "운동", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0000806,
+    "ms": 949,
+    "inputTokens": 711,
+    "outputTokens": 19
+  },
+  "c-098#3": {
+    "value": ["인공지능", "학술", "건강", "세미나"],
+    "raw": {
+      "inUse": 31,
+      "topics": ["인공지능", "학술", "건강", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00022009999999999998,
+    "ms": 1041,
+    "inputTokens": 2076,
+    "outputTokens": 25
+  },
+  "c-053#3": {
+    "value": ["세미나", "인공지능", "공정성"],
+    "raw": {
+      "inUse": 31,
+      "topics": ["세미나", "인공지능", "공정성"]
+    },
+    "failure": null,
+    "costUsd": 0.00010939999999999999,
+    "ms": 1056,
+    "inputTokens": 979,
+    "outputTokens": 23
+  },
+  "c-185#3": {
+    "value": ["워크숍", "의사소통", "교육"],
+    "raw": {
+      "inUse": 31,
+      "topics": ["워크숍", "의사소통", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002988,
+    "ms": 2481,
+    "inputTokens": 1553,
+    "outputTokens": 287
+  },
+  "c-021#3": {
+    "value": ["세미나", "교육정책", "공정성"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["세미나", "교육정책", "공정성"]
+    },
+    "failure": null,
+    "costUsd": 0.00012199999999999998,
+    "ms": 898,
+    "inputTokens": 1105,
+    "outputTokens": 23
+  },
+  "c-040#3": {
+    "value": ["강연", "학술", "세미나"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["강연", "학술", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00013769999999999999,
+    "ms": 920,
+    "inputTokens": 1277,
+    "outputTokens": 20
+  },
+  "c-085#3": {
+    "value": ["강연", "교육", "참여"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["강연", "교육", "참여"]
+    },
+    "failure": null,
+    "costUsd": 0.0001203,
+    "ms": 1543,
+    "inputTokens": 1108,
+    "outputTokens": 19
+  },
+  "c-162#3": {
+    "value": ["세미나", "인공지능", "채용"],
+    "raw": {
+      "inUse": 34,
+      "topics": ["세미나", "인공지능", "채용"]
+    },
+    "failure": null,
+    "costUsd": 0.00009259999999999999,
+    "ms": 1087,
+    "inputTokens": 816,
+    "outputTokens": 22
+  },
+  "c-092#3": {
+    "value": ["강연", "학술", "교육"],
+    "raw": {
+      "inUse": 35,
+      "topics": ["강연", "학술", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0001454,
+    "ms": 1973,
+    "inputTokens": 924,
+    "outputTokens": 106
+  },
+  "p-044#3": {
+    "value": ["테니스", "운동", "참여"],
+    "raw": {
+      "inUse": 35,
+      "topics": ["테니스", "운동", "참여"]
+    },
+    "failure": null,
+    "costUsd": 0.00008319999999999999,
+    "ms": 1001,
+    "inputTokens": 732,
+    "outputTokens": 20
+  },
+  "c-112#3": {
+    "value": ["러닝", "운동"],
+    "raw": {
+      "inUse": 36,
+      "topics": ["러닝", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001037,
+    "ms": 1094,
+    "inputTokens": 952,
+    "outputTokens": 17
+  },
+  "c-158#3": {
+    "value": ["공예", "취미", "교육", "워크샵"],
+    "raw": {
+      "inUse": 36,
+      "topics": ["공예", "취미", "교육", "워크샵"]
+    },
+    "failure": null,
+    "costUsd": 0.00027309999999999997,
+    "ms": 2627,
+    "inputTokens": 986,
+    "outputTokens": 349
+  },
+  "c-012#3": {
+    "value": ["강연", "학술", "사회학", "문화", "교육"],
+    "raw": {
+      "inUse": 37,
+      "topics": ["강연", "학술", "사회학", "문화", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00018109999999999998,
+    "ms": 993,
+    "inputTokens": 1681,
+    "outputTokens": 26
+  },
+  "c-086#3": {
+    "value": ["상담", "건강", "의사소통", "참여"],
+    "raw": {
+      "inUse": 39,
+      "topics": ["상담", "건강", "의사소통", "참여"]
+    },
+    "failure": null,
+    "costUsd": 0.00011109999999999999,
+    "ms": 963,
+    "inputTokens": 991,
+    "outputTokens": 24
+  },
+  "p-024#3": {
+    "value": ["여행", "모임"],
+    "raw": {
+      "inUse": 39,
+      "topics": ["여행", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001504,
+    "ms": 1661,
+    "inputTokens": 809,
+    "outputTokens": 139
+  },
+  "c-006#3": {
+    "value": ["워크숍", "문학", "통일", "교육"],
+    "raw": {
+      "inUse": 40,
+      "topics": ["워크숍", "문학", "통일", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0003944,
+    "ms": 3105,
+    "inputTokens": 1559,
+    "outputTokens": 477
+  },
+  "c-163#3": {
+    "value": ["인공지능", "교육", "워크숍"],
+    "raw": {
+      "inUse": 41,
+      "topics": ["인공지능", "교육", "워크숍"]
+    },
+    "failure": null,
+    "costUsd": 0.0003093,
+    "ms": 2302,
+    "inputTokens": 1638,
+    "outputTokens": 291
+  },
+  "c-084#3": {
+    "value": ["공연", "음악", "문화"],
+    "raw": {
+      "inUse": 41,
+      "topics": ["공연", "음악", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.00013819999999999997,
+    "ms": 1070,
+    "inputTokens": 1287,
+    "outputTokens": 19
+  },
+  "c-034#3": {
+    "value": ["세미나", "학술", "교육정책", "공학"],
+    "raw": {
+      "inUse": 41,
+      "topics": ["세미나", "학술", "교육정책", "공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001511,
+    "ms": 915,
+    "inputTokens": 1386,
+    "outputTokens": 25
+  },
+  "c-155#3": {
+    "value": ["세미나", "인공지능", "강연", "교육", "의료"],
+    "raw": {
+      "inUse": 42,
+      "topics": ["세미나", "인공지능", "강연", "교육", "의료"]
+    },
+    "failure": null,
+    "costUsd": 0.0001239,
+    "ms": 1944,
+    "inputTokens": 1099,
+    "outputTokens": 28
+  },
+  "p-003#3": {
+    "value": ["노래방", "음악"],
+    "raw": {
+      "inUse": 43,
+      "topics": ["노래방", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.00020099999999999998,
+    "ms": 1950,
+    "inputTokens": 755,
+    "outputTokens": 251
+  },
+  "c-008#3": {
+    "value": ["환경", "세미나", "공학"],
+    "raw": {
+      "inUse": 44,
+      "topics": ["환경", "세미나", "공학"]
+    },
+    "failure": null,
+    "costUsd": 0.00024839999999999997,
+    "ms": 2189,
+    "inputTokens": 1359,
+    "outputTokens": 225
+  },
+  "p-049#3": {
+    "value": ["창업", "강연"],
+    "raw": {
+      "inUse": 44,
+      "topics": ["창업", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001694,
+    "ms": 1786,
+    "inputTokens": 779,
+    "outputTokens": 183
+  },
+  "c-145#3": {
+    "value": ["강연", "의료", "학술"],
+    "raw": {
+      "inUse": 45,
+      "topics": ["강연", "의료", "학술"]
+    },
+    "failure": null,
+    "costUsd": 0.0002407,
+    "ms": 2419,
+    "inputTokens": 1002,
+    "outputTokens": 281
+  },
+  "c-002#3": {
+    "value": ["음악", "공연", "문화"],
+    "raw": {
+      "inUse": 45,
+      "topics": ["음악", "공연", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.0001946,
+    "ms": 898,
+    "inputTokens": 1851,
+    "outputTokens": 19
+  },
+  "c-038#3": {
+    "value": ["모임", "건강"],
+    "raw": {
+      "inUse": 45,
+      "topics": ["모임", "건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0002169,
+    "ms": 1982,
+    "inputTokens": 1279,
+    "outputTokens": 178
+  },
+  "p-038#3": {
+    "value": ["공연", "음악"],
+    "raw": {
+      "inUse": 45,
+      "topics": ["공연", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0000886,
+    "ms": 1776,
+    "inputTokens": 806,
+    "outputTokens": 16
+  },
+  "c-028#3": {
+    "value": ["세미나", "환경", "학술", "경제학", "점심"],
+    "raw": {
+      "inUse": 45,
+      "topics": ["세미나", "환경", "학술", "경제학", "점심"]
+    },
+    "failure": null,
+    "costUsd": 0.000149,
+    "ms": 976,
+    "inputTokens": 1355,
+    "outputTokens": 27
+  },
+  "c-059#3": {
+    "value": ["강연", "교육"],
+    "raw": {
+      "inUse": 46,
+      "topics": ["강연", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002666,
+    "ms": 1932,
+    "inputTokens": 1546,
+    "outputTokens": 224
+  },
+  "c-017#3": {
+    "value": ["강연", "인공지능", "세미나"],
+    "raw": {
+      "inUse": 46,
+      "topics": ["강연", "인공지능", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.0001081,
+    "ms": 990,
+    "inputTokens": 971,
+    "outputTokens": 22
+  },
+  "c-039#3": {
+    "value": ["세미나", "교육", "학술", "교육정책"],
+    "raw": {
+      "inUse": 46,
+      "topics": ["세미나", "교육", "학술", "교육정책"]
+    },
+    "failure": null,
+    "costUsd": 0.0001354,
+    "ms": 923,
+    "inputTokens": 1229,
+    "outputTokens": 25
+  },
+  "c-149#3": {
+    "value": ["공예", "문화", "교육"],
+    "raw": {
+      "inUse": 46,
+      "topics": ["공예", "문화", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0001124,
+    "ms": 909,
+    "inputTokens": 1029,
+    "outputTokens": 19
+  },
+  "c-174#3": {
+    "value": ["세미나", "인공지능", "학술", "강연", "교육"],
+    "raw": {
+      "inUse": 46,
+      "topics": ["세미나", "인공지능", "학술", "강연", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00044699999999999997,
+    "ms": 1108,
+    "inputTokens": 4330,
+    "outputTokens": 28
+  },
+  "p-001#3": {
+    "value": ["점심", "모임"],
+    "raw": {
+      "inUse": 46,
+      "topics": ["점심", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001498,
+    "ms": 1724,
+    "inputTokens": 778,
+    "outputTokens": 144
+  },
+  "c-192#3": {
+    "value": ["경제학", "교육"],
+    "raw": {
+      "inUse": 46,
+      "topics": ["경제학", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00012,
+    "ms": 950,
+    "inputTokens": 1115,
+    "outputTokens": 17
+  },
+  "c-076#3": {
+    "value": ["디자인", "미술", "강연"],
+    "raw": {
+      "inUse": 46,
+      "topics": ["디자인", "미술", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0003156,
+    "ms": 1876,
+    "inputTokens": 2291,
+    "outputTokens": 173
+  },
+  "p-042#3": {
+    "value": ["음주", "모임"],
+    "raw": {
+      "inUse": 47,
+      "topics": ["음주", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0000859,
+    "ms": 860,
+    "inputTokens": 779,
+    "outputTokens": 16
+  },
+  "p-030#3": {
+    "value": ["모임", "카페"],
+    "raw": {
+      "inUse": 47,
+      "topics": ["모임", "카페"]
+    },
+    "failure": null,
+    "costUsd": 0.00021569999999999998,
+    "ms": 2158,
+    "inputTokens": 777,
+    "outputTokens": 276
+  },
+  "c-143#3": {
+    "value": ["명상", "건강", "운동", "점심"],
+    "raw": {
+      "inUse": 48,
+      "topics": ["명상", "건강", "운동", "점심"]
+    },
+    "failure": null,
+    "costUsd": 0.00018889999999999998,
+    "ms": 1051,
+    "inputTokens": 1779,
+    "outputTokens": 22
+  },
+  "c-071#3": {
+    "value": ["강연", "인공지능", "교육", "공학"],
+    "raw": {
+      "inUse": 48,
+      "topics": ["강연", "인공지능", "교육", "공학"]
+    },
+    "failure": null,
+    "costUsd": 0.000136,
+    "ms": 926,
+    "inputTokens": 1240,
+    "outputTokens": 24
+  },
+  "c-016#3": {
+    "value": ["학술", "인공지능", "문화", "민속"],
+    "raw": {
+      "inUse": 48,
+      "topics": ["학술", "인공지능", "문화", "민속"]
+    },
+    "failure": null,
+    "costUsd": 0.00015199999999999998,
+    "ms": 1063,
+    "inputTokens": 1400,
+    "outputTokens": 24
+  },
+  "c-129#3": {
+    "value": ["공예", "워크숍", "교육"],
+    "raw": {
+      "inUse": 49,
+      "topics": ["공예", "워크숍", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0001147,
+    "ms": 1136,
+    "inputTokens": 1042,
+    "outputTokens": 21
+  },
+  "c-122#3": {
+    "value": ["강연", "학술", "교육"],
+    "raw": {
+      "inUse": 49,
+      "topics": ["강연", "학술", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00014399999999999998,
+    "ms": 1089,
+    "inputTokens": 1345,
+    "outputTokens": 19
+  },
+  "p-045#3": {
+    "value": ["모임", "식사"],
+    "raw": {
+      "inUse": 49,
+      "topics": ["모임", "식사"]
+    },
+    "failure": null,
+    "costUsd": 0.0002433,
+    "ms": 2961,
+    "inputTokens": 848,
+    "outputTokens": 317
+  },
+  "c-200#3": {
+    "value": ["강연", "사회공헌", "교육"],
+    "raw": {
+      "inUse": 50,
+      "topics": ["강연", "사회공헌", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00016549999999999998,
+    "ms": 911,
+    "inputTokens": 1545,
+    "outputTokens": 22
+  },
+  "c-191#3": {
+    "value": ["음악", "교육"],
+    "raw": {
+      "inUse": 51,
+      "topics": ["음악", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0001661,
+    "ms": 1904,
+    "inputTokens": 1026,
+    "outputTokens": 127
+  },
+  "c-156#3": {
+    "value": ["강연", "학술", "교육"],
+    "raw": {
+      "inUse": 51,
+      "topics": ["강연", "학술", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0001457,
+    "ms": 906,
+    "inputTokens": 1362,
+    "outputTokens": 19
+  },
+  "p-053#3": {
+    "value": ["영화", "문화"],
+    "raw": {
+      "inUse": 51,
+      "topics": ["영화", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.0001482,
+    "ms": 1479,
+    "inputTokens": 812,
+    "outputTokens": 134
+  },
+  "c-109#3": {
+    "value": ["강연", "취미", "커리어"],
+    "raw": {
+      "inUse": 52,
+      "topics": ["강연", "취미", "커리어"]
+    },
+    "failure": null,
+    "costUsd": 0.0002126,
+    "ms": 2029,
+    "inputTokens": 1056,
+    "outputTokens": 214
+  },
+  "c-079#3": {
+    "value": ["학술", "강연", "문학", "영화"],
+    "raw": {
+      "inUse": 53,
+      "topics": ["학술", "강연", "문학", "영화"]
+    },
+    "failure": null,
+    "costUsd": 0.0003999,
+    "ms": 2448,
+    "inputTokens": 2584,
+    "outputTokens": 283
+  },
+  "c-030#3": {
+    "value": ["강연", "일본", "학술"],
+    "raw": {
+      "inUse": 53,
+      "topics": ["강연", "일본", "학술"]
+    },
+    "failure": null,
+    "costUsd": 0.0001489,
+    "ms": 848,
+    "inputTokens": 1394,
+    "outputTokens": 19
+  },
+  "p-037#3": {
+    "value": ["노래방", "모임"],
+    "raw": {
+      "inUse": 54,
+      "topics": ["노래방", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001947,
+    "ms": 2047,
+    "inputTokens": 797,
+    "outputTokens": 230
+  },
+  "c-136#3": {
+    "value": ["요리", "교육", "건강", "식사"],
+    "raw": {
+      "inUse": 54,
+      "topics": ["요리", "교육", "건강", "식사"]
+    },
+    "failure": null,
+    "costUsd": 0.00011329999999999999,
+    "ms": 988,
+    "inputTokens": 1023,
+    "outputTokens": 22
+  },
+  "c-062#3": {
+    "value": ["강연", "학술", "문화"],
+    "raw": {
+      "inUse": 55,
+      "topics": ["강연", "학술", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.0002039,
+    "ms": 1970,
+    "inputTokens": 1069,
+    "outputTokens": 194
+  },
+  "c-082#3": {
+    "value": ["학술", "강연", "경제학", "세미나"],
+    "raw": {
+      "inUse": 55,
+      "topics": ["학술", "강연", "경제학", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00019329999999999998,
+    "ms": 987,
+    "inputTokens": 1813,
+    "outputTokens": 24
+  },
+  "c-189#3": {
+    "value": ["커리어", "강연", "교육"],
+    "raw": {
+      "inUse": 55,
+      "topics": ["커리어", "강연", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00016859999999999998,
+    "ms": 1565,
+    "inputTokens": 951,
+    "outputTokens": 147
+  },
+  "c-032#3": {
+    "value": ["커리어", "채용", "강연", "점심", "국제기구"],
+    "raw": {
+      "inUse": 55,
+      "topics": ["커리어", "채용", "강연", "점심", "국제기구"]
+    },
+    "failure": null,
+    "costUsd": 0.00023289999999999997,
+    "ms": 1674,
+    "inputTokens": 2189,
+    "outputTokens": 28
+  },
+  "p-047#3": {
+    "value": ["롤", "게임", "모임"],
+    "raw": {
+      "inUse": 56,
+      "topics": ["롤", "게임", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00014639999999999998,
+    "ms": 1721,
+    "inputTokens": 829,
+    "outputTokens": 127
+  },
+  "c-077#3": {
+    "value": ["세미나", "공학", "국제기구"],
+    "raw": {
+      "inUse": 56,
+      "topics": ["세미나", "공학", "국제기구"]
+    },
+    "failure": null,
+    "costUsd": 0.0001784,
+    "ms": 940,
+    "inputTokens": 1674,
+    "outputTokens": 22
+  },
+  "p-058#3": {
+    "value": ["교육", "모임"],
+    "raw": {
+      "inUse": 56,
+      "topics": ["교육", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001712,
+    "ms": 1892,
+    "inputTokens": 837,
+    "outputTokens": 175
+  },
+  "p-022#3": {
+    "value": ["노래방", "음악", "모임"],
+    "raw": {
+      "inUse": 56,
+      "topics": ["노래방", "음악", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001839,
+    "ms": 1854,
+    "inputTokens": 829,
+    "outputTokens": 202
+  },
+  "c-045#3": {
+    "value": ["학술", "공학", "사회학", "인공지능", "노동"],
+    "raw": {
+      "inUse": 56,
+      "topics": ["학술", "공학", "사회학", "인공지능", "노동"]
+    },
+    "failure": null,
+    "costUsd": 0.000138,
+    "ms": 1312,
+    "inputTokens": 1240,
+    "outputTokens": 28
+  },
+  "c-199#3": {
+    "value": ["교육", "디자인", "여행"],
+    "raw": {
+      "inUse": 57,
+      "topics": ["교육", "디자인", "여행"]
+    },
+    "failure": null,
+    "costUsd": 0.00026169999999999996,
+    "ms": 2215,
+    "inputTokens": 1172,
+    "outputTokens": 289
+  },
+  "c-019#3": {
+    "value": ["학술", "교육", "세미나"],
+    "raw": {
+      "inUse": 57,
+      "topics": ["학술", "교육", "세미나"]
+    },
+    "failure": null,
+    "costUsd": 0.00016529999999999998,
+    "ms": 1010,
+    "inputTokens": 1553,
+    "outputTokens": 20
+  },
+  "p-004#3": {
+    "value": ["배드민턴", "운동", "팀원모집"],
+    "raw": {
+      "inUse": 57,
+      "topics": ["배드민턴", "운동", "팀원모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0000948,
+    "ms": 786,
+    "inputTokens": 823,
+    "outputTokens": 25
+  },
+  "p-036#3": {
+    "value": ["토익", "교육", "팀원모집"],
+    "raw": {
+      "inUse": 58,
+      "topics": ["토익", "교육", "팀원모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0002096,
+    "ms": 1969,
+    "inputTokens": 836,
+    "outputTokens": 252
+  },
+  "c-164#3": {
+    "value": ["전공탐색", "교육과정", "영화", "강연", "전시"],
+    "raw": {
+      "inUse": 59,
+      "topics": ["전공탐색", "교육과정", "영화", "강연", "전시"]
+    },
+    "failure": null,
+    "costUsd": 0.00018199999999999998,
+    "ms": 1131,
+    "inputTokens": 1670,
+    "outputTokens": 30
+  },
+  "c-083#3": {
+    "value": ["강연", "통일"],
+    "raw": {
+      "inUse": 62,
+      "topics": ["강연", "통일"]
+    },
+    "failure": null,
+    "costUsd": 0.000216,
+    "ms": 1607,
+    "inputTokens": 1320,
+    "outputTokens": 168
+  },
+  "c-026#3": {
+    "value": ["세미나", "의료", "학술"],
+    "raw": {
+      "inUse": 62,
+      "topics": ["세미나", "의료", "학술"]
+    },
+    "failure": null,
+    "costUsd": 0.00014969999999999998,
+    "ms": 1997,
+    "inputTokens": 1397,
+    "outputTokens": 20
+  },
+  "p-013#3": {
+    "value": ["팝업", "문화", "모임"],
+    "raw": {
+      "inUse": 62,
+      "topics": ["팝업", "문화", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00009719999999999999,
+    "ms": 883,
+    "inputTokens": 872,
+    "outputTokens": 20
+  },
+  "c-050#3": {
+    "value": ["강연", "교육"],
+    "raw": {
+      "inUse": 63,
+      "topics": ["강연", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002724,
+    "ms": 2076,
+    "inputTokens": 1269,
+    "outputTokens": 291
+  },
+  "p-025#3": {
+    "value": ["채용", "교육"],
+    "raw": {
+      "inUse": 63,
+      "topics": ["채용", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002625,
+    "ms": 2758,
+    "inputTokens": 860,
+    "outputTokens": 353
+  },
+  "c-093#3": {
+    "value": ["학술", "중국", "정치", "강연"],
+    "raw": {
+      "inUse": 63,
+      "topics": ["학술", "중국", "정치", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001256,
+    "ms": 1129,
+    "inputTokens": 1146,
+    "outputTokens": 22
+  },
+  "c-197#3": {
+    "value": ["커리어", "채용", "경제학", "강연"],
+    "raw": {
+      "inUse": 65,
+      "topics": ["커리어", "채용", "경제학", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001825,
+    "ms": 1437,
+    "inputTokens": 1705,
+    "outputTokens": 24
+  },
+  "p-008#3": {
+    "value": ["영화"],
+    "raw": {
+      "inUse": 65,
+      "topics": ["영화"]
+    },
+    "failure": null,
+    "costUsd": 0.00009359999999999998,
+    "ms": 874,
+    "inputTokens": 871,
+    "outputTokens": 13
+  },
+  "c-179#3": {
+    "value": ["미술", "드로잉", "교육"],
+    "raw": {
+      "inUse": 65,
+      "topics": ["미술", "드로잉", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0001068,
+    "ms": 1024,
+    "inputTokens": 963,
+    "outputTokens": 21
+  },
+  "c-027#3": {
+    "value": ["인공지능", "게임", "공학", "참여"],
+    "raw": {
+      "inUse": 66,
+      "topics": ["인공지능", "게임", "공학", "참여"]
+    },
+    "failure": null,
+    "costUsd": 0.00012209999999999999,
+    "ms": 901,
+    "inputTokens": 1101,
+    "outputTokens": 24
+  },
+  "c-051#3": {
+    "value": ["학술", "인공지능", "교육", "세미나", "참여"],
+    "raw": {
+      "inUse": 66,
+      "topics": ["학술", "인공지능", "교육", "세미나", "참여"]
+    },
+    "failure": null,
+    "costUsd": 0.00015199999999999998,
+    "ms": 1172,
+    "inputTokens": 1380,
+    "outputTokens": 28
+  },
+  "p-059#3": {
+    "value": ["모임", "동아리"],
+    "raw": {
+      "inUse": 66,
+      "topics": ["모임", "동아리"]
+    },
+    "failure": null,
+    "costUsd": 0.0000973,
+    "ms": 1368,
+    "inputTokens": 888,
+    "outputTokens": 17
+  },
+  "c-057#3": {
+    "value": ["모임", "식사", "문화", "국제기구"],
+    "raw": {
+      "inUse": 67,
+      "topics": ["모임", "식사", "문화", "국제기구"]
+    },
+    "failure": null,
+    "costUsd": 0.00014759999999999998,
+    "ms": 1307,
+    "inputTokens": 1356,
+    "outputTokens": 24
+  },
+  "c-001#3": {
+    "value": ["교육정책", "강연", "학술", "의사소통", "참여"],
+    "raw": {
+      "inUse": 67,
+      "topics": ["교육정책", "강연", "학술", "의사소통", "참여"]
+    },
+    "failure": null,
+    "costUsd": 0.0001556,
+    "ms": 1315,
+    "inputTokens": 1411,
+    "outputTokens": 29
+  },
+  "c-176#3": {
+    "value": ["미술", "드로잉", "교육"],
+    "raw": {
+      "inUse": 67,
+      "topics": ["미술", "드로잉", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00012099999999999999,
+    "ms": 897,
+    "inputTokens": 1105,
+    "outputTokens": 21
+  },
+  "c-074#3": {
+    "value": ["모임", "식사"],
+    "raw": {
+      "inUse": 67,
+      "topics": ["모임", "식사"]
+    },
+    "failure": null,
+    "costUsd": 0.00028819999999999996,
+    "ms": 2571,
+    "inputTokens": 1382,
+    "outputTokens": 300
+  },
+  "c-139#3": {
+    "value": ["요가", "명상", "건강", "참여", "운동"],
+    "raw": {
+      "inUse": 67,
+      "topics": ["요가", "명상", "건강", "참여", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00020119999999999998,
+    "ms": 919,
+    "inputTokens": 1887,
+    "outputTokens": 25
+  },
+  "p-040#3": {
+    "value": ["게임", "카페", "모임"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["게임", "카페", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00009779999999999999,
+    "ms": 968,
+    "inputTokens": 883,
+    "outputTokens": 19
+  },
+  "c-007#3": {
+    "value": [],
+    "raw": {
+      "inUse": 68,
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.000178,
+    "ms": 1949,
+    "inputTokens": 1605,
+    "outputTokens": 35
+  },
+  "c-121#3": {
+    "value": ["강연", "학술", "교육", "전공탐색"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["강연", "학술", "교육", "전공탐색"]
+    },
+    "failure": null,
+    "costUsd": 0.00012109999999999999,
+    "ms": 985,
+    "inputTokens": 1086,
+    "outputTokens": 25
+  },
+  "c-131#3": {
+    "value": ["요가", "운동", "건강"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["요가", "운동", "건강"]
+    },
+    "failure": null,
+    "costUsd": 0.00013989999999999999,
+    "ms": 1053,
+    "inputTokens": 1304,
+    "outputTokens": 19
+  },
+  "p-035#3": {
+    "value": ["식사", "음주"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["식사", "음주"]
+    },
+    "failure": null,
+    "costUsd": 0.0000952,
+    "ms": 928,
+    "inputTokens": 872,
+    "outputTokens": 16
+  },
+  "c-172#3": {
+    "value": [],
+    "raw": {
+      "inUse": 68,
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.0001595,
+    "ms": 1215,
+    "inputTokens": 1425,
+    "outputTokens": 34
+  },
+  "c-108#3": {
+    "value": ["학술", "교육", "워크숍"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["학술", "교육", "워크숍"]
+    },
+    "failure": null,
+    "costUsd": 0.00023359999999999999,
+    "ms": 1929,
+    "inputTokens": 1221,
+    "outputTokens": 223
+  },
+  "c-090#3": {
+    "value": ["세미나", "인공지능", "교육정책", "문화"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["세미나", "인공지능", "교육정책", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.0001386,
+    "ms": 1057,
+    "inputTokens": 1251,
+    "outputTokens": 27
+  },
+  "c-095#3": {
+    "value": ["강연", "인공지능", "학술"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["강연", "인공지능", "학술"]
+    },
+    "failure": null,
+    "costUsd": 0.000182,
+    "ms": 1103,
+    "inputTokens": 1715,
+    "outputTokens": 21
+  },
+  "c-102#3": {
+    "value": ["세미나", "인공지능"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["세미나", "인공지능"]
+    },
+    "failure": null,
+    "costUsd": 0.0001425,
+    "ms": 1403,
+    "inputTokens": 915,
+    "outputTokens": 102
+  },
+  "c-175#3": {
+    "value": ["교육", "상담", "모임"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["교육", "상담", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00016989999999999998,
+    "ms": 929,
+    "inputTokens": 1604,
+    "outputTokens": 19
+  },
+  "c-127#3": {
+    "value": ["교육", "공학", "워크숍", "인공지능", "강연"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["교육", "공학", "워크숍", "인공지능", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0002002,
+    "ms": 950,
+    "inputTokens": 1857,
+    "outputTokens": 29
+  },
+  "p-018#3": {
+    "value": ["게임", "모임"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["게임", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.000194,
+    "ms": 2065,
+    "inputTokens": 890,
+    "outputTokens": 210
+  },
+  "c-168#3": {
+    "value": ["명상", "요가", "건강", "참여"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["명상", "요가", "건강", "참여"]
+    },
+    "failure": null,
+    "costUsd": 0.0002016,
+    "ms": 1178,
+    "inputTokens": 1906,
+    "outputTokens": 22
+  },
+  "c-159#3": {
+    "value": ["커리어", "교육", "워크숍"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["커리어", "교육", "워크숍"]
+    },
+    "failure": null,
+    "costUsd": 0.0002362,
+    "ms": 1950,
+    "inputTokens": 1382,
+    "outputTokens": 196
+  },
+  "c-161#3": {
+    "value": ["강연", "학술"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["강연", "학술"]
+    },
+    "failure": null,
+    "costUsd": 0.0001873,
+    "ms": 1663,
+    "inputTokens": 1098,
+    "outputTokens": 155
+  },
+  "c-035#3": {
+    "value": ["학술", "워크숍", "불교", "문화"],
+    "raw": {
+      "inUse": 68,
+      "topics": ["학술", "워크숍", "불교", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.000329,
+    "ms": 2585,
+    "inputTokens": 1655,
+    "outputTokens": 327
+  },
+  "c-132#3": {
+    "value": ["의사소통", "연극", "워크숍"],
+    "raw": {
+      "inUse": 69,
+      "topics": ["의사소통", "연극", "워크숍"]
+    },
+    "failure": null,
+    "costUsd": 0.0002144,
+    "ms": 1965,
+    "inputTokens": 1124,
+    "outputTokens": 204
+  },
+  "c-043#3": {
+    "value": ["일본", "강연", "정치", "문화"],
+    "raw": {
+      "inUse": 69,
+      "topics": ["일본", "강연", "정치", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.00018219999999999998,
+    "ms": 895,
+    "inputTokens": 1712,
+    "outputTokens": 22
+  },
+  "c-023#3": {
+    "value": ["강연", "인공지능", "학술", "역사", "점심"],
+    "raw": {
+      "inUse": 69,
+      "topics": ["강연", "인공지능", "학술", "역사", "점심"]
+    },
+    "failure": null,
+    "costUsd": 0.0001541,
+    "ms": 1084,
+    "inputTokens": 1406,
+    "outputTokens": 27
+  },
+  "c-173#3": {
+    "value": ["드로잉", "미술", "취미"],
+    "raw": {
+      "inUse": 70,
+      "topics": ["드로잉", "미술", "취미"]
+    },
+    "failure": null,
+    "costUsd": 0.0001308,
+    "ms": 981,
+    "inputTokens": 1203,
+    "outputTokens": 21
+  },
+  "c-087#3": {
+    "value": ["인공지능", "학술", "세미나", "교육"],
+    "raw": {
+      "inUse": 70,
+      "topics": ["인공지능", "학술", "세미나", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002251,
+    "ms": 1042,
+    "inputTokens": 2126,
+    "outputTokens": 25
+  },
+  "c-170#3": {
+    "value": ["요가", "운동", "참여"],
+    "raw": {
+      "inUse": 70,
+      "topics": ["요가", "운동", "참여"]
+    },
+    "failure": null,
+    "costUsd": 0.00011109999999999999,
+    "ms": 903,
+    "inputTokens": 1016,
+    "outputTokens": 19
+  },
+  "p-056#3": {
+    "value": ["식사", "요리"],
+    "raw": {
+      "inUse": 70,
+      "topics": ["식사", "요리"]
+    },
+    "failure": null,
+    "costUsd": 0.0000959,
+    "ms": 1248,
+    "inputTokens": 879,
+    "outputTokens": 16
+  },
+  "c-194#3": {
+    "value": ["학술", "식사", "건강", "교육"],
+    "raw": {
+      "inUse": 70,
+      "topics": ["학술", "식사", "건강", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00012049999999999999,
+    "ms": 911,
+    "inputTokens": 1095,
+    "outputTokens": 22
+  },
+  "p-027#3": {
+    "value": ["채용", "커리어"],
+    "raw": {
+      "inUse": 70,
+      "topics": ["채용", "커리어"]
+    },
+    "failure": null,
+    "costUsd": 0.0001692,
+    "ms": 1698,
+    "inputTokens": 902,
+    "outputTokens": 158
+  },
+  "c-119#3": {
+    "value": ["홍보대사", "채용", "동아리", "교육", "견학"],
+    "raw": {
+      "inUse": 70,
+      "topics": ["홍보대사", "채용", "동아리", "교육", "견학"]
+    },
+    "failure": null,
+    "costUsd": 0.00026729999999999994,
+    "ms": 1084,
+    "inputTokens": 2528,
+    "outputTokens": 29
+  },
+  "c-073#3": {
+    "value": ["세미나", "학술", "교육"],
+    "raw": {
+      "inUse": 72,
+      "topics": ["세미나", "학술", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.00015,
+    "ms": 971,
+    "inputTokens": 1400,
+    "outputTokens": 20
+  },
+  "c-178#3": {
+    "value": ["봉사", "나눔", "교육", "모집"],
+    "raw": {
+      "inUse": 72,
+      "topics": ["봉사", "나눔", "교육", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.00018559999999999998,
+    "ms": 1162,
+    "inputTokens": 1736,
+    "outputTokens": 24
+  },
+  "c-186#3": {
+    "value": ["강연", "학술", "교육"],
+    "raw": {
+      "inUse": 75,
+      "topics": ["강연", "학술", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002545,
+    "ms": 2635,
+    "inputTokens": 1075,
+    "outputTokens": 294
+  },
+  "c-041#3": {
+    "value": ["창업", "교육", "강연", "세미나", "투자유치"],
+    "raw": {
+      "inUse": 75,
+      "topics": ["창업", "교육", "강연", "세미나", "투자유치"]
+    },
+    "failure": null,
+    "costUsd": 0.00016319999999999998,
+    "ms": 1020,
+    "inputTokens": 1492,
+    "outputTokens": 28
+  },
+  "c-107#3": {
+    "value": ["학술", "강연", "교육", "논문작성"],
+    "raw": {
+      "inUse": 76,
+      "topics": ["학술", "강연", "교육", "논문작성"]
+    },
+    "failure": null,
+    "costUsd": 0.0001995,
+    "ms": 961,
+    "inputTokens": 1875,
+    "outputTokens": 24
+  },
+  "c-014#3": {
+    "value": ["워크숍", "통계분석", "학술"],
+    "raw": {
+      "inUse": 77,
+      "topics": ["워크숍", "통계분석", "학술"]
+    },
+    "failure": null,
+    "costUsd": 0.0001248,
+    "ms": 1014,
+    "inputTokens": 1133,
+    "outputTokens": 23
+  },
+  "c-065#3": {
+    "value": ["반도체", "인공지능", "공학", "세미나", "전시"],
+    "raw": {
+      "inUse": 78,
+      "topics": ["반도체", "인공지능", "공학", "세미나", "전시"]
+    },
+    "failure": null,
+    "costUsd": 0.0001646,
+    "ms": 1107,
+    "inputTokens": 1501,
+    "outputTokens": 29
+  },
+  "p-032#3": {
+    "value": ["사진", "모집", "문화"],
+    "raw": {
+      "inUse": 79,
+      "topics": ["사진", "모집", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.00011009999999999999,
+    "ms": 888,
+    "inputTokens": 1006,
+    "outputTokens": 19
+  },
+  "p-006#3": {
+    "value": ["커리어", "강연", "모집"],
+    "raw": {
+      "inUse": 80,
+      "topics": ["커리어", "강연", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.00022199999999999998,
+    "ms": 2322,
+    "inputTokens": 985,
+    "outputTokens": 247
+  },
+  "c-114#3": {
+    "value": ["학술", "논문작성", "강연", "교육"],
+    "raw": {
+      "inUse": 80,
+      "topics": ["학술", "논문작성", "강연", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0002437,
+    "ms": 1680,
+    "inputTokens": 1502,
+    "outputTokens": 187
+  },
+  "p-029#3": {
+    "value": ["게임", "팀원모집", "모집"],
+    "raw": {
+      "inUse": 80,
+      "topics": ["게임", "팀원모집", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.00010669999999999999,
+    "ms": 1008,
+    "inputTokens": 957,
+    "outputTokens": 22
+  },
+  "p-015#3": {
+    "value": ["야구", "모집", "운동"],
+    "raw": {
+      "inUse": 80,
+      "topics": ["야구", "모집", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.000104,
+    "ms": 932,
+    "inputTokens": 945,
+    "outputTokens": 19
+  },
+  "c-105#3": {
+    "value": [],
+    "raw": {
+      "inUse": 81,
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.00020999999999999998,
+    "ms": 1042,
+    "inputTokens": 1955,
+    "outputTokens": 29
+  },
+  "p-011#3": {
+    "value": ["식사", "모집"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["식사", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.000102,
+    "ms": 965,
+    "inputTokens": 940,
+    "outputTokens": 16
+  },
+  "c-005#3": {
+    "value": ["학술", "세미나", "국제기구", "정치", "역사"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["학술", "세미나", "국제기구", "정치", "역사"]
+    },
+    "failure": null,
+    "costUsd": 0.00017749999999999998,
+    "ms": 1220,
+    "inputTokens": 1635,
+    "outputTokens": 28
+  },
+  "c-070#3": {
+    "value": [],
+    "raw": {
+      "inUse": 81,
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.0001883,
+    "ms": 1149,
+    "inputTokens": 1718,
+    "outputTokens": 33
+  },
+  "c-138#3": {
+    "value": ["연극", "인공지능", "참여", "문화"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["연극", "인공지능", "참여", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.0001961,
+    "ms": 965,
+    "inputTokens": 1841,
+    "outputTokens": 24
+  },
+  "p-023#3": {
+    "value": ["영화", "모집"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["영화", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001021,
+    "ms": 872,
+    "inputTokens": 941,
+    "outputTokens": 16
+  },
+  "c-044#3": {
+    "value": ["학술", "워크숍", "인공지능", "공학"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["학술", "워크숍", "인공지능", "공학"]
+    },
+    "failure": null,
+    "costUsd": 0.00018199999999999998,
+    "ms": 1130,
+    "inputTokens": 1690,
+    "outputTokens": 26
+  },
+  "c-064#3": {
+    "value": ["공학", "교육", "모임"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["공학", "교육", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.00014169999999999997,
+    "ms": 1165,
+    "inputTokens": 1322,
+    "outputTokens": 19
+  },
+  "c-183#3": {
+    "value": ["워크숍", "공학", "창업", "교육과정", "모집"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["워크숍", "공학", "창업", "교육과정", "모집"]
+    },
+    "failure": null,
+    "costUsd": 0.00019439999999999998,
+    "ms": 2077,
+    "inputTokens": 1799,
+    "outputTokens": 29
+  },
+  "c-015#3": {
+    "value": ["세미나", "인공지능", "의료", "강연"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["세미나", "인공지능", "의료", "강연"]
+    },
+    "failure": null,
+    "costUsd": 0.0001607,
+    "ms": 1083,
+    "inputTokens": 1482,
+    "outputTokens": 25
+  },
+  "c-103#3": {
+    "value": ["공학", "교육", "워크숍"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["공학", "교육", "워크숍"]
+    },
+    "failure": null,
+    "costUsd": 0.0002625,
+    "ms": 1884,
+    "inputTokens": 1555,
+    "outputTokens": 214
+  },
+  "p-043#3": {
+    "value": ["독서", "모임", "모집", "문학"],
+    "raw": {
+      "inUse": 81,
+      "topics": ["독서", "모임", "모집", "문학"]
+    },
+    "failure": null,
+    "costUsd": 0.00010649999999999999,
+    "ms": 978,
+    "inputTokens": 955,
+    "outputTokens": 22
+  },
+  "c-052#3": {
+    "value": ["학술", "역사", "정치", "워크숍"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["학술", "역사", "정치", "워크숍"]
+    },
+    "failure": null,
+    "costUsd": 0.0002434,
+    "ms": 1607,
+    "inputTokens": 1594,
+    "outputTokens": 168
+  },
+  "interest:AI·코딩#3": {
+    "value": ["인공지능", "공학"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["인공지능", "공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001013,
+    "ms": 1186,
+    "inputTokens": 923,
+    "outputTokens": 18
+  },
+  "interest:진로·취업#3": {
+    "value": ["커리어", "채용"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["커리어", "채용"]
+    },
+    "failure": null,
+    "costUsd": 0.0001007,
+    "ms": 933,
+    "inputTokens": 922,
+    "outputTokens": 17
+  },
+  "interest:창업#3": {
+    "value": ["창업"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["창업"]
+    },
+    "failure": null,
+    "costUsd": 0.00009839999999999999,
+    "ms": 1018,
+    "inputTokens": 919,
+    "outputTokens": 13
+  },
+  "interest:논문·연구#3": {
+    "value": ["논문작성", "학술"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["논문작성", "학술"]
+    },
+    "failure": null,
+    "costUsd": 0.0001472,
+    "ms": 1339,
+    "inputTokens": 922,
+    "outputTokens": 110
+  },
+  "interest:사회·정치#3": {
+    "value": ["정치", "사회"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["정치", "사회"]
+    },
+    "failure": null,
+    "costUsd": 0.0001802,
+    "ms": 1927,
+    "inputTokens": 922,
+    "outputTokens": 176
+  },
+  "interest:경제·금융#3": {
+    "value": ["경제학"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["경제학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001787,
+    "ms": 1715,
+    "inputTokens": 922,
+    "outputTokens": 173
+  },
+  "interest:역사·철학#3": {
+    "value": ["역사", "철학"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["역사", "철학"]
+    },
+    "failure": null,
+    "costUsd": 0.00015219999999999999,
+    "ms": 1575,
+    "inputTokens": 922,
+    "outputTokens": 120
+  },
+  "interest:책·글쓰기#3": {
+    "value": ["문학", "독서"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["문학", "독서"]
+    },
+    "failure": null,
+    "costUsd": 0.0001004,
+    "ms": 1088,
+    "inputTokens": 924,
+    "outputTokens": 16
+  },
+  "interest:환경#3": {
+    "value": ["환경"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["환경"]
+    },
+    "failure": null,
+    "costUsd": 0.00009839999999999999,
+    "ms": 1034,
+    "inputTokens": 919,
+    "outputTokens": 13
+  },
+  "interest:의료·생명#3": {
+    "value": ["의료", "생명"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["의료", "생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0001447,
+    "ms": 1280,
+    "inputTokens": 922,
+    "outputTokens": 105
+  },
+  "interest:과학·공학#3": {
+    "value": ["공학"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["공학"]
+    },
+    "failure": null,
+    "costUsd": 0.00009869999999999999,
+    "ms": 1066,
+    "inputTokens": 922,
+    "outputTokens": 13
+  },
+  "interest:공연·음악#3": {
+    "value": ["공연", "음악"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["공연", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001002,
+    "ms": 948,
+    "inputTokens": 922,
+    "outputTokens": 16
+  },
+  "interest:미술·사진#3": {
+    "value": ["미술", "사진"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["미술", "사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001002,
+    "ms": 1290,
+    "inputTokens": 922,
+    "outputTokens": 16
+  },
+  "interest:만들기#3": {
+    "value": ["공예"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["공예"]
+    },
+    "failure": null,
+    "costUsd": 0.0000985,
+    "ms": 1016,
+    "inputTokens": 920,
+    "outputTokens": 13
+  },
+  "interest:운동#3": {
+    "value": ["운동"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009839999999999999,
+    "ms": 945,
+    "inputTokens": 919,
+    "outputTokens": 13
+  },
+  "interest:마음건강#3": {
+    "value": ["상담", "건강", "불안"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["상담", "건강", "불안"]
+    },
+    "failure": null,
+    "costUsd": 0.0001016,
+    "ms": 1030,
+    "inputTokens": 921,
+    "outputTokens": 19
+  },
+  "interest:봉사#3": {
+    "value": ["봉사"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["봉사"]
+    },
+    "failure": null,
+    "costUsd": 0.000099,
+    "ms": 1053,
+    "inputTokens": 920,
+    "outputTokens": 14
+  },
+  "interest:외국어·교류#3": {
+    "value": ["일본", "중국", "교육", "문화"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["일본", "중국", "교육", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.00010329999999999999,
+    "ms": 931,
+    "inputTokens": 923,
+    "outputTokens": 22
+  },
+  "interest:친목·축제#3": {
+    "value": ["모임", "문화"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["모임", "문화"]
+    },
+    "failure": null,
+    "costUsd": 0.0001002,
+    "ms": 988,
+    "inputTokens": 922,
+    "outputTokens": 16
+  },
+  "interest:밥·맛집#3": {
+    "value": ["식사", "점심", "요리"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["식사", "점심", "요리"]
+    },
+    "failure": null,
+    "costUsd": 0.0001018,
+    "ms": 950,
+    "inputTokens": 923,
+    "outputTokens": 19
+  },
+  "interest:스터디#3": {
+    "value": ["교육", "모임"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["교육", "모임"]
+    },
+    "failure": null,
+    "costUsd": 0.000216,
+    "ms": 2192,
+    "inputTokens": 920,
+    "outputTokens": 248
+  },
+  "interest:게임#3": {
+    "value": ["게임"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.00009839999999999999,
+    "ms": 1206,
+    "inputTokens": 919,
+    "outputTokens": 13
+  },
+  "interest:머신러닝#3": {
+    "value": ["인공지능", "공학"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["인공지능", "공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001012,
+    "ms": 1105,
+    "inputTokens": 922,
+    "outputTokens": 18
+  },
+  "interest:코테#3": {
+    "value": ["채용", "커리어"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["채용", "커리어"]
+    },
+    "failure": null,
+    "costUsd": 0.0001804,
+    "ms": 1745,
+    "inputTokens": 919,
+    "outputTokens": 177
+  },
+  "interest:채용#3": {
+    "value": ["채용"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["채용"]
+    },
+    "failure": null,
+    "costUsd": 0.00009839999999999999,
+    "ms": 1060,
+    "inputTokens": 919,
+    "outputTokens": 13
+  },
+  "interest:등산#3": {
+    "value": ["등산"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["등산"]
+    },
+    "failure": null,
+    "costUsd": 0.00009839999999999999,
+    "ms": 1000,
+    "inputTokens": 919,
+    "outputTokens": 13
+  },
+  "interest:북한#3": {
+    "value": ["통일", "정치"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["통일", "정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0000999,
+    "ms": 1056,
+    "inputTokens": 919,
+    "outputTokens": 16
+  },
+  "interest:기후#3": {
+    "value": ["환경"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["환경"]
+    },
+    "failure": null,
+    "costUsd": 0.00009839999999999999,
+    "ms": 881,
+    "inputTokens": 919,
+    "outputTokens": 13
+  },
+  "interest:주식#3": {
+    "value": ["투자유치"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["투자유치"]
+    },
+    "failure": null,
+    "costUsd": 0.0000994,
+    "ms": 1045,
+    "inputTokens": 919,
+    "outputTokens": 15
+  },
+  "interest:논문#3": {
+    "value": ["논문작성"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["논문작성"]
+    },
+    "failure": null,
+    "costUsd": 0.0000994,
+    "ms": 1096,
+    "inputTokens": 919,
+    "outputTokens": 15
+  },
+  "interest:반도체#3": {
+    "value": ["반도체"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["반도체"]
+    },
+    "failure": null,
+    "costUsd": 0.000099,
+    "ms": 900,
+    "inputTokens": 920,
+    "outputTokens": 14
+  },
+  "interest:재즈#3": {
+    "value": ["음악"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0000985,
+    "ms": 974,
+    "inputTokens": 920,
+    "outputTokens": 13
+  },
+  "interest:영화#3": {
+    "value": ["영화"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["영화"]
+    },
+    "failure": null,
+    "costUsd": 0.00009839999999999999,
+    "ms": 2157,
+    "inputTokens": 919,
+    "outputTokens": 13
+  },
+  "interest:전시#3": {
+    "value": ["전시"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["전시"]
+    },
+    "failure": null,
+    "costUsd": 0.00009839999999999999,
+    "ms": 964,
+    "inputTokens": 919,
+    "outputTokens": 13
+  },
+  "interest:베이킹#3": {
+    "value": ["요리"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["요리"]
+    },
+    "failure": null,
+    "costUsd": 0.0000986,
+    "ms": 1963,
+    "inputTokens": 921,
+    "outputTokens": 13
+  },
+  "interest:축구#3": {
+    "value": ["축구", "운동"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["축구", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001614,
+    "ms": 1407,
+    "inputTokens": 919,
+    "outputTokens": 139
+  },
+  "interest:헬스#3": {
+    "value": ["운동"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001815,
+    "ms": 1748,
+    "inputTokens": 920,
+    "outputTokens": 179
+  },
+  "interest:요가#3": {
+    "value": ["요가"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["요가"]
+    },
+    "failure": null,
+    "costUsd": 0.00009839999999999999,
+    "ms": 1147,
+    "inputTokens": 919,
+    "outputTokens": 13
+  },
+  "interest:영어#3": {
+    "value": ["영어", "교육"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["영어", "교육"]
+    },
+    "failure": null,
+    "costUsd": 0.0001489,
+    "ms": 1595,
+    "inputTokens": 919,
+    "outputTokens": 114
+  },
+  "interest:보드게임#3": {
+    "value": ["게임"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0000986,
+    "ms": 1026,
+    "inputTokens": 921,
+    "outputTokens": 13
+  },
+  "interest:노래방#3": {
+    "value": ["노래방", "음악"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["노래방", "음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001005,
+    "ms": 940,
+    "inputTokens": 920,
+    "outputTokens": 17
+  },
+  "interest:맛집#3": {
+    "value": ["식사", "요리"],
+    "raw": {
+      "inUse": 82,
+      "topics": ["식사", "요리"]
+    },
+    "failure": null,
+    "costUsd": 0.0001,
+    "ms": 969,
+    "inputTokens": 920,
+    "outputTokens": 16
+  }
+}

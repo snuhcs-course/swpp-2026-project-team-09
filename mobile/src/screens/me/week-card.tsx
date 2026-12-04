@@ -7,6 +7,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -17,18 +18,19 @@ import {
   BottomSheet,
   cardStyles,
   color,
-  Dialog,
   ErrorState,
+  FloorButtons,
   font,
+  FooterFloor,
   Icon,
   LoadingState,
   radius,
+  SheetTitle,
   space,
   text,
 } from '@/design-system';
 import { useTimetableVersions } from '@/features/timetable/use-versions';
 import {
-  PHONE_ONLY,
   READING,
   SEND,
   SEND_BODY,
@@ -95,22 +97,34 @@ export function WeekCard(): ReactElement {
   );
 }
 
-// The notice before the first send of a picture to the main server's AI (P15-52).
+// The notice before the first send of a picture to the main server's AI (P15-52), in the confirm sheets' look:
+// 취소 ends the import with nothing read (P06 ticket 212).
 function SendNotice({ visible, answer }: { visible: boolean; answer: (send: boolean) => void }): ReactElement {
+  const cancel = (): void => {
+    answer(false);
+  };
   return (
-    <Dialog
-      body={SEND_BODY}
-      cancelLabel={PHONE_ONLY}
-      confirmLabel={SEND}
-      onCancel={() => {
-        answer(false);
-      }}
-      onConfirm={() => {
-        answer(true);
-      }}
-      title={SEND_TITLE}
-      visible={visible}
-    />
+    <BottomSheet
+      head={<SheetTitle>{SEND_TITLE}</SheetTitle>}
+      label="시간표 사진 보내기"
+      onClose={cancel}
+      open={visible}
+    >
+      <View style={styles.noticeBody}>
+        <Text style={styles.noticeWords}>{SEND_BODY}</Text>
+      </View>
+      <FooterFloor more={false}>
+        <FloorButtons
+          main={{
+            label: SEND,
+            onPress: () => {
+              answer(true);
+            },
+          }}
+          other={{ label: '취소', onPress: cancel }}
+        />
+      </FooterFloor>
+    </BottomSheet>
   );
 }
 
@@ -120,6 +134,8 @@ function ignore(): void {
 }
 
 const styles = StyleSheet.create({
+  noticeBody: { paddingHorizontal: space[5] },
+  noticeWords: { ...text.body, color: color.inkMuted },
   card: { gap: space[3] },
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space[2] },
   title: { ...text.title, color: color.ink },

@@ -9,13 +9,16 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { EmptyState, ErrorState, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
+import type { PostView } from '@/features/party/posts';
 import { usePost } from '@/features/party/use-party';
+import { ROOM_WORDS } from '@/features/quests/room-words';
 import { type Ask, ConfirmSheet } from '../room/confirm-sheet';
 import { PostContent } from './post-content';
 import { PostFooter } from './post-footer';
@@ -24,30 +27,31 @@ import { noticePlace } from '../notice-place';
 
 const FOOTER = 81;
 
-// Back to where the User came from, or to 찾기 when the post was the first screen.
-function leave(): void {
-  if (router.canGoBack()) {
-    router.back();
-  } else {
-    router.replace('/party');
-  }
+// The Leader's own post is the room (P06 ticket 180): it opens in the post's place.
+function useOwnPostIsTheRoom(post: PostView | null | undefined): void {
+  const own = post?.role.kind === 'leader' ? post.questId : null;
+  useEffect(() => {
+    if (own !== null) {
+      router.replace(`/room/${own}`);
+    }
+  }, [own]);
 }
 
-// 파티 모집글, the frame's `PartyPost`: a recruiting post, as 찾기's sheet shows it, and what its reader can do with it.
-// It goes back once the post is hidden or ended, and stays after a join, which its 참여하기 makes in place.
+// The 모집글, the frame's `PartyPost` under the head 퀘스트: a recruiting post, as 찾기's sheet shows it, and what its
+// reader can do with it. It stays after a join, which its 참여하기 makes in place.
 export function PostScreen({ questId }: { questId: string }): ReactElement {
   const { data: detail, isPending, refetch } = usePost(questId);
   const post = detail === undefined || detail === null ? detail : detail.post;
   const flow = useJoinFlow();
   const [ask, setAsk] = useState<Ask | null>(null);
   useToastAbove(noticePlace({ kind: 'footer', height: FOOTER }, 0).bottom, useIsFocused());
+  useOwnPostIsTheRoom(post);
   return (
     <FullScreenPanel
       footer={
         post === undefined || post === null ? undefined : (
           <PostFooter
             onAsk={setAsk}
-            onGone={leave}
             joinState={flow.stateOf(post)}
             onJoin={() => {
               flow.ask(post);
@@ -57,14 +61,14 @@ export function PostScreen({ questId }: { questId: string }): ReactElement {
         )
       }
       leave={{ kind: 'back', onPress: router.back }}
-      title="파티 모집글"
+      title={ROOM_WORDS.title}
     >
       {post === undefined && isPending ? <LoadingState /> : null}
       {post === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
       {post === null ? <EmptyState words="파티를 찾을 수 없어요" /> : null}
       {detail === undefined || detail === null ? null : (
         <View style={styles.body}>
-          <PostContent post={detail.post} reasons={detail.reasons} />
+          <PostContent post={detail.post} overlap={detail.overlap} />
         </View>
       )}
       {flow.sheet}

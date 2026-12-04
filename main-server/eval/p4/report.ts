@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
@@ -59,14 +60,14 @@ export interface P4Report {
 
 const WORDS = 'Words';
 
-interface Layer {
+export interface Layer {
   layer: string;
   checks: readonly Check['name'][];
   // Whether a case's expectation checks this layer: the scorer's tool and argument checks always pass when it does not.
   checkedBy: (expect: Expect) => boolean;
 }
 
-const LAYERS: readonly Layer[] = [
+export const LAYERS: readonly Layer[] = [
   { layer: 'Action', checks: ['action'], checkedBy: () => true },
   {
     layer: 'Tools',
@@ -103,7 +104,7 @@ function withMentions(trace: TurnTrace, { text }: Expect): TurnTrace {
 // The scorer's action check also reads the words: an ASK without its mentions, or a lookup that found nothing and a
 // reply that does not say so, fails it. So the action is read as if the words were right, and such a run fails in the
 // words alone, which is where it would need fixing. Words do not make a reply a question, so an ASK must also ask.
-function actionRight(score: TurnScore, trace: TurnTrace, expect: Expect, names: Names): boolean {
+export function actionRight(score: TurnScore, trace: TurnTrace, expect: Expect, names: Names): boolean {
   if (score.recalled) {
     return true;
   }

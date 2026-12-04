@@ -6,14 +6,30 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, font, Icon, mapText, onKey, presence, radius, shadow, space, text, textHalo } from '@/design-system';
+import {
+  color,
+  font,
+  Icon,
+  mapText,
+  MarkBadges,
+  onKey,
+  presence,
+  radius,
+  shadow,
+  space,
+  text,
+  textHalo,
+} from '@/design-system';
 import { type FriendView, withAge } from '@/features/friends/adapter';
+import { useRequestWaits } from '@/features/friends/use-friend-requests';
 import { useFriends } from '@/features/friends/use-friends';
 import { cardId } from '@/features/map/adapter';
 import { FriendPanel } from './friend-panel';
@@ -35,14 +51,22 @@ interface RowsProps {
   onPress: (friend: FriendView) => void;
 }
 
+// What the pill says beside its label: the number of Friends, and that a request waits.
+function pillValue(count: number | null, waits: boolean): { text: string } | undefined {
+  const words = [...(count === null ? [] : [`${count}명`]), ...(waits ? ['받은 요청 있음'] : [])];
+  return words.length === 0 ? undefined : { text: words.join(', ') };
+}
+
 // The pill at the list's head: "친구" and the number of Friends in the list. It opens the friend panel. Until the
-// Friends are known it has no number.
+// Friends are known it has no number. While a Friend Request sent to the User waits for an answer the pill wears the
+// map marks' red dot at its rounded upper right, half over the edge, from the same shared part (P06 tickets 191, 205).
 function FriendPill({ count, onPress }: { count: number | null; onPress: () => void }): ReactElement {
+  const waits = useRequestWaits();
   return (
     <Pressable
       accessibilityLabel="친구 목록 열기"
       accessibilityRole="button"
-      accessibilityValue={count === null ? undefined : { text: `${count}명` }}
+      accessibilityValue={pillValue(count, waits)}
       hitSlop={PILL_REACH}
       onPress={onPress}
       style={({ pressed }) => [styles.pill, pressed && styles.pillPressed]}
@@ -55,6 +79,7 @@ function FriendPill({ count, onPress }: { count: number | null; onPress: () => v
         </Text>
       )}
       <Icon color={color.onPrimary} name="chevronRight" size={16} />
+      <MarkBadges dot={waits} round={LISTS.header / 2} testID="friend-request" />
     </Pressable>
   );
 }

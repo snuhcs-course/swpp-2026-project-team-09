@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { SubQuestContent } from '@/api/room-types';
@@ -13,7 +14,7 @@ import type { FormStep } from './making';
 
 // The 일정 that 파티 만들기 holds below its time and place until the 파티 is posted (P06 ticket 161).
 
-function shownPlace(words: string, picked: PickedPlace | null): SubQuest['place'] {
+export function shownPlace(words: string, picked: PickedPlace | null): SubQuest['place'] {
   if (picked !== null) {
     return { placeId: picked.placeId, label: words, ...picked.position };
   }
@@ -44,7 +45,6 @@ export function formStepOf(
       place: shownPlace(where.words, where.picked),
       completion: 'by_time',
       cancelled: false,
-      done: false,
       ended: false,
     },
   };

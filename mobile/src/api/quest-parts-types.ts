@@ -9,6 +9,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AssistantReply, GlobalEventCard, LibraryCard, QuestCard, RestaurantCard } from './assistant-types';
@@ -110,7 +111,7 @@ export type ShownClient = Omit<ApiClient, PartsOperation> & {
   getQuest: (questId: string) => Promise<ShownQuest>;
   joinQuest: (questId: string) => Promise<ShownQuest>;
   makeQuest: (making: QuestMaking, idempotencyKey: string) => Promise<ShownQuest>;
-  attendGlobalEvent: (globalEventId: string, title?: string) => Promise<ShownQuest>;
+  attendGlobalEvent: (globalEventId: string, title?: string, alone?: boolean) => Promise<ShownQuest>;
   changeQuest: (questId: string, change: QuestChange) => Promise<ShownQuest>;
   acceptInvitation: (invitationId: string) => Promise<ShownQuest>;
   listRecruitingQuests: (filter?: Parameters<ApiClient['listRecruitingQuests']>[0]) => Promise<ShownRecruitingQuest[]>;
@@ -125,9 +126,6 @@ export type ShownClient = Omit<ApiClient, PartsOperation> & {
   listOfficialRecruiting: () => Promise<OfficialRecruiting[]>;
   // Kept on the phone.
   joinOfficialRecruiting: (recruitingId: string) => Promise<void>;
-  // The posts the User hid with `관심 없음`, by Quest id, kept on the phone.
-  listHiddenPosts: () => Promise<string[]>;
-  hidePost: (questId: string) => Promise<void>;
   // People looking for company; none in the build that asks the main server, since they are not real people.
   listCompanionSeekers: () => Promise<CompanionSeeker[]>;
   // Kept on the phone.

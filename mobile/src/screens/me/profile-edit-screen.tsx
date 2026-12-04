@@ -7,6 +7,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -18,7 +19,7 @@ import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { LOBBY_KEY, lobbyQuery, TUTORIAL_KEY } from '@/api/queries';
 import type { Lobby, Profile, ProfileChange } from '@/api/types';
-import { Button, cardStyles, color, FullScreenPanel, LoadingState, space, text, useToast } from '@/design-system';
+import { cardStyles, color, FloorButtons, FullScreenPanel, LoadingState, space, text, useToast } from '@/design-system';
 import { AccountFields } from '../onboarding/fixed-field';
 import { admissionYears, type YearChoice } from '../onboarding/form';
 import { InterestsSection } from '../onboarding/interests-section';
@@ -169,16 +170,15 @@ function EditForm({ profile }: { profile: Profile }): ReactElement {
   return (
     <FullScreenPanel
       footer={
-        <Button
-          disabled={working}
-          full
-          onPress={() => {
-            save(edit);
+        <FloorButtons
+          main={{
+            label: '저장',
+            disabled: working,
+            onPress: () => {
+              save(edit);
+            },
           }}
-          size="lg"
-        >
-          저장
-        </Button>
+        />
       }
       leave={{ kind: 'back', onPress: router.back }}
       subtle

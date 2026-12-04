@@ -14,6 +14,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -29,16 +30,18 @@ import {
   placesQuery,
   questQuery,
 } from '@/api/queries';
-import { Button, ErrorState, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
+import { ErrorState, FloorButtons, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
 import { type HeldProposal, heldProposal } from '@/features/party/held-proposal';
 import type { Missing } from '@/features/party/making';
+import { withDay } from '@/features/party/quest-day';
 import { ROOM_WORDS } from '@/features/quests/room-words';
 import { EventPicker } from './event-field';
 import { FriendSheet } from './friend-sheet';
 import { useKeptHeight } from './kept-height';
 import { BoardRow, CapacityRow, FriendsRow, VisibilityRows } from './party-form-fields';
 import { FormSectionTitle, FormSteps } from './form-steps';
-import { PlanBox } from './plan-box';
+import { clearDay, EventDayRows } from './plan-box';
+import { wordsOf } from './form-words';
 import { PosterRow, TextInPlace, TitleInPlace } from './preview-fields';
 import { proposalStart } from './proposal-start';
 import { eventOfQuest, type FormProps, type FormState, useFormState } from './use-form-state';
@@ -70,14 +73,13 @@ interface SettingsProps {
 function Settings({ state, frames }: SettingsProps): ReactElement {
   const { form, change, marked } = state;
   const [inviting, setInviting] = useState(false);
-  const open = form.visibility === 'public';
   const names = state.friends.filter(({ id }) => state.chosen.includes(id)).map(({ name }) => name);
   return (
     <View>
       <FormSectionTitle>파티 설정</FormSectionTitle>
       <CapacityRow floor={state.floor} form={form} least={state.least} onChange={change} />
       <VisibilityRows form={form} onChange={change} />
-      {open ? (
+      {form.visibility === 'public' ? (
         <BoardRow
           board={form.board}
           frameRef={frameRef(frames, 'board')}
@@ -96,6 +98,7 @@ function Settings({ state, frames }: SettingsProps): ReactElement {
         friends={state.friends}
         most={state.most}
         onChosen={state.setChosen}
+        placesLeft={state.form.visibility === 'public'}
         onClose={() => {
           setInviting(false);
         }}
@@ -112,8 +115,7 @@ interface PreviewProps {
   onChooseEvent: () => void;
 }
 
-// The page, from the top: the title, the poster, the text, the box of the time, the place and the event, a new 파티's
-// 일정 after it, and '파티 설정'. A press outside a field drops the keyboard, and the words typed stay.
+// The page: the title, the poster, the text, 관련 행사 and 날짜, a new Quest's 일정, and 파티 설정 (P06 ticket 180).
 function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactElement {
   const { form, change, marked } = state;
   const poster = usePoster(props);
@@ -139,21 +141,26 @@ function Preview({ state, props, frames, onChooseEvent }: PreviewProps): ReactEl
           value={form.description}
         />
       </View>
-      <FormSteps
-        editing={state.editing}
-        onChange={(update) => {
-          change((held) => ({ steps: update(held.steps) }));
+      <EventDayRows
+        day={form.day}
+        event={form.event}
+        eventLocked={state.eventLocked}
+        onChooseEvent={onChooseEvent}
+        onDay={(dayAt) => {
+          change((held) => withDay(held, dayAt));
         }}
-        steps={form.steps}
-        title={form.title}
-      >
-        <PlanBox
-          event={{ event: form.event, locked: state.eventLocked, onChoose: onChooseEvent }}
-          onTime={change}
-          place={{ words: state.words, picked: state.picked, onWords: state.setWords, onPicked: state.setPicked }}
-          time={form.startsAt === null ? null : { startsAt: form.startsAt, endsAt: form.endsAt }}
+        onClearDay={state.editing ? null : clearDay(change)}
+        undated={props.quest?.subQuests.every(({ startsAt }) => startsAt === null) === true}
+      />
+      {state.editing ? null : (
+        <FormSteps
+          form={form}
+          frameRef={frameRef(frames, 'time')}
+          marked={marked.includes('time')}
+          onChange={change}
+          where={{ words: state.words, picked: state.picked, setWords: state.setWords, setPicked: state.setPicked }}
         />
-      </FormSteps>
+      )}
       <Settings frames={frames} state={state} />
     </Pressable>
   );
@@ -175,16 +182,6 @@ function scrollTo(scroll: ScrollView | null, body: View | null, field: View | nu
   );
 }
 
-// The words of the app bar and of the button: an edit's, with its kind, or a new one's, 공개 or 비공개. They never turn
-// to a Quest's as 인원 changes (P06 ticket 83, the user on 2026-11-29); only the toast after making says what was made.
-function wordsOf(quest: FormProps['quest'], open: boolean): { title: string; submit: string } {
-  if (quest !== null) {
-    // 파티 수정 for every kind, as making reads 파티 만들기 (`ROOM_WORDS`, P06 ticket 90).
-    return { title: ROOM_WORDS.edit, submit: '수정 완료' };
-  }
-  return { title: '파티 만들기', submit: open ? '파티 올리기' : '파티 만들기' };
-}
-
 interface PageProps {
   state: FormState;
   props: FormProps;
@@ -199,7 +196,7 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   const frames: Frames = useRef({});
   const kept = useKeptHeight();
   useToastAbove(noticePlace({ kind: 'footer', height: FOOTER }, 0).bottom, useIsFocused());
-  const words = wordsOf(props.quest, state.form.visibility === 'public');
+  const words = wordsOf(props.quest, state.form.visibility === 'public', state.alone);
   const submit = (): void => {
     dismissKeyboard();
     const [first] = state.submit();
@@ -207,13 +204,10 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
       scrollTo(scroll.current, body.current, frames.current[first]);
     }
   };
+  const main = { label: words.submit, onPress: submit, busy: state.saving, disabled: state.editing && !state.changed };
   return (
     <FullScreenPanel
-      footer={
-        <Button busy={state.saving} disabled={state.editing && !state.changed} full onPress={submit} size="lg">
-          {words.submit}
-        </Button>
-      }
+      footer={<FloorButtons main={main} />}
       footerHidesForKeyboard
       leave={{ kind: 'back', onPress: router.back }}
       scrollRef={scroll}
@@ -266,18 +260,20 @@ function Form(props: FormProps): ReactElement {
   );
 }
 
-// 파티 만들기, the frames `PartyCreate` and `PartyAppt`, the latter opened from a Friend; with a Quest, its edit mode;
+// 퀘스트 만들기, the frames `PartyCreate` and `PartyAppt`, the latter opened from a Friend; with a Quest, its edit mode;
 // from the chat, filled with the Proposal held.
 export function PartyFormScreen({
   questId,
   eventId,
   friendId,
   fromProposal,
+  alone = false,
 }: {
   questId: string | null;
   eventId: string | null;
   friendId: string | null;
   fromProposal: boolean;
+  alone?: boolean;
 }): ReactElement {
   if (questId !== null) {
     return <EditedForm questId={questId} />;
@@ -286,7 +282,7 @@ export function PartyFormScreen({
   if (held !== null) {
     return <ProposalForm held={held} />;
   }
-  return <Form eventId={eventId} friendId={friendId} proposal={null} quest={null} questEvent={null} />;
+  return <Form alone={alone} eventId={eventId} friendId={friendId} proposal={null} quest={null} questEvent={null} />;
 }
 
 // The form filled with a Proposal, once who announced its event, the Places and the Friends are there to fill it.
@@ -296,7 +292,7 @@ function ProposalForm({ held }: { held: HeldProposal }): ReactElement {
   const friends = useQuery(friendsQuery);
   if (announcers.isPending || places.isPending || friends.isPending) {
     return (
-      <FullScreenPanel leave={{ kind: 'back', onPress: router.back }} title="파티 만들기">
+      <FullScreenPanel leave={{ kind: 'back', onPress: router.back }} title={ROOM_WORDS.make}>
         <LoadingState />
       </FullScreenPanel>
     );

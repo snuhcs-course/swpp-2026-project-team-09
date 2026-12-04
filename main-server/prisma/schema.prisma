@@ -36,6 +36,7 @@
 // 2026-11-29  Opus 5.5   prompted by TaeHyun79
 // 2026-11-30  Opus 5.5   prompted by fyoon46
 // 2026-12-02  Opus 5.5   prompted by fyoon46
+// 2026-12-03  Opus 5.5   prompted by fyoon46
 // *****************************************************************************
 
 // The main database's schema. Change it, then record the change as a migration (see README.md).
@@ -362,6 +363,8 @@ model GlobalEvent {
   // A Draft may have neither. A day read without a time of day is stored at 00:00 Asia/Seoul.
   startsAt           DateTime?           @map("starts_at")
   endsAt             DateTime?           @map("ends_at")
+  // False when only its day is known: its start is that day's 00:00 Asia/Seoul, and the app says "시간 미정".
+  timeOfDayKnown     Boolean             @default(true) @map("time_of_day_known")
   place              String?
   // A published event has both.
   latitude           Float?
@@ -435,6 +438,9 @@ model SourcePost {
   // extra.snu's `dataSeq`.
   key              String
   address          String
+  // The post's own title, from which its sittings' titles are computed (`sitting-titles.ts`). Empty for a post stored
+  // before it was kept, whose events keep the titles they were stored with.
+  title            String?
   // Where the links of the post's body lead. A link hidden behind words is not in its text.
   links            String[]            @default([])
   // When the step after the Collection's answer finished with the post. Empty until then, so that the next Collection
@@ -456,6 +462,8 @@ model SourcePostSession {
   id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   sourcePostId  String            @map("source_post_id") @db.Uuid
   number        Int
+  // The session's own name on its Source, as extra.snu's 강좌명, from which its title is computed.
+  name          String?
   globalEventId String            @map("global_event_id") @db.Uuid
   attachedBy    SessionAttachment @map("attached_by")
   // The rule's name or the AI's choice; empty for an event's own session.
@@ -547,7 +555,8 @@ model Judgement {
   outcome        JudgementOutcome?
   // Why it could not be made: the error's name, never the post or the answer.
   failure        String?
-  announcesEvent Boolean?          @map("announces_event")
+  // Whether the model took the post for an event; the column keeps its name from before P05-128.
+  isEvent        Boolean?          @map("announces_event")
   // Per session the values, the quoted lines, each check and the event it was published as: JudgedSession. Dropped
   // when no answer came.
   sessions       Json?
@@ -615,8 +624,8 @@ model Quest {
   // code writes or reads it; dropping the column is a separate change.
   matchId       String?            @unique @map("match_id") @db.Uuid
   createdAt     DateTime           @default(now()) @map("created_at")
-  // When the Leader marked the Quest done for every Holder; empty while not. The Leader's undoing clears it, and a
-  // Holder's own mark (QuestHolder.doneAt) stays apart from it.
+  // Left from the Leader's mark for every Holder, removed in P06 ticket 190: a mark is now only the Holder's own
+  // (QuestHolder.doneAt). No code writes or reads it; dropping the column is a separate change.
   doneAt        DateTime?          @map("done_at")
   holders       QuestHolder[]
   subQuests     SubQuest[]

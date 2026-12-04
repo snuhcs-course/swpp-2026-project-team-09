@@ -4,6 +4,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type userEvent, within } from '@testing-library/react-native';
@@ -109,7 +110,6 @@ export const MY_CAREER: Quest = {
       place: { placeId: null, label: '301동 대강당', latitude: 37.45016, longitude: 126.95259 },
       completion: 'by_time',
       cancelled: false,
-      done: false,
       ended: false,
     },
   ],

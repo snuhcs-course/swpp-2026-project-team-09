@@ -2,19 +2,25 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { eventsCollectedSchema } from '../../src/global-events/dto/events-collected.dto.js';
-import { isReadByRules } from '../../src/global-events/collected-posts.service.js';
-import { namedPlace } from '../../src/global-events/named-place.js';
+import { ruleReading } from '../../src/global-events/collected-posts.service.js';
+import { sittingTitles } from '../../src/global-events/sitting-titles.js';
 import { type PlaceDto } from '../../src/places/dto/place.dto.js';
 import { type SavedPost } from './gold.ts';
 
 // A saved page as the main server would store it: what the worker's parser reads of it, through the message's own schema,
 // and which of its sessions the rules read.
 
+// DAY_ONLY_PUBLICATION=on reads as a server with that setting would (P05-130).
+export const DAY_ONLY = process.env.DAY_ONLY_PUBLICATION === 'on';
+
 export interface ReadSession {
   number: number;
+  // Its name on the Source, as extra.snu's 강좌명.
+  name: string | null;
   title: string;
   startsAt: Date | null;
   endsAt: Date | null;
@@ -28,7 +34,7 @@ export interface ReadPost {
   source: SavedPost['source'];
   key: string;
   now: Date;
-  // What a Judgement reads: the first session's title, as the post's first Draft holds it.
+  // The post's own title, which a Judgement reads and the sittings' titles are made from.
   title: string;
   description: string;
   links: string[];
@@ -100,16 +106,21 @@ export function readPost(saved: SavedPost, html: string, parsers: PostParsers, p
   if (post === undefined) {
     throw new Error(`${saved.post} was read as no post`);
   }
-  const sessions = post.sessions.map((session) => {
-    const named = namedPlace(session.place, places);
+  const titles = sittingTitles(
+    post.title,
+    post.sessions.map(({ name, start }) => ({ name: name ?? null, start: start?.at ?? null })),
+  );
+  const sessions = post.sessions.map((session, index) => {
+    const { named, readByRules } = ruleReading(saved.source, session, places);
     return {
       number: session.number,
-      title: session.title ?? post.title,
+      name: session.name ?? null,
+      title: titles[index] ?? post.title,
       startsAt: session.start?.at ?? null,
       endsAt: session.end?.at ?? null,
       place: session.place,
       placeId: named?.id ?? null,
-      readByRules: isReadByRules(session, named),
+      readByRules,
     };
   });
   return {
@@ -117,7 +128,7 @@ export function readPost(saved: SavedPost, html: string, parsers: PostParsers, p
     source: saved.source,
     key: saved.key,
     now: saved.fetchedAt,
-    title: sessions[0]?.title ?? post.title,
+    title: post.title,
     description: post.description,
     links: post.links,
     sessions,

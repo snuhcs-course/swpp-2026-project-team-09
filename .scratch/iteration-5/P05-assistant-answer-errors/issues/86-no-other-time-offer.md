@@ -36,6 +36,7 @@ Every rule and tool description under `main-server/src/assistant` was searched f
   - hold no sentence that offers another meal ("저녁이면", "저녁 plans dinner").
 
   Before: 3 of the first 4 failed.
+
 - `assistant-meal-wish-rules`, `assistant-cached-prefix`, `assistant-study-plan-rules`, `assistant-study-group-rules` and `plan-follow-up-rules` (unit) pass.
 - No eval was run.
 

@@ -8,6 +8,8 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -19,10 +21,18 @@ import { FOLD_FRIENDS, UNFOLD_FRIENDS } from './support/lists';
 import { givePhone, openMain } from './support/main';
 import { FRIEND, press } from './support/markers';
 import { startFresh } from './support/mocks';
+import { agreeToReading } from '@/storage/reading-notice';
 
 // The signed-in place: the bottom navigation's tabs, the screens above them and Android's back button.
 
 jest.mock('expo-location');
+// A picture picked for `이미지로 불러오기`, which the mocks' main server cannot read.
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: jest.fn().mockResolvedValue({
+    canceled: false,
+    assets: [{ uri: 'file:///picked/timetable.png', width: 1320, height: 2868, base64: 'cGljdHVyZQ==' }],
+  }),
+}));
 jest.mock('@/hooks/use-reduce-motion', () => ({
   useReduceMotion: (): boolean => true,
   useMotionAllowed: (): boolean => false,
@@ -171,7 +181,7 @@ describe('파티', () => {
 
     await user.press(screen.getByRole('button', { name: '파티 만들기' }));
 
-    expect(screen.getByRole('header', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();
   });
 });
 
@@ -195,8 +205,10 @@ describe("a toast on a tab's screen", () => {
     await user.press(screen.getByRole('tab', { name: '내 정보' }));
     await pass(500);
 
-    // Without text recognition, as in the tests, it says "준비 중이에요".
+    // With the reading agreed to, the mocks' main server reads no picture: the import says it cannot read now.
+    await agreeToReading();
     await user.press(screen.getByRole('button', { name: '이미지로 불러오기' }));
+    await pass(1000);
 
     expect(screen.getByTestId('toast-layer')).toHaveStyle({ bottom: 96 });
   });

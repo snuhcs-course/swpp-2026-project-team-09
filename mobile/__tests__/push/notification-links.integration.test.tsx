@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from '../support/secure-store';
@@ -20,7 +21,7 @@ import { type FakeServer, refusal } from '../support/fake-server';
 import { sockets } from '../support/fake-socket';
 import { pass, screen, shownAddress, startApp } from '../support/app';
 import { answerInvitation, invitationCard } from '../support/invitation';
-import { givePhone, ON_CAMPUS, openMain, placeOf } from '../support/main';
+import { givePhone, ON_CAMPUS, openMain } from '../support/main';
 import { startFresh } from '../support/mocks';
 import { ONBOARDING, saveOnboarding } from '../support/onboarding';
 import { answerMainScreen, askMainServer, INVITATION, LOBBY, MIN_JUN, PHONE_NOW } from '../support/server';
@@ -185,16 +186,13 @@ describe('a push tapped while the app was closed', () => {
 });
 
 describe('a push tapped while the app runs', () => {
-  it("moves the map to the Friend and opens the Friend's card, and takes `card` off the address", async () => {
+  // Only the push of a new friendship carries a Friend's card (P06 ticket 182).
+  it('opens the friend sheet of the new friendship over the map', async () => {
     await openMain();
-    const before = placeOf('김민준');
 
     await tap(tapOn(`/main?card=friend:${MIN_JUN.id}`));
 
-    expect(screen.getByRole('header', { name: '김민준' })).toBeVisible();
-    expect(placeOf('김민준')).not.toEqual(before);
-    // The test router still prints a cleared parameter's name, as `card=undefined`.
-    expect(shownAddress()).toMatch(/^\/main(?:\?card=undefined)?$/u);
+    expect(screen.getByText('김민준님과 친구가 됐어요')).toBeVisible();
   });
 
   it('closes the screen above the tabs', async () => {
@@ -205,11 +203,13 @@ describe('a push tapped while the app runs', () => {
     await pass(500);
     expect(screen.getByRole('header', { name: '프로필 편집' })).toBeVisible();
 
-    await tap(tapOn(`/main?card=friend:${MIN_JUN.id}`));
+    answerInvitation(server);
+    await tap(tapOn(INVITATION_ADDRESS));
+    await pass(500);
 
     expect(screen.queryByRole('header', { name: '프로필 편집', includeHiddenElements: true })).toBeNull();
     expect(router.canDismiss()).toBe(false);
-    expect(screen.getByRole('header', { name: '김민준' })).toBeVisible();
+    expect(invitationCard().getByText('유상의 파티 초대')).toBeVisible();
   });
 });
 

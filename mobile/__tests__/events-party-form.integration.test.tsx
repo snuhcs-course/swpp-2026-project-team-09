@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -112,7 +113,19 @@ describe('the event picker', () => {
 });
 
 describe('관련 행사', () => {
-  it('chooses an event with its sheet’s 이 행사 추가, which fills the form with its time and place and leaves the title empty', async () => {
+  // The user's phone, 2026-12-02 (P06 ticket 180): an event without an end read "10:00–11:00" here and "10:00" in the
+  // 모집글 and the room. The step follows the event: its own time, with no end made up.
+  it('writes the step of an event without an end at its start alone, as the room and the 모집글 do', async () => {
+    const user = await openAt('/party-form');
+
+    await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
+    await pickEvent(user, MAJOR);
+
+    const step = within(screen.getAllByTestId('plan-step')[0] ?? screen.getByTestId('plan-steps'));
+    expect(step.getByText(`17:00 · ${MAJOR.place ?? ''}`)).toBeVisible();
+  });
+
+  it('chooses an event with its sheet’s 이 행사 추가, which gives the form its day and its step and leaves the title empty', async () => {
     const user = await openAt('/party-form');
 
     await user.press(screen.getByRole('button', { name: '관련 행사 고르기' }));
@@ -122,8 +135,11 @@ describe('관련 행사', () => {
     expect(screen.queryByRole('header', { name: '관련 행사 고르기' })).toBeNull();
     expect(screen.getByRole('button', { name: `관련 행사 ${CAREER.title}` })).toBeVisible();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue('');
-    expect(screen.getByRole('button', { name: '어디서 301동 대강당' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '언제 오늘 18:00–20:00' })).toBeVisible();
+    // P06 ticket 180: the event's day is the Quest's, and its step the 일정's first row, which it follows.
+    expect(screen.getByLabelText(/^날짜 오늘 · 10월 6일/u)).toBeVisible();
+    const step = within(screen.getAllByTestId('plan-step')[0] ?? screen.getByTestId('plan-steps'));
+    expect(step.getByText(/^18:00.* · 301동 대강당$/u)).toBeVisible();
+    expect(step.getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
   });
 
   it('keeps a title of the User’s when another event is chosen or the event is taken out', async () => {
@@ -151,7 +167,7 @@ describe('recruiting for an event', () => {
     const user = await openAt(`/party-form?eventId=${CAREER.id}`);
     await fillRecruiting(user);
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received('POST /quests').map(({ body }) => body)).toEqual([
@@ -173,7 +189,7 @@ describe('recruiting for an event', () => {
     const user = await openAt(`/party-form?eventId=${CAREER.id}`);
     await fillRecruiting(user);
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received(`PATCH /quests/${MY_CAREER.id}`)[0]?.body).toMatchObject({ capacity: 5 });
@@ -186,7 +202,7 @@ describe('recruiting for an event', () => {
     const user = await openAt(`/party-form?eventId=${CAREER.id}`);
     await fillRecruiting(user);
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(toast()).toHaveTextContent('파티장만 할 수 있어요');
@@ -202,7 +218,7 @@ describe('recruiting for an event under a title of the User’s', () => {
     const user = await openAt(`/party-form?eventId=${CAREER.id}`);
     await fillRecruiting(user, '설명회 같이 가요');
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received('POST /quests').map(({ body }) => body)).toEqual([
@@ -219,7 +235,7 @@ describe('recruiting for an event under a title of the User’s', () => {
     const user = await openAt(`/party-form?eventId=${CAREER.id}`);
     await fillRecruiting(user, '설명회 같이 가요');
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(server.received(`PATCH /quests/${MY_CAREER.id}`).map(({ body }) => body)).toEqual([

@@ -2,6 +2,7 @@
 # AI-generated with Claude
 #
 # 2026-10-22  Opus 5.5   prompted by TaeHyun79
+# 2026-12-03  Opus 5.5   prompted by fyoon46
 ################################################################################
 
 # The accept screen of the mock's Invite Link, from-yujian, then accepted: the map says so, and the Friends list under
@@ -14,6 +15,8 @@ appId: com.bonnieandclaude.snunow
 - tapOn: '수락'
 - assertVisible: '유지안님과 친구가 됐어요'
 - takeScreenshot: ${SHOTS}-accepted
+# The friend sheet of the new friendship stands over the tabs until it is closed (P06 ticket 182).
+- tapOn: '확인'
 - runFlow: map.yaml
 - tapOn: '내 정보'
 - scrollUntilVisible:

@@ -11,6 +11,8 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { MyParty, Party, Quest } from '@/api/types';
@@ -210,12 +212,28 @@ function cardOf(quest: Quest, sources: MineSources, past: boolean): MineCardView
   };
 }
 
-// The User's Quests but the Class Quests, then the past ones. A Quest taken alone is among them, its kind "혼자" (A04
-// ticket 20).
+// The User's 파티: their Quests but the Class Quests and the Quests taken alone, which are no 파티 and stay on the map's
+// list and 오늘 (P06 ticket 180), then the past ones.
+export function isParty(quest: Quest): boolean {
+  return !quest.classQuest && !heldAlone(quest);
+}
+
+// The main server lists a Quest that ended today, for the Quest list's 완료 (P06 ticket 190); 내 파티 shows it only while
+// its Party is still on, as before.
+function stillShown(quest: Quest, { myParty, parties }: Pick<MineSources, 'myParty' | 'parties'>): boolean {
+  const over = quest.subQuests.length > 0 && quest.subQuests.every(({ ended, cancelled }) => ended || cancelled);
+  return !over || partyOf(quest, myParty, parties) !== null;
+}
+
+// The 파티 the User holds now that 내 파티 shows, which its tab's count counts.
+export function heldParties(sources: Pick<MineSources, 'quests' | 'myParty' | 'parties'>): Quest[] {
+  return sources.quests.filter((quest) => isParty(quest) && stillShown(quest, sources));
+}
+
 export function toMineCards(sources: MineSources): MineCardView[] {
   return [
-    ...sources.quests.filter(({ classQuest }) => !classQuest).map((quest) => cardOf(quest, sources, false)),
-    ...sources.past.map((quest) => cardOf(quest, sources, true)),
+    ...heldParties(sources).map((quest) => cardOf(quest, sources, false)),
+    ...sources.past.filter(isParty).map((quest) => cardOf(quest, sources, true)),
   ];
 }
 

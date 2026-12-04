@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
@@ -26,6 +27,7 @@ import { type JudgedSession } from './judgement-answer.js';
 import { checkedSessions, placedSessions } from './judgement-checks.js';
 import { askForJudgement, type JudgementLimits } from './judgement-model.js';
 import { maskedPost } from './judgement-post.js';
+import { namesOtherDays } from './other-days.js';
 import { POST_SOURCE_NAMES, POST_SOURCES } from './post-sources.js';
 
 // A Judgement is tried at most this many times, whatever happens to each try: a try counts when it is claimed.
@@ -71,9 +73,16 @@ export function isChangedByAdministrator({ sessions }: Pick<PostWithOwnSessions,
   return sessions.some(({ globalEvent }) => globalEvent.version !== 1);
 }
 
-// Whether the post has a Draft a Judgement may read.
+// Whether the post has a Draft a Judgement may read, or the rules read all its sessions and its text names another day.
 function isJudgeable(post: Pick<PostWithOwnSessions, 'sessions'>): boolean {
-  return !isChangedByAdministrator(post) && judgedDrafts(post).length > 0;
+  if (isChangedByAdministrator(post)) {
+    return false;
+  }
+  const readStarts = post.sessions.flatMap(({ readByRules, globalEvent: { startsAt } }) =>
+    readByRules && startsAt !== null ? [startsAt] : [],
+  );
+  const text = post.sessions[0]?.globalEvent.description ?? '';
+  return judgedDrafts(post).length > 0 || namesOtherDays(text, readStarts);
 }
 
 // Whether the step should come back to a post for its Judgement: a try is running or was left by a server that stopped,
@@ -91,11 +100,25 @@ function ownDraftStart(ownDraft: Prisma.JsonValue): Date | null {
   return startsAt === null ? null : new Date(startsAt);
 }
 
+// The starts the rules read of the post's sessions, those attached elsewhere included, by what their own Draft held.
+function readStartsOf(post: PostWithOwnSessions, attached: { ownDraft: Prisma.JsonValue }[]): Date[] {
+  return [
+    ...post.sessions.flatMap(({ readByRules, globalEvent: { startsAt } }) =>
+      readByRules && startsAt !== null ? [startsAt] : [],
+    ),
+    ...attached.flatMap(({ ownDraft }) => {
+      const startsAt = ownDraftStart(ownDraft);
+      return startsAt === null ? [] : [startsAt];
+    }),
+  ];
+}
+
 // Reads Drafts with the model and stores what it read. It publishes nothing and calls the model outside any transaction.
 @Injectable()
 export class JudgementsService {
   private readonly logger = new Logger(JudgementsService.name);
   private readonly limits: JudgementLimits;
+  private readonly dayOnly: boolean;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -108,6 +131,7 @@ export class JudgementsService {
       timeoutMs: settings.get('JUDGEMENT_TIMEOUT_MS', { infer: true }),
       maxOutputTokens: settings.get('JUDGEMENT_MAX_OUTPUT_TOKENS', { infer: true }),
     };
+    this.dayOnly = settings.get('DAY_ONLY_PUBLICATION', { infer: true });
   }
 
   // Judges the post of a Draft, whatever AUTOMATIC_JUDGEMENT says: the step for a later script and for the evaluation.
@@ -183,10 +207,11 @@ export class JudgementsService {
     return claimed ?? null;
   }
 
+  // The model reads the post's own title where it was kept, not its first sitting's "title (1회차)".
   private async judge(post: PostWithOwnSessions, claim: Judgement, model: Model): Promise<Judgement> {
     const now = this.clock.now();
     const event = post.sessions[0]?.globalEvent;
-    const masked = maskedPost({ title: event?.title ?? '', text: event?.description ?? '' });
+    const masked = maskedPost({ title: post.title ?? event?.title ?? '', text: event?.description ?? '' });
     const source = POST_SOURCE_NAMES.find((name) => name === post.source);
     if (source === undefined) {
       throw new Error(`Source ${post.source} has no settings for its posts`);
@@ -203,19 +228,12 @@ export class JudgementsService {
         source: POST_SOURCES[source],
         places: await this.places.list(),
         now,
-        readStarts: [
-          ...post.sessions.flatMap(({ readByRules, globalEvent: { startsAt } }) =>
-            readByRules && startsAt !== null ? [startsAt] : [],
-          ),
-          ...attached.flatMap(({ ownDraft }) => {
-            const startsAt = ownDraftStart(ownDraft);
-            return startsAt === null ? [] : [startsAt];
-          }),
-        ],
+        dayOnly: this.dayOnly,
+        readStarts: readStartsOf(post, attached),
       });
       answered = {
-        outcome: answer.announcesEvent ? JudgementOutcome.judged : JudgementOutcome.no_event,
-        announcesEvent: answer.announcesEvent,
+        outcome: answer.isEvent ? JudgementOutcome.judged : JudgementOutcome.no_event,
+        isEvent: answer.isEvent,
         sessions,
         modelId,
         judgedAt: now,

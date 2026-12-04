@@ -5,9 +5,10 @@
  * 2026-10-22  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { hideKeyboard, KEYBOARD, showKeyboard } from '../support/keyboard';
 
@@ -135,5 +136,35 @@ describe("FullScreenPanel's head rule", () => {
 
     expect(screen.getByTestId('app-bar')).toHaveStyle(RULE);
     expect(screen.getByTestId('full-screen-panel-body')).not.toHaveStyle({ borderTopWidth: 1 });
+  });
+});
+
+// The footer stands on the one footer floor (P06-187): no line over it, and the body fades out over its top edge only
+// while more of it lies below.
+const body = (): ReturnType<typeof screen.getByTestId> => screen.getByTestId('full-screen-panel-body');
+
+describe("FullScreenPanel's footer floor", () => {
+  it('draws no line over the footer', async () => {
+    await renderForm();
+
+    expect(screen.getByTestId('footer-floor')).not.toHaveStyle({ borderTopWidth: 1 });
+    expect(screen.getByRole('button', { name: '저장' })).toBeVisible();
+  });
+
+  it('fades the body out over the footer while more lies below, and not once all of it shows', async () => {
+    await renderForm();
+
+    await fireEvent(body(), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 500 } } });
+    await fireEvent(body(), 'contentSizeChange', 360, 900);
+    expect(screen.getByTestId('footer-floor-fade')).toBeOnTheScreen();
+
+    await fireEvent.scroll(body(), {
+      nativeEvent: {
+        contentOffset: { x: 0, y: 400 },
+        contentSize: { width: 360, height: 900 },
+        layoutMeasurement: { width: 360, height: 500 },
+      },
+    });
+    expect(screen.queryByTestId('footer-floor-fade')).toBeNull();
   });
 });

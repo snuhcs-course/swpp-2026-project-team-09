@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -163,7 +164,8 @@ describe("the sheet's place line", () => {
     answerRoom(server, MY_CAREER);
     answerEvents(server, { quests: [DINNER, MY_CAREER] });
     const user = await openRoom(MY_CAREER);
-    await user.press(screen.getByRole('button', { name: `행사 · ${CAREER.title}` }));
+    // The event is the room's 일정 row that follows it (P06 ticket 180).
+    await user.press(within(screen.getByTestId('plan-steps')).getByHintText('행사 자세히 보기'));
     await pass(500);
 
     await user.press(within(screen.getByTestId('event-detail')).getByRole('button', { name: place }));

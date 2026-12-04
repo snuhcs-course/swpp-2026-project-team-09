@@ -9,6 +9,7 @@
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -130,7 +131,7 @@ describe('A collected event that cannot be published', () => {
     [
       "a day without a time from the body's time line",
       { start: '2026-10-13' },
-      { startsAt: new Date('2026-10-12T15:00:00Z') },
+      { startsAt: new Date('2026-10-12T15:00:00Z'), timeOfDayKnown: false },
     ],
     ['no day read', { start: null, readFrom: null }, { startsAt: null }],
   ])('is a Draft when its start is %s', async (_case, changes, stored) => {
