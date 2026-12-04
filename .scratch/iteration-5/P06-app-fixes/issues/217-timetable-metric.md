@@ -49,14 +49,17 @@ Each share has a 95% interval and its N. Blocks of one picture, and its three re
 
 ## The run
 
-- **Model:** Claude Haiku 5.5, `claude-haiku-5-5`, on the Anthropic API, as the server calls it with an `sk-ant-` key: `modelThrough('anthropic', key, MODEL_IDS.anthropic, 'breakpoints')`, effort `medium` (`adapter.ts`), no temperature, top-p or top-k, adaptive thinking on (the layout call's `layoutThinking`), `maxRetries` 0 with one retry on 429 or 529. The API's reported model id is saved with each answer. Not measured: the OpenRouter route (`anthropic/claude-haiku-5.5`), which Production uses when `llm.key` names the default key; the model is the same.
+- **Model and route:** Claude Haiku 5.5 through OpenRouter, `anthropic/claude-haiku-5.5`, as the server calls it with its `default` key: `modelThrough('openrouter', key, MODEL_IDS.openrouter, …)` (`openRouterModel` in `adapter.ts`: no effort or cache option, one retry on 429 or 529), `maxRetries` 0, no temperature, top-p or top-k, OpenRouter's `require_parameters` and `data_collection: deny` (`reading-model.ts`'s `ask`), thinking and effort at the model's defaults. The model id OpenRouter reports is saved with each answer.
+
+  **The route was changed before any metric run.** It was first declared here as the Anthropic API (`claude-haiku-5-5` with an `sk-ant-` key). It was changed to OpenRouter before the metric run, for two reasons: the repository's environment holds no Anthropic key (the main checkout's `main-server/.env` has `OPENROUTER_API_KEY` only), and OpenRouter is Production's route. Evidence for the latter: the timetable reading calls `ModelPort.chosen()` (`timetable-reading.service.ts`), the model of the key the global setting `llm.key` names; `llm.key` defaults to `default` (`global-settings/registered-settings.ts`, `default: DEFAULT_KEY`), and the key `default` is `OPENROUTER_API_KEY` (`common/llm-keys.ts`), called as `anthropic/claude-haiku-5.5` (`MODEL_IDS.openrouter`). Production's main server gets `OPENROUTER_API_KEY` and `LLM_KEYS` from its Secret (`infra/production/k8s/parts/main-server/main-server.yaml`), and `LLM_KEYS` may hold no key at all (`infra/production/README.md`, "The AI's keys"). What the repository cannot show is the live value of `llm.key`: if an Administrator chose an `LLM_KEYS` key on the admin site, Production calls that key's provider instead. The model is the same on both routes; OpenRouter may serve a call from any platform that hosts it (ADR 0013). The prompt texts sent do not change with the route: the prompt version stays `8d49a9bd2ea5`. Nothing else in this declaration changed.
+
 - **Reading:** `READ_MODE=picture` as the route runs it: `pictureGrid(picture, 80)` on the server, then `readAnswer` with `DEFAULT_GRID_OPTIONS` (layout thinking, text read in parallel, a fading end asked again), at most 7 calls, one deadline of 24,000 ms over the finding and the calls, and 16,000 output tokens a call (`settings.ts`'s defaults). The picture is sent as the phone saved it (PNG or JPEG), checked by `imageTypeOf` and the 5 MB limit as the route does.
 - **Prompt version:** `8d49a9bd2ea5`, the first 12 hex digits of SHA-256 over every `*_INSTRUCTIONS` text of `reading-model.ts` (BLOCK, END, GRID, ID_TEXT, WHOLE) at this branch's code. The run prints the hash of the code it runs, and saves the hash of each system prompt it sends. If the merged code prints another hash, the prompt changed after this ticket, and the results say so.
 - **k = 3** readings per picture, one after another, 120 readings.
 - **Command**, in `main-server/` at the merged commit with a clean tree (the run refuses uncommitted changes to tracked files):
 
   ```sh
-  ENV_FILE=<.env with ANTHROPIC_API_KEY> pnpm eval:timetable-metric
+  ENV_FILE=<.env with OPENROUTER_API_KEY> pnpm eval:timetable-metric
   ```
 
   It saves every answer in `eval/timetable-reading/answers/test-2026-12-<date>-<commit>/` and writes `eval/timetable-reading/results/<date>-<commit>.md`. A second command scores saved answers again with no model call: `RUN=<run> pnpm eval:timetable-metric:score`.
@@ -117,7 +120,7 @@ The check run of 2026-12-03 (`answers/test-2026-12-t1/`) was made with `read.exp
 
 - **PR 1005's latest commits** refuse a picture of more than 16 million pixels or more than five times taller than wide before decoding. No picture of the set comes near either (checked from their headers), so the run reads all 40 on the grid path as before.
 - **Any change to the prompts** in PR 1005 before it merges changes the prompt hash from `8d49a9bd2ea5`; the run prints the hash it ran with.
-- **Limits of the run:** it sends each picture as the phone saved it; the app sends what the image picker gives at quality 1, which may be re-encoded on a phone. It measures the Anthropic API route only. Times are from this computer's network.
+- **Limits of the run:** it sends each picture as the phone saved it; the app sends what the image picker gives at quality 1, which may be re-encoded on a phone. It measures the OpenRouter route only, not an Anthropic API key chosen in `llm.key`. Times are from this computer's network.
 
 ## Acceptance
 

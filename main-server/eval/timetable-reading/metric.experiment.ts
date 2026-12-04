@@ -33,15 +33,17 @@ import { testImageOf, testNames } from './test-set.ts';
 // The timetable reading's metric run (P06 ticket 217): reads each picture of the frozen test set READS times as the
 // server does (`READ_MODE=picture`: the server finds the grid on the picture, `readAnswer` with the server's grid
 // options, limits and deadline), saves every answer in answers/<RUN>/, scores the run and writes
-// results/<date>-<commit>.md. It calls Claude Haiku 5.5 on the Anthropic API, with the key ANTHROPIC_API_KEY from the
-// environment or from the .env file ENV_FILE names; the key is never printed. It refuses to start on a tree with
+// results/<date>-<commit>.md. It calls Claude Haiku 5.5 through OpenRouter (`anthropic/claude-haiku-5.5`), the route of
+// the server's `default` key, which `llm.key` names unless an Administrator chooses another, with the key
+// OPENROUTER_API_KEY from the environment or from the .env file ENV_FILE names; the key is never printed. It refuses to start on a tree with
 // uncommitted changes to tracked files, so that the commit named is the code that ran.
 //
 //   ENV_FILE=../path/.env pnpm eval:timetable-metric
 
 const PRICES = { input: 0.1e-6, output: 0.5e-6 };
-// The server's cache mode by default (`MODEL_CACHE`); it changes what a call costs, not what it answers.
+// The server's cache mode by default (`MODEL_CACHE`); OpenRouter's requests cache nothing, as on the server.
 const CACHE = 'breakpoints';
+const KEY = 'OPENROUTER_API_KEY';
 
 function apiKey(): string {
   const file = process.env.ENV_FILE;
@@ -50,10 +52,8 @@ function apiKey(): string {
       ? undefined
       : readFileSync(file, 'utf8')
           .split('\n')
-          .find((one) => one.startsWith('ANTHROPIC_API_KEY='));
-  return (
-    process.env.ANTHROPIC_API_KEY ?? line?.slice('ANTHROPIC_API_KEY='.length).trim().replaceAll(/^"|"$/gu, '') ?? ''
-  );
+          .find((one) => one.startsWith(`${KEY}=`));
+  return process.env[KEY] ?? line?.slice(`${KEY}=`.length).trim().replaceAll(/^"|"$/gu, '') ?? '';
 }
 
 interface Calls {
@@ -66,7 +66,7 @@ interface Calls {
 
 function countedModel(calls: Calls): ReturnType<typeof wrapLanguageModel> {
   return wrapLanguageModel({
-    model: modelThrough('anthropic', apiKey(), MODEL_IDS.anthropic, CACHE),
+    model: modelThrough('openrouter', apiKey(), MODEL_IDS.openrouter, CACHE),
     middleware: {
       wrapGenerate: async ({ doGenerate, params }) => {
         const system = params.prompt.flatMap((message) => (message.role === 'system' ? [message.content] : []));
@@ -141,7 +141,7 @@ async function readAndSave(run: Run, picture: string, n: number, usage: Usage): 
   usage.calls += calls.calls;
   const saved = {
     screenshot: picture,
-    model: MODEL_IDS.anthropic,
+    model: MODEL_IDS.openrouter,
     modelIds: [...new Set(calls.modelIds)],
     systemPrompts: [...new Set(calls.systemPrompts)],
     promptVersion: run.prompt.hash,
@@ -167,19 +167,19 @@ function setupLines(run: Run, usage: Usage, saved: readonly Saved[], pictures: n
   const cost = usage.input * PRICES.input + usage.output * PRICES.output;
   const sorted = usage.times.toSorted((a, b) => a - b);
   return [
-    `- Model: \`${MODEL_IDS.anthropic}\` (Claude Haiku 5.5) on the Anthropic API, as the server calls it with an \`sk-ant-\` key (\`modelThrough\`, cache mode \`${CACHE}\`): effort \`medium\`, no temperature, top-p or top-k, adaptive thinking on every call; the API reported the model as ${reported === '' ? 'nothing' : reported}.`,
+    `- Model: \`${MODEL_IDS.openrouter}\` (Claude Haiku 5.5) through OpenRouter, as the server calls it with its \`default\` key (\`modelThrough('openrouter', …)\`): no temperature, top-p or top-k, the provider's default thinking and effort, OpenRouter's \`require_parameters\` and \`data_collection: deny\`; OpenRouter reported the model as ${reported === '' ? 'nothing' : reported}.`,
     `- Reading: \`READ_MODE=picture\`, the server's \`DEFAULT_GRID_OPTIONS\` (layout thinking, text in parallel, a fading end asked again), at most 7 calls, one deadline of ${SERVER_LIMITS.timeoutMs} ms over the finding and the calls, ${SERVER_LIMITS.maxOutputTokens} output tokens a call; a reading that fails counts as no block read.`,
     `- Prompt version: \`${run.prompt.hash}\` over ${run.prompt.names.join(', ')}; the system prompts sent, by hash: ${sent}.`,
     `- k = ${READS} readings per picture, one after another; ${pictures} pictures.`,
-    `- Usage: ${usage.calls} calls, ${usage.input} input and ${usage.output} output tokens, USD ${cost.toFixed(4)} at USD 0.10 and 0.50 per million; a reading's median ${at(sorted, 0.5)} ms, p90 ${at(sorted, 0.9)} ms, on this computer's network.`,
-    `- Command: \`ENV_FILE=<.env with ANTHROPIC_API_KEY> pnpm eval:timetable-metric\` in \`main-server/\`; scored again with \`RUN=${run.name} pnpm eval:timetable-metric:score\`.`,
+    `- Usage: ${usage.calls} calls, ${usage.input} input and ${usage.output} output tokens, USD ${cost.toFixed(4)} at USD 0.10 and 0.50 per million, the provider's price OpenRouter passes on; a reading's median ${at(sorted, 0.5)} ms, p90 ${at(sorted, 0.9)} ms, on this computer's network.`,
+    `- Command: \`ENV_FILE=<.env with OPENROUTER_API_KEY> pnpm eval:timetable-metric\` in \`main-server/\`; scored again with \`RUN=${run.name} pnpm eval:timetable-metric:score\`.`,
   ];
 }
 
 it('reads the frozen test set for the metric', { timeout: 4 * 60 * 60 * 1000 }, async () => {
   const { commit, changed } = codeVersion();
   expect(changed, 'the metric runs on committed code: commit or stash the changes first').toBe(false);
-  expect(apiKey(), 'ANTHROPIC_API_KEY, or ENV_FILE naming a file with it').not.toBe('');
+  expect(apiKey(), `${KEY}, or ENV_FILE naming a file with it`).not.toBe('');
   const date = koreaDate();
   const name = process.env.RUN ?? `test-2026-12-${date}-${commit.slice(0, 8)}`;
   mkdirSync(new URL(`${name}/`, ANSWERS), { recursive: true });
