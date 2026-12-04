@@ -10,6 +10,7 @@ Balance: 140 posts: 92 should publish at least one sitting; 48 should publish no
 | merged (240535135647) | 140 | 3 | 0.750 | 0.757 (0.984) | 0.743 [0.66, 0.81] (0.422) |
 | fixed rerun (00a1ec921f6f) | 140 | 3 | 0.786 | 0.786 (0.990) | 0.786 [0.71, 0.85] (0.485) |
 | fixed after review | 140 | 3 | 0.779 | 0.779 (0.989) | 0.779 [0.70, 0.84] (0.472) |
+| fixes 4-5 rerun | 140 | 3 | 0.783 | 0.786 (0.990) | 0.779 [0.70, 0.84] (0.481) |
 
 ## Each run against the thresholds (thresholds-c.yaml, ruled on 2026-12-04)
 
@@ -27,6 +28,9 @@ Balance: 140 posts: 92 should publish at least one sitting; 48 should publish no
 | held-out-rerun-final-k1 | 84/136 = 0.618 [0.53, 0.70] | 84/104 = 0.808 [0.72, 0.87] | c.published-right.floor FAIL (0.81 vs 0.95); c.published-right.target FAIL (0.81 vs 0.98); c.found.floor FAIL (0.62 vs 0.7); c.found.target FAIL (0.62 vs 0.85); c.events-recall.target pass (0.96 vs 0.6); c.events-precision.floor pass (0.97 vs 0.95) |
 | held-out-rerun-final-k2 | 84/136 = 0.618 [0.53, 0.70] | 84/104 = 0.808 [0.72, 0.87] | c.published-right.floor FAIL (0.81 vs 0.95); c.published-right.target FAIL (0.81 vs 0.98); c.found.floor FAIL (0.62 vs 0.7); c.found.target FAIL (0.62 vs 0.85); c.events-recall.target pass (0.96 vs 0.6); c.events-precision.floor pass (0.97 vs 0.95) |
 | held-out-rerun-final-k3 | 85/136 = 0.625 [0.54, 0.70] | 85/105 = 0.810 [0.72, 0.87] | c.published-right.floor FAIL (0.81 vs 0.95); c.published-right.target FAIL (0.81 vs 0.98); c.found.floor FAIL (0.63 vs 0.7); c.found.target FAIL (0.63 vs 0.85); c.events-recall.target pass (0.96 vs 0.6); c.events-precision.floor pass (0.97 vs 0.95) |
+| held-out-rerun2-k1 | 85/136 = 0.625 [0.54, 0.70] | 85/89 = 0.955 [0.89, 0.98] | c.published-right.floor pass (0.96 vs 0.95); c.published-right.target FAIL (0.96 vs 0.98); c.found.floor FAIL (0.63 vs 0.7); c.found.target FAIL (0.63 vs 0.85); c.events-recall.target pass (0.96 vs 0.6); c.events-precision.floor pass (0.98 vs 0.95) |
+| held-out-rerun2-k2 | 85/136 = 0.625 [0.54, 0.70] | 85/105 = 0.810 [0.72, 0.87] | c.published-right.floor FAIL (0.81 vs 0.95); c.published-right.target FAIL (0.81 vs 0.98); c.found.floor FAIL (0.63 vs 0.7); c.found.target FAIL (0.63 vs 0.85); c.events-recall.target pass (0.96 vs 0.6); c.events-precision.floor pass (0.97 vs 0.95) |
+| held-out-rerun2-k3 | 85/136 = 0.625 [0.54, 0.70] | 85/89 = 0.955 [0.89, 0.98] | c.published-right.floor pass (0.96 vs 0.95); c.published-right.target FAIL (0.96 vs 0.98); c.found.floor FAIL (0.63 vs 0.7); c.found.target FAIL (0.63 vs 0.85); c.events-recall.target pass (0.96 vs 0.6); c.events-precision.floor pass (0.98 vs 0.95) |
 
 ## Each Source (diagnostic, not judged)
 
@@ -56,6 +60,12 @@ Balance: 140 posts: 92 should publish at least one sitting; 48 should publish no
 | held-out-rerun-final-k2 | extra.snu | 39/71 = 0.549 [0.43, 0.66] | 39/57 = 0.684 [0.56, 0.79] | 47/52 = 0.904 [0.79, 0.96] | 47/50 = 0.940 [0.84, 0.98] |
 | held-out-rerun-final-k3 | SNU Now | 46/65 = 0.708 [0.59, 0.80] | 46/48 = 0.958 [0.86, 0.99] | 65/65 = 1.000 [0.94, 1.00] | 65/65 = 1.000 [0.94, 1.00] |
 | held-out-rerun-final-k3 | extra.snu | 39/71 = 0.549 [0.43, 0.66] | 39/57 = 0.684 [0.56, 0.79] | 47/52 = 0.904 [0.79, 0.96] | 47/50 = 0.940 [0.84, 0.98] |
+| held-out-rerun2-k1 | SNU Now | 46/65 = 0.708 [0.59, 0.80] | 46/48 = 0.958 [0.86, 0.99] | 65/65 = 1.000 [0.94, 1.00] | 65/65 = 1.000 [0.94, 1.00] |
+| held-out-rerun2-k1 | extra.snu | 39/71 = 0.549 [0.43, 0.66] | 39/41 = 0.951 [0.84, 0.99] | 47/52 = 0.904 [0.79, 0.96] | 47/49 = 0.959 [0.86, 0.99] |
+| held-out-rerun2-k2 | SNU Now | 45/65 = 0.692 [0.57, 0.79] | 45/47 = 0.957 [0.86, 0.99] | 65/65 = 1.000 [0.94, 1.00] | 65/65 = 1.000 [0.94, 1.00] |
+| held-out-rerun2-k2 | extra.snu | 40/71 = 0.563 [0.45, 0.67] | 40/58 = 0.690 [0.56, 0.79] | 47/52 = 0.904 [0.79, 0.96] | 47/50 = 0.940 [0.84, 0.98] |
+| held-out-rerun2-k3 | SNU Now | 46/65 = 0.708 [0.59, 0.80] | 46/48 = 0.958 [0.86, 0.99] | 65/65 = 1.000 [0.94, 1.00] | 65/65 = 1.000 [0.94, 1.00] |
+| held-out-rerun2-k3 | extra.snu | 39/71 = 0.549 [0.43, 0.66] | 39/41 = 0.951 [0.84, 0.99] | 47/52 = 0.904 [0.79, 0.96] | 47/49 = 0.959 [0.86, 0.99] |
 
 ## Efficiency per call (calls of the Judgement: the 89 posts the rules do not fully read, per run)
 
@@ -65,3 +75,4 @@ Balance: 140 posts: 92 should publish at least one sitting; 48 should publish no
 | merged (240535135647) | 267 | 267 | 2881 | 923 | 4.2 s [3.7, 4.5] | 11.3 s [9.0, 14.2] | $0.200 | 240535135647 |
 | fixed rerun (00a1ec921f6f) | 273 | 270 | 3039 | 757 | 3.9 s [3.3, 4.2] | 12.4 s [9.8, 16.6] | $0.186 | 00a1ec921f6f |
 | fixed after review | 276 | 273 | 3040 | 763 | 3.9 s [3.4, 4.3] | 12.4 s [9.8, 16.6] | $0.189 | 00a1ec921f6f |
+| fixes 4-5 rerun | 276 | 276 | 3097 | 825 | 3.8 s [3.5, 4.3] | 10.8 s [8.6, 13.2] | $0.199 | 00a1ec921f6f |

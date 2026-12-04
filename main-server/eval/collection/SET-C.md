@@ -560,7 +560,8 @@ Per Source in the rerun: SNU Now published right 0.957 [0.86, 0.99], extra.snu 0
 Review of PR 1023 found two faults, each confirmed by a test that failed before the change:
 
 - **Fix 3 placed a room of 관정관 at 본관.** c-213's place "서울대 중앙도서관 양두석홀+YouTube" named 62 중앙도서관 본관, though 양두석홀 is in 관정관 (62-1; the gold, c-050 and c-310 agree). The bare name now stands for the 본관 only when the rest of the place is the campus, a floor or a room; anything else leaves it no Place, a Draft. On the fresh part that wrong sitting (c-213, one per run) is gone.
-- **The selection signs read draws and numbered first come as a choice** ("추첨으로 30명 선발", "선착순 30명 선발", "선발방법: 추첨", "selected based on application order"). They are now taken out before the signs are looked for. This only moves posts between the rules and the Judgement; it publishes nothing by itself.
+- **The selection signs read draws and numbered first come as a choice** ("추첨으로 30명 선발", "선착순 30명 선발", "선발방법: 추첨", "selected based on application order"). They are now taken out before the signs are looked for, unless a review, an interview or a screening follows them on the line ("선발방법: 추첨 후 면접", "선발 방법: 선착순 및 면접", "selected by lottery after an interview" are still chosen; tests for each). This only moves posts between the rules and the Judgement; it publishes nothing by itself, and it reads no post of set C's 400 differently from before, so no figure moves.
+- **The per-Source rows of the course reports** now come from each run's published sittings, grouped by the post's key, so every run is grouped by one rule. Runs scored before 7bc5cda8f had grouped by id (`id <= 'c-100'`), which put c-301–c-330 under extra.snu; the regenerated `collection-c-course.md` shows `after3-k*` and `final-k*`, which are the same answers, with the same rows.
 
 The figures above that depend on these were recomputed from the saved answers with the product as it now stands (variants `final-k*`, `held-out-fresh-final-k*`, `held-out-rerun-final-k*`, each a copy of the run it rescores). A post that now needs a Judgement it had no answer for was asked: one post per run on the first held-out part, none elsewhere.
 
@@ -571,6 +572,53 @@ The figures above that depend on these were recomputed from the saved answers wi
 | First held-out, rerun on analysed posts (`held-out-rerun-final-k*`) | 84/104 = 0.808 [0.72, 0.87], 84/104, 85/105      | 84, 84, 85 of 136 (one fewer than before review)      | 112/117; 112/115                      | 20 each (c-167 16)                                 | 0.779 [0.70, 0.84], was 0.786 |
 
 Per Source on the fresh part after review: SNU Now published right 0.969 [0.84, 0.99], found 0.77–0.80; extra.snu published right 0.56–0.60, found 0.667. Thresholds as before: published right misses its floor everywhere; found meets its floor on the fresh part only with fix 3, which was not a clean test (above).
+
+## A failed Judgement, and a third held-out sample (2026-12-04)
+
+### Why the answers for c-167 and c-300 could not be parsed, and what the product then did
+
+Both are a team's recruitment whose table lists about twenty sittings (training, planning meetings, dispatch), all for those who join. Asked again with the product's call, c-300's answer stopped at the output limit (`finishReason: length`, 6,000 of 6,000 tokens, 1,356 of them reasoning) in the thirteenth of 21 sittings: each sitting quotes its table line twice, as `lines.start` and `lines.end`. The answer is then no JSON, and the Judgement fails. Meanwhile the step had already published the sittings the rules read of the table (`settleReadByRules` runs before and whatever the Judgement): so a post the model would have called no event, or could not answer, kept every sitting the rules read. The product's own limits were lower than the lab's: `JUDGEMENT_MAX_OUTPUT_TOKENS` 4,000 and `JUDGEMENT_TIMEOUT_MS` 60 s by default, against the lab's 6,000 and 120 s.
+
+### Fixes 4 and 5, each with a test that fails before it (f6641d6bd)
+
+- **Fix 4.** With automatic Judgement on, a post the Judgement reads is published by the rules only once its Judgement took it for an event (`holdsRulesReading`); called no event, or with no answer, the rules' sessions stay Drafts. `test/judgement-publication.integration.test.ts`: a rules-read post judged no event, and one whose answer is cut off, stay Drafts. The eval reads this only for variants that ask for it (`holdsRules`), so earlier runs score as they were.
+- **Fix 5.** The defaults become 12,000 tokens and 120 s; a notice of twenty sittings needs about 9,000. The lab now uses them. Asked again within them, c-167 and c-300 both answered (no event, that time). `test/settings.unit.test.ts`.
+- **Members-only teams with no selection word** (c-167, c-300) got no rule of their own: the guide already makes them no event, the prompt says "the recruitment … is not", and a sharper rule would risk open sign-ups whose sittings are also for those who signed up (c-329, the LnL Choir, an event in the gold). Fix 4 keeps them from publication whenever the model agrees.
+
+On the development part (90 posts, `fix45-k*`), nothing changes beyond run-to-run spread: pass^3 0.900 [0.82, 0.95] (0.922 before), found 52, 51, 52 of 62 (53, 53, 57), wrong sittings 4, 5, 2 (5, 0, 5). The posts whose found sittings differ (c-137, c-104, c-075) differ between runs of one product too; none lost a sitting to the hold. The development part holds no post like c-167 or c-300.
+
+### The third held-out sample (c-331–c-400): the test figure
+
+Drawn after every product fix of this round was committed (f6641d6bd), by the same rule (lists of 2026-12-04, every saved key left out, seed 20261205, the same draw): 35 SNU Now and 35 extra.snu pages, none skipped (`.scratch/iteration-3/P05-join-or-recruit/collection-set-tools/set-c-third/README.md`). Labelled by set C's process, the guide unchanged: two blind Opus 5.5 passes (`labels/c.*.third.yaml`; isEvent 70/70, κ 1.000; place 0.971), a third reading of the 2 items they differ on (places no row names, rule 8), two poster readings of the 7 items a poster completes (`labels/c.*.third.posters.yaml`; they agree but on c-394's "대운동장", settled none by rule 8), and a blind Sonnet 5.5 audit (3 differences, none borne out by the page). c-375, c-384 and c-385, which every reader called no event for "선발자에 한해 / 대상자 선정 후 ZOOM 링크", are events by set C's standing ruling on that wording (c-190, c-322, c-325). Frozen in ff6c56dc5, before any product run read it, and read once, three runs (`LAB_RETRY_FAILED=1 LAB_VARIANTS=held-out-3-k1,held-out-3-k2,held-out-3-k3`; no call failed, none asked again). The product read is that of f6641d6bd; the selection-sign fix merged after it (9c732fa01) reads none of set C's 400 posts differently. **Nothing in the product was changed after anyone saw this sample.** Spent USD 0.117.
+
+**Balance:** 70 posts; 41 should publish at least one sitting, 29 none (13 not events, 4 of them programmes for those chosen; 16 events with nothing publishable).
+
+| Measure (Wilson 95%) | k1                           | k2                         | k3                         | Threshold               | Met                             |
+| -------------------- | ---------------------------- | -------------------------- | -------------------------- | ----------------------- | ------------------------------- |
+| ③ Published right    | 40/48 = 0.833 [0.70, 0.91]   | 36/43 = 0.837 [0.70, 0.92] | 41/65 = 0.631 [0.51, 0.74] | floor 0.95              | no                              |
+| ③ Found              | 40/53 = 0.755 [0.62, 0.85]   | 36/53 = 0.679 [0.55, 0.79] | 41/53 = 0.774 [0.64, 0.87] | floor 0.70, target 0.85 | floor in 2 of 3 runs; target no |
+| ① Events recall      | 55/57 = 0.965                | 55/57                      | 54/57 = 0.947              | target 0.60             | yes                             |
+| ① Events precision   | 55/59 = 0.932                | 55/58 = 0.948              | 54/59 = 0.915              | floor 0.95              | no                              |
+| pass^3               | 0.829 [0.72, 0.90] (p 0.848) |                            |                            | —                       | —                               |
+
+Per Source: SNU Now published right 0.97–1.00, found 0.79–0.94; extra.snu published right 0.28–0.56, found 0.474 [0.27, 0.68].
+
+**What still fails on it.** Wrong sittings 8, 7, 24: c-377 gives 6 in every run, a counselling group whose selection by phone interview only its poster says (the product reads no posters); c-392 16 in one run, a fixed team (the c-167 kind) the model took for an event that time; c-393 1 per run, picked "신청서 내용 바탕 직접 선발", which no sign reads; c-336 1. Missed (run 1, 13 of 53): not read on that day 5 (c-345, c-387, c-388), held by a check 4, no Place named 3, the model's no event 1.
+
+### Both earlier held-out parts again: reruns on analysed posts, not tests
+
+| Part, k = 3                                         | Published right                              | Found             | Wrong sittings | pass^3             |
+| --------------------------------------------------- | -------------------------------------------- | ----------------- | -------------- | ------------------ |
+| Fresh 100, after review (`held-out-fresh-final-k*`) | 0.762–0.790                                  | 48–49 of 66       | 13, 13, 15     | 0.850 [0.77, 0.91] |
+| Fresh 100, fixes 4–5 (`held-out-fresh-rerun-k*`)    | 48/50 = 0.960, 47/63 = 0.746, 48/63 = 0.762  | 48, 47, 48        | 2, 16, 15      | 0.810 [0.72, 0.87] |
+| First 140, after review (`held-out-rerun-final-k*`) | 0.808                                        | 84, 84, 85 of 136 | 20 each        | 0.779 [0.70, 0.84] |
+| First 140, fixes 4–5 (`held-out-rerun2-k*`)         | 85/89 = 0.955, 85/105 = 0.810, 85/89 = 0.955 | 85 each           | 4, 20, 4       | 0.779 [0.70, 0.84] |
+
+Fix 4 holds a team's table whenever the model calls the post no event: c-167 in two runs of three, c-300 in one. When the model takes it for an event, the rules' sittings are published as before (c-300 in two runs). Answers were cut off in no run. Spent USD 0.165 and 0.200.
+
+**Spend for this section:** USD 0.142 development, 0.117 third read, 0.365 reruns, about 0.02 in two diagnostic calls; about USD 0.64.
+
+**Limits.** The third sample is 70 posts: intervals are wide (published right ±0.11). Every label is an agent's; no person has checked them. Published right on extra.snu stays far under the floor on every part, mostly from programmes for those chosen or teams for those who join that the text does not say so plainly.
 
 ## Set D: same-event pairs from set C
 
