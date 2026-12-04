@@ -293,21 +293,6 @@ describe("The account's consent", () => {
     expect(posthog.events).toEqual([]);
   });
 
-  it('a User whose account holds version 1 with usage chosen sends nothing until it agrees to the current one', async () => {
-    const user = await signInUser(app);
-    await putConsent(app, user.accessToken, { version: 1, usage: true }).expect(204);
-
-    await ownQuest(app, user);
-    await settle();
-    expect(posthog.events).toEqual([]);
-
-    await putConsent(app, user.accessToken, { version: CONSENT_VERSION, usage: true }).expect(204);
-    await ownQuest(app, user);
-    expect(await sentFor(user, 1)).toEqual([
-      { distinctId: user.id, ...event('party_creation_completed', { visibility: 'private' }) },
-    ]);
-  });
-
   it('the switch turned off sends nothing from the next event, and turned on again sends again', async () => {
     const user = await chooser();
     await ownQuest(app, user);

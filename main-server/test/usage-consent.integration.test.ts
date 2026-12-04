@@ -54,7 +54,7 @@ describe('PUT /users/me/usage-consent', () => {
 
     expect((await putUsageConsent(app, accessToken, { usage: true })).status).toBe(204);
     expect(await storedConsentOf(prisma, sub)).toMatchObject({
-      consentVersion: 1,
+      consentVersion: CONSENT_VERSION,
       usageConsent: true,
       consentedAt: before.consentedAt,
     });

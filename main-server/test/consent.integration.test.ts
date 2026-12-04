@@ -81,7 +81,9 @@ describe('PUT /users/me/consent', () => {
       usageConsent: true,
     });
   });
+});
 
+describe('PUT /users/me/consent from an account at version 1', () => {
   it('keeps version 1 in the Lobby until the account agrees to version 2, which it then stores with its choice', async () => {
     const { sub, accessToken } = await signedIn();
     await putConsent(app, accessToken, { version: 1, usage: true }).expect(204);
