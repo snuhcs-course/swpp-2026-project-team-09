@@ -187,6 +187,18 @@ const HOLDOUT_READ =
   'the runs at `e6591215f` and `cc1aaf80e`, and two of them named a cause the later fixes address, so a later read of ' +
   'it is not a test figure.';
 
+// How many case runs met an error of the harness or the provider (eval/retry.ts): run again, and still erring, which
+// count as failed runs.
+function errorsLine(scores: readonly RunScore[]): string {
+  const runs = currentScores(scores).flatMap(({ cases }) => cases.map(({ run }) => run));
+  const again = runs.filter(({ attempts }) => (attempts ?? 1) > 1).length;
+  const erring = runs.filter(({ turns }) => turns.some(({ failure }) => failure === 'ERROR')).length;
+  return (
+    `Errors of the harness or the provider: ${again} of the ${runs.length} case runs that count were run again after ` +
+    `one; ${erring} still met one, and count as failed runs.`
+  );
+}
+
 function headerSections({ scores, suite, files }: ReportInput, all: readonly CaseRuns[]): string[] {
   const { k } = suite;
   const options = scores[0]?.saved.options ?? {};
@@ -204,6 +216,7 @@ function headerSections({ scores, suite, files }: ReportInput, all: readonly Cas
       `runs of one case as independent; pass@${k} and pass^${k} are the unbiased estimates per case, averaged over ` +
       'the cases. No threshold was set for this suite before this run, so nothing here passes or fails it.',
     HOLDOUT_READ,
+    errorsLine(scores),
     stopped.length === 0 ? '' : `Stopped by the budget: ${stopped.join(', ')}.`,
     missing.length === 0 ? '' : `Not run: ${missing.length} cases (${missing.join(', ')}).`,
   ];

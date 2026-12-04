@@ -197,6 +197,8 @@ export interface CaseRun {
   expect: unknown;
   turnExpects: unknown[];
   turns: TurnTrace[];
+  // How many attempts the run took when an error of the harness or the provider made it run again (eval/retry.ts).
+  attempts?: number;
 }
 
 export interface CaseRunControls {
