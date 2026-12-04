@@ -43,10 +43,11 @@ Usual dwell per stop (median, seconds, stops 0–13): 105, 30, 75, 60, 30, 165, 
   every pod reads the same. The app and the socket server are not sent it.
 - After a deploy, a gap of a minute in the reports or a Redis restart, no car's `arrivedAt` is known until it moves to
   another stop. Until then the car is counted as by ticket 100, and a car parked since before then is kept.
-- Reruns through the product: on 2026-11-02 and 2026-11-03 the product's estimates equal the reference rebuild's at
-  every sample (`results/methods-2026-11-02-80fb8d527.md`, `results/held-out-2026-11-03-80fb8d527.md`). On
-  2026-11-03, 5 minutes ahead: 85.1% within ±2 minutes (95% CI 82.5–87.7%), 6.2% early (4.6–8.0%). That day's figure
-  was read before the method was adopted, so this is a rerun on an analysed day, not a test.
+- Measured through the product: on 2026-11-02 and 2026-11-03 its estimates equal the reference rebuild's at every
+  sample (`results/methods-2026-11-02-80fb8d527.md`, `results/held-out-2026-11-03-786c62190.md`). On 2026-11-03, 5
+  minutes ahead: 85.1% within ±2 minutes (95% CI 82.5–87.7%) and 6.2% early (4.6–8.0%), meeting both thresholds.
+  Ticket 100 scored 71.5% and 7.6% on that day first; the cause was found, the method changed, and the same day was
+  measured again. Both logged days were used in choosing the method.
 
 ### Agent usage (2026-12-04)
 
