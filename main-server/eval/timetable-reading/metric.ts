@@ -171,7 +171,13 @@ function judged(one: ReadBlock, time: TruthBlock): { counts: Counts; faults: Fau
     ...(timeRight ? [] : [{ kind: 'time' as const, cause: timeCause, detail: `${what} read ${one.start}–${one.end}` }]),
     ...(nameRight
       ? []
-      : [{ kind: 'name' as const, cause: nameCause(one.name, time.name), detail: `${what} read "${one.name}"` }]),
+      : [
+          {
+            kind: 'name' as const,
+            cause: nameCause(comparedName(one.name), comparedName(time.name)),
+            detail: `${what} read "${one.name}"`,
+          },
+        ]),
     ...(roomRight
       ? []
       : [

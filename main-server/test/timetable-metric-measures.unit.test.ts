@@ -1,0 +1,122 @@
+/*******************************************************************************
+ * AI-generated with Claude
+ *
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ ******************************************************************************/
+
+import { clusteredShare, wilson } from '../eval/timetable-reading/intervals.ts';
+import { measures } from '../eval/timetable-reading/measures.ts';
+import { type ReadingScore } from '../eval/timetable-reading/metric.ts';
+import { servedFrom } from '../eval/timetable-reading/metric-run.ts';
+import { pictureOf, testNames } from '../eval/timetable-reading/test-set.ts';
+
+// P06 ticket 217: the metric's measures and intervals, the test set's pictures, and a saved answer served again.
+
+const OTHER = 'snutt-r01-shot-light-android-기본';
+
+function scoreOf(picture: string, n: number, whole: boolean, allRight: number): ReadingScore {
+  return {
+    picture,
+    n,
+    how: 'grid',
+    truthBlocks: 10,
+    found: 10,
+    startsRight: 10,
+    endsRight: 10,
+    timesRight: 10,
+    namesRight: allRight,
+    roomsRight: 10,
+    allRight,
+    invented: 0,
+    setAside: 0,
+    whole,
+    faults: [],
+  };
+}
+
+describe('pass@3 and pass^3', () => {
+  it('counts pass@3 as a picture read whole right once, and pass^3 as every time', () => {
+    const scores = [
+      ...[1, 2, 3].map((n) => scoreOf('a', n, true, 10)),
+      ...[1, 2, 3].map((n) => scoreOf('b', n, n === 2, n === 2 ? 10 : 9)),
+      ...[1, 2, 3].map((n) => scoreOf('c', n, false, 9)),
+    ];
+    const result = measures(scores);
+    expect([result.passAtK.value, result.passHatK.value]).toEqual([2 / 3, 1 / 3]);
+    expect(result.fields.allRight.value).toBeCloseTo(85 / 90);
+    expect(result.wholeTimetables.value).toBeCloseTo(4 / 9);
+    expect([result.pictures, result.readings, result.truthBlocks]).toEqual([3, 9, 90]);
+  });
+});
+
+describe('the intervals', () => {
+  it('gives a bootstrap interval that holds the share and draws whole pictures', () => {
+    const estimate = clusteredShare([
+      { numerator: 30, denominator: 30 },
+      { numerator: 0, denominator: 30 },
+      { numerator: 27, denominator: 30 },
+    ]);
+    expect(estimate.value).toBeCloseTo(57 / 90);
+    expect(estimate.low).toBeLessThan(estimate.value);
+    expect(estimate.high).toBeGreaterThan(estimate.value);
+    expect(estimate.low).toBeGreaterThanOrEqual(0);
+    expect(estimate.high).toBeLessThanOrEqual(1);
+    expect(clusteredShare([{ numerator: 5, denominator: 10 }]).low).toBe(0.5);
+  });
+
+  it('gives a Wilson interval that is not empty when every picture passes', () => {
+    const all = wilson(40, 40);
+    expect([all.value, all.high]).toEqual([1, 1]);
+    expect(all.low).toBeCloseTo(0.912, 3);
+  });
+});
+
+describe('the test set', () => {
+  it('has 40 pictures, ten of them tuned', () => {
+    const names = testNames();
+    expect(names).toHaveLength(40);
+    expect(names.filter((name) => pictureOf(name).tuned)).toHaveLength(10);
+  });
+
+  it('reads app, timetable and capture from a picture’s name', () => {
+    expect(pictureOf('everytime-s10-shot-dark-android-기본')).toEqual({
+      name: 'everytime-s10-shot-dark-android-기본',
+      app: '에브리타임',
+      timetable: 's10',
+      capture: 'shot',
+      mode: 'dark',
+      device: 'android',
+      tuned: true,
+    });
+  });
+});
+
+describe('a saved answer, served', () => {
+  // A 12-hour axis on which "8:00" is no label: placed from the pixels it is that time (`offAxisMinutes`), read on
+  // the whole picture it stays unread. The server passes `placed`; the experiment's scoring did not.
+  const answer = {
+    title: null,
+    axis: ['9', '10', '11', '12', '1', '2', '3', '4', '5', '6'],
+    blocks: [
+      { day: '월', start: '8:00', end: '9:15', nameLines: ['운영체제'], name: '운영체제', room: null, cut: false },
+    ],
+  };
+
+  it('is checked as placed when the grid’s mapping held, as the route does', async () => {
+    const one = await servedFrom(OTHER, 1, { mapped: true, sides: [null], answer });
+    expect(one.served?.kind === 'read' ? one.served.classes : []).toEqual([
+      { name: '운영체제', times: [{ weekday: 'monday', start: '08:00', end: '09:15', room: null }] },
+    ]);
+  });
+
+  it('is checked as read on the whole picture otherwise', async () => {
+    const one = await servedFrom(OTHER, 1, { mapped: false, answer });
+    expect(one.how).toBe('whole-after-refused');
+    expect(one.served?.kind === 'read' ? one.served.classes : []).toEqual([]);
+  });
+
+  it('is a failed reading when the run saved a failure', async () => {
+    const one = await servedFrom(OTHER, 1, { failed: 'APICallError: HTTP 529' });
+    expect([one.how, one.served, one.cause]).toEqual(['failed', null, 'APICallError: HTTP 529']);
+  });
+});
