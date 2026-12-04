@@ -20,6 +20,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createAnthropic } from '@ai-sdk/anthropic';
@@ -156,22 +157,29 @@ function anthropicOptions(cache: CacheMode): LanguageModelMiddleware {
 // How long the retry waits, well inside a message's time.
 const RETRY_DELAY_MS = 1000;
 
+// A call's providerOptions that also have a call dropped with no HTTP status sent once more (P06 ticket 218): the
+// timetable reading's calls give it. No provider reads this name, so nothing of it is sent.
+export const DROPPED_CALL_RETRIED = { retry: { dropped: true } } as const;
+
 // Whether a failed call is sent once more: a momentary overload, 429 or 529, and not a 429 that says the spend limit is
-// reached, which stays until the limit changes.
-export function isRetried(error: unknown): boolean {
-  return APICallError.isInstance(error) && isOverload(error);
+// reached, which stays until the limit changes; and, when the call asks for it, a call that got no HTTP status, which
+// the provider's SDK reports for a connection lost or refused before any answer.
+export function isRetried(error: unknown, dropped = false): boolean {
+  return APICallError.isInstance(error) && (isOverload(error) || (dropped && error.statusCode === undefined));
 }
 
-// One more try of a model call that failed with 429 or 529. It sits at the model call, so a step's tools never run
-// twice, and it is not the SDK's maxRetries, which retries other statuses too. The call's abort signal, which ends
-// with the message's time (timeoutMs), also ends the wait and the try, so the retry never makes a User wait longer.
+// One more try of a model call that failed with 429 or 529, or was dropped when the call gives DROPPED_CALL_RETRIED. It
+// sits at the model call, so a step's tools never run twice, and it is not the SDK's maxRetries, which retries other
+// statuses too. The call's abort signal, which ends with the message's time (timeoutMs), also ends the wait and the try,
+// so the retry never makes a User wait longer.
 export function retriedOnce(delayMs: number = RETRY_DELAY_MS): LanguageModelMiddleware {
   return {
     wrapGenerate: async ({ doGenerate, params }) => {
       try {
         return await doGenerate();
       } catch (error) {
-        if (!isRetried(error) || params.abortSignal?.aborted === true) {
+        const dropped = params.providerOptions?.retry?.dropped === true;
+        if (!isRetried(error, dropped) || params.abortSignal?.aborted === true) {
           throw error;
         }
         await waited(delayMs, params.abortSignal);

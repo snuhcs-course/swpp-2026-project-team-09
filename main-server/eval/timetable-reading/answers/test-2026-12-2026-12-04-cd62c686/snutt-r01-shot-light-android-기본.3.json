@@ -1,0 +1,145 @@
+{
+  "screenshot": "snutt-r01-shot-light-android-기본",
+  "model": "anthropic/claude-haiku-5.5",
+  "modelIds": ["anthropic/claude-haiku-5.5"],
+  "platforms": ["Google", "Azure", "Azure"],
+  "systemPrompts": ["4f4fa3f09d45", "164650027269", "62c688df3c17"],
+  "promptVersion": "8d49a9bd2ea5",
+  "commit": "cd62c686973a8c18b363a4b791ed3abb22bb8850",
+  "ms": 14143,
+  "inputTokens": 13681,
+  "outputTokens": 3732,
+  "calls": 3,
+  "callLog": [
+    { "requests": ["HTTP 200"], "ended": "answered" },
+    { "requests": ["HTTP 200"], "ended": "answered" },
+    { "requests": ["HTTP 200"], "ended": "answered" }
+  ],
+  "mode": "picture",
+  "mapped": false,
+  "sides": [],
+  "findingMs": 112,
+  "modelMs": 14030,
+  "answer": {
+    "title": "r1",
+    "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"],
+    "blocks": [
+      {
+        "day": "목",
+        "start": "9:00",
+        "end": "10:40",
+        "nameLines": ["학교폭력예방", "및 학생의 이해"],
+        "name": "학교폭력예방 및 학생의 이해",
+        "room": "10-105",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "10:00",
+        "end": "12:40",
+        "nameLines": ["정치와 사회"],
+        "name": "정치와 사회",
+        "room": "11-215",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "11:00",
+        "end": "13:40",
+        "nameLines": ["시민경제교육", "과시장경제"],
+        "name": "시민경제교육과시장경제",
+        "room": "11-215",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "14:00",
+        "end": "16:40",
+        "nameLines": ["사회와 법률"],
+        "name": "사회와 법률",
+        "room": "11-215",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "14:00",
+        "end": "16:40",
+        "nameLines": ["사회와철학"],
+        "name": "사회와철학",
+        "room": "11-215",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "17:00",
+        "end": "19:40",
+        "nameLines": ["통합사회교육", "론"],
+        "name": "통합사회교육론",
+        "room": "10-105",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "whole": {
+      "title": "r1",
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"],
+      "blocks": [
+        {
+          "day": "목",
+          "start": "9:00",
+          "end": "10:40",
+          "nameLines": ["학교폭력예방", "및 학생의 이해"],
+          "name": "학교폭력예방 및 학생의 이해",
+          "room": "10-105",
+          "cut": false
+        },
+        {
+          "day": "수",
+          "start": "10:00",
+          "end": "12:40",
+          "nameLines": ["정치와 사회"],
+          "name": "정치와 사회",
+          "room": "11-215",
+          "cut": false
+        },
+        {
+          "day": "월",
+          "start": "11:00",
+          "end": "13:40",
+          "nameLines": ["시민경제교육", "과시장경제"],
+          "name": "시민경제교육과시장경제",
+          "room": "11-215",
+          "cut": false
+        },
+        {
+          "day": "월",
+          "start": "14:00",
+          "end": "16:40",
+          "nameLines": ["사회와 법률"],
+          "name": "사회와 법률",
+          "room": "11-215",
+          "cut": false
+        },
+        {
+          "day": "목",
+          "start": "14:00",
+          "end": "16:40",
+          "nameLines": ["사회와철학"],
+          "name": "사회와철학",
+          "room": "11-215",
+          "cut": false
+        },
+        {
+          "day": "수",
+          "start": "17:00",
+          "end": "19:40",
+          "nameLines": ["통합사회교육", "론"],
+          "name": "통합사회교육론",
+          "room": "10-105",
+          "cut": false
+        }
+      ]
+    }
+  }
+}
