@@ -85,7 +85,7 @@ it('sends seat_booking_requested, then seat_booking_completed with the booking',
   // The booking started from the answer: its kind, conversation and turn.
   const [asked] = flowEvents(client);
   const flow = { origin: 'library', context_id: asked?.[1].context_id, turns: 1 };
-  expect(flowEvents(client).slice(-2)).toEqual([
+  expect(flowEvents(client).filter(([event]) => event.startsWith('seat_booking_'))).toEqual([
     ['seat_booking_requested', flow],
     ['seat_booking_completed', flow],
   ]);
