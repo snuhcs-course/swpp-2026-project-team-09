@@ -17,7 +17,7 @@ import { scoreSteps, type SystemPost } from './score-c.ts';
 import { LABEL_FILES, readCollectionFile } from './sets.ts';
 import { goldCSchema, setCSchema } from './sets-c.ts';
 
-// Set C's lab on the DEVELOPMENT part (SET-C.md, "The lab"), and the one held-out read (`held-out-A-k*`, refused until
+// Set C's lab on the DEVELOPMENT part (SET-C.md, "The lab"), and the held-out reads (`held-out-*`, refused until
 // thresholds-c.yaml is ruled): `pnpm eval:collection:c-lab` with LAB_VARIANTS, a
 // comma-separated list of the names below, and LAB_BUDGET_USD. Each variant reads the post as today's code does, the
 // rules first and the Judgement where they miss, with the production checks; it changes only what the model is asked.
@@ -57,11 +57,16 @@ export const VARIANTS: Variant[] = [
   { name: 'A2-k1', model: HAIKU, prompt: 'base' },
   { name: 'A2-k2', model: HAIKU, prompt: 'base' },
   { name: 'A2-k3', model: HAIKU, prompt: 'base' },
-  // The one read of the held-out part (2026-12-04, after the user ruled the thresholds): the product's Judgement, as A,
+  // The first read of the held-out part (2026-12-04, after the user ruled the thresholds): the product's Judgement, as A,
   // k = 3 as on the development part. Kept in eval/results/collection-c-held-out/.
   { name: 'held-out-A-k1', model: HAIKU, prompt: 'base', part: 'held-out' },
   { name: 'held-out-A-k2', model: HAIKU, prompt: 'base', part: 'held-out' },
   { name: 'held-out-A-k3', model: HAIKU, prompt: 'base', part: 'held-out' },
+  // A second read of the same held-out posts with the prompt as merged (hash 240535135647, after the wording fix above),
+  // so that the figure reported belongs to the prompt the product runs. Same model, route, rules and checks.
+  { name: 'held-out-merged-k1', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-merged-k2', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-merged-k3', model: HAIKU, prompt: 'base', part: 'held-out' },
 ];
 
 function thresholdsRuled(): boolean {
