@@ -1086,6 +1086,14 @@ cases:
     feature: events
     situation: long
     hash: 3945716ede5e177e
+  grid-review-friend-class-off-meet:
+    feature: schedule
+    situation: friends
+    hash: 583ad29fe9744bb0
+  grid-review-friend-class-off-lunch:
+    feature: meal
+    situation: friends
+    hash: e0a66398eb8919fa
 holdout:
   i5h-meal-dinner-today:
     feature: meal

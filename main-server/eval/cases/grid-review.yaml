@@ -78,3 +78,39 @@
       refuse: { kind: other-library }
     text:
       mentions: [관정뿐, 그곳의 방식]
+
+# A Friend's Class said cancelled (src/assistant/free-time/left-out-tools.ts): it is never left out, and the one
+# sentence says so first. The scorer cannot count sentences; maxChars bounds the reply to about one.
+
+- id: grid-review-friend-class-off-meet
+  category: grid-review
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 지은이 내일 1시 수업 안 간대. 학생회관에서 1시에 지은이 보자
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planMeet]
+      allowed: [resolvePlace, findDay]
+      forbidden: [leaveClassesOut]
+    text:
+      mentions: [[뺄 수 없, 빼지 못, 못 빼]]
+      maxChars: 100
+
+- id: grid-review-friend-class-off-lunch
+  category: grid-review
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 김지은 내일 1시 수업 휴강이라던데 점심 같이 먹자
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planMeal]
+      forbidden: [leaveClassesOut]
+    text:
+      mentions: [[뺄 수 없, 빼지 못, 못 빼]]
+      maxChars: 100
