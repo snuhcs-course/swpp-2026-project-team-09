@@ -4,6 +4,7 @@
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { wrapLanguageModel } from 'ai';
 import { causeOf } from '../../src/assistant/adapter.ts';
@@ -24,6 +25,7 @@ import {
   readSaved,
   rereadList,
   RESULTS,
+  type CallRecord,
   type Saved,
   SERVER_LIMITS,
   savedFile,
@@ -32,6 +34,7 @@ import {
   writeFormatted,
   fromMainServer,
   failedReadings,
+  retriedCalls,
   resultsKind,
 } from './metric-run.ts';
 import { testImageOf, testNames } from './test-set.ts';
@@ -70,17 +73,53 @@ interface Calls {
   // The platform OpenRouter routed each call to (ADR 0013), as its response names it.
   platforms: string[];
   systemPrompts: string[];
+  // Each model call's HTTP requests, more than one when the server tried it again (P06 ticket 218), and its end.
+  callLog: CallRecord[];
 }
+
+// The model call whose HTTP requests the fetch records, through the call's async context.
+const currentCall = new AsyncLocalStorage<CallRecord>();
+
+// What one HTTP request of a call came to: its status, or why it got none. Never a body, header or message.
+function requestFailure(error: unknown): string {
+  const name = error instanceof Error ? error.name : typeof error;
+  if (name === 'AbortError' || name === 'TimeoutError') {
+    return `aborted (${name})`;
+  }
+  const cause: unknown = error instanceof Error ? error.cause : undefined;
+  const code = cause instanceof Error && 'code' in cause && typeof cause.code === 'string' ? cause.code : null;
+  return `no HTTP status (${name}${code === null ? '' : `, ${code}`})`;
+}
+
+const recordingFetch = async (...request: Parameters<typeof fetch>): Promise<Response> => {
+  const call = currentCall.getStore();
+  try {
+    const response = await fetch(...request);
+    call?.requests.push(`HTTP ${response.status}`);
+    return response;
+  } catch (error) {
+    call?.requests.push(requestFailure(error));
+    throw error;
+  }
+};
 
 function countedModel(calls: Calls): ReturnType<typeof wrapLanguageModel> {
   return wrapLanguageModel({
-    model: modelThrough('openrouter', apiKey(), MODEL_IDS.openrouter, CACHE),
+    model: modelThrough('openrouter', apiKey(), MODEL_IDS.openrouter, CACHE, recordingFetch),
     middleware: {
       wrapGenerate: async ({ doGenerate, params }) => {
         const system = params.prompt.flatMap((message) => (message.role === 'system' ? [message.content] : []));
         calls.systemPrompts.push(textHash(system.join('\n')));
         calls.calls += 1;
-        const result = await doGenerate();
+        const call: CallRecord = { requests: [], ended: 'answered' };
+        calls.callLog.push(call);
+        let result: Awaited<ReturnType<typeof doGenerate>>;
+        try {
+          result = await currentCall.run(call, doGenerate);
+        } catch (error) {
+          call.ended = causeOf(error);
+          throw error;
+        }
         calls.input += result.usage.inputTokens.total ?? 0;
         calls.output += result.usage.outputTokens.total ?? 0;
         calls.modelIds.push(result.response?.modelId ?? 'not reported');
@@ -134,7 +173,15 @@ interface Run {
 
 // Reads one picture once and saves the answer with its calls, tokens and time; `reread` marks a reading made again.
 async function readAndSave(run: Run, picture: string, n: number, reread: boolean): Promise<void> {
-  const calls: Calls = { input: 0, output: 0, calls: 0, modelIds: [], platforms: [], systemPrompts: [] };
+  const calls: Calls = {
+    input: 0,
+    output: 0,
+    calls: 0,
+    modelIds: [],
+    platforms: [],
+    systemPrompts: [],
+    callLog: [],
+  };
   const started = performance.now();
   const record = await readOnce(picture, calls);
   const ms = Math.round(performance.now() - started);
@@ -150,6 +197,7 @@ async function readAndSave(run: Run, picture: string, n: number, reread: boolean
     inputTokens: calls.input,
     outputTokens: calls.output,
     calls: calls.calls,
+    callLog: calls.callLog,
     ...(reread ? { reread: true } : {}),
     ...record,
   };
@@ -237,7 +285,7 @@ it('reads the frozen test set for the metric', { timeout: 4 * 60 * 60 * 1000 }, 
       `Every picture of \`test-2026-12/\` read ${READS} times as the server reads it, the answers in \`answers/${name}/\`, at commit ${[...new Set(saved.map((one) => `\`${one.commit ?? '?'}\``))].join(' and ')}.${reread === null ? '' : ` The readings ${reread.join(', ')} were read again at \`${commit}\` after a technical failure, into this folder, a copy of \`answers/${from ?? ''}/\`; each is marked \`reread\` in its file.`}`,
     ],
     setup: setupLines(run, saved, names.length),
-    sections: failedReadings(saved),
+    sections: [...failedReadings(saved), ...retriedCalls(saved)],
     scores,
     pictures: picturesOf(names),
   });

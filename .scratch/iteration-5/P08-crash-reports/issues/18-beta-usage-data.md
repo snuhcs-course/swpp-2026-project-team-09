@@ -1,7 +1,7 @@
 # 18: Beta: usage data for the beta test's plan
 
 Parent: [P08 spec](../spec.md), [Beta additions](../spec.md#beta-additions)
-Status: needs-triage
+Status: ready-for-agent
 Priority: must, with good and spare parts marked as in the spec's table. The consent part ships before everything else.
 Blocked by: None. The survey card and the bug report button (plan sections 5.1 and 5.2) must exist before their
 events; no ticket builds them yet.
@@ -126,6 +126,8 @@ any text. Each side's registry and README's "Usage data" gain every word below.
 
   There is no other close: a ✓ is only its presser's own (P06 ticket 190). A 파티 with no date sends only if deleted;
   its joins still carry their counts. When the last Holder leaves, `members` counts that Holder alone.
+  A private 파티 of the User's own, with no Global Event and no waiting invitation, left with only its last Holder is
+  taken alone (`aloneByCount`) and sends none: no meeting happened there (review, 2026-12-04).
 
 - **`same_party`** on `friendship_creation_completed`: whether the two hold one Quest when the friendship is stored,
   read in the same transaction and sent after the commit.
@@ -158,6 +160,17 @@ any text. Each side's registry and README's "Usage data" gain every word below.
   새내기 가이드's 퀘스트에 넣기 (`use-guide-quest.ts`, taken alone). The form's
   혼자 sends these **instead of** `party_creation_*`, so a solo plan is counted once and the app's `party_creation_*`
   counts 파티 made with others only, as the main server's does.
+
+- **Added on 2026-12-04: `context_id`.** The Assistant's conversation gets a `context_id` (a UUID v4 made on the
+  phone) when it starts, and 새 대화 makes a new one. Each `assistant_reply_*` carries `context_id` and `turn` (1, 2, 3,
+  …). The origin keeps `context_id` with the answer's kind; the action it starts carries the same `context_id` and
+  `turns` (the turn of the answer whose button was pressed). An action from no answer gets a fresh `context_id` at
+  `_requested`, kept through `_completed` and `_failed`. The app sends it as `X-Context-Id` on the assistant request
+  and the four actions' requests, from one place in the API client (`call`). The main server's middleware accepts only
+  a UUID and keeps it for the request; the PostHog sender adds `context_id` to the events sent while handling it for
+  that request's signed-in User only, so that another User's event (an applicant's, when a Leader approves) carries
+  none and no `context_id` links two people. Cron events have none. It is never logged as anything but an opaque id. Tests: the app's id kept across a conversation,
+  new at 새 대화, carried to the action and its header; the main server's header as a property, a non-UUID ignored.
 
 ### 4. Reach (app)
 
@@ -222,6 +235,8 @@ line, a log, or a screenshot.
   4. **AI 품질 신호 (시간표)**: 불러오기 성공률, 불러오기 시간, 빠진 수업 (by reason), 하루 안에 고치거나 지운 수업 ÷
      불러온 수업, and 하루 안에 직접 추가한 수업 ÷ (불러온 + 직접 추가).
   5. **피드백**: 설문 카드 (shown → opened → submitted), 버그 제보 화면, 알림 열기 by kind, and 새내기 가이드 조회.
+     Added on 2026-12-04: section 2 also has **AI 대화 턴 수**: for actions with `origin` other than `none`, the
+     distribution of `turns` by task. A flow's server and app events can now be joined on `context_id`.
 - No links section. Each query is kept as JSON under `../references/18-*.json` with no key; each insight's link is
   written under Comments. The API calls are ticket 16's.
 
@@ -243,10 +258,10 @@ line, a log, or a screenshot.
 Consent (ships first):
 
 - [ ] The policy's part names every new kind, and a person reviewed the Korean wording.
-- [ ] Both `CONSENT_VERSION`s are 2, and each side's consent tests say so.
-- [ ] An account at version 1 sees the consent screen at its next start, and the main server sends nothing for it until
+- [x] Both `CONSENT_VERSION`s are 2, and each side's consent tests say so.
+- [x] An account at version 1 sees the consent screen at its next start, and the main server sends nothing for it until
       it answers. (Integration tests: the app's `consent-account`, the main server's `consent` and `usage-events`.)
-- [ ] A phone with the old `consented: true` and an account at version 1 or none is asked, not carried over; an account
+- [x] A phone with the old `consented: true` and an account at version 1 or none is asked, not carried over; an account
       that agreed to 2 on one phone is not asked on another. (Integration tests.)
 - [ ] The Release ran before 2026-12-06 18:00.
 
@@ -254,27 +269,27 @@ Main server (integration tests through the started server, the clock moved where
 
 - [ ] A 파티 made by a Plan with two Friends sends `invited_count` 2; by the form, 0; for a Global Event,
       `global_event` true.
-- [ ] A join by a Friend of the Leader into a 파티 with one other Holder who is not their Friend sends
+- [x] A join by a Friend of the Leader into a 파티 with one other Holder who is not their Friend sends
       `friends_in_party` 1, `strangers_in_party` 1, and `leader_was_friend` true, for each of the three ways.
-- [ ] A join request sends `party_join_requested` for the asker; accepting it sends `party_join_answered` `approved`
+- [x] A join request sends `party_join_requested` for the asker; accepting it sends `party_join_answered` `approved`
       and declining it `declined`, each with its `minutes`, for the Leader; a withdrawn request sends no answer.
-- [ ] `party_closed` is sent once with `time_over` when the last step's end passes and not again when the 파티 is
+- [x] `party_closed` is sent once with `time_over` when the last step's end passes and not again when the 파티 is
       later deleted; once with `deleted` when the Leader removes it first, and when its last Holder leaves; with two
       pods' checks racing, once. Its counts are right for a 파티 of four with one pair not Friends, entered one way
       each. A Quest taken alone, a Class Quest, and a Booking Party send none.
 - [ ] Two Holders of one 파티 who become Friends send `same_party` true for each, crossed requests too; two by an Invite
       Link with no common Quest, false.
-- [ ] Each of the three Location Sharing changes sends one event with the right words; a repeated value sends none; a
+- [x] Each of the three Location Sharing changes sends one event with the right words; a repeated value sends none; a
       User who chose no sends none.
-- [ ] (Spare) Opening a Party for a Quest of three, one pair not Friends, sends `holders` 3 and `strangers` true;
+- [x] (Spare) Opening a Party for a Quest of three, one pair not Friends, sends `holders` 3 and `strangers` true;
       entering by each way sends `party_entered`; a 한마디 saved sends its event, one cleared sends nothing.
-- [ ] A push's data carries the Notification's `kind`.
-- [ ] No property holds an id, a name, or a title. (Unit test on the registry's types.)
+- [x] A push's data carries the Notification's `kind`.
+- [x] No property holds an id, a name, or a title. (Unit test on the registry's types.)
 
 App (integration tests over the fake main server unless said):
 
-- [ ] `answerKind` gives the right word for a reply of each kind and for a plain reply. (Unit test over fixtures.)
-- [ ] A reply sends `_completed` with its kind, `has_action`, and `duration_ms`; a failure sends `duration_ms`.
+- [x] `answerKind` gives the right word for a reply of each kind and for a plain reply. (Unit test over fixtures.)
+- [x] A reply sends `_completed` with its kind, `has_action`, and `duration_ms`; a failure sends `duration_ms`.
 - [ ] 그만, 새 대화, and a new message while waiting each send `assistant_reply_cancelled` with its `how`; nothing is
       sent when no reply is awaited.
 - [ ] Each action button sends `assistant_action_pressed` with its `button` and kind.
@@ -294,7 +309,7 @@ App (integration tests over the fake main server unless said):
       `guide_viewed`; once they exist, the survey card's four events and the bug button's scrubbed route are sent.
 - [ ] No property holds an answer's text, a card's content, or a class's name, room, or time. (Type-level test on the
       registry.)
-- [ ] The fingerprint is unchanged.
+- [x] The fingerprint is unchanged.
 
 Dashboard:
 
@@ -302,7 +317,7 @@ Dashboard:
 - [ ] The five text cards and their insights are below the six, in order, and the six are unchanged (their JSON equals
       `../references/16-*.json`).
 - [ ] Each insight runs and shows the beta's data, or says which part it waits for.
-- [ ] The queries are in `../references/`, none with a key or a User id.
+- [x] The queries are in `../references/`, none with a key or a User id.
 
 All: lint, format, types, and the migration's check pass.
 
@@ -314,3 +329,72 @@ All: lint, format, types, and the migration's check pass.
   summed over both sessions. It is an estimate.
 - Tokens: about 1.1 M input, of which about 0.9 M cache reads and 0.1 M cache writes, and about 70 k output, including
   subagents. It is an estimate.
+
+### Progress (2026-12-04)
+
+The consent part shipped on its own in #1021, merged into `5.0/Main`. Built on branch `5.0/P08-18-beta-usage-data`,
+not yet merged: the main server's events with `context_id`, and the app's answer, action, origin, solo-plan, sheet, Friend panel, timetable and
+`push_opened` events with `context_id`. Built after it on branch `5.0/P08-18-remaining-events`: `assistant_opened`,
+`onboarding_step`, `guide_viewed`, the spare server events (`party_activated`, `party_entered`, `holder_note_saved`),
+and the minute's check claiming its Quest in `SentClosings` too. Not built yet: the survey card and bug button events
+(blocked: neither feature exists). Boxes left open are either not
+built, or built without the integration test they name (unit tests only): the Plan with two Friends' `invited_count`
+2, crossed requests' and an Invite Link's `same_party`, the cancel's "nothing when no reply is awaited", the Proposal's
+origin and the form's 혼자 through the app, the sheets, and `push_opened` warm and cold. Where the code differs from
+the text above:
+
+- `same_party` is read just after the friendship is committed, not inside its transaction.
+- `party_closed` at a deletion is sent once the deletion is seen committed (polled for at most 10 s), not threaded
+  through the callers. Every Quest stored before the migration counts as sent and never sends one. One sent from a
+  deletion inside a request carries that request's `context_id` only when it is told to the User who made the request.
+  A deletion that rolled back keeps looking for those 10 s; if another path deletes the same Quest meanwhile, both see
+  it gone, and a per-pod set of Quests already told (`SentClosings`, each kept 10 minutes) lets only the first send.
+- `context_id` goes only on the request's own User's events (review, 2026-12-04): the applicant's `party_join_completed`
+  and any `party_closed` told to another Holder carry none.
+- `party_closed` leaves out `joined_directly`, `joined_by_request` and `joined_by_invitation` when any Holder's
+  `joined_by` is null (a Holder added by a pod older than the column, during the rollout), rather than counting them
+  as 0.
+- `party_closed` tells a Quest taken alone by the rule of what it is now (`aloneByCount`), not the stored `takenAlone`:
+  a Plan whose invitations were all declined sends none, and so does a Closed 파티 of the User's own, with no Global
+  Event and no waiting invitation, left with its last Holder. A Closed 파티 for a Global Event, or one with an
+  invitation still waiting, is not taken alone and still sends `members` 1.
+- The minute's check of `party_closed` runs only while the setting `PARTY_CLOSED_CHECK` is `on` (the default); the
+  tests set it `off` and call `PartyClosings.check()` themselves, so that another file's clock cannot close their 파티.
+- `assistant_action_pressed` takes the kind of the latest answer that came, not of the bubble the button is under; in a
+  conversation they differ only when the User presses a button of an earlier answer.
+- The guide's 퀘스트에 넣기 sends `solo_plan_creation_*`; the dock's events answer 여기로 sends `save`.
+- `assistant_opened` `sheet_raised` is the bar's middle raising a lowered AI (A04 ticket 09); the chat sheet the spec
+  names is gone. `input_focused` is sent once from the input's focus until the keyboard goes down or the focus goes.
+- `onboarding_step`: the Onboarding form and its interests are one screen with one save, so both are sent at the save
+  (`interests` skipped when none was chosen); signing out of Onboarding sends `onboarding_form` skipped.
+  `first_run_question` is sent once for each of the three first run cards that waited (나중에 skips it; an answer, also
+  one given elsewhere such as a Class added on 시간표, finishes it). `tab_tour` is sent for the tour after Onboarding
+  only, not a replay from 내 정보; 건너뛰기, 다시 보지 않기 and Android's back skip it.
+- `guide_viewed` takes a key only from the 12 in `GUIDE_KEYS` (a unit test checks them against
+  `main-server/content/tutorial.yaml`); a guide added later sends nothing until it is added there.
+- `party_activated`'s `holders` counts the opener too (the acceptance's Quest of three sends 3).
+  `party_entered` and `holder_note_saved` read the members and Holders after the commit, as the join counts do.
+
+### Agent usage (2026-12-04, implementation)
+
+- Agent time: about 4 hours over two sessions of one agent (a VM restart cut the first), including waits for tests. It
+  is an estimate.
+- Tokens: about 25 M input, of which about 23 M cache reads and 1.5 M cache writes, and about 250 k output. It is an
+  estimate.
+
+### Dashboard (2026-12-04)
+
+- Dashboard: https://us.posthog.com/project/769149/dashboard/2419982, 28 insights in 5 sections below ticket 16's six.
+  Their queries are `../references/18-*.json`, checked to hold no key and no User id.
+- The project's time zone is UTC: the owner is to set Asia/Seoul. The queries write the beta's days as UTC times.
+- The cohort "집계 대상 테스터" is not created: the key lacks `cohort:write`. Each insight carries the cohort's
+  definition itself (`18-cohort.json` is the cohort to create).
+- Team and test accounts are not yet marked in PostHog.
+
+### Agent usage (2026-12-04, remaining events)
+
+- Agent time: about 1.5 hours for `assistant_opened`, `onboarding_step`, `guide_viewed`, the three spare server
+  events, the closings' fix and their tests, in one session of one agent, including waits for tests. It is an
+  estimate.
+- Tokens: about 9 M input, of which about 8.5 M cache reads and 0.4 M cache writes, and about 80 k output. It is an
+  estimate.

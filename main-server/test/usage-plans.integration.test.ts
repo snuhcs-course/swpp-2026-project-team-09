@@ -59,7 +59,7 @@ describe('party_creation_completed of a Plan', () => {
       {
         distinctId: stage.asker.id,
         event: 'party_creation_completed',
-        properties: { visibility: 'private', source: 'server' },
+        properties: { visibility: 'private', invited_count: 1, global_event: false, source: 'server' },
       },
     ]);
   });

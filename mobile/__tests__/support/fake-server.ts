@@ -4,6 +4,7 @@
  * 2026-10-06  Opus 5.5   prompted by Jaehyun0320
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-17  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 // A main server behind `fetch`, as a test sets it up: each route answers what the test says, and every request is
@@ -20,6 +21,8 @@ export interface Received {
   authorization: string | null;
   // The Idempotency-Key header; left out without one.
   idempotencyKey?: string;
+  // The usage data's X-Context-Id header (P08 ticket 18); left out without one.
+  contextId?: string;
   body: unknown;
 }
 
@@ -70,6 +73,7 @@ export function startFakeServer(): FakeServer {
       query: Object.fromEntries(url.searchParams),
       authorization: headerOf(init, 'Authorization'),
       idempotencyKey: headerOf(init, 'Idempotency-Key') ?? undefined,
+      ...(headerOf(init, 'X-Context-Id') === null ? {} : { contextId: headerOf(init, 'X-Context-Id') ?? '' }),
       body: bodyOf(init),
     };
     received.push({ route, request });

@@ -220,6 +220,33 @@ as `distinctId`:
 | `party_join_completed`          | the User is stored as a Holder, sent for the User who joined, also when the Leader accepted                                                                                                                                                                  | `how`: `joined_directly`, `invitation_accepted` or `request_accepted`               |
 | `friendship_creation_completed` | a friendship is stored, sent once for each of the two Users                                                                                                                                                                                                  | `how`: `request_accepted`, `invite_link_accepted` or `requests_crossed`             |
 
+**The beta's additions (P08 ticket 18).** `party_creation_completed` also carries `invited_count` and `global_event`;
+`party_join_completed` carries `friends_in_party`, `strangers_in_party` and `leader_was_friend`, counted as the Holder
+joins; `party_join_requested` (a join request stored, with `leader_was_friend`) and `party_join_answered` (`answer`
+`approved` or `declined`, and the Leader's delay in whole `minutes`, sent for the Leader) are new.
+`friendship_creation_completed` carries `same_party`, whether the two hold one Quest. `party_closed` is sent once per
+파티 to its Leader, or the earliest Holder who chose usage data, with `members`, `pairs_not_friends`, `visibility`, the
+counts of Holders who joined each way (`QuestHolder.joinedBy`; left out if any Holder's is null) and `ended`: `time_over` from the minute's check
+(`src/quests/party-closings.ts`, which claims each Quest through `Quest.closedSentAt`, so two pods send it once;
+`PARTY_CLOSED_CHECK=off` turns it off, as the tests do) or
+`deleted` once a deletion is seen committed. Quests taken alone, Class and Tutorial Quests and booking parties send
+none, and every Quest stored before the migration counts as sent. `location_sharing_changed` (`what` `master`,
+`party` or `friend`, `on`, and a Friend's `level`) is sent only for a change. Properties are strings, numbers or
+booleans of closed lists, typed in `src/usage/usage-events.ts`; `test/usage-registry.unit.test.ts` refuses an open
+string or an id, name, title, text or place key. A push's data also carries its Notification's `kind`.
+The Party's spare events: `party_activated` for the opener (`holders`, the Quest's Holders with the opener, 0 for a
+Party without a Quest, and `strangers`, whether any two of them are not Friends), `party_entered` for each later
+member by any way in (`stranger_to_members`, from `PartiesService.entered`), and `holder_note_saved` for a 한마디
+saved, never cleared (`visibility`, and `strangers_in_party`, whether another Holder is not the writer's Friend), never
+the note. Each is read after the commit (`src/usage/party-counts.ts`).
+
+**`context_id`.** A request's `X-Context-Id` header, a UUID and nothing else (`src/common/request-context.middleware.ts`),
+is kept for the request, and every event sent while handling it for the signed-in User of that request carries it as
+`context_id`, so that one flow's app and server events can be joined. Another User's event sent during it (the
+applicant's `party_join_completed` when a Leader approves, a `party_closed` told to another Holder) carries none, so
+that no `context_id` links two people. Anything else in the header is ignored. The minute's checks send none. It is
+never logged.
+
 Every event also carries `source: "server"`, and nothing else: no text of a message or an answer, no title, Place,
 coordinates, name, Student Number or Friend list, no person property, and GeoIP is off. Not counted: a Quest taken
 alone, a Class Quest, a Tutorial Quest, a booking party's Quest and its invitation accepted with the room's consent,
@@ -2424,13 +2451,20 @@ reading makes at most 7 model calls
 (`MOST_MODEL_CALLS`: the layout and the text, at most 3 fading ends asked again, one re-read, one second look at
 near-miss names) and the grid at most 80 blocks, as many as the checks read; `TIMETABLE_READING_TIMEOUT_MS` (24 000) is one deadline over all of
 a reading's calls, under the phone's 25 s, and `TIMETABLE_READING_MAX_OUTPUT_TOKENS` (16 000) bounds each call. A
+call that fails with 429 or 529, or that gets no HTTP status at all (a connection lost or refused before any answer,
+which the provider's SDK reports as an `APICallError` with no status; P06 ticket 218), is sent once more after 1 s, by
+the model's own `retriedOnce`, and only while the reading's deadline has not passed; the second failure fails the
+call. The retry is part of the call, so it takes nothing of the 7. Any other status, and any answer the model gave,
+even one that fails its schema, is never sent again; the reading's calls opt in with `DROPPED_CALL_RETRIED`, so the
+Assistant's and the Judgement's calls are still retried on 429 or 529 alone. A
 re-read or an end asked again that fails leaves its blocks out, counted; a second look that fails keeps the near-miss
 names as first read. The experiment that chose this design is
 `pnpm eval:timetable` (`eval/timetable-reading/`, results in `.scratch/iteration-2/P13-timetable-ocr/accuracy.md`).
 The metric is `pnpm eval:timetable-metric`, which reads the frozen test set `eval/timetable-reading/test-2026-12/`
 three times per picture as the server does and writes `eval/timetable-reading/results/<date>-<commit>.md`;
 `RUN=<run> pnpm eval:timetable-metric:score` scores a run's saved answers again without the model. Its rules are P06
-ticket 217's.
+ticket 217's. Since ticket 218 a run also saves each call's HTTP requests, so its results count the calls the server
+sent more than once.
 
 ## Tutorial
 

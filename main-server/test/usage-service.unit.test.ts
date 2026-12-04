@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Logger } from '@nestjs/common';
@@ -83,12 +84,16 @@ describe('UsageService with a token', () => {
   it('sends the event with the User id as distinctId, its properties and source server, once the consent holds', async () => {
     const service = withToken(usersAnswering(true));
 
-    service.sent(USER, 'party_join_completed', { how: 'joined_directly' });
+    service.sent(USER, 'party_join_answered', { answer: 'approved', minutes: 3 });
     await drained();
 
     expect(posthog.tokens).toEqual([POSTHOG_TOKEN]);
     expect(posthog.events).toEqual([
-      { distinctId: USER, event: 'party_join_completed', properties: { how: 'joined_directly', source: 'server' } },
+      {
+        distinctId: USER,
+        event: 'party_join_answered',
+        properties: { answer: 'approved', minutes: 3, source: 'server' },
+      },
     ]);
   });
 
@@ -96,17 +101,43 @@ describe('UsageService with a token', () => {
     const users = usersAnswering(true, false, true);
     const service = withToken(users);
 
-    service.sent(USER, 'party_creation_completed', { visibility: 'public' });
+    service.sent(USER, 'party_creation_completed', { visibility: 'public', invited_count: 0, global_event: false });
     await drained();
-    service.sent(USER, 'party_creation_completed', { visibility: 'private' });
+    service.sent(USER, 'party_creation_completed', { visibility: 'private', invited_count: 0, global_event: false });
     await drained();
-    service.sent(USER, 'party_creation_completed', { visibility: 'public' });
+    service.sent(USER, 'party_creation_completed', { visibility: 'public', invited_count: 0, global_event: false });
     await drained();
 
     expect(users.reads).toEqual([USER, USER, USER]);
     expect(posthog.events.map(({ properties }) => properties.visibility)).toEqual(['public', 'public']);
   });
+});
 
+describe('UsageService.sentReading', () => {
+  it('reads the properties of sentReading only once the consent holds, and drops the event when the read fails', async () => {
+    const service = withToken(usersAnswering(false, true, true));
+    const read = vi.fn(() => Promise.resolve({ leader_was_friend: true }));
+
+    service.sentReading(USER, 'party_join_requested', read);
+    await drained();
+    expect(read).not.toHaveBeenCalled();
+
+    service.sentReading(USER, 'party_join_requested', read);
+    await drained();
+    service.sentReading(USER, 'party_join_requested', () => Promise.reject(new TypeError('boom')));
+    await drained();
+
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(posthog.events).toEqual([
+      { distinctId: USER, event: 'party_join_requested', properties: { leader_was_friend: true, source: 'server' } },
+    ]);
+    expect(warned).toEqual([
+      `The usage event party_join_requested of User ${USER} was dropped: its properties could not be read (TypeError)`,
+    ]);
+  });
+});
+
+describe('UsageService at the close', () => {
   it("calls the client's shutdown when the application closes, with a limit of a few seconds", async () => {
     const service = withToken();
 

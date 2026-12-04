@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { BadRequestException, ConflictException, HttpStatus, Inject, Injectable } from '@nestjs/common';
@@ -16,6 +17,7 @@ import { SignalsService } from '../common/signals.service.js';
 import { type PlaceDto } from '../places/dto/place.dto.js';
 import { PlaceLookup } from '../places/place-lookup.js';
 import { shownMinutes, TRAVEL_PROVIDER, type TravelProvider } from '../travel/travel.js';
+import { UsageService } from '../usage/usage.service.js';
 import { SeenPositionDto, UploadedPositionDto, UploadPositionDto } from './dto/position.dto.js';
 import { PositionStore, type StoredPosition } from './position-store.js';
 import { PrivateZonesService } from './private-zones.service.js';
@@ -50,6 +52,7 @@ export class LocationSharingService {
     private readonly places: PlaceLookup,
     @Inject(TRAVEL_PROVIDER) private readonly travel: TravelProvider,
     private readonly privateZones: PrivateZonesService,
+    private readonly usage: UsageService,
   ) {}
 
   onKept(listener: KeptListener): void {
@@ -58,12 +61,21 @@ export class LocationSharingService {
 
   // Turning it off clears the User's position.
   async setMasterSwitch(userId: string, on: boolean): Promise<void> {
-    await this.visibility.announceRemovals(userId, async () => {
+    const changed = await this.visibility.announceRemovals(userId, async () => {
+      const { masterSwitchOn } = await this.prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { masterSwitchOn: true },
+      });
       await this.prisma.user.update({ where: { id: userId }, data: { masterSwitchOn: on } });
       if (!on) {
         await this.positions.clear(userId);
       }
+      return masterSwitchOn !== on;
     });
+    // A change to the same value sends nothing (P08 ticket 18).
+    if (changed) {
+      this.usage.sent(userId, 'location_sharing_changed', { what: 'master', on });
+    }
   }
 
   // Keeps a position inside the Campus Boundary and pushes it to whoever may see the User now. One outside, or inside

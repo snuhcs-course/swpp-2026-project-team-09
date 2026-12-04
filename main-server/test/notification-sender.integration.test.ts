@@ -5,6 +5,7 @@
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -116,7 +117,7 @@ describe('A time to leave', () => {
         to: user.token,
         title: '지금 나서요',
         body: '학생회관식당까지 걸어서 15분이에요.',
-        data: { url: `/main?card=party:${QUEST_ID}` },
+        data: { url: `/main?card=party:${QUEST_ID}`, kind: 'leave-by' },
         channelId: 'default',
         priority: 'high',
       },
@@ -146,7 +147,7 @@ describe('A 파티’s own news', () => {
     await sender.sendDue();
 
     expect(await pushedTo(user.token)).toEqual([
-      expect.objectContaining({ data: { url: `/main?card=room:${QUEST_ID}` } }),
+      expect.objectContaining({ data: { url: `/main?card=room:${QUEST_ID}`, kind: 'arrived' } }),
     ]);
     expect(await prisma.notification.findMany({ where: { userId: user.id }, select: { cardKind: true } })).toEqual([
       { cardKind: 'party' },
@@ -175,7 +176,7 @@ describe('A Holder Note', () => {
     await note('');
     await sender.sendDue();
 
-    const told = { title: '이서연님의 한마디', data: { url: `/main?card=room:${questId}` } };
+    const told = { title: '이서연님의 한마디', data: { url: `/main?card=room:${questId}`, kind: 'holder-note' } };
     expect(await pushedTo(reader.token)).toEqual([
       expect.objectContaining({ ...told, body: '5분 늦어요. 파란 에코백 들고 갈게요' }),
       expect.objectContaining({ ...told, body: '거의 다 왔어요' }),

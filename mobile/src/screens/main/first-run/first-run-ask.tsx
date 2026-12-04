@@ -5,6 +5,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -83,7 +84,8 @@ function Frame({ step, icon, title, lines, more, later, primary, foot, onHeight 
 }
 
 interface AskProps {
-  onAnswer: (card: FirstRunCard) => void;
+  // `skipped`: 나중에.
+  onAnswer: (card: FirstRunCard, skipped?: boolean) => void;
   onHeight: (height: number) => void;
 }
 
@@ -94,7 +96,7 @@ function TimetableAsk({ onAnswer, onHeight }: AskProps): ReactElement {
       foot="넘기면 수업 없이 답해요. 내 정보에서 언제든 넣어요"
       icon="calendar"
       later={() => {
-        onAnswer('timetable');
+        onAnswer('timetable', true);
       }}
       lines={['수업 사이의 빈 시간에 맞춰 짜요']}
       more={
@@ -124,7 +126,7 @@ function InterestsAsk({ onAnswer, onHeight }: AskProps): ReactElement {
       foot="고른 주제는 내 정보 → 관심사에서 언제든 바꿀 수 있어요"
       icon="bell"
       later={() => {
-        onAnswer('interests');
+        onAnswer('interests', true);
       }}
       lines={['맞는 행사와 모집이 새로 뜨면 알려 드려요']}
       onHeight={onHeight}
@@ -148,7 +150,7 @@ function FriendAsk({ onAnswer, onHeight }: AskProps): ReactElement {
       foot="링크는 한 사람만, 만든 뒤 24시간 동안 쓸 수 있어요"
       icon="users"
       later={() => {
-        onAnswer('friend');
+        onAnswer('friend', true);
       }}
       lines={['친구에게는 먼저 내가 있는 건물이 보여요']}
       onHeight={onHeight}

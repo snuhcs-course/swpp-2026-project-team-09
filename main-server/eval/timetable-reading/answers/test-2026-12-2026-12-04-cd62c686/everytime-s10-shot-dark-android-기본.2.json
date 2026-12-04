@@ -1,0 +1,19 @@
+{
+  "screenshot": "everytime-s10-shot-dark-android-기본",
+  "model": "anthropic/claude-haiku-5.5",
+  "modelIds": ["anthropic/claude-haiku-5.5"],
+  "platforms": ["Google", "Anthropic"],
+  "systemPrompts": ["4f4fa3f09d45", "164650027269", "62c688df3c17"],
+  "promptVersion": "8d49a9bd2ea5",
+  "commit": "cd62c686973a8c18b363a4b791ed3abb22bb8850",
+  "ms": 24007,
+  "inputTokens": 8984,
+  "outputTokens": 3419,
+  "calls": 3,
+  "callLog": [
+    { "requests": ["HTTP 200"], "ended": "answered" },
+    { "requests": ["HTTP 200"], "ended": "answered" },
+    { "requests": ["HTTP 200"], "ended": "TimeoutError: the time per message ran out" }
+  ],
+  "failed": "TimeoutError: the time per message ran out"
+}

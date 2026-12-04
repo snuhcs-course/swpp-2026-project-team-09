@@ -3,6 +3,7 @@
  *
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -67,15 +68,19 @@ export class InvitationsService {
   }
 
   async accept(userId: string, invitationId: string): Promise<PartyDto> {
-    const audience = await this.prisma.$transaction(async (tx) => {
+    const { audience, partyId } = await this.prisma.$transaction(async (tx) => {
       await this.users.lock(userId, tx);
       const invitation = await tx.partyInvitation.findFirst({ where: { id: invitationId, userId } });
       if (invitation === null) {
         throw invitationNotFound();
       }
-      return this.parties.admit(await this.parties.lock(invitation.partyId, tx), userId, tx);
+      return {
+        audience: await this.parties.admit(await this.parties.lock(invitation.partyId, tx), userId, tx),
+        partyId: invitation.partyId,
+      };
     });
     this.signals.send(audience, 'party-changed');
+    this.parties.entered(partyId, userId);
     return this.parties.read(userId);
   }
 

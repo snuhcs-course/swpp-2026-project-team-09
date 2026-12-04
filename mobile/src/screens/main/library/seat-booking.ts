@@ -5,6 +5,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { LibraryCardData, LibrarySpace } from '@/api/assistant-types';
@@ -17,7 +18,7 @@ import { liveSlot, sameSlot } from '@/library/cards/slot-band';
 import { siteDate, siteInstant } from '@/library/cards/times';
 import { library } from '@/library/library';
 import type { LibrarySeat, LibraryWriteResult } from '@/library/replies';
-import { type SeatBookingStages, seatBooking } from '@/telemetry';
+import { actionPressed, type SeatBookingStages, seatBooking } from '@/telemetry';
 import { BOOKING_CLOSED } from './seats-card';
 import { bseqnoOf, type CardFailure, type LibraryCardActions, libraryMessage } from './use-library-call';
 import { seatsFor } from './use-room-counts';
@@ -90,6 +91,8 @@ export async function sendBooking(
   press: ConfirmedPress,
 ): Promise<CardFailure | null> {
   const { card, space, slot } = booking;
+  // The seat card is an answer's: its 예약하기 is the answer's `book` button (P08 ticket 18).
+  actionPressed('book');
   if (booking.readFor !== readKeyOf(space, slot)) {
     return { failure: null, message: SEATS_STALE };
   }

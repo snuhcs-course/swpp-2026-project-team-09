@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')), s as (select count() as imports, sum(toFloat(e.properties.classes_added)) as added, sum(toFloat(e.properties.left_out_unsure)) as unsure, sum(toFloat(e.properties.left_out_rule)) as rule, sum(toFloat(e.properties.left_out_over_limit)) as over from events e join testers t on e.person_id = t.person_id where e.event = 'timetable_import_completed' and e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC')) select tupleElement(x, 2) as `무엇`, tupleElement(x, 3) as `수업`, any(s.imports) as `성공한 불러오기` from (select arrayJoin([(1, '더해진 수업', added), (2, '빠짐: 불확실', unsure), (3, '빠짐: 규칙', rule), (4, '빠짐: 15개 초과', over)]) as x, imports from s) as s group by tupleElement(x, 1), tupleElement(x, 2), tupleElement(x, 3) order by tupleElement(x, 1)",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

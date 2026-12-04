@@ -2427,6 +2427,32 @@ made only by `serverCode` (one word of capitals), and every other property is a 
 | `seat_booking_*`        | 예약하기 on a reading-room seat, `sendBooking` in `src/screens/main/library/seat-booking.ts`, just before `library.book`                                                                                               | `_failed`: `reason`, `code`    |
 | `api_request_failed`    | every request to the main server that failed for good, from `call` in `src/api/server/http.ts`                                                                                                                         | `route`, `method`, `reason`    |
 
+**The beta's additions (P08 ticket 18).** `assistant_reply_completed` carries `answer_kind` (`answerKind` in
+`src/features/assistant/answer-kind.ts`), `has_action`, `steps` and `duration_ms`, and `_failed` `duration_ms`
+(`trackReply`); 그만, 새 대화 and a new message while a reply is awaited send `assistant_reply_cancelled` with `how`.
+A button under an answer that starts a task (`create`, `save`, `join`, `book`) or 가는 길 (`route`) sends
+`assistant_action_pressed` (`pressedAs` in `src/screens/main/answer/pressed-as.ts`), and the answer's kind becomes the
+`origin` of the next `party_creation_*`, `party_join_*`, `seat_booking_*` or `solo_plan_creation_*`, for 10 minutes or
+until another tab opens (`src/telemetry/flows.ts`); with none, `origin` is `none`. A Plan taken alone, the 파티 form's
+혼자 and the guide's 퀘스트에 넣기 send `solo_plan_creation_*` in place of `party_creation_*`. The four sheets send
+`screen_viewed` with their own route (`noteSheet`), the Friend panel `friend_panel_opened`, an import
+`timetable_import_*` with its counts (`src/features/timetable-ocr/import-usage.ts`), and a tapped push `push_opened`
+with its kind's word.
+`assistant_opened` is sent once per opening of the Assistant: `input_focused` when the AI input takes the focus (once
+until the keyboard goes down or the focus goes), `sheet_raised` when the bar's middle raises a lowered AI.
+`onboarding_step` is sent as each set-up step is left, with `skipped`: `onboarding_form` saved (or left by signing out,
+skipped), `interests` with the form (skipped when none was chosen), `first_run_question` for each first run card that
+waited (나중에 skips it; an answer, also one given elsewhere, finishes it), and `tab_tour` (완료 finishes it; 건너뛰기,
+다시 보지 않기 and Android's back skip it; a replay from 내 정보 sends none). `guide_viewed` is sent with `list` as the
+새내기 가이드's list opens and with a guide's key as its guide or window opens; the 12 keys (`GUIDE_KEYS` in
+`src/telemetry/events.ts`) are the main server's content's, and a key outside them sends nothing.
+
+**`context_id`.** A random UUID made on the phone ties one flow's events together. The Assistant's conversation keeps
+one, with each question's `turn` from 1, and 새 대화 makes another; an action started from an answer carries that
+conversation's `context_id` and the answer's turn as `turns`, and one from no answer a fresh one, kept to its end.
+`call` sends the request's as `X-Context-Id` (`withContextId`, `startingContextId`), and the main server puts it on its
+own events of that request.
+
 Each of the five actions has three stages: `<action>_requested` before its request, then `<action>_completed` once the
 answer reached the phone or `<action>_failed`. `trackAction(action, request)` in `src/telemetry/actions.ts` sends them
 around a request to the main server and works out `reason` and `code` from what the request threw; it gives back what

@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
@@ -135,7 +136,10 @@ export class PlansService {
     });
     await this.forgetReplaced(userId, replaced);
     this.keepTimeToLeave(userId, questId, plan);
-    return partyMade(this.usage, userId, await this.made(userId, questId, created));
+    return partyMade(this.usage, userId, await this.made(userId, questId, created), {
+      invitedCount: created.length,
+      globalEvent: false,
+    });
   }
 
   // Plans again as the recalculation does, with these Sub Quests left out of everyone's day, and answers the Plan named.
@@ -177,7 +181,10 @@ export class PlansService {
           : await this.forGlobalEvent(userId, { id: globalEventId, title: plan.title }, tx, { ...settings, steps });
       return { questId: made, created: await this.invite(userId, made, plan, tx) };
     });
-    return partyMade(this.usage, userId, await this.made(userId, questId, created));
+    return partyMade(this.usage, userId, await this.made(userId, questId, created), {
+      invitedCount: created.length,
+      globalEvent: globalEventId !== null,
+    });
   }
 
   // Plans again, and makes the Plan named a Quest taken alone, which the asker holds alone: a meal's, a meet's or a

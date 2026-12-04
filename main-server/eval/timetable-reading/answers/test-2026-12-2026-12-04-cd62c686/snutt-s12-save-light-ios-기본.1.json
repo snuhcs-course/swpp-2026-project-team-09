@@ -1,0 +1,190 @@
+{
+  "screenshot": "snutt-s12-save-light-ios-기본",
+  "model": "anthropic/claude-haiku-5.5",
+  "modelIds": ["anthropic/claude-haiku-5.5"],
+  "platforms": ["Azure", "Azure"],
+  "systemPrompts": ["4f4fa3f09d45", "164650027269"],
+  "promptVersion": "8d49a9bd2ea5",
+  "commit": "cd62c686973a8c18b363a4b791ed3abb22bb8850",
+  "ms": 11008,
+  "inputTokens": 9306,
+  "outputTokens": 4054,
+  "calls": 2,
+  "callLog": [
+    { "requests": ["HTTP 200"], "ended": "answered" },
+    { "requests": ["HTTP 200"], "ended": "answered" }
+  ],
+  "mode": "picture",
+  "mapped": true,
+  "sides": [null, null, null, null, null, null],
+  "findingMs": 206,
+  "modelMs": 10794,
+  "answer": {
+    "title": null,
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "09:30",
+        "end": "10:45",
+        "nameLines": ["시스템소프트웨", "어특강", "(기계학습에 쓰인", "확률적 방법론…"],
+        "name": "시스템소프트웨어특강 (기계학습에 쓰인 확률적 방법론…",
+        "room": "301-302",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "12:30",
+        "end": "13:45",
+        "nameLines": ["해석개론 2"],
+        "name": "해석개론 2",
+        "room": "28-102",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "09:30",
+        "end": "10:45",
+        "nameLines": ["시스템소프트웨", "어특강", "(기계학습에 쓰인", "확률적 방법론…"],
+        "name": "시스템소프트웨어특강 (기계학습에 쓰인 확률적 방법론…",
+        "room": "301-302",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "12:30",
+        "end": "13:45",
+        "nameLines": ["해석개론 2"],
+        "name": "해석개론 2",
+        "room": "28-102",
+        "cut": false
+      },
+      {
+        "day": "금",
+        "start": "13:00",
+        "end": "13:50",
+        "nameLines": ["스튜디오 뮤직", "메이킹 (로직,…"],
+        "name": "스튜디오 뮤직 메이킹 (로직,…",
+        "room": "220-413",
+        "cut": false
+      },
+      {
+        "day": "금",
+        "start": "14:00",
+        "end": "15:50",
+        "nameLines": ["스튜디오 뮤직", "메이킹 (로직,", "사운드 디자인)", "입문"],
+        "name": "스튜디오 뮤직 메이킹 (로직, 사운드 디자인) 입문",
+        "room": "220-413",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": null,
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17"],
+      "blocks": [
+        { "number": 1, "day": "월", "start": "9:30", "end": "10:45" },
+        { "number": 2, "day": "화", "start": "12:30", "end": "13:45" },
+        { "number": 3, "day": "수", "start": "9:30", "end": "10:45" },
+        { "number": 4, "day": "목", "start": "12:30", "end": "13:45" },
+        { "number": 5, "day": "금", "start": "13:00", "end": "13:50" },
+        { "number": 6, "day": "금", "start": "14:00", "end": "15:50" }
+      ]
+    },
+    "text": {
+      "title": null,
+      "blocks": [
+        {
+          "number": 1,
+          "nameLines": ["시스템소프트웨", "어특강", "(기계학습에 쓰인", "확률적 방법론…"],
+          "name": "시스템소프트웨어특강 (기계학습에 쓰인 확률적 방법론…",
+          "room": "301-302"
+        },
+        { "number": 2, "nameLines": ["해석개론 2"], "name": "해석개론 2", "room": "28-102" },
+        {
+          "number": 3,
+          "nameLines": ["시스템소프트웨", "어특강", "(기계학습에 쓰인", "확률적 방법론…"],
+          "name": "시스템소프트웨어특강 (기계학습에 쓰인 확률적 방법론…",
+          "room": "301-302"
+        },
+        { "number": 4, "nameLines": ["해석개론 2"], "name": "해석개론 2", "room": "28-102" },
+        {
+          "number": 5,
+          "nameLines": ["스튜디오 뮤직", "메이킹 (로직,…"],
+          "name": "스튜디오 뮤직 메이킹 (로직,…",
+          "room": "220-413"
+        },
+        {
+          "number": 6,
+          "nameLines": ["스튜디오 뮤직", "메이킹 (로직,", "사운드 디자인)", "입문"],
+          "name": "스튜디오 뮤직 메이킹 (로직, 사운드 디자인) 입문",
+          "room": "220-413"
+        }
+      ]
+    },
+    "idText": {
+      "title": null,
+      "blocks": [
+        {
+          "number": 1,
+          "start": "9:30",
+          "nameLines": ["시스템소프트웨", "어특강", "(기계학습에 쓰인", "확률적 방법론…"],
+          "name": "시스템소프트웨어특강 (기계학습에 쓰인 확률적 방법론…",
+          "room": "301-302"
+        },
+        { "number": 2, "start": "12:30", "nameLines": ["해석개론 2"], "name": "해석개론 2", "room": "28-102" },
+        {
+          "number": 3,
+          "start": "9:30",
+          "nameLines": ["시스템소프트웨", "어특강", "(기계학습에 쓰인", "확률적 방법론…"],
+          "name": "시스템소프트웨어특강 (기계학습에 쓰인 확률적 방법론…",
+          "room": "301-302"
+        },
+        { "number": 4, "start": "12:30", "nameLines": ["해석개론 2"], "name": "해석개론 2", "room": "28-102" },
+        {
+          "number": 5,
+          "start": "13:00",
+          "nameLines": ["스튜디오 뮤직", "메이킹 (로직,…"],
+          "name": "스튜디오 뮤직 메이킹 (로직,…",
+          "room": "220-413"
+        },
+        {
+          "number": 6,
+          "start": "14:00",
+          "nameLines": ["스튜디오 뮤직", "메이킹 (로직,", "사운드 디자인)", "입문"],
+          "name": "스튜디오 뮤직 메이킹 (로직, 사운드 디자인) 입문",
+          "room": "220-413"
+        }
+      ]
+    },
+    "reasked": {},
+    "again": 0
+  }
+}

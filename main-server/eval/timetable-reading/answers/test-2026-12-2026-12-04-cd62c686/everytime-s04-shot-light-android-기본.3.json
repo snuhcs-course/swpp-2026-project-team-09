@@ -1,0 +1,146 @@
+{
+  "screenshot": "everytime-s04-shot-light-android-기본",
+  "model": "anthropic/claude-haiku-5.5",
+  "modelIds": ["anthropic/claude-haiku-5.5"],
+  "platforms": ["Azure", "Azure"],
+  "systemPrompts": ["4f4fa3f09d45", "164650027269"],
+  "promptVersion": "8d49a9bd2ea5",
+  "commit": "cd62c686973a8c18b363a4b791ed3abb22bb8850",
+  "ms": 5606,
+  "inputTokens": 8964,
+  "outputTokens": 1624,
+  "calls": 2,
+  "callLog": [
+    { "requests": ["HTTP 200"], "ended": "answered" },
+    { "requests": ["HTTP 200"], "ended": "answered" }
+  ],
+  "mode": "picture",
+  "mapped": true,
+  "sides": [null, null, null, null, null, null],
+  "findingMs": 89,
+  "modelMs": 5517,
+  "answer": {
+    "title": "2022년 겨울학기",
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "12:00",
+        "end": "14:45",
+        "nameLines": ["거시경제이", "론"],
+        "name": "거시경제이론",
+        "room": "16-214",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "15:00",
+        "end": "17:45",
+        "nameLines": ["선형대수학"],
+        "name": "선형대수학",
+        "room": "25-105",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "12:00",
+        "end": "14:45",
+        "nameLines": ["거시경제이", "론"],
+        "name": "거시경제이론",
+        "room": "16-214",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "15:00",
+        "end": "17:45",
+        "nameLines": ["선형대수학"],
+        "name": "선형대수학",
+        "room": "25-105",
+        "cut": false
+      },
+      {
+        "day": "금",
+        "start": "12:00",
+        "end": "14:45",
+        "nameLines": ["거시경제이", "론"],
+        "name": "거시경제이론",
+        "room": "16-214",
+        "cut": false
+      },
+      {
+        "day": "금",
+        "start": "15:00",
+        "end": "17:45",
+        "nameLines": ["선형대수학"],
+        "name": "선형대수학",
+        "room": "25-105",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": "겨울",
+      "axis": ["9", "10", "11", "12", "1", "2", "3", "4", "5"],
+      "blocks": [
+        { "number": 1, "day": "월", "start": "12:00", "end": "2:45" },
+        { "number": 2, "day": "월", "start": "3:00", "end": "5:45" },
+        { "number": 3, "day": "수", "start": "12:00", "end": "2:45" },
+        { "number": 4, "day": "수", "start": "3:00", "end": "5:45" },
+        { "number": 5, "day": "금", "start": "12:00", "end": "2:45" },
+        { "number": 6, "day": "금", "start": "3:00", "end": "5:45" }
+      ]
+    },
+    "text": {
+      "title": "2022년 겨울학기",
+      "blocks": [
+        { "number": 1, "nameLines": ["거시경제이", "론"], "name": "거시경제이론", "room": "16-214" },
+        { "number": 2, "nameLines": ["선형대수학"], "name": "선형대수학", "room": "25-105" },
+        { "number": 3, "nameLines": ["거시경제이", "론"], "name": "거시경제이론", "room": "16-214" },
+        { "number": 4, "nameLines": ["선형대수학"], "name": "선형대수학", "room": "25-105" },
+        { "number": 5, "nameLines": ["거시경제이", "론"], "name": "거시경제이론", "room": "16-214" },
+        { "number": 6, "nameLines": ["선형대수학"], "name": "선형대수학", "room": "25-105" }
+      ]
+    },
+    "idText": {
+      "title": "2022년 겨울학기",
+      "blocks": [
+        { "number": 1, "start": "12:00", "nameLines": ["거시경제이", "론"], "name": "거시경제이론", "room": "16-214" },
+        { "number": 2, "start": "3:00", "nameLines": ["선형대수학"], "name": "선형대수학", "room": "25-105" },
+        { "number": 3, "start": "12:00", "nameLines": ["거시경제이", "론"], "name": "거시경제이론", "room": "16-214" },
+        { "number": 4, "start": "3:00", "nameLines": ["선형대수학"], "name": "선형대수학", "room": "25-105" },
+        { "number": 5, "start": "12:00", "nameLines": ["거시경제이", "론"], "name": "거시경제이론", "room": "16-214" },
+        { "number": 6, "start": "3:00", "nameLines": ["선형대수학"], "name": "선형대수학", "room": "25-105" }
+      ]
+    },
+    "reasked": {},
+    "again": 0
+  }
+}

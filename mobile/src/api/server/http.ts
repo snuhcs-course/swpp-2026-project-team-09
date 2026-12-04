@@ -5,6 +5,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { ApiError, type GivenUp } from '@/api/errors';
@@ -13,7 +14,10 @@ import type { Suggestion } from '@/api/types';
 import { type Guard, isTokens } from './answers';
 import { heldTokens, keepTokens } from '@/auth/tokens';
 import { endSession, requireOnboarding } from '@/session/session-events';
-import { requestFailed } from '@/telemetry';
+import { requestFailed, startingContextId } from '@/telemetry';
+
+// The usage data's flow, a random UUID, which the main server puts on the events this request sends (P08 ticket 18).
+export const CONTEXT_ID_HEADER = 'X-Context-Id';
 
 // The one way to the main server. A request with the User's access token that is refused with 401 renews the Session
 // once with the refresh token and is sent again. What a renewal cannot mend ends the Session: a refused renewal, a
@@ -225,8 +229,12 @@ export async function call<Answer>(
   isAnswer: Guard<Answer>,
   request: Request = {},
 ): Promise<Answer> {
+  // The usage data's flow this request belongs to (P08 ticket 18), read as the request is made.
+  const contextId = startingContextId();
+  const sent =
+    contextId === null ? request : { ...request, headers: { ...request.headers, [CONTEXT_ID_HEADER]: contextId } };
   try {
-    const body = await sendSignedIn(method, path, request);
+    const body = await sendSignedIn(method, path, sent);
     if (!isAnswer(body)) {
       throw new ApiError(0, 'UNEXPECTED_ANSWER', body);
     }
