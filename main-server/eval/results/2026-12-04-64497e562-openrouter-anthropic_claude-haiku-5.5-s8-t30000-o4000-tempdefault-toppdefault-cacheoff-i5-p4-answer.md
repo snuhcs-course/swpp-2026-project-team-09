@@ -1,3 +1,8 @@
+**Not a result.** This run was stopped by hand: 464 of its 590 turns met the local database's connection timeouts
+(HTTP 500, "Connection terminated due to connection timeout") while another evaluation loaded the same machine, so
+those turns are errors of the harness, not failed answers, and its rates below mean nothing. It is kept only as a
+record (eval/i5/README.md, "Fixes, round two").
+
 # Scorecard: 2026-12-04-64497e562-openrouter-anthropic_claude-haiku-5.5-s8-t30000-o4000-tempdefault-toppdefault-cacheoff-i5-p4-answer
 
 ## Action recall

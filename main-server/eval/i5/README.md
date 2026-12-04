@@ -25,8 +25,9 @@ The chat's tools, as `src/assistant/chat/chat-assistant.ts` gives them to the ap
 | refusals, asking back, small talk (refusal) | `refuse`, the resolvers' asking back, no tool                                                                                                | a refusal with its offers, a question, a short reply        |
 | 길 (way), outside the ten                   | `findWay`, `resolvePlace`                                                                                                                    | the way to a Place                                          |
 
-The 새내기 가이드 (`getTutorial`, `findTutorialOrder`) and the watched interests (`watchInterest`, `unwatchInterest`,
-`showInterestMatches`) are tools too, and have no case in this suite.
+The 새내기 가이드 (`getTutorial`, `findTutorialOrder`) has three cases since round two, under the feature `guide`,
+outside the ten. The watched interests (`watchInterest`, `unwatchInterest`, `showInterestMatches`) are tools too, and
+have no case in this suite.
 
 ## The grid
 
@@ -123,7 +124,9 @@ Iteration 5 app does (`capabilities: released-app`).
 
 ## The freeze
 
-`suite.yaml` freezes the 236 cases and the 30 of the holdout by the hash of each one's parsed form, with its cell.
+`suite.yaml` froze the 236 cases and the 30 of the holdout by the hash of each one's parsed form, with its cell, at
+`e6591215f`. Additions since: 9 in round one (`grid-fixes.yaml`), and in round two 6 (`grid-review.yaml`) and 20
+corrected twins (`grid-twins.yaml`), so it now hashes 271 cases of the suite and the 30 of the holdout.
 The rule is additions only: a frozen case is never changed or removed, and a case found wrong after its answers were
 seen is listed under the run, not edited. `test/eval-i5-suite.unit.test.ts` fails when a frozen case is missing or
 changed. `test/eval-i5-suite.integration.test.ts` checks that every seed name and event card a case gives is in its
@@ -282,10 +285,8 @@ Three more were found in the run at `cc1aaf80e` and fixed in `42d889b85` and `72
   out read as no action (`left-out-class-nothing-on-screen`). It is now a lookup whose Classes left out count as
   found.
 
-One more is known and not fixed: a resolver that finds what was asked and is answered in words, such as
-`findLibrarySpace` for a room's hours (`library-answer-card-hours`) or `resolveGlobalEvent` for an event's place
-(`grid-events-long-day-corrected-and-back`), reads as no action. Changing it would change how the frozen P6 suite
-is read, so it is left as it is.
+Two more were fixed in round two (`6331dfd1b`, see "Fixes, round two"): a resolver that finds what was asked and is
+answered in words, and the none of a drawing lookup said in words, now read as TOOL.
 
 ## Failure analysis
 
@@ -334,26 +335,37 @@ wrong expectations.
 
 ### For a person to check
 
-Not filled yet, and drawn with a fixed seed by `node eval/i5/sheets-cli.ts`:
+These sheets are not filled yet. The first two are drawn with a fixed seed by `node eval/i5/sheets-cli.ts`, as of
+round two:
 
-- `truth-check.md`: 30 cases of the suite and the holdout, to check what each asserts against its sources.
-- `answer-check.md`: 40 answers of the first run, 20 the rules passed and 20 they failed, shuffled, to mark good or
-  bad before looking at the key. It measures how far the rules agree with a reader.
+- `truth-check.md`: 30 cases, each with what the student says and what the Assistant should do, to agree or
+  disagree with. Eight are pairs of a wrong-expectation case and its twin, whose ruling is what is missing; the other
+  14 are spread over every feature by the seed. Reported: the agreement of the rulings with the suite's
+  expectations, with its Wilson 95% interval and N = 30.
+- `answer-check.md`: 40 answers of the final run (runs at `1801541e4`, `ec9cf25c1`, `c76a2fee0` and `18e97e2f0`,
+  whose product code is the same), with the words and what was drawn, as text. They are 20 answers the rules passed
+  and 20 they failed. Each side is drawn by its own turn of the features from a seeded start, with long
+  conversations preferred in a seeded quarter of the draws. Each answer is marked natural or not, and invented or
+  not. Reported: the share marked natural and the share marked nothing invented, each with its interval and
+  N = 40, and their agreement with the rules.
+- `phone-check.md`: 20 sentences for the released app on a phone, which the stand-in worlds cannot show (the real
+  map, the day's menus, 관정's seats), each with what should show. Four of them need this PR released first.
+  Reported: the share that showed what it should, with its interval and N.
 
 ## How this follows the course
 
-| Rule                                                            | Met?                                                                                                                                                                                                                                          |
-| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A frozen set of at least 30 cases, with additions only          | Met: 236 cases and a holdout of 30, frozen by hash at `e6591215f` before any run, and unchanged since; a unit test keeps them so.                                                                                                             |
-| Where the truth comes from                                      | Met: each file names its tickets, specs, rules and glossary entries. The truth was written by agents from the tickets, not checked by a person; `truth-check.md` is ready for that.                                                           |
-| An assertion per case                                           | Met: every case states its actions, tools, arguments and words, and a live case each turn's.                                                                                                                                                  |
-| The settings and the command                                    | Met: "How it runs" and "Results".                                                                                                                                                                                                             |
-| Results with the date, the commit and a failure analysis        | Met: the runs at `e6591215f`, `cc1aaf80e` (after the harness fix) and `7225f748f` (after the fixes of round one), all of 2026-12-04, the raw answers and scorecards in `eval/results/`, the faults of the evaluation apart, and the analyses. |
-| Non-determinism by k runs, with pass@k and pass^k               | Met: k = 3 for every case, pass@3 and pass^3 for each set, feature and situation, and the 38 cases that flicker.                                                                                                                              |
-| Efficiency: steps, tokens, cost and latency                     | Met: steps (mean, p50, p95), tokens per turn, the cost of each run and per case run, and the latency (mean, p50, p95).                                                                                                                        |
-| Every figure as an estimate with its interval, N and conditions | Met: a Wilson 95% interval and N on every rate, under the settings stated. The pass rate's interval treats the runs of one case as independent.                                                                                               |
-| A holdout read once                                             | Not met after the first read: every holdout case has been run again, and the holdout's failures were read in the analyses after the runs at `e6591215f` and `cc1aaf80e`. Only the first read, at `e6591215f`, is a test figure.               |
-| Thresholds                                                      | None: no thresholds were set before these runs, so nothing here passes or fails one.                                                                                                                                                          |
+| Rule                                                            | Met?                                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A frozen set of at least 30 cases, with additions only          | Met: 236 cases and a holdout of 30, frozen by hash at `e6591215f` before any run, and unchanged since; a unit test keeps them so.                                                                                                                      |
+| Where the truth comes from                                      | Met: each file names its tickets, specs, rules and glossary entries. The truth was written by agents from the tickets, not checked by a person; `truth-check.md` is ready for that.                                                                    |
+| An assertion per case                                           | Met: every case states its actions, tools, arguments and words, and a live case each turn's.                                                                                                                                                           |
+| The settings and the command                                    | Met: "How it runs" and "Results".                                                                                                                                                                                                                      |
+| Results with the date, the commit and a failure analysis        | Met: the runs at `e6591215f`, `cc1aaf80e` (after the harness fix), `7225f748f` (round one) and the final run of round two, all of 2026-12-04, the raw answers and scorecards in `eval/results/`, the faults of the evaluation apart, and the analyses. |
+| Non-determinism by k runs, with pass@k and pass^k               | Met: k = 3 for every case, pass@3 and pass^3 for each set, feature and situation, and the 38 cases that flicker.                                                                                                                                       |
+| Efficiency: steps, tokens, cost and latency                     | Met: steps (mean, p50, p95), tokens per turn, the cost of each run and per case run, and the latency (mean, p50, p95).                                                                                                                                 |
+| Every figure as an estimate with its interval, N and conditions | Met: a Wilson 95% interval and N on every rate, under the settings stated. The pass rate's interval treats the runs of one case as independent.                                                                                                        |
+| A holdout read once                                             | Not met after the first read: every holdout case has been run again, and the holdout's failures were read in the analyses after the runs at `e6591215f` and `cc1aaf80e`. Only the first read, at `e6591215f`, is a test figure.                        |
+| Thresholds                                                      | None: no thresholds were set before these runs, so nothing here passes or fails one.                                                                                                                                                                   |
 
 ## Fixes after the run at `cc1aaf80e`
 
@@ -373,7 +385,7 @@ stand-in's error) and in the one after the run at `cc1aaf80e`, where `i5h-schedu
 
 | Class | Cases | Causes                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ----- | ----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| (a)   |     9 | a number written as a string 5, the server's sentence for no words 1, `leaveClassesOut`'s answer 1, a resolver's answer in words read as no action 2 (not fixed)                                                                                                                                                                                                                                                                       |
+| (a)   |     9 | a number written as a string 5, the server's sentence for no words 1, `leaveClassesOut`'s answer 1, a resolver's answer in words read as no action 2 (fixed in round two)                                                                                                                                                                                                                                                              |
 | (b)   |    19 | no list on screen at the world's clock 5, a date the tool takes as today when left out 2, a none answered in words with no words in the case to read it by 2, words a ticket allows forbidden 3, word lists that miss the reply's form 2, the world lacks a menu 1, two Restaurants answer a name 1, another library's refusal 1, the closed room's Place drawn beside its refusal 1, a Restaurant off the list is a change of place 1 |
 | (c)   |    47 | `showOnMap` beside an answer the app draws 14, the asker's own day told without `findDay` 6, a refusal beside an answer left unsaid 3, words beside a booking card 4 (not fixed), a Friend's cancelled Class passed over 2 (not fixed), single cases 18 (not fixed)                                                                                                                                                                    |
 
@@ -424,9 +436,9 @@ price: it was kept, written as a string (class a). And "2번으로 할게" with 
   `findDay`, even when the context lines hold the answer, and never with `getMyDay`. `getMyDay`'s description says
   the same.
 - **A refusal beside an answer left unsaid** (`ab7286d3e`). A refusal is not kept beside an answer, and `refuse`
-  tells the model to write nothing of it, so the declined part of a message of two requests reached nobody. Its first
-  line now follows the reply's words. This is in code, with a unit test
-  (`test/assistant-refusal-beside-answer.unit.test.ts`).
+  tells the model to write nothing of it, so the declined part of a message of two requests reached nobody. Its
+  words now follow the reply's: in round one its first line; since round two, by kind (see "Fixes, round two"). This
+  is in code, with a unit test (`test/assistant-refusal-beside-answer.unit.test.ts`).
 
 For the two prompt causes the cases are the test. `eval/cases/grid-fixes.yaml` adds nine cases with the same three
 causes in other words, frozen into `suite.yaml` as additions (`076f9b249`), so that a fix is not fitted to the
@@ -448,12 +460,12 @@ cases' failures.
 The combined scorecard is `eval/results/2026-12-04-7225f748f-i5-scorecard.md`. Read by today's scorer, before at
 `cc1aaf80e` and after at `7225f748f`:
 
-| Set                               | Before: pass rate            | After: pass rate             | Before: pass@3 / pass^3 | After: pass@3 / pass^3  |
-| --------------------------------- | ---------------------------- | ---------------------------- | ----------------------- | ----------------------- |
-| The 236 cases frozen first        | 78.4% [75.2, 81.3] (N = 708) | 84.2% [81.3, 86.7] (N = 708) | 86.0% / 70.3% (N = 236) | 88.6% / 78.4% (N = 236) |
-| The suite with the 9 added (245)  | —                            | 84.5% [81.7, 86.9] (N = 735) | —                       | 89.0% / 78.4% (N = 245) |
-| Without the 19 cases of class (b) | 83.6% [80.5, 86.2] (N = 651) | 89.1% [86.5, 91.2] (N = 678) | 90.3% / 76.5% (N = 217) | 93.4% / 83.2% (N = 226) |
-| Long conversations                | 42.2% [29.0, 56.7] (N = 45)  | 71.1% [56.6, 82.3] (N = 45)  | 60.0% / 26.7% (N = 15)  | 80.0% / 53.3% (N = 15)  |
+| Set                                           | Before: pass rate            | After: pass rate             | Before: pass@3 / pass^3 | After: pass@3 / pass^3  |
+| --------------------------------------------- | ---------------------------- | ---------------------------- | ----------------------- | ----------------------- |
+| The 236 cases frozen first                    | 78.4% [75.2, 81.3] (N = 708) | 84.2% [81.3, 86.7] (N = 708) | 86.0% / 70.3% (N = 236) | 88.6% / 78.4% (N = 236) |
+| The suite with the 9 added in round one (245) | —                            | 84.5% [81.7, 86.9] (N = 735) | —                       | 89.0% / 78.4% (N = 245) |
+| Without the 19 cases of class (b)             | 83.6% [80.5, 86.2] (N = 651) | 89.1% [86.5, 91.2] (N = 678) | 90.3% / 76.5% (N = 217) | 93.4% / 83.2% (N = 226) |
+| Long conversations                            | 42.2% [29.0, 56.7] (N = 45)  | 71.1% [56.6, 82.3] (N = 45)  | 60.0% / 26.7% (N = 15)  | 80.0% / 53.3% (N = 15)  |
 
 As published at `cc1aaf80e`, before the scorer's three fixes, the suite passed 75.8% [72.6, 78.9]. So about 2.6
 points of the rise come from the scorer and about 5.8 from the Assistant. Latency per turn after the fixes: mean 4.4 s,
@@ -505,10 +517,150 @@ fault was fixed.
 
 The second part's spend was USD 21.36 by the runs' own count.
 
+## Fixes, round two
+
+Round two started from the run at `7225f748f` and the review of round one. Everything below is a development figure:
+the fixes were chosen from the suite's failures.
+
+### A regression of round one, found and corrected
+
+`study-group-alone-with-group-only` ("혼자 공부할 자리 있어?" from an app with the study answer together and no ranked
+places) went from 3/3 to 0/3, calling `findStudyNearby` with no map area. With round one's product commit reverted it
+passed 3/3 again (USD 0.10), so round one caused it. Two corrections, both general:
+
+- **The `showOnMap` rule** (`9a596677d`) no longer lists the kinds of answer and tools that draw on the map; that list
+  named study places. After this the case passed 1/3.
+- **The study-area rule** (`64497e562`) now calls `findStudyNearby` only for words that name the area (이 근처, 여기,
+  주변, 보이는 곳). A place to study with no area named goes to the library rules. At `9a596677d` the other cases of the
+  same kind (`study-group-alone-with-both`, `study-group-together-no-names`, `study-group-one-friend`,
+  `study-plan-a-seat`, `study-plan-near-quiet`) passed 3/3. The regressed case's figure with this rule is in the final
+  run below.
+
+### The Assistant, round two
+
+- **The tutorial rule and the day rule say one thing** (`77fcab537`). The tutorial rule, in every prompt, took "when
+  the User can go" from `getMyDay`, while round one's day rule says never to tell the User their day with it. It now
+  says `findDay` where it is given, else `getMyDay`. No other rule or tool description names `getMyDay` for the User's
+  day. The suite had no case of the 새내기 가이드: three are added (`grid-review.yaml`, feature `guide`, outside the
+  ten), one of them asked from a guide card.
+- **A refusal beside an answer, by kind** (`b80460a16`). Round one put the refusal's first line after the reply's
+  words. That left "민수가 두 명이에요." with no question for `which-friend`, and added words that decline nothing
+  for `vague` and `not-understood`. A table per kind now says the first line of a kind that declines in it
+  (`off-campus`, `general-work`, `not-a-friend`, `past-location`, `who-looked`, `course-and-room`,
+  `for-someone-else`), every line of a kind whose lines only make sense together (`which-friend`, `other-library`,
+  `others-sharing`, `not-watched-friend`, `not-watched-shuttle`), and nothing of `vague` and `not-understood`.
+  There is a unit test per kind, and one case (`grid-review-study-and-other-library`).
+- **A Friend's cancelled Class** (`64497e562`, worded again in `0be9fb9d1`). The rule asked for a sentence of its own
+  beside rules that allow one sentence; it is now the first clause of that one sentence, as the User's own Class left
+  out is. Two cases in other words are added. The scorer cannot count sentences, so they bound the reply with
+  `maxChars: 100`.
+- **No apology over a card the User changed** (`64497e562`). The card rule now names the words: no 잘못, 실수 or 죄송
+  about earlier words, and no mention of them. This rule is shared by every app, so the text chat's pinned rules
+  (`test/fixtures/library/text-chat-rules.txt`) hold the new sentence.
+
+### The scorer, round two, and the frozen suites
+
+`6331dfd1b` reads two more turns as TOOL. The first is a turn whose every call was a resolver that found what was
+asked and that is answered in words, such as `findLibrarySpace` for a room's hours or `resolveGlobalEvent` for an
+event's place. The second is the none of a drawing lookup said in words (`restaurantHours`, `findMenu` and `planMeal`
+are now lookups). Both live in the shared `actionOf` and `normalise.ts`, which every suite reaches. So the frozen
+suites' stored runs (2026-11-20 at `dc4336b4`) were scored before and after:
+
+| Stored run                | Published           | Before the change | After the change |
+| ------------------------- | ------------------- | ----------------- | ---------------- |
+| P19, small world (3 runs) | 58/64, 56/64, 55/64 | the same          | the same         |
+| P4 suite                  | 84/120              | 84/120            | 84/120           |
+| P4 holdout                | (no total row)      | 15/36             | 15/36            |
+| P05 suite                 | 244/300             | 244/300           | 244/300          |
+| The large world           | 160/240             | 160/240           | 160/240          |
+| P6 suite                  | 136/192             | 136/192           | 136/192          |
+
+No published figure moves. Round one's scorer changes were checked the same way, with the same result. `eval/retry.ts`
+(`ec9cf25c1`) runs again, after a pause and twice at most, a case run whose turn failed as ERROR: the provider's HTTP
+429 or the database's timeout, an error of the harness or the provider, not a failed answer.
+
+### Corrected twins
+
+The 19 cases of class (b) stay frozen and unchanged. Each has a twin, `<id>-twin` in `grid-twins.yaml`, with only what
+was wrong corrected; the file's header says what each corrects. A twentieth twin, `grid-study-booking-studio-a-tomorrow-twin`,
+is for a case read again in round two and found to be the same kind of fault: the card gives a media space's room as
+its `seat` while the case expected it as `equipment`. That case is not one of the 19 listed after round one; it was a
+single case there.
+
+### The counts
+
+`suite.yaml` now hashes 271 cases of the suite:
+
+- the 236 frozen at `e6591215f`;
+- 9 added in round one (`grid-fixes.yaml`);
+- 6 added in round two (`grid-review.yaml`);
+- 20 twins (`grid-twins.yaml`).
+
+The holdout still has 30.
+
+### Runs stopped, and not results
+
+These runs are kept as they were, and none of them is a result:
+
+- `…-64497e562-…-i5-p4-answer` was stopped by hand: 464 of its 590 turns met the local database's connection
+  timeouts while another evaluation loaded the same machine. Its scorecard says so in its first line.
+- `…-1801541e4-…-i5-p4-answer` met the provider's HTTP 429 in 375 of its 697 turns. Its 58 cases whose every run met
+  no such error count, in `…-1801541e4-…-i5-p4-answer-unerred.json`; the other 129 were run again.
+- `…-ec9cf25c1-…-i5-p4-answer` (those 129) and `…-c76a2fee0-…-i5-p6-answer` were stopped by their budgets, leaving 27
+  and 2 cases unrun. Those were run at `18e97e2f0`.
+
+### The final run
+
+The final run is complete: all 271 cases of the suite 3 times, and the holdout once more. Its runs are at
+`1801541e4` (the unerred part), `ec9cf25c1`, `c76a2fee0` and `18e97e2f0`. Their product code (`main-server/src`) is
+the same, that of `0be9fb9d1`; they differ only in the harness: the retry rule, the scorecards and the sheets. No
+turn of the runs that count met an error of the harness or the provider, so no run was run again. No turn ended in
+the Assistant's own no-answer. The combined scorecard is `eval/results/2026-12-04-18e97e2f0-i5-scorecard.md`.
+
+| Set (what it counts)                                | Pass rate over runs          | pass@3                        | pass^3                       |
+| --------------------------------------------------- | ---------------------------- | ----------------------------- | ---------------------------- |
+| The 236 cases frozen first                          | 86.4% [83.7, 88.8] (N = 708) | 90.7% [86.3, 93.8] (N = 236)  | 81.4% [75.9, 85.8] (N = 236) |
+| The same 236 without the 19 wrong-expectation cases | 91.7% [89.3, 93.6] (N = 651) | 95.4% [91.7, 97.5] (N = 217)  | 87.1% [82.0, 90.9] (N = 217) |
+| The whole suite now: 236 + 9 + 6 + 20 twins (271)   | 85.5% [82.9, 87.7] (N = 813) | 90.4% [86.3, 93.4] (N = 271)  | 79.3% [74.1, 83.7] (N = 271) |
+| Long conversations of the whole suite (19 cases)    | 82.5% [70.6, 90.2] (N = 57)  | 89.5% [68.6, 97.1] (N = 19)   | 68.4% [46.0, 84.6] (N = 19)  |
+| The holdout, a later read (not a test figure)       | 94.4% [87.6, 97.6] (N = 90)  | 100.0% [88.6, 100.0] (N = 30) | 86.7% [70.3, 94.7] (N = 30)  |
+
+The middle row leaves out the cases found wrong after their answers were seen. It is not the suite's figure; the
+first and third rows are. Round by round, on the first 236 cases, read by today's scorer:
+
+| Round                 | Commit                     | Pass rate       | pass^3 |
+| --------------------- | -------------------------- | --------------- | ------ |
+| After the harness fix | `cc1aaf80e`                | 78.4% (N = 708) | 70.3%  |
+| Round one             | `7225f748f`                | 84.2% (N = 708) | 78.4%  |
+| Round two             | `0be9fb9d1`'s product code | 86.4% (N = 708) | 81.4%  |
+
+The scorecard gives the cells, the features, the layers and the efficiency. Latency per turn: mean 4.9 s, p50 4.5 s,
+p95 9.5 s.
+
+**Stability.** 56 cases of the suite fail at least one run. 26 fail all three, and 30 flicker (10 pass one run, 20 pass
+two). The server sets no temperature or top-p for this model, because the API refuses them for Claude Haiku 5.5; the
+Anthropic path sends effort `medium`. So nothing in the sampling can be tightened from the server. Whether a higher
+effort would steady the flickering cases is a separate decision of the product's settings, not taken here.
+
+**What still fails.** Of the 26 cases that fail all three runs:
+
+- 12 are wrong-expectation cases. 16 of the 20 twins pass all three runs; `grid-study-card-sinyang-seats-twin` still
+  fails all three.
+- Three are cases added in round two whose failures are not analysed yet: the two 새내기 가이드 cases
+  (`grid-review-guide-card-when-can-i-go`, `grid-review-guide-student-card`) and
+  `grid-review-study-and-other-library`.
+- The rest are single cases, listed in the scorecard with their cells.
+
+The flickering cases are listed there too.
+
+**Spend.** Round two spent USD 24.11 by the runs' own count:
+
+- USD 8.00 on the runs at `64497e562` and `1801541e4`, which errors cut (the unerred part of the latter counts above);
+- USD 0.37 on checks of the regression;
+- the rest on the final run's other parts.
+
 ## What was left
 
-- The scorer's reading of a resolver's answer in words, with the frozen P6 suite's reading kept apart.
-- Words beside a booking card, and a Friend's cancelled Class, the two causes of class (c) left.
 - A rerun of the frozen P19, P4 (with its holdout) and P6 suites on this commit against their own thresholds, with
   `revises:` entries where Iteration 5 rules supersede their cases.
 - The two sheets for a person.
