@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { randomUUID } from 'node:crypto';
 import { inject } from 'vitest';
 import { type PrismaClient } from '../src/generated/prisma/client.js';
 import { connect, migrate } from './containers.js';
-import { migrateBefore } from './old-schema.js';
+import { insert, insertSteps, migrateBefore, stamp } from './old-schema.js';
 
 const THE_MIGRATION = '20261130120000_fill_sub_quest_ends';
 
@@ -43,35 +44,28 @@ beforeAll(async () => {
   url.pathname = `/${name}`;
   migrateBefore(url.toString(), THE_MIGRATION);
   prisma = connect(url.toString());
-  const leader = await prisma.user.create({
-    data: { googleSubject: '100000000000000000301', email: 'e@snu.ac.kr', friendId: 'EEEEEEEE' },
-  });
-  await prisma.quest.create({
-    data: {
-      title: '스터디',
-      leaderId: leader.id,
-      holders: { create: [{ userId: leader.id }] },
-      subQuests: { create: STEPS },
-    },
-  });
+  const leaderId = await insert(
+    prisma,
+    `INSERT INTO users (google_subject, email, friend_id) VALUES ('100000000000000000301', 'e@snu.ac.kr', 'EEEEEEEE')`,
+  );
+  const questId = await insert(prisma, `INSERT INTO quests (title, leader_id) VALUES ('스터디', '${leaderId}')`);
+  await prisma.$executeRawUnsafe(`INSERT INTO quest_holders (quest_id, user_id) VALUES ('${questId}', '${leaderId}')`);
+  await insertSteps(prisma, questId, STEPS);
   // A 파티 for an event that began days before, whose 모이기 at the event's own start keeps a null end on purpose, and a
   // step of it at another time (PR 838 review).
-  const event = await prisma.globalEvent.create({
-    data: { title: '전시', description: '', startsAt: at('10:00', '2026-11-25'), state: 'published' },
-  });
-  await prisma.quest.create({
-    data: {
-      title: '전시 같이',
-      leaderId: leader.id,
-      globalEventId: event.id,
-      subQuests: {
-        create: [
-          { title: 'event meeting', startsAt: at('10:00', '2026-11-25'), endsAt: null },
-          { title: 'event later', startsAt: at('16:00', '2026-11-25'), endsAt: null },
-        ],
-      },
-    },
-  });
+  const eventId = await insert(
+    prisma,
+    `INSERT INTO global_events (title, description, starts_at, state)
+     VALUES ('전시', '', ${stamp(at('10:00', '2026-11-25'))}, 'published')`,
+  );
+  const partyId = await insert(
+    prisma,
+    `INSERT INTO quests (title, leader_id, global_event_id) VALUES ('전시 같이', '${leaderId}', '${eventId}')`,
+  );
+  await insertSteps(prisma, partyId, [
+    { title: 'event meeting', startsAt: at('10:00', '2026-11-25'), endsAt: null },
+    { title: 'event later', startsAt: at('16:00', '2026-11-25'), endsAt: null },
+  ]);
   // One with an end and no start, which only a direct write ever kept.
   await prisma.$executeRawUnsafe(
     `INSERT INTO sub_quests (quest_id, title, ends_at) SELECT id, 'end alone', now() FROM quests`,
