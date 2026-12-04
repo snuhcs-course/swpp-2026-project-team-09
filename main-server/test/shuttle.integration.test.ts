@@ -7,6 +7,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -16,9 +17,13 @@ import { Redis } from 'ioredis';
 import { Server } from 'node:http';
 import request from 'supertest';
 import { inject } from 'vitest';
+import { CollectionService } from '../src/collection/collection.service.js';
+import { MESSAGING_CLIENT } from '../src/common/messaging.module.js';
+import { PrismaService } from '../src/common/prisma.service.js';
 import { REDIS } from '../src/common/redis.module.js';
 import { Settings } from '../src/common/settings.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import { ShuttleService } from '../src/shuttle/shuttle.service.js';
 import { ask, postAssistantMessages } from './assistant.js';
 import { ScriptedModel } from './scripted-model.js';
 import {
@@ -314,5 +319,67 @@ describe("The Assistant's getShuttle", () => {
     const [none] = await shuttleForModel();
     expect(none).toMatchObject({ result: 'none' });
     expect(JSON.stringify(none)).toContain('No position of the shuttle was collected in the last minute');
+  });
+});
+
+describe('When each vehicle was first reported at its stop (P04 ticket 101)', () => {
+  // Another pod: its own Redis connection and its own ShuttleService, over the same Redis and database.
+  let other: Redis;
+  let otherPod: ShuttleService;
+
+  beforeAll(() => {
+    const settings = app.get<ConfigService<Settings, true>>(ConfigService);
+    other = new Redis({
+      host: settings.get('REDIS_HOST', { infer: true }),
+      port: settings.get('REDIS_PORT', { infer: true }),
+    });
+    otherPod = new ShuttleService(app.get(PrismaService), app.get(CollectionService), other, app.get(MESSAGING_CLIENT));
+  });
+
+  afterAll(async () => {
+    await other.quit();
+  });
+
+  const at = (stop: number): { x: number; y: number } => ({
+    x: ROUTE_PAGE_STOPS[stop]?.left ?? 0,
+    y: (ROUTE_PAGE_STOPS[stop]?.top ?? 0) + 5,
+  });
+
+  it('is carried from set to set in Redis, unknown until a car moves, and every pod reads the same', async () => {
+    await other.del('shuttle:vehicles');
+    const start = Date.now();
+    const time = (seconds: number): string => new Date(start + seconds * 1000).toISOString();
+    await sendVehicles(
+      [
+        { carId: '4522', ...at(0) },
+        { carId: '4521', ...at(5) },
+      ],
+      { collectedAt: time(0) },
+    );
+    await sendVehicles(
+      [
+        { carId: '4522', ...at(0) },
+        { carId: '4521', ...at(4) },
+      ],
+      { collectedAt: time(15) },
+    );
+    await sendVehicles(
+      [
+        { carId: '4522', ...at(0) },
+        { carId: '4531', ...at(1) },
+        { carId: '4521', ...at(4) },
+      ],
+      { collectedAt: time(30) },
+    );
+
+    const read = await app.get(ShuttleService).reportedVehicles();
+    expect(read?.map(({ carId, arrivedAt }) => [carId, arrivedAt])).toEqual([
+      ['4522', null],
+      ['4531', time(30)],
+      ['4521', time(15)],
+    ]);
+    expect(await otherPod.reportedVehicles()).toEqual(read);
+    // The route the app reads is unchanged: vehiclesSchema is strict.
+    expect((await servedVehicles()).map(({ carId }) => carId)).toEqual(['4522', '4531', '4521']);
   });
 });
