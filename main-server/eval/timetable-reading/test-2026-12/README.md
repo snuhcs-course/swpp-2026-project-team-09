@@ -43,7 +43,10 @@ That run checked the set and the scorer. The metric is the run of the scoring ti
 **Frozen:** once this set is merged, no picture or truth file here is changed, replaced or removed. A case may be added, with its own row in the Record and its date. A later change in how the app stores a value is met in the scorer's normalisation, not by editing a truth file. The changes made before the merge are listed here with their date and reason:
 
 - 2026-12-04: 65 rooms in 에브리타임 pictures lost the note printed after them, "(무선랜제공)", whole or cut. The app now stores a room without it (P06-216), so the truth follows the stored form.
-- 2026-12-04: wording only, no picture or truth changed: the sentence on Saturday blocks under "How the truth was written" says how the scorer of P06 ticket 217 treats a block read on a weekend, set aside only where the picture shows that column, instead of "the scorer drops a block read on Saturday or Sunday before it compares".
+
+Changes after the merge, wording only (no picture or truth file changed):
+
+- 2026-12-04: the sentence on Saturday blocks under "How the truth was written" says how the scorer of P06 ticket 217 treats a block read on a weekend, set aside only where the picture shows that column, instead of "the scorer drops a block read on Saturday or Sunday before it compares".
 
 ## Record
 

@@ -266,9 +266,11 @@ function missedCause(
     : `${HOW_MISSED[reading.how]}; a block there left out by the checks (${dropped.reason})`;
 }
 
-function inventedCause(one: ReadBlock, truth: TestTruth): string {
+function inventedCause(picture: string, one: ReadBlock, truth: TestTruth): string {
   if (one.weekday === 'saturday' || one.weekday === 'sunday') {
-    return 'on a weekend day the picture does not show';
+    return (WEEKEND_BLOCKS_SHOWN[picture]?.[one.weekday] ?? 0) > 0
+      ? 'beyond the weekend blocks the picture shows'
+      : 'on a weekend day the picture does not show';
   }
   return truth.times.some(({ name }) => comparedName(name) === comparedName(one.name))
     ? 'a true class at another day or time'
@@ -308,7 +310,7 @@ export function scoreReading(reading: Reading, truth: TestTruth): ReadingScore {
       ...judgements.flatMap(({ faults }) => faults),
       ...invented.map((one) => ({
         kind: 'invented' as const,
-        cause: inventedCause(one, truth),
+        cause: inventedCause(reading.picture, one, truth),
         detail: `${said(one)} ${one.room ?? '-'}`,
       })),
     ],

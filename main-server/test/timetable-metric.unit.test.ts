@@ -194,6 +194,10 @@ describe('a weekend block', () => {
     const sunday = block('sunday', '13:00', '14:50', '세미나', null);
     const score = scoreReading(readingOf(S09, monday, saturday, other, sunday), s09);
     expect([score.setAside, score.invented, score.whole]).toEqual([1, 2, false]);
+    expect(score.faults.map(({ cause }) => cause)).toEqual([
+      'beyond the weekend blocks the picture shows',
+      'on a weekend day the picture does not show',
+    ]);
   });
 
   it('read on a picture that shows no weekend column is invented', () => {
