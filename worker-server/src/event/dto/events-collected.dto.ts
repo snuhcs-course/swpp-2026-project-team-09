@@ -7,6 +7,7 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 export const EVENT_LIST_SOURCES = ['snu_events'] as const;
@@ -23,8 +24,9 @@ export type PostSource = EventListSource | ExtraSnuSource;
 // One numbered session of a post. A field the rules could not read is null.
 export interface CollectedSession {
   number: number;
-  // The session's own title, when the post's title alone would not tell it from the post's other sessions.
-  title?: string;
+  // The session's own name on its Source, as extra.snu's 강좌명, when it is not the post's title. The main server makes
+  // the titles of a post's sessions from the post's title and these names.
+  name?: string;
   // A time with its offset, 2026-10-13T17:00:00+09:00, or a day, 2026-10-13, when no time of day was read.
   start: string | null;
   end: string | null;

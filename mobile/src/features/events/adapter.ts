@@ -13,6 +13,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { GlobalEvent, Quest } from '@/api/types';
@@ -30,7 +31,7 @@ export type EventFilter = 'all' | 'today' | 'week' | 'recruiting';
 // The longest one sitting lasts, as the main server's Judgement holds it: 22:00 to 02:00 is one night, not a period.
 const LONGEST_SITTING_MS = 24 * 60 * 60 * 1000;
 
-type EventTimes = Pick<GlobalEvent, 'startsAt' | 'endsAt'>;
+type EventTimes = Pick<GlobalEvent, 'startsAt' | 'endsAt' | 'timeOfDayKnown'>;
 
 // Whether the event runs over a period, which its start and end alone tell, whoever made it.
 export function isOverPeriod({ startsAt, endsAt }: EventTimes): boolean {
@@ -42,8 +43,12 @@ export function eventTime(event: EventTimes, now: Date): string {
   return isOverPeriod(event) ? eventHours(event) : `${koreaDay(event.startsAt, now)} ${eventHours(event)}`;
 }
 
-// The hours alone, "18:00–20:00", where the date column says the day; "11월 30일까지" for an event over a period.
+// The hours alone, "18:00–20:00", where the date column says the day; "11월 30일까지" for an event over a period;
+// "시간 미정" where only its day is known, not the 00:00 it is stored at (P05-130).
 export function eventHours(event: EventTimes): string {
+  if (event.timeOfDayKnown === false) {
+    return '시간 미정';
+  }
   if (event.endsAt !== null && isOverPeriod(event)) {
     const { month, date } = koreaCalendar(new Date(event.endsAt));
     return `${month}월 ${date}일까지`;

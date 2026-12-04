@@ -1,0 +1,1964 @@
+{
+ "snu-179822": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-24T12:30",
+      "end": "2026-11-24T14:30",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "◎ 일시: 2026년 11월 24일(화) 12:30 - 14:30"
+       ],
+       "end": [
+        "◎ 일시: 2026년 11월 24일(화) 12:30 - 14:30"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0005392,
+  "ms": 5136
+ },
+ "snu-178514": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-09",
+      "end": "2026-11-13",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "- 교육 기간: 2026. 11. 9.(월)~11. 13.(금) ※ 교육별 세부 일정은 아래 이미지 참고"
+       ],
+       "end": [
+        "- 교육 기간: 2026. 11. 9.(월)~11. 13.(금) ※ 교육별 세부 일정은 아래 이미지 참고"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0007743999999999998,
+  "ms": 6921
+ },
+ "snu-178856": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-09T12:00",
+      "end": "2026-11-09T13:00",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "- 일시: 2026. 11. 9.(월) 12시-13시"
+       ],
+       "end": [
+        "- 일시: 2026. 11. 9.(월) 12시-13시"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0004736,
+  "ms": 3532
+ },
+ "snu-180209": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2027-01-07",
+      "end": "2027-01-07",
+      "place": "서울대학교 중앙도서관(62동)",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "* 본 심포지엄: 2027년 1월 7일(목)"
+       ],
+       "end": [
+        "* 본 심포지엄: 2027년 1월 7일(목)"
+       ],
+       "place": [
+        "* 장소: 서울대학교 중앙도서관(62동)"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0005957999999999998,
+  "ms": 5610
+ },
+ "snu-180218": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": false,
+    "sessions": []
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.00024910000000000036,
+  "ms": 2243
+ },
+ "snu-180512": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-12-10T12:30",
+      "end": "2026-12-10T13:30",
+      "place": "공학관 301동 118호",
+      "name": "런치설명회",
+      "period": null,
+      "lines": {
+       "start": [
+        "🗓️ 서울대 12월 10일 (목)",
+        "- 런치설명회 : 공학관 301동 118호 (12:30~13:30)"
+       ],
+       "end": [
+        "🗓️ 서울대 12월 10일 (목)",
+        "- 런치설명회 : 공학관 301동 118호 (12:30~13:30)"
+       ],
+       "place": [
+        "- 런치설명회 : 공학관 301동 118호 (12:30~13:30)"
+       ],
+       "name": [
+        "- 런치설명회 : 공학관 301동 118호 (12:30~13:30)"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-12-10T10:00",
+      "end": "2026-12-10T17:00",
+      "place": "공학관 301동 1층 로비",
+      "name": "채용상담회",
+      "period": null,
+      "lines": {
+       "start": [
+        "🗓️ 서울대 12월 10일 (목)",
+        "- 채용상담회 : 공학관 301동 1층 로비 (10:00~17:00)"
+       ],
+       "end": [
+        "🗓️ 서울대 12월 10일 (목)",
+        "- 채용상담회 : 공학관 301동 1층 로비 (10:00~17:00)"
+       ],
+       "place": [
+        "- 채용상담회 : 공학관 301동 1층 로비 (10:00~17:00)"
+       ],
+       "name": [
+        "- 채용상담회 : 공학관 301동 1층 로비 (10:00~17:00)"
+       ],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0009490999999999996,
+  "ms": 8432
+ },
+ "snu-179549": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-23T13:00",
+      "end": null,
+      "place": "공학관 301동 118호",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "* 일시 : 11.23.(월) 13시 / 공학관 301동 118호"
+       ],
+       "end": [],
+       "place": [
+        "* 일시 : 11.23.(월) 13시 / 공학관 301동 118호"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0005693,
+  "ms": 6450
+ },
+ "snu-179828": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-24T16:00",
+      "end": "2026-11-24T18:00",
+      "place": "서울대 철학사상연구소 6동 403호",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "l 일   시: 2026. 11. 24.(화) 오후 4–6시"
+       ],
+       "end": [
+        "l 일   시: 2026. 11. 24.(화) 오후 4–6시"
+       ],
+       "place": [
+        "l 장   소: 서울대 철학사상연구소 6동 403호"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0006124000000000008,
+  "ms": 5790
+ },
+ "snu-179579": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-19T14:30",
+      "end": "2026-11-19T16:20",
+      "place": "국회의원회관 제3세미나실",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "- 일시: 2026년 11월 19일(목) 14:30~16:20"
+       ],
+       "end": [
+        "- 일시: 2026년 11월 19일(목) 14:30~16:20"
+       ],
+       "place": [
+        "- 장소: 국회의원회관 제3세미나실"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0006254999999999993,
+  "ms": 4823
+ },
+ "snu-180059": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-12-01T11:50",
+      "end": "2026-12-01T13:00",
+      "place": "서울대학교 행정대학원 57동 203호",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "일시: 2026년 12월 1일(화)",
+        "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+       ],
+       "end": [
+        "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+       ],
+       "place": [
+        "장소: 서울대학교 행정대학원 57동 203호(하이브리드 진행)"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0006741000000000004,
+  "ms": 4719
+ },
+ "snu-179546": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-30T18:30",
+      "end": null,
+      "place": "서울대학교 해동학술문화관 해동홀 (32-1동 4층)",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "• 일시: 11월 30일(월) 18:30"
+       ],
+       "end": [],
+       "place": [
+        "• 장소: 서울대학교 해동학술문화관 해동홀 (32-1동 4층)"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0006110999999999998,
+  "ms": 3159
+ },
+ "snu-178520": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-19T09:00",
+      "end": "2026-11-19T13:30",
+      "place": "영등포공원",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "* 일 시: 2026년 11월 19일(목) 9:00~13:30(봉사 활동), 13:30~14:30(나눔 교육 및 식사 제공)"
+       ],
+       "end": [
+        "* 일 시: 2026년 11월 19일(목) 9:00~13:30(봉사 활동), 13:30~14:30(나눔 교육 및 식사 제공)"
+       ],
+       "place": [
+        "* 장소: 영등포공원 (가까운 출구 : 영등포역 1번 출구 이용)"
+       ],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-11-19T13:30",
+      "end": "2026-11-19T14:30",
+      "place": "영등포공원",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "* 일 시: 2026년 11월 19일(목) 9:00~13:30(봉사 활동), 13:30~14:30(나눔 교육 및 식사 제공)"
+       ],
+       "end": [
+        "* 일 시: 2026년 11월 19일(목) 9:00~13:30(봉사 활동), 13:30~14:30(나눔 교육 및 식사 제공)"
+       ],
+       "place": [
+        "* 장소: 영등포공원 (가까운 출구 : 영등포역 1번 출구 이용)"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0009338999999999997,
+  "ms": 8263
+ },
+ "snu-178814": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-12T12:30",
+      "end": "2026-11-12T14:00",
+      "place": "서울대학교 301동 118호",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "- 일시: 11월 12일(목) 12:30~14:00"
+       ],
+       "end": [
+        "- 일시: 11월 12일(목) 12:30~14:00"
+       ],
+       "place": [
+        "- 장소: 서울대학교 301동 118호"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0005247999999999989,
+  "ms": 3153
+ },
+ "snu-179012": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-11T09:00",
+      "end": "2026-11-11T10:30",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "Time: 2026. 11. 11. (Wed) 09:00 ~ 10:30"
+       ],
+       "end": [
+        "Time: 2026. 11. 11. (Wed) 09:00 ~ 10:30"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.00046950000000000117,
+  "ms": 3742
+ },
+ "snu-178949": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-27T13:30",
+      "end": "2026-11-27T17:40",
+      "place": "서울대학교 IBK커뮤니케이션센터 64동 201호",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "● 시간: 11월 27일(금) 13:30~17:40"
+       ],
+       "end": [
+        "● 시간: 11월 27일(금) 13:30~17:40"
+       ],
+       "place": [
+        "● 장소: 서울대학교 IBK커뮤니케이션센터 64동 201호"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0005996999999999999,
+  "ms": 3883
+ },
+ "snu-178862": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-10T11:50",
+      "end": "2026-11-10T13:00",
+      "place": "서울대학교 행정대학원 57동 203호",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "일시: 2026년 11월 10일(화)",
+        "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+       ],
+       "end": [
+        "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+       ],
+       "place": [
+        "장소: 서울대학교 행정대학원 57동 203호(하이브리드 진행)"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.000720199999999999,
+  "ms": 4817
+ },
+ "snu-179564": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-12-01T15:00",
+      "end": "2026-12-01T17:00",
+      "place": "인문대학 6동 403호(철학사상연구소)",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "일   시: 12월 1일(화) 오후 3시-5시"
+       ],
+       "end": [
+        "일   시: 12월 1일(화) 오후 3시-5시"
+       ],
+       "place": [
+        "장   소: 인문대학 6동 403호(철학사상연구소)"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0006236000000000019,
+  "ms": 3751
+ },
+ "snu-179765": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-24T11:50",
+      "end": "2026-11-24T13:00",
+      "place": "서울대학교 행정대학원 57동 203호",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "일시: 2026년 11월 24일(화)",
+        "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+       ],
+       "end": [
+        "일시: 2026년 11월 24일(화)",
+        "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+       ],
+       "place": [
+        "장소: 서울대학교 행정대학원 57동 203호(하이브리드 진행)"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0006659999999999999,
+  "ms": 6194
+ },
+ "extra-PGM012002420": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-12-22T14:00",
+      "end": "2026-12-22T16:00",
+      "place": "대면 · 61동 320호",
+      "name": "1강: 영어논문작성의 기초",
+      "period": null,
+      "lines": {
+       "start": [
+        "[1회차] 기간: 2026.12.22. 14:00 ~ 2026.12.31. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 1강: 영어논문작성의 기초"
+       ],
+       "end": [
+        "일정: 2026. 12. 22(화), 23(수), 29(화), 30(수) 14:00~16:00, 총 4회"
+       ],
+       "place": [
+        "[1회차] 기간: 2026.12.22. 14:00 ~ 2026.12.31. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 1강: 영어논문작성의 기초"
+       ],
+       "name": [
+        "[1회차] 기간: 2026.12.22. 14:00 ~ 2026.12.31. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 1강: 영어논문작성의 기초"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-12-23T14:00",
+      "end": "2026-12-23T16:00",
+      "place": "대면 · 61동 320호",
+      "name": "2강: Methodology + Results",
+      "period": null,
+      "lines": {
+       "start": [
+        "[2회차] 기간: 2026.12.23. 14:00 ~ 2026.12.23. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 2강: Methodology + Results"
+       ],
+       "end": [
+        "일정: 2026. 12. 22(화), 23(수), 29(화), 30(수) 14:00~16:00, 총 4회"
+       ],
+       "place": [
+        "[2회차] 기간: 2026.12.23. 14:00 ~ 2026.12.23. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 2강: Methodology + Results"
+       ],
+       "name": [
+        "[2회차] 기간: 2026.12.23. 14:00 ~ 2026.12.23. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 2강: Methodology + Results"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-12-29T14:00",
+      "end": "2026-12-29T16:00",
+      "place": "대면 · 61동 320호",
+      "name": "3강: Introduction + Discussion",
+      "period": null,
+      "lines": {
+       "start": [
+        "[3회차] 기간: 2026.12.29. 14:00 ~ 2026.12.29. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법 · 3강: Introduction + Discussion"
+       ],
+       "end": [
+        "일정: 2026. 12. 22(화), 23(수), 29(화), 30(수) 14:00~16:00, 총 4회"
+       ],
+       "place": [
+        "[3회차] 기간: 2026.12.29. 14:00 ~ 2026.12.29. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법 · 3강: Introduction + Discussion"
+       ],
+       "name": [
+        "[3회차] 기간: 2026.12.29. 14:00 ~ 2026.12.29. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법 · 3강: Introduction + Discussion"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-12-30T14:00",
+      "end": "2026-12-30T16:00",
+      "place": "대면 · 61동 320호",
+      "name": "4강 : 투고 실무 (Cover letter, Response letter) + AI 활용",
+      "period": null,
+      "lines": {
+       "start": [
+        "[4회차] 기간: 2026.12.30. 14:00 ~ 2026.12.30. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 4강 : 투고 실무 (Cover letter, Response letter) + AI 활용"
+       ],
+       "end": [
+        "일정: 2026. 12. 22(화), 23(수), 29(화), 30(수) 14:00~16:00, 총 4회"
+       ],
+       "place": [
+        "[4회차] 기간: 2026.12.30. 14:00 ~ 2026.12.30. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 4강 : 투고 실무 (Cover letter, Response letter) + AI 활용"
+       ],
+       "name": [
+        "[4회차] 기간: 2026.12.30. 14:00 ~ 2026.12.30. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 4강 : 투고 실무 (Cover letter, Response letter) + AI 활용"
+       ],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0018350999999999992,
+  "ms": 15586
+ },
+ "extra-PGM012002289": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-07-06T19:00",
+      "end": "2026-07-06T22:00",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "2026.07.06.(월)",
+        "19:00~22:00"
+       ],
+       "end": [
+        "2026.07.06.(월)",
+        "19:00~22:00"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-07-13T19:00",
+      "end": "2026-07-13T22:00",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "2026.07.13.(월)",
+        "19:00~22:00"
+       ],
+       "end": [
+        "2026.07.13.(월)",
+        "19:00~22:00"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-07-20T19:00",
+      "end": "2026-07-20T22:00",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "2026.07.20.(월)",
+        "19:00~22:00"
+       ],
+       "end": [
+        "2026.07.20.(월)",
+        "19:00~22:00"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-07-27T19:00",
+      "end": "2026-07-27T22:00",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "2026.07.27.(월)",
+        "19:00~22:00"
+       ],
+       "end": [
+        "2026.07.27.(월)",
+        "19:00~22:00"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-08-03T19:00",
+      "end": "2026-08-03T22:00",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "2026.08.03.(월)",
+        "19:00~22:00"
+       ],
+       "end": [
+        "2026.08.03.(월)",
+        "19:00~22:00"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0009165000000000006,
+  "ms": 7278
+ },
+ "extra-PGM012002064": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-09-16",
+      "end": null,
+      "place": "906동 3층 세미나실",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+       ],
+       "end": [],
+       "place": [
+        "[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실"
+       ],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-09-23",
+      "end": null,
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+       ],
+       "end": [],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-09-30",
+      "end": null,
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+       ],
+       "end": [],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-10-14",
+      "end": null,
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+       ],
+       "end": [],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-10-28",
+      "end": null,
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+       ],
+       "end": [],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0011468999999999993,
+  "ms": 8736
+ },
+ "extra-PGM012002222": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-10-08T19:00",
+      "end": "2026-11-19T22:00",
+      "place": "LnL 906동 2층 세미나실",
+      "name": null,
+      "period": {
+       "weekdays": [
+        "목"
+       ],
+       "hours": {
+        "start": "19:00",
+        "end": "22:00"
+       },
+       "except": []
+      },
+      "lines": {
+       "start": [
+        "[1회차] 기간: 2026.10.08. 19:00 ~ 2026.11.19. 22:00"
+       ],
+       "end": [
+        "[1회차] 기간: 2026.10.08. 19:00 ~ 2026.11.19. 22:00"
+       ],
+       "place": [
+        "□ 장소: LnL 906동 2층 세미나실"
+       ],
+       "name": [],
+       "period": [
+        "□ 운영 기간: 2026. 10. 8.(목) ~ 2026. 11. 19.(목)",
+        "□ 운영 시간: 매주 목요일 19:00~22:00"
+       ]
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0008511999999999999,
+  "ms": 5890
+ },
+ "extra-PGM012002161": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-20T11:40",
+      "end": "2026-11-20T12:40",
+      "place": "SNU Commons 학생회관 2층 라운지",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "❍ 6회차: 2026. 11. 20.(금) 11:40 ~ 12:40 힐링요가 ☞ 6회차 신청 바로가기:클릭"
+       ],
+       "end": [
+        "❍ 6회차: 2026. 11. 20.(금) 11:40 ~ 12:40 힐링요가 ☞ 6회차 신청 바로가기:클릭"
+       ],
+       "place": [
+        "❑ 장소: SNU Commons 학생회관 2층 라운지"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.000899999999999998,
+  "ms": 5853
+ },
+ "extra-PGM012002212": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": false,
+    "sessions": []
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0005893000000000044,
+  "ms": 5129
+ },
+ "extra-PGM012002232": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": false,
+    "sessions": []
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0003079999999999958,
+  "ms": 1314
+ },
+ "extra-PGM012002350": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-08-01",
+      "end": "2026-08-22",
+      "place": null,
+      "name": "[1회차]",
+      "period": null,
+      "lines": {
+       "start": [
+        "[1회차] 기간: 2026.08.01. 00:00 ~ 2026.08.22. 00:00"
+       ],
+       "end": [
+        "[1회차] 기간: 2026.08.01. 00:00 ~ 2026.08.22. 00:00"
+       ],
+       "place": [],
+       "name": [
+        "[1회차] 기간: 2026.08.01. 00:00 ~ 2026.08.22. 00:00"
+       ],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0008550000000000016,
+  "ms": 7492
+ },
+ "extra-PGM012002352": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": false,
+    "sessions": []
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0004303000000000015,
+  "ms": 3208
+ },
+ "extra-PGM012002343": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": []
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0004299999999999998,
+  "ms": 3711
+ },
+ "extra-PGM012002210": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-09-14",
+      "end": "2026-09-18",
+      "place": "SNU Commons 중앙도서관 본관 1층",
+      "name": null,
+      "period": {
+       "weekdays": null,
+       "hours": {
+        "start": "09:00",
+        "end": "18:00"
+       },
+       "except": []
+      },
+      "lines": {
+       "start": [
+        "* 전시 기간: 2026년 9월 14일(화) ~ 18일(금) 09:00~ 18:00"
+       ],
+       "end": [
+        "* 전시 기간: 2026년 9월 14일(화) ~ 18일(금) 09:00~ 18:00"
+       ],
+       "place": [
+        "* 장소: SNU Commons 중앙도서관 본관 1층"
+       ],
+       "name": [],
+       "period": [
+        "* 전시 기간: 2026년 9월 14일(화) ~ 18일(금) 09:00~ 18:00"
+       ]
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0010151999999999974,
+  "ms": 6793
+ },
+ "extra-PGM012002340": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-06-22",
+      "end": "2026-08-21",
+      "place": null,
+      "name": "1회차",
+      "period": null,
+      "lines": {
+       "start": [
+        "[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00"
+       ],
+       "end": [
+        "[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00"
+       ],
+       "place": [],
+       "name": [
+        "[1회차] 기간: 2026.06.22. 00:00 ~ 2026.08.21. 00:00"
+       ],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0008976000000000019,
+  "ms": 8077
+ },
+ "extra-PGM012002281": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-05-11T18:00",
+      "end": "2026-05-11T21:00",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "5/11 월 18:00~21:00"
+       ],
+       "end": [
+        "5/11 월 18:00~21:00"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-05-18T18:00",
+      "end": "2026-05-18T21:00",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "5/18 월",
+        "18:00~21:00"
+       ],
+       "end": [
+        "18:00~21:00"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-06-01T18:00",
+      "end": "2026-06-01T21:00",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "6/1 월",
+        "18:00~21:00"
+       ],
+       "end": [
+        "18:00~21:00"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-06-15T18:00",
+      "end": "2026-06-15T21:00",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "6/15 월",
+        "18:00~21:00"
+       ],
+       "end": [
+        "18:00~21:00"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0009598999999999996,
+  "ms": 7128
+ },
+ "extra-PGM012002409": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-19T09:00",
+      "end": "2026-11-19T13:30",
+      "place": "영등포공원",
+      "name": "특별단기봉사활동",
+      "period": null,
+      "lines": {
+       "start": [
+        "[1회차] 기간: 2026.11.19. 09:00 ~ 2026.11.19. 13:30 / 장소: 영등포공원 / 강좌명: 특별단기봉사활동"
+       ],
+       "end": [
+        "[1회차] 기간: 2026.11.19. 09:00 ~ 2026.11.19. 13:30 / 장소: 영등포공원 / 강좌명: 특별단기봉사활동"
+       ],
+       "place": [
+        "[1회차] 기간: 2026.11.19. 09:00 ~ 2026.11.19. 13:30 / 장소: 영등포공원 / 강좌명: 특별단기봉사활동"
+       ],
+       "name": [
+        "[1회차] 기간: 2026.11.19. 09:00 ~ 2026.11.19. 13:30 / 장소: 영등포공원 / 강좌명: 특별단기봉사활동"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-11-19T13:30",
+      "end": "2026-11-19T14:30",
+      "place": "영등포공원",
+      "name": "나눔 교육",
+      "period": null,
+      "lines": {
+       "start": [
+        "[2회차] 기간: 2026.11.19. 13:30 ~ 2026.11.19. 14:30 / 장소: 영등포공원 / 강좌명: 나눔 교육"
+       ],
+       "end": [
+        "[2회차] 기간: 2026.11.19. 13:30 ~ 2026.11.19. 14:30 / 장소: 영등포공원 / 강좌명: 나눔 교육"
+       ],
+       "place": [
+        "[2회차] 기간: 2026.11.19. 13:30 ~ 2026.11.19. 14:30 / 장소: 영등포공원 / 강좌명: 나눔 교육"
+       ],
+       "name": [
+        "[2회차] 기간: 2026.11.19. 13:30 ~ 2026.11.19. 14:30 / 장소: 영등포공원 / 강좌명: 나눔 교육"
+       ],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0009783000000000014,
+  "ms": 5551
+ },
+ "extra-PGM012002370": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-02T18:30",
+      "end": "2026-11-02T21:00",
+      "place": "학생회관 5층 대학생활문화원",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "[1회차] 기간: 2026.11.02. 18:30 ~ 2026.11.02. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "end": [
+        "[1회차] 기간: 2026.11.02. 18:30 ~ 2026.11.02. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "place": [
+        "[1회차] 기간: 2026.11.02. 18:30 ~ 2026.11.02. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-11-09T18:30",
+      "end": "2026-11-09T21:00",
+      "place": "학생회관 5층 대학생활문화원",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "[2회차] 기간: 2026.11.09. 18:30 ~ 2026.11.09. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "end": [
+        "[2회차] 기간: 2026.11.09. 18:30 ~ 2026.11.09. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "place": [
+        "[2회차] 기간: 2026.11.09. 18:30 ~ 2026.11.09. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-11-16T18:30",
+      "end": "2026-11-16T21:00",
+      "place": "학생회관 5층 대학생활문화원",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "[3회차] 기간: 2026.11.16. 18:30 ~ 2026.11.16. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "end": [
+        "[3회차] 기간: 2026.11.16. 18:30 ~ 2026.11.16. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "place": [
+        "[3회차] 기간: 2026.11.16. 18:30 ~ 2026.11.16. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-11-23T18:30",
+      "end": "2026-11-23T21:00",
+      "place": "학생회관 5층 대학생활문화원",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "[4회차] 기간: 2026.11.23. 18:30 ~ 2026.11.23. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "end": [
+        "[4회차] 기간: 2026.11.23. 18:30 ~ 2026.11.23. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "place": [
+        "[4회차] 기간: 2026.11.23. 18:30 ~ 2026.11.23. 21:00 / 장소: 학생회관 5층 대학생활문화원"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0010106999999999998,
+  "ms": 7243
+ },
+ "extra-PGM012002180": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": false,
+    "sessions": []
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0003976000000000014,
+  "ms": 2660
+ },
+ "extra-PGM012002463": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": false,
+    "sessions": []
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.00030389999999999584,
+  "ms": 1408
+ },
+ "extra-PGM012002422": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-04T17:00",
+      "end": "2026-11-04T18:30",
+      "place": null,
+      "name": "「의료 인공지능 최신 동향 및 국내 시장에 대한 시사점」",
+      "period": null,
+      "lines": {
+       "start": [
+        "- 일시 : 2026. 11. 4.(수) 17:00-18:30"
+       ],
+       "end": [
+        "- 일시 : 2026. 11. 4.(수) 17:00-18:30"
+       ],
+       "place": [],
+       "name": [
+        "이번 세미나에서는 삼정 KPMG, 최유진 상무의 「의료 인공지능 최신 동향 및 국내 시장에 대한 시사점」을 주제로 강연합니다."
+       ],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0005941000000000002,
+  "ms": 4060
+ },
+ "extra-PGM012002121": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-09-15T18:30",
+      "end": null,
+      "place": "서울대학교 종합운동장 구령대",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "러닝 실습 특강: (1차) 2026. 9. 15 (화) 저녁 6시 30분, 장소: 서울대학교 종합운동장 구령대"
+       ],
+       "end": [],
+       "place": [
+        "러닝 실습 특강: (1차) 2026. 9. 15 (화) 저녁 6시 30분, 장소: 서울대학교 종합운동장 구령대"
+       ],
+       "name": [],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-09-16T18:30",
+      "end": null,
+      "place": "서울대학교 종합운동장 구령대",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "(2차) 2026. 9. 16 (수) 저녁 6시 30분, 장소: 서울대학교 종합운동장 구령대"
+       ],
+       "end": [],
+       "place": [
+        "(2차) 2026. 9. 16 (수) 저녁 6시 30분, 장소: 서울대학교 종합운동장 구령대"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0010913999999999993,
+  "ms": 9345
+ },
+ "extra-PGM012002285": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-06-24T19:00",
+      "end": "2026-06-24T21:00",
+      "place": null,
+      "name": "소리의 기본 원리와 성대구조 이해",
+      "period": null,
+      "lines": {
+       "start": [
+        "2026.06.24.(수)",
+        "19:00~21:00"
+       ],
+       "end": [
+        "2026.06.24.(수)",
+        "19:00~21:00"
+       ],
+       "place": [],
+       "name": [
+        "소리의 기본 원리와 성대구조 이해"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-07-01T19:00",
+      "end": "2026-07-01T21:00",
+      "place": null,
+      "name": "호흡의 중요성과 실전 적용",
+      "period": null,
+      "lines": {
+       "start": [
+        "2026.07.01.(수)",
+        "19:00~21:00"
+       ],
+       "end": [
+        "2026.07.01.(수)",
+        "19:00~21:00"
+       ],
+       "place": [],
+       "name": [
+        "호흡의 중요성과 실전 적용"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-07-08T19:00",
+      "end": "2026-07-08T21:00",
+      "place": null,
+      "name": "성대 접촉과 발성 균형 잡기",
+      "period": null,
+      "lines": {
+       "start": [
+        "2026.07.08.(수)",
+        "19:00~21:00"
+       ],
+       "end": [
+        "2026.07.08.(수)",
+        "19:00~21:00"
+       ],
+       "place": [],
+       "name": [
+        "성대 접촉과 발성 균형 잡기"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-07-15T19:00",
+      "end": "2026-07-15T21:00",
+      "place": null,
+      "name": "공명과 소리의 울림",
+      "period": null,
+      "lines": {
+       "start": [
+        "2026.07.15.(수)",
+        "19:00~21:00"
+       ],
+       "end": [
+        "2026.07.15.(수)",
+        "19:00~21:00"
+       ],
+       "place": [],
+       "name": [
+        "공명과 소리의 울림"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-07-22T19:00",
+      "end": "2026-07-22T21:00",
+      "place": null,
+      "name": "감정표현과 보컬 퍼포먼스",
+      "period": null,
+      "lines": {
+       "start": [
+        "2026.07.22.(수)",
+        "19:00~21:00"
+       ],
+       "end": [
+        "2026.07.22.(수)",
+        "19:00~21:00"
+       ],
+       "place": [],
+       "name": [
+        "감정표현과 보컬 퍼포먼스"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-07-29T19:00",
+      "end": "2026-07-29T21:00",
+      "place": null,
+      "name": "고음발성의 원리와 확장 방법",
+      "period": null,
+      "lines": {
+       "start": [
+        "2026.07.29.(수)",
+        "19:00~21:00"
+       ],
+       "end": [
+        "2026.07.29.(수)",
+        "19:00~21:00"
+       ],
+       "place": [],
+       "name": [
+        "고음발성의 원리와 확장 방법"
+       ],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0009598000000000037,
+  "ms": 8112
+ },
+ "extra-PGM012002432": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-11T17:00",
+      "end": "2026-11-11T18:30",
+      "place": "서울대학교병원 융합의학기술원 15층 스마트교육센터",
+      "name": "「디지털 헬스케어는 어떻게 비즈니스가 되는가」",
+      "period": null,
+      "lines": {
+       "start": [
+        "- 일시 : 2026. 11. 11.(수) 17:00-18:30"
+       ],
+       "end": [
+        "- 일시 : 2026. 11. 11.(수) 17:00-18:30"
+       ],
+       "place": [
+        "- 오프라인 : 서울대학교병원 융합의학기술원 15층 스마트교육센터"
+       ],
+       "name": [
+        "이번 세미나에서는 카카오벤처스, 김치원 부대표의 「디지털 헬스케어는 어떻게 비즈니스가 되는가」을 주제로 강연합니다."
+       ],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0008486999999999939,
+  "ms": 5763
+ },
+ "extra-PGM012002446": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2027-01-21T13:30",
+      "end": "2027-01-21T16:30",
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "[1회차] 기간: 2027.01.21. 13:30 ~ 2027.01.21. 16:30 / 장소: ZOOM을 활용한 비대면"
+       ],
+       "end": [
+        "[1회차] 기간: 2027.01.21. 13:30 ~ 2027.01.21. 16:30 / 장소: ZOOM을 활용한 비대면"
+       ],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0006140000000000034,
+  "ms": 4362
+ },
+ "extra-PGM012002119": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-09-18T13:00",
+      "end": "2026-09-18T17:00",
+      "place": null,
+      "name": "숏폼영상 자동제작 AI  PD 만들기",
+      "period": null,
+      "lines": {
+       "start": [
+        "- 숏폼영상 자동제작 AI  PD 만들기 (9월 18일(금) 오후 1시~5시)"
+       ],
+       "end": [
+        "- 숏폼영상 자동제작 AI  PD 만들기 (9월 18일(금) 오후 1시~5시)"
+       ],
+       "place": [],
+       "name": [
+        "- 숏폼영상 자동제작 AI  PD 만들기 (9월 18일(금) 오후 1시~5시)"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-09-22T13:00",
+      "end": "2026-09-22T17:00",
+      "place": null,
+      "name": "AI를 활용한 로봇 코딩 클래스",
+      "period": null,
+      "lines": {
+       "start": [
+        "- AI를 활용한 로봇 코딩 클래스 (9월 22일(화) 오후 1시~5시)"
+       ],
+       "end": [
+        "- AI를 활용한 로봇 코딩 클래스 (9월 22일(화) 오후 1시~5시)"
+       ],
+       "place": [],
+       "name": [
+        "- AI를 활용한 로봇 코딩 클래스 (9월 22일(화) 오후 1시~5시)"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-09-28T13:00",
+      "end": "2026-09-28T17:00",
+      "place": "서울대학교 중앙도서관",
+      "name": "AI를 활용한 미디어아트 만들기",
+      "period": null,
+      "lines": {
+       "start": [
+        "[1회차] 기간: 2026.09.28. 13:00 ~ 2026.09.28. 17:00 / 장소: 서울대학교 중앙도서관"
+       ],
+       "end": [
+        "[1회차] 기간: 2026.09.28. 13:00 ~ 2026.09.28. 17:00 / 장소: 서울대학교 중앙도서관"
+       ],
+       "place": [
+        "[1회차] 기간: 2026.09.28. 13:00 ~ 2026.09.28. 17:00 / 장소: 서울대학교 중앙도서관"
+       ],
+       "name": [
+        "- AI를 활용한 미디어아트 만들기 (9월 28일(월) 오후 1시~5시)"
+       ],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0011439999999999992,
+  "ms": 10038
+ },
+ "extra-PGM012002344": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": []
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0005920000000000022,
+  "ms": 5490
+ },
+ "snu-179825": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-25T18:10",
+      "end": null,
+      "place": "서울대학교 25-1동 국제회의실",
+      "name": "발표 1부: 천문 데이터 (4팀) 은하의 특성·위치·속도로 별 생성률을 예측하고 해석하기",
+      "period": null,
+      "lines": {
+       "start": [
+        "- 일시: 2026년 11월 25일 (수) 18:00 ~ 21:00",
+        "- 18:10 발표 1부: 천문 데이터 (4팀) 은하의 특성·위치·속도로 별 생성률을 예측하고 해석하기"
+       ],
+       "end": [],
+       "place": [
+        "- 장소: 서울대학교 25-1동 국제회의실"
+       ],
+       "name": [
+        "- 18:10 발표 1부: 천문 데이터 (4팀) 은하의 특성·위치·속도로 별 생성률을 예측하고 해석하기"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-11-25T19:20",
+      "end": null,
+      "place": "서울대학교 25-1동 국제회의실",
+      "name": "발표 2부: 공중보건 데이터 (3팀) 일본 47개 지역의 RSV(영유아 호흡기 바이러스) 유행 시기 변화 분석",
+      "period": null,
+      "lines": {
+       "start": [
+        "- 일시: 2026년 11월 25일 (수) 18:00 ~ 21:00",
+        "- 19:20 발표 2부: 공중보건 데이터 (3팀) 일본 47개 지역의 RSV(영유아 호흡기 바이러스) 유행 시기 변화 분석"
+       ],
+       "end": [],
+       "place": [
+        "- 장소: 서울대학교 25-1동 국제회의실"
+       ],
+       "name": [
+        "- 19:20 발표 2부: 공중보건 데이터 (3팀) 일본 47개 지역의 RSV(영유아 호흡기 바이러스) 유행 시기 변화 분석"
+       ],
+       "period": []
+      }
+     },
+     {
+      "start": "2026-11-25T20:15",
+      "end": null,
+      "place": "서울대학교 25-1동 국제회의실",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "- 일시: 2026년 11월 25일 (수) 18:00 ~ 21:00",
+        "- 20:15 시상식 (대상 1팀, 최우수상 2팀)"
+       ],
+       "end": [],
+       "place": [
+        "- 장소: 서울대학교 25-1동 국제회의실"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0013421,
+  "ms": 12286
+ },
+ "snu-179897": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-12-02",
+      "end": "2026-12-03",
+      "place": "서울대학교 68동 제1파워플랜트",
+      "name": null,
+      "period": {
+       "weekdays": null,
+       "hours": {
+        "start": "10:00",
+        "end": "18:00"
+       },
+       "except": []
+      },
+      "lines": {
+       "start": [
+        "- 전시 기간: 2026년 12월 2일(수) – 12월 3일(목)"
+       ],
+       "end": [
+        "- 전시 기간: 2026년 12월 2일(수) – 12월 3일(목)"
+       ],
+       "place": [
+        "- 장소: 서울대학교 68동 제1파워플랜트"
+       ],
+       "name": [],
+       "period": [
+        "- 전시 기간: 2026년 12월 2일(수) – 12월 3일(목)",
+        "- 관람 시간: 오전 10시 – 오후 6시"
+       ]
+      }
+     },
+     {
+      "start": "2026-12-02T10:00",
+      "end": null,
+      "place": null,
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "- 일시: 2026년 12월 2일(수) 오전 10시"
+       ],
+       "end": [],
+       "place": [],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0009953999999999998,
+  "ms": 8792
+ },
+ "snu-178820": {
+  "judgement": {
+   "answer": {
+    "announcesEvent": true,
+    "sessions": [
+     {
+      "start": "2026-11-10T14:00",
+      "end": null,
+      "place": "서울대 SNU Commons 중앙도서관 케이브 1 (중앙도서관 본관 1층)",
+      "name": null,
+      "period": null,
+      "lines": {
+       "start": [
+        "- 일시: 2026. 11. 10.(화) 14:00"
+       ],
+       "end": [],
+       "place": [
+        "- 장소: 서울대 SNU Commons 중앙도서관 케이브 1 (중앙도서관 본관 1층)"
+       ],
+       "name": [],
+       "period": []
+      }
+     }
+    ]
+   },
+   "failure": null,
+   "modelId": "anthropic/claude-haiku-5.5"
+  },
+  "costUsd": 0.0005671000000000001,
+  "ms": 3146
+ }
+}

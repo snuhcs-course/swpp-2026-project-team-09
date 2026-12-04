@@ -314,6 +314,8 @@ export interface GlobalEvent {
   description: string;
   startsAt: string;
   endsAt: string | null;
+  // False when only its day is known, its start at 00:00 (P06 ticket 214); left out, true.
+  timeOfDayKnown?: boolean;
   // "301동 대강당"
   place: string | null;
   latitude: number;

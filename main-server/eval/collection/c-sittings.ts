@@ -13,18 +13,18 @@ import { type goldCSchema } from './sets-c.ts';
 export type GoldItemC = z.infer<typeof goldCSchema>['items'][number];
 
 // Today's policy needs a time of day and one Place; the other also publishes a day alone. A sitting with no Place is
-// never published. A span, a period whose open days are unknown, needs its first and last day, which it always has.
+// never published.
 export const POLICIES = ['time-and-place', 'day-alone'] as const;
 export type Policy = (typeof POLICIES)[number];
 
-// One sitting: a session, one open day of a period, or the span of a period whose open days are unknown.
+// One sitting: a session, or one open day of a period.
 export interface GoldUnit {
   id: string;
   key: string;
-  kind: 'session' | 'day' | 'span';
+  kind: 'session' | 'day';
   // `YYYY-MM-DD`, or null for a session whose day the post does not give.
   day: string | null;
-  // The span's last day; the day itself otherwise.
+  // The same day; a system's sitting is on it when it starts on it.
   lastDay: string | null;
   // Minutes after midnight in Seoul, or null with no time of day.
   startMinute: number | null;
@@ -32,6 +32,8 @@ export interface GoldUnit {
   start: string;
   end: string;
   place: string;
+  // The place as written when `place` is none.
+  placeText: string | null;
   online: boolean;
   title: string;
 }
@@ -66,24 +68,25 @@ function isLeftOut(day: string, except: string[]): boolean {
   });
 }
 
-// One sitting is the post's title, named or not. Several: "title · name" for a sitting with a name of its own, "title
-// (n일차)" for the open days of a period, counted within it, and "title (n회차)" by start order for the unnamed rest.
+// The user's rule (2026-12-03), on both sides alike: one sitting from a post is the post's title, named or not. Among
+// several, a sitting with its own name is "title · name"; one without a name, and every day a period expands to, is
+// "title (n회차)", numbered by date within the post. The days of a named period are "title · name (n회차)", numbered
+// within that period.
 export function titlesOf(title: string, rows: Titled[]): string[] {
   if (rows.length === 1) {
     return [title];
   }
   const order = rows.map((row, index) => ({ row, index })).toSorted((x, y) => x.row.start.localeCompare(y.row.start));
   const titles: string[] = [];
-  const rounds = new Map<number | null, number>();
+  const rounds = new Map<string, number>();
   for (const { row, index } of order) {
-    const named = row.name === null ? title : `${title} · ${row.name}`;
-    if (row.period === null && row.name !== null) {
-      titles[index] = named;
+    if (row.name !== null && row.period === null) {
+      titles[index] = `${title} · ${row.name}`;
     } else {
-      // The open days of a period count within it; the unnamed sessions among themselves.
-      const count = (rounds.get(row.period) ?? 0) + 1;
-      rounds.set(row.period, count);
-      titles[index] = row.period === null ? `${title} (${count}회차)` : `${named} (${count}일차)`;
+      const key = row.name === null ? '' : `${row.period ?? ''} ${row.name}`;
+      const count = (rounds.get(key) ?? 0) + 1;
+      rounds.set(key, count);
+      titles[index] = row.name === null ? `${title} (${count}회차)` : `${title} · ${row.name} (${count}회차)`;
     }
   }
   return titles;
@@ -93,11 +96,13 @@ type Row = Omit<GoldUnit, 'title'> & Titled;
 
 function periodRows(item: GoldItemC): Row[] {
   return item.periods.flatMap((period): Row[] => {
-    const where = { id: item.id, place: period.place, online: period.online, name: period.name ?? null };
-    if (period.weekdays === 'unknown') {
-      const span = { day: period.from, lastDay: period.to, startMinute: null, start: period.from, end: period.to };
-      return [{ ...where, ...span, key: `p${period.n}`, kind: 'span', period: null }];
-    }
+    const where = {
+      id: item.id,
+      place: period.place,
+      placeText: period.placeText,
+      online: period.online,
+      name: period.name ?? null,
+    };
     const { weekdays } = period;
     const [from, to] = period.hours === 'none' ? [null, null] : period.hours.split('-');
     const rows: Row[] = [];
@@ -125,6 +130,7 @@ export function goldUnits(item: GoldItemC): GoldUnit[] {
     start: session.start,
     end: session.end,
     place: session.place,
+    placeText: session.placeText,
     online: session.online,
     name: session.name ?? null,
     period: null,
@@ -138,9 +144,9 @@ export function goldUnits(item: GoldItemC): GoldUnit[] {
   return units;
 }
 
-export function mayPublish(unit: GoldUnit, announcesEvent: boolean, policy: Policy): boolean {
-  if (!announcesEvent || unit.place === 'none' || unit.day === null) {
+export function mayPublish(unit: GoldUnit, isEvent: boolean, policy: Policy): boolean {
+  if (!isEvent || unit.place === 'none' || unit.day === null) {
     return false;
   }
-  return unit.kind === 'span' || policy === 'day-alone' || unit.startMinute !== null;
+  return policy === 'day-alone' || unit.startMinute !== null;
 }

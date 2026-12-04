@@ -17,12 +17,12 @@ Native files: none. Releases: the main server; the app reads it once P01-31 is o
 - It is set on every no-plan answer of a meal, a meeting, a study together and a new party, whatever the reason: no-menu, no-fit or no-shared-time.
 - Each kind's answer builder adds it, so the chat's first answer, a recalculation and a plan among several requests all carry it.
 
-| Kind | Where | Window (`startAt`–`endAt`) | Rows |
-| --- | --- | --- | --- |
-| Meal | `mealAnswer` → `mealNoPlanBand` | The meal's window (lunch 11:00–14:30, dinner 17:00–19:30) narrowed by the said from/until; the meal's own window when that leaves none | `lanes`, `others` (walk null), `skipped` |
-| Meeting | `meetAnswer` → `meetNoPlanBand` | The day's 09:00–22:00 narrowed by the said window; the day's hours when that leaves none | `lanes`, `others` (walk null) |
-| Study together | `studyGroupAnswer` → `noPlanBand` | The group study rooms' hours narrowed by the said window, on the date asked | `lanes`, `others` (walk to 관정관) |
-| New party | `newQuestAnswer` → `askerBand` | The band its plan would have had: the time asked and its stay | `lanes` |
+| Kind           | Where                             | Window (`startAt`–`endAt`)                                                                                                             | Rows                                     |
+| -------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Meal           | `mealAnswer` → `mealNoPlanBand`   | The meal's window (lunch 11:00–14:30, dinner 17:00–19:30) narrowed by the said from/until; the meal's own window when that leaves none | `lanes`, `others` (walk null), `skipped` |
+| Meeting        | `meetAnswer` → `meetNoPlanBand`   | The day's 09:00–22:00 narrowed by the said window; the day's hours when that leaves none                                               | `lanes`, `others` (walk null)            |
+| Study together | `studyGroupAnswer` → `noPlanBand` | The group study rooms' hours narrowed by the said window, on the date asked                                                            | `lanes`, `others` (walk to 관정관)       |
+| New party      | `newQuestAnswer` → `askerBand`    | The band its plan would have had: the time asked and its stay                                                                          | `lanes`                                  |
 
 - In every kind, `startAt` is now, rounded up to the minute, when the window has already begun.
 - `range` is the half hours around the window. The plan of a new party keeps its own range, from an hour before.

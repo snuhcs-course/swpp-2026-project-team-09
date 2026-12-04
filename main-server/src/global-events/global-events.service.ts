@@ -286,6 +286,8 @@ export class GlobalEventsService {
       where: { id, version, state: stored.state },
       data: {
         ...change,
+        // An Administrator's start is a time they chose (P05-130).
+        ...(change.startsAt === undefined ? {} : { timeOfDayKnown: true }),
         ...(changed.state === GlobalEventState.published ? { publicationRoute: PublicationRoute.administrator } : {}),
         version: { increment: 1 },
       },

@@ -1,0 +1,188 @@
+{
+ "calls": {
+  "judgements": {},
+  "choices": {
+   "extra-PGM012002091": {
+    "choices": [
+     {
+      "startsAt": "2026-10-27T10:00:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "날짜, 시간, 장소는 같지만 신청기간이 다르고 후보는 LnL 학생만 신청 가능한 특강이라 같은 행사인지 확신할 수 없습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "extra-PGM012002138": {
+    "choices": [
+     {
+      "startsAt": "2026-09-15T10:00:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "일시와 장소, 제목은 같지만 후보는 LnL 학생만 신청 가능하고 신청기간도 달라 같은 행사인지 확신할 수 없습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "extra-PGM012002234": {
+    "choices": [
+     {
+      "startsAt": "2026-10-19T10:00:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "같은 날짜, 시간, 장소이지만 제목과 프로그램 내용, 신청 기간이 달라 같은 행사인지 확실하지 않습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "snu-176978": {
+    "choices": [
+     {
+      "startsAt": "2026-10-16T01:30:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보는 8회차 전체를 안내하는 시리즈 공지이고 4회차 항목만 같은 날짜·장소여서, 이 강연과 같은 행사인지 확정할 수 없습니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "snu-177314": {
+    "choices": [
+     {
+      "startsAt": "2026-10-23T01:30:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보 1은 8회차 전체를 안내하는 시리즈 공지로, 5회차의 날짜·시간·장소가 일치하지만 이 공지와 같은 행사인지 확실하지 않아 사람의 확인이 필요합니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "snu-177533": {
+    "choices": [
+     {
+      "startsAt": "2026-10-26T07:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보 행사는 같은 날 같은 시각이지만 장소와 주제, 강연자가 달라 다른 행사이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "snu-177692": {
+    "choices": [
+     {
+      "startsAt": "2026-10-26T05:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 같은 날 같은 시간이지만 주제, 주최, 장소가 달라 다른 행사이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "snu-177920": {
+    "choices": [
+     {
+      "startsAt": "2026-10-30T01:30:00.000Z",
+      "outcome": "unsure",
+      "globalEventId": null,
+      "reason": "후보는 시리즈 전체를 안내하는 페이지로 6회차의 날짜와 장소는 일치하지만, 리걸 AI 거버넌스 강연과 같은 행사인지 확인할 수 없어 사람의 확인이 필요합니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "snu-178064": {
+    "choices": [
+     {
+      "startsAt": "2026-11-04T07:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "같은 시간대이지만 장소와 행사 내용이 달라 다른 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "snu-178103": {
+    "choices": [
+     {
+      "startsAt": "2026-11-04T03:30:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "같은 날 같은 시각이지만 장소와 주제, 주최가 전혀 달라 다른 행사이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "snu-178223": {
+    "choices": [
+     {
+      "startsAt": "2026-11-18T04:00:00.000Z",
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002404#1",
+      "reason": "일시(2026-11-18 13:00), 장소(롯데국제교육관 207호), 주최(서울대 경력개발센터)와 워크숍 명칭이 모두 일치하며, 후보는 같은 워크숍의 1회차 공고이다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "snu-178328": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T02:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보는 장애인식개선주간 토크콘서트로 다른 행사이며 책 나눔 행사와 같은 행사가 아니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "snu-178349": {
+    "choices": [
+     {
+      "startsAt": "2026-11-02T02:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "후보 1은 미술과 디자인 특강으로 주제, 강연자, 장소가 모두 달라 같은 행사가 아니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   },
+   "snu-178427": {
+    "choices": [
+     {
+      "startsAt": "2026-11-03T08:00:00.000Z",
+      "outcome": "none",
+      "globalEventId": null,
+      "reason": "같은 날 같은 시각이지만 장소가 다르고 주제와 주최 프로그램이 다른 별개의 행사입니다.",
+      "failure": null
+     }
+    ],
+    "modelId": "claude-haiku-5-5"
+   }
+  }
+ },
+ "hangsha": {},
+ "raw": {},
+ "usage": {
+  "calls": 0,
+  "tokens": {
+   "inputTokens": 0,
+   "outputTokens": 0,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0
+  },
+  "costUsd": 0
+ },
+ "modelIds": []
+}

@@ -3,6 +3,7 @@
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type GoldPair } from '../eval/collection/gold.ts';
@@ -113,12 +114,18 @@ describe("08b's AI choice: a session whose place failed", () => {
     expect(pairs[0]).toMatchObject({ result: 'attached', by: 'ai' });
   });
 
+  it("is attached on the AI's choice whatever the titles, since P05-144", async () => {
+    const world = worldOf(stored, reading(NEW, { title: '도예 체험', placeFailed: true }));
+    const { pairs } = await scoreB([pair('b-1', STORED, NEW, true)], world, 'ai', answering('chosen', `${STORED}#1`));
+    expect(pairs[0]).toMatchObject({ result: 'attached', by: 'ai' });
+  });
+
   it.each([
-    ['chooses a title that holds no other', '도예 체험', answering('chosen', `${STORED}#1`)],
-    ['chooses none', '도예 체험', answering('none')],
-  ])('is held when the AI %s, never its own', async (_, title, ask) => {
-    const world = worldOf(stored, reading(NEW, { title, placeFailed: true }));
-    const { pairs, d4 } = await scoreB([pair('b-1', STORED, NEW, true)], world, 'ai', ask);
+    ['chooses a title that holds no other, on the terms before P05-144', answering('chosen', `${STORED}#1`), true],
+    ['chooses none', answering('none'), false],
+  ])('is held when the AI %s, never its own', async (_, ask, placeTerms) => {
+    const world = worldOf(stored, reading(NEW, { title: '도예 체험', placeFailed: true }));
+    const { pairs, d4 } = await scoreB([pair('b-1', STORED, NEW, true)], world, 'ai', ask, { placeTerms });
     expect(pairs[0]?.result).toBe('held');
     expect(d4.byHold).toEqual({ place_unchecked: 1 });
   });

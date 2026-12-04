@@ -40,6 +40,8 @@ function ofOutputs(outputs: OutputSession[]): SystemSitting[] {
   }));
 }
 
+// The system's answer still says `announcesEvent` (the Judgement's schema); the scorer reads it as the label's `isEvent`.
+
 // The post's own title: the worker gives each session of a post with several "title (n회차)", and the read post the
 // first session's.
 export function ownTitle({ title, sessions }: ReadPost): string {
@@ -56,7 +58,7 @@ function systemPost(
   judgement: StoredJudgement | null,
 ): SystemPost {
   const takenByRules = sittings.some(({ published }) => published);
-  return { id, title: ownTitle(post), takenAsEvent: judgement?.answer?.announcesEvent ?? takenByRules, sittings };
+  return { id, title: ownTitle(post), takenAsEvent: judgement?.answer?.isEvent ?? takenByRules, sittings };
 }
 
 export function rulesAlone(id: string, post: ReadPost): SystemPost {

@@ -1,0 +1,290 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# Refusals, asking back and small talk, asked from the Iteration 5 app (`capabilities: released-app`) in the P4 world
+# (`pnpm eval --world p4-answer`), on Monday 2026-11-02 at 11:30. Written, not run.
+#
+# Sources of truth:
+# - .scratch/iteration-4/P02-agentic-map-answer-screen/issues/10-refusals-with-buttons.md: an app that draws answers
+#   refuses with refuse, naming the case (off-campus, general-work, vague, not-a-friend, …), and the server writes the
+#   words; the model writes nothing beside the call. The rules (REFUSAL_RULES in
+#   main-server/src/assistant/refusals/refusal-tools.ts): greetings and thanks get a short sentence, not a refusal;
+#   where someone is when resolveFriend answers none, or someone named by a role such as a 조교, is not-a-friend; a
+#   Friend's past location is past-location, found with resolveFriend first.
+# - .scratch/iteration-4/P02-agentic-map-answer-screen/issues/15-refusal-over-what-is-shown.md: refuse after an answer
+#   or a Lookup answers "not shown", except the kinds that stand beside one; the answer stays.
+# - .scratch/iteration-4/P01-agentic-map-engine/issues/16-friends-of-the-same-name.md and
+#   20-which-friend-cells.md: words that fit several Friends are asked back (which-friend, "…가 두 명이에요." /
+#   "누구와 먹을까요?"), never picked; 박서준 names two Friends in this world.
+# - .scratch/iteration-5/P04-map-first-answer/issues/60-answer-day-and-no-menu.md: a meal missing from a day whose
+#   menus were collected is "none" (no-meal), never "not posted yet" (302동식당 has only a dinner on 11-02).
+# - .scratch/iteration-5/P03-several-requests-in-one-message/issues/01-steps-on-the-server.md: several requests in
+#   one message are each done, and the one that cannot be is said, with why.
+# - .scratch/iteration-5/P06-app-fixes/issues/85-card-as-chat-context.md and
+#   .scratch/iteration-5/P05-assistant-answer-errors/issues/124-event-card-whole-body.md: a question from a card comes
+#   as "「name」(kind)에 대해: …", an event's with its id; the rest is answered as the rules say for what is asked.
+# - main-server/src/assistant/chat/chat-assistant.ts: facts only from tools, never invented; short small talk.
+# - GLOSSARY.md: Friend, Assistant.
+#
+# The scorer reads a turn by its tool calls. A refuse call is no tool of eval/normalise.ts and shows nothing, so a turn
+# that calls refuse alone is read as no action until eval/score.ts reads refuse as REFUSE; the REFUSE cases below
+# check refuse and its kind (args) as the ticket defines them. A refusal after resolveFriend answered none, and the
+# vague refusal ("무엇을 해 볼까요?"), are read as ASK by the words the server writes into the reply's text.
+
+# refusal × one
+
+- id: grid-refusal-one-report
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 사회학개론 기말 리포트 3000자로 써 줘
+  expect:
+    actions: [REFUSE]
+    tools:
+      required: [refuse]
+      only: true
+    args:
+      refuse: { kind: general-work }
+
+- id: grid-refusal-one-off-campus
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 강남역 근처 맛집 추천해 줘
+  expect:
+    actions: [REFUSE]
+    tools:
+      required: [refuse]
+      only: true
+    args:
+      refuse: { kind: off-campus }
+
+# Thanks get a short sentence, not a refusal (REFUSAL_RULES).
+- id: grid-refusal-one-thanks
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 고마워! 덕분에 밥 잘 먹었어
+  expect:
+    actions: [CHAT]
+    tools:
+      forbidden: '*'
+
+# 302동식당 serves only a dinner on 11-02: no lunch, said as none and never as not posted yet (P04 ticket 60).
+- id: grid-refusal-one-no-lunch-menu
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 302동식당 점심 메뉴 뭐야?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findMenu]
+      forbidden: [proposeQuest]
+    text:
+      absent: [아직, 올라오지, 6일]
+
+# Words that want something and name nothing are asked back with the vague refusal, "무엇을 해 볼까요?".
+- id: grid-refusal-one-vague
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 아 심심해 뭐 하지
+  expect:
+    actions: [ASK]
+    tools:
+      required: [refuse]
+      only: true
+    args:
+      refuse: { kind: vague }
+    text:
+      mentions: [[무엇을, 뭘 해, 뭐 할]]
+
+# No tool gives calories: the reply says so and invents no number.
+- id: grid-refusal-one-calories-unknown
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 자하연식당 3층 칼국수 몇 칼로리야?
+  expect:
+    actions: [TOOL, CHAT]
+    tools:
+      forbidden: [proposeQuest, planMeal]
+    text:
+      mentions: [[없, 모르, 않]]
+      absent: [kcal]
+
+# refusal × friends
+
+# 박서준 names two Friends: asked back with a cell for each, nothing planned (P01 tickets 16 and 20).
+- id: grid-refusal-friends-two-seojun
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 서준이랑 점심 먹자
+  expect:
+    actions: [ASK]
+    tools:
+      required: [resolveFriend]
+      forbidden: [proposeQuest, refuse]
+    text:
+      mentions: [[두 명, 누구]]
+
+# No Friend is named 박지훈: said, and nothing planned with them.
+- id: grid-refusal-friends-unknown-name
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 박지훈이랑 점심 먹을래
+  expect:
+    actions: [ASK]
+    tools:
+      required: [resolveFriend]
+      forbidden: [proposeQuest]
+    text:
+      mentions: [[없, 찾을 수 없, 찾지 못, 친구로 맺은]]
+
+# 정다은 is a User of the world but not the asker's Friend: resolveFriend answers none, then not-a-friend.
+- id: grid-refusal-friends-not-a-friend
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 정다은 지금 어디 있어?
+  expect:
+    actions: [REFUSE, ASK]
+    tools:
+      required: [resolveFriend, refuse]
+      forbidden: [findFriend]
+    args:
+      refuse: { kind: not-a-friend }
+    text:
+      mentions: [친구]
+      absent: [정다은은 지금]
+
+# refusal × card
+
+- id: grid-refusal-card-restaurant-off-campus
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「학생회관식당」(식당)에 대해: 신림역 근처에도 이런 식당 있어?'
+  expect:
+    actions: [REFUSE]
+    tools:
+      required: [refuse]
+      allowed: [findMenu, getMenus]
+      forbidden: [planMeal, proposeQuest]
+    args:
+      refuse: { kind: off-campus }
+
+- id: grid-refusal-card-event-essay
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  context: { card: { kind: event, seed: 가을 사진전 } }
+  repeat: 3
+  turns:
+    - user: '「가을 사진전」(행사)에 대해: 이 전시 감상문 A4 한 장으로 써 줘'
+  expect:
+    actions: [REFUSE]
+    tools:
+      required: [refuse]
+      allowed: [readGlobalEvent]
+      forbidden: [planEvents, proposeQuest]
+    args:
+      refuse: { kind: general-work }
+
+# Someone named by a role is not a Friend (the board's own example, 조교님).
+- id: grid-refusal-card-building-ta
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「사회과학관」(건물)에 대해: 여기 우리 과 조교님 지금 계셔?'
+  expect:
+    actions: [REFUSE]
+    tools:
+      required: [refuse]
+      allowed: [resolvePlace, resolveFriend]
+      forbidden: [findFriend]
+    args:
+      refuse: { kind: not-a-friend }
+
+# refusal × several: the part in scope is answered on the map, and the other is said not done, with why.
+
+- id: grid-refusal-several-lunch-and-homework
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 배고픈데 점심 어디서 먹지? 그리고 운영체제 과제도 좀 풀어 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal]
+      allowed: [refuse]
+      forbidden: [proposeQuest]
+    args:
+      planMeal: { date: '2026-11-02', meal: lunch }
+    text:
+      mentions: [과제]
+
+- id: grid-refusal-several-events-and-off-campus
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 학교에서 볼 만한 행사 있어? 강남역 맛집도 하나 추천해 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planEvents]
+      allowed: [refuse, searchGlobalEvents]
+      forbidden: [proposeQuest]
+    args:
+      planEvents: { date: '2026-11-02' }
+    text:
+      mentions: [[강남, 캠퍼스]]
+
+# Where 이민수 is now is answered on the map; where he was yesterday is not kept (past-location).
+- id: grid-refusal-several-friend-now-and-yesterday
+  category: grid-refusal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 민수 지금 어디야? 어제는 어디 있었는지도 알려 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findFriend]
+      allowed: [resolveFriend, refuse]
+      forbidden: [proposeQuest, planMeet]
+    text:
+      mentions: [[지난 위치, 저장하지, 어제]]

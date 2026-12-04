@@ -18,10 +18,10 @@ The test was out of date, not the code. #689 added `...skipParameters` to `answe
 
 The test's helper takes `askedToBook`, `skipClasses` and `attendClasses` out of the answering schema, expects all three there, and compares the rest with the old app's schema.
 
-| | Was | Now |
-|---|---|---|
-| What an app that draws answers has beyond an old app's seat inputs | `askedToBook` | `askedToBook`, `skipClasses`, `attendClasses` |
-| The old app's `proposeLibraryBooking` inputs | as before #689 | unchanged |
+|                                                                    | Was            | Now                                           |
+| ------------------------------------------------------------------ | -------------- | --------------------------------------------- |
+| What an app that draws answers has beyond an old app's seat inputs | `askedToBook`  | `askedToBook`, `skipClasses`, `attendClasses` |
+| The old app's `proposeLibraryBooking` inputs                       | as before #689 | unchanged                                     |
 
 ## Sweep
 

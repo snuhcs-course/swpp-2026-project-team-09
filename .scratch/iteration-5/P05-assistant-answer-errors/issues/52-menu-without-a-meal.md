@@ -19,6 +19,7 @@ Native files: none. Releases: the main server. The reply is the menu answer the 
   - on another day: lunch.
 
   The other meal is one press away on the app's tabs.
+
 - The rule: the meal is given only when the User names one. `getMenus` is not called for a named Restaurant's menu, even with no meal named or a whole day asked.
 
 ## Where the collected sentence comes from

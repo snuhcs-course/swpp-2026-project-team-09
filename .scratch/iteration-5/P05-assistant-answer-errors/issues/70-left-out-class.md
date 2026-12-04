@@ -20,16 +20,16 @@ Native files: none. Releases: the main server; the app sends the list back with 
 
 ## Answer kinds × leaving a Class out
 
-| Answer kind | Was | Now |
-|---|---|---|
-| meal | ✓ (`planMeal`, the meal's own input) | ✓ through the conversation's list too |
-| meet | ✗ | ✓ |
-| seat (관정 card for today) | ✗ ("식사 추천에서만") | ✓ arrival and time to leave |
-| study places (`study-plan`) | ✗ | ✓ |
-| studying together (`study-group`) | ✗ | ✓ |
-| events of a day | ✗ | ✓ |
-| Quests to join | ✗ | ✓ |
-| new 파티 | ✗ | ✓ |
+| Answer kind                       | Was                                  | Now                                   |
+| --------------------------------- | ------------------------------------ | ------------------------------------- |
+| meal                              | ✓ (`planMeal`, the meal's own input) | ✓ through the conversation's list too |
+| meet                              | ✗                                    | ✓                                     |
+| seat (관정 card for today)        | ✗ ("식사 추천에서만")                | ✓ arrival and time to leave           |
+| study places (`study-plan`)       | ✗                                    | ✓                                     |
+| studying together (`study-group`) | ✗                                    | ✓                                     |
+| events of a day                   | ✗                                    | ✓                                     |
+| Quests to join                    | ✗                                    | ✓                                     |
+| new 파티                          | ✗                                    | ✓                                     |
 
 ## Acceptance criteria
 

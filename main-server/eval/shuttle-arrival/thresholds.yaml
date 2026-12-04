@@ -1,0 +1,40 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-03  Opus 5.5   prompted by fyoon46
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# The thresholds of the shuttle arrival estimate (eval/shuttle-arrival/README.md), declared on 2026-12-03 before the
+# held-out day 2026-11-03 was read by any arrival scorer. The scorers refuse that day unless `status` is `declared`.
+status: declared
+declared: '2026-12-03'
+
+# What the thresholds judge.
+method: the adopted estimate of P04 ticket 100 # shuttleTrip, the 25th-percentile ride from the stop a car is at
+rides: derived from 2026-11-02 alone # so that nothing of the held-out day leaks into the estimate
+samples: estimates made 5 minutes before a car's arrival, while at least one car is reported # 08:00-19:00
+excluded: the average wait when no car is reported (P04 ticket 99, backlog), and 19:00-21:00
+
+thresholds:
+  withinTwoMinutesAtLeast: 0.75 # the car comes within ±2 minutes of the time said
+  earlyAtMostShare: 0.12 # the car comes more than a minute before the time said, so a User who comes then misses it
+
+reasoning: >-
+  On the development day the adopted method gives 75.3% within ±2 minutes and 10.2% early for the estimate made 5
+  minutes ahead. Those figures are in-sample: the rides were derived from that day and the method was chosen on it, so
+  the held-out day is expected to do somewhat worse. The bars keep the development day's ±2-minute share and allow two
+  more points of early arrivals, since missing the car costs the User more than waiting for it. The 5-minute lead is
+  the one a User acts on when deciding to set out for the stop. Everything else (the other leads, MAE, the late share,
+  the bands, the reference methods) is reported without a threshold. The margins were set before the held-out day was
+  read.
+adoption: >-
+  Recorded on 2026-12-04, after the held-out day was read once (results/held-out-2026-11-03-ade10983a.md). The adopted
+  method missed the ±2-minute bar: 71.5% (95% CI 68.3–74.7%) against at least 75%, 3.5 points short; the median ride it
+  replaced also misses it, 72.8% (69.5–75.9%), and the two intervals overlap. It met the early bar: 7.6% (5.7–9.6%)
+  against at most 12%, where the median ride gave 13.4% (11.1–15.9%). The price is more late cars: 37.7% against 29.4%.
+  It is kept because a car that comes before the time said costs the User that shuttle, while a late one costs a wait;
+  it roughly halves the early cars without a measurable loss within ±2 minutes. The rides shipped in
+  seed/shuttle-timing.json come from both logged days, so they have no held-out score of their own. P04 ticket 101 (the
+  estimate counted from when a car reached its stop, parked cars left out) is the planned improvement: on the same
+  held-out day it gave 85.1% within ±2 minutes and 6.2% early, meeting both bars.

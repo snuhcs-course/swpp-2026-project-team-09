@@ -23,12 +23,12 @@ The tests. The code's events of the day, longest stay first, and its pairing by 
 
 ## Fix
 
-| | Was | Now |
-|---|---|---|
-| The event in the three tests | `planEvents` with the date only: every published event that day, other files' included | `searchGlobalEvents` for 공연 that day, then `planEvents` with the test's own id (`eventPlanned` in `steps-stage.ts`) |
-| `context.answers` in the follow-up | `[dinner, events]`, fixed | the answers' conditions in the order of the steps on screen, as the app sends them |
-| The 2000–2099 events of `interest-topics` | stored and never removed: an event of every day for every later file | removed when their test ends (`storeLongEvent`) |
-| The assertions | unchanged | unchanged |
+|                                           | Was                                                                                    | Now                                                                                                                   |
+| ----------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| The event in the three tests              | `planEvents` with the date only: every published event that day, other files' included | `searchGlobalEvents` for 공연 that day, then `planEvents` with the test's own id (`eventPlanned` in `steps-stage.ts`) |
+| `context.answers` in the follow-up        | `[dinner, events]`, fixed                                                              | the answers' conditions in the order of the steps on screen, as the app sends them                                    |
+| The 2000–2099 events of `interest-topics` | stored and never removed: an event of every day for every later file                   | removed when their test ends (`storeLongEvent`)                                                                       |
+| The assertions                            | unchanged                                                                              | unchanged                                                                                                             |
 
 ## Sweep
 

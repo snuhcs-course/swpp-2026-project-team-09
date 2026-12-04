@@ -716,6 +716,7 @@ start, then by title. The app fetches it again on `global-events-changed`.
     "description": "안녕하세요.\n…",
     "startsAt": "2026-10-13T08:00:00.000Z",
     "endsAt": null,
+    "timeOfDayKnown": true,
     "place": "뉴미디어통신공동연구소 이충웅홀(132동 103호)",
     "latitude": 37.45487,
     "longitude": 126.95407,
@@ -727,6 +728,8 @@ start, then by title. The app fetches it again on `global-events-changed`.
 ```
 
 - A Draft, a cancelled, a discarded and an ended event are never in it.
+- `timeOfDayKnown` is `false` when only the event's day is known, its `startsAt` that day's 00:00 in Korea: the app
+  says "시간 미정" (P05-130). An app before it ignores the field.
 - `sourceUrl` is `null` for an event an Administrator created.
 - `publishedAt` is when the event was published, `null` for an event published before it was recorded. It is recorded
   by each of the four writes that publish: the rules and a Judgement, when the step after a Collection settles a post,
@@ -754,6 +757,7 @@ needs beside them through a controller of their own feature. Each route needs an
     "title": "[연합전공 지능형통신] 2027학년도 1학기 선발 및 설명회 안내",
     "startsAt": null,
     "endsAt": null,
+    "timeOfDayKnown": true,
     "place": "뉴미디어통신공동연구소 이충웅홀(132동 103호)",
     "latitude": 37.45487,
     "longitude": 126.95407,
@@ -875,8 +879,13 @@ The worker sends each post of the events list as one event, all those of a Colle
 - `skippedPosts`, which extra.snu's Collection sends and SNU Now's does not, counts the posts it skipped, needing a
   sign-in or never reaching their page. They are not stored, and it is not a failure: `CollectionService.recordSkippedPosts()` keeps the number in
   the same transaction as `lastSkippedPosts`.
-- A session's `title`, which is optional, names its Global Event in place of the post's title, when a post of several
-  sessions could not tell them apart otherwise.
+- A session's `name`, which is optional, is its own name on its Source, as extra.snu's 강좌명. The main server titles
+  every session's Global Event itself (`sitting-titles.ts`), from the post's title, which it keeps on the Source Post,
+  and these names: one sitting is the post's title; of several, one with a name of its own is `title · name` and the rest
+  `title (n회차)`, counted among themselves by start order. A name the post's title already says, or one every sitting
+  shares, is not used. The publication step gives the post's own events these titles again once a Judgement has added
+  sittings, but only Drafts nobody has edited and the events that step published; an event published before keeps its
+  title. A worker before P05-127 sends a session `title` of its own, which is not used.
 - `start` and `end` are each a time with its offset, or a day when no time of day was read. `readFrom` says where they
   were read: `body` for the post's own statement of the event's time, its body's time line or extra.snu's session field,
   `header` for the header's date. All three are `null` when no day was read. A time may come with `readFrom` `null`, when
@@ -899,6 +908,17 @@ stored does not stop the step. When the step fails on a post, or the server rest
 is, and the next Collection of its Source takes it up; a Collection whose list holds nothing new still sends its
 message, so at the latest at that Source's next scheduled Collection.
 
+A Global Event's `timeOfDayKnown` is false when only its day is known: its start is that day's 00:00 in Korea, and the
+app says "시간 미정" instead of the hours. A session the worker read as a day alone is stored so; a Judgement's session
+with a day alone, or at the 00:00 extra.snu writes, is false, one with a time true. Every event stored before is true.
+Such a sitting fails `hasTimeOfDay` and stays a Draft unless `DAY_ONLY_PUBLICATION=on` (default `off`), which
+publishes it as "시간 미정" with no Administrator step, as long as its place names a Place: a Judgement then publishes a
+day alone and the days of a period without hours; and a day alone the worker read from the post's own time line is
+published as the rules' own session once no Judgement will settle the post (Judgements off, or none could be made;
+`day-only-sittings.ts`). The rules do not take such a session before a Judgement, since the post may give its time
+elsewhere, which a Judgement reads. The setting is to be turned on when the app that lets a 파티 set the time of such an
+event (P06 ticket 214) is released (P05-130).
+
 With the setting `AUTOMATIC_PUBLICATION=off` (default `on`) the step publishes nothing: it still stores Judgements and
 attachments, every other session stays a Draft for an Administrator, and turning it on again does not publish those. [infra/production/README.md](../infra/production/README.md)
 says how to turn it off in Production.
@@ -913,18 +933,28 @@ posts of one event on two pods the second sees the first.
   itself) with as many sessions, the sessions are attached in the order of their numbers, whatever their times, with the
   reason `link`. A session whose time the post states, more than a header's date, and that differs from its event's leaves the event as it is and
   sets its `needsAdministrator`, without raising its version. Several posts, or another number of sessions, leave the
-  post's sessions Drafts with `heldFor` `link_not_one_to_one`: they are neither judged nor published. A linked event that
+  post's sessions Drafts with `heldFor` `link_not_one_to_one`: they are neither judged nor published, with one exception: a post
+  with one session that no rule read, often only its header's date, that links one programme of several sessions announces
+  that programme, and its session goes to the programme's first with the reason `link`. A linked event that
   is a Draft no one read a time for, neither an Administrator nor the rules, takes nothing: it may never be published, so
-  the post goes on through the step and may publish itself. Should that Draft be published later, the event can show
+  the post goes on through the step and may publish itself. A Draft only a Judgement read is such a one: the comparison
+  then takes it into the post's published event. Should that Draft be published later, the event can show
   twice unless the title rule catches it. A flag on a Draft moves with it when it is attached in its turn. Only a new post that
   links a stored one is looked at, so a post stored first and linked by nothing later comes to the title rule alone.
 - **The candidates**, once a session's time is known, are the events of any Source starting within one day, other than the
-  post's own, in any state, so that a cancelled or discarded event does not come back through another post. A Draft is a
-  candidate only if an Administrator made it, or the rules read it and its post has been through the step: the start of
-  any other may be only an application period, and attaching to it could hide the post for good. A session whose
+  post's own, in any state, so that a cancelled or discarded event does not come back through another post. A session
+  read over a period of days ("11. 4.~11. 5.") meets the events from a day before its start to a day after its end, the
+  period counted up to a week. A Draft is a candidate only if its post has been through the step and an Administrator made
+  it, the rules read it, or a Judgement read it, not held, with its stored session passing the checks a comparison needs
+  (`isReadByJudgement`, ADR 0014's bar): the start of any other may be only an application period, and attaching to it
+  could hide the post for good. When a session that is published is the same event as such a Judgement-read Draft, the
+  Draft's session moves to the published event (`adoptDraft`), and the event is flagged if the starts differ; a Draft an
+  Administrator has changed, or that is no longer a Draft, stays as it is. A session whose
   Judgement could not be made is compared at its retry, and stays a Draft until then.
 - **The refusing rules** read the titles as written (only with their width folded), never the body, which often speaks of the other kind. They refuse two
-  times of day on one day, and titles that say different rounds (`1차`, `2회차`), modes (대면 against 비대면) or roles (헬퍼, 디자이너, 멘토, 멘티, 튜터, 튜티, 스태프: what a participant does, not who it is for). A
+  times of day on one day, a title naming one day (`11월 4일`, `10/19`, `2026.10.28`, but not a range's first day nor a
+  deadline such as `~11/1` or `11월 20일까지`) against a session on another day (`different_days`), and titles that say
+  different rounds (`1차`, `2회차`, also the composed `title (n회차)`), modes (대면 against 비대면) or roles (헬퍼, 디자이너, 멘토, 멘티, 튜터, 튜티, 스태프: what a participant does, not who it is for). A
   title saying nothing of it is not refused. Candidates on the day before or after are kept.
 - **The attaching rule** runs only while the global setting `sameEvent.titleRule` is on (its default `SAME_EVENT_TITLE_RULE`,
   `off` unless set, also in Production): a wrong attachment
@@ -953,7 +983,7 @@ posts of one event on two pods the second sees the first.
   event), `ai_unsure`, `ai_failed` (a failed call, a timeout, a malformed answer, a candidate not offered, or a server
   that stopped during the call), `candidates_changed` (the chosen event is no longer a candidate, or one the AI was not
   asked about has appeared, as when another server published it meanwhile), `place_unchecked` (a Judgement's session
-  whose place failed the checks, which no candidate takes on ADR 0014's terms). It stays a Draft, is neither judged nor
+  whose place failed the checks, and for which the AI did not answer `same`, so that it may not become its own event). It stays a Draft, is neither judged nor
   published, and its post finishes the step. A post another server is asking about is left to it.
 - **What an Administrator does** (`admin/global-events`, each under the step's lock, so that of two one acts and the
   other gets 409): `GET queue` lists the sessions with their candidates, worked out when asked, so a removed event goes,
@@ -978,8 +1008,13 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
 - **What leaves the server:** the post's title and text and the Source's name, with e-mail addresses and phone numbers
   starting with 0 masked (`judgement-post.ts`), and today's date, by which the model chooses the year of a date written
   without one. The checks compare the quoted lines with the masked text.
-- **What the model answers:** whether the post announces an event, and per session the start, end, place, whether it runs
-  over a period, and the lines each came from (`judgement-answer.ts`). The call is limited by `JUDGEMENT_TIMEOUT_MS` (60,000)
+- **What the model answers:** whether the post announces an event, and per session the start, end, place, its own name
+  where the post gives each session one, and for a session over several days its `period`: the weekdays it is held
+  (`null` for every day), the daily hours and the days left out; and the lines each came from (`judgement-answer.ts`,
+  prompt variant `period-and-names`, P05-128). A stored Judgement of before keeps `overPeriod` and has no name or period.
+  A name is checked by `nameInLines` (in its quoted line, not the post's title, not a round's number alone such as
+  `[1회차]`), a period by `periodInLines` (each weekday, hour and day left out written on its lines; held every day only
+  when no line leaves a weekday out, `names-and-periods.ts`). The call is limited by `JUDGEMENT_TIMEOUT_MS` (60,000)
   and `JUDGEMENT_MAX_OUTPUT_TOKENS` (4,000), is not sent again, and runs outside any transaction, after the Collection's
   answer. It uses the key `llm.key` names, as the Assistant does, so it spends the same credit. `judgement-model.ts` calls the
   model library itself, because the Assistant's adapter runs a User's tools and stays as the chat's evaluations measured it.
@@ -1001,22 +1036,30 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
   the session's day writes another start, or another end; a line of sittings each written from start to end,
   `14:00~16:00, 17:00~18:00`, needs only one of them to be the session's. A line with a start alone leaves the end to
   one that has it, and `오후 2시` is `14:00`. A session failing only this check still fills its Draft with the time it was
-  read at. A session read as running over a period needs no time of day and may last longer than 24 hours, but it must
-  end on two different days, with one quoted line holding both of them. The lines' ranges may be written with `~`, `부터`
-  or a hyphen.
+  read at. A session read as running over a period (one with a `period`) may last longer than 24 hours, but it must
+  end on two different days, with one quoted line holding both of them, and it needs its daily hours, since each day it
+  is held becomes a sitting of its own. The lines' ranges may be written with `~`, `부터`
+  or a hyphen. A placeholder span is no period and fails `hasTimeOfDay`: both its ends at 00:00, which extra.snu writes
+  where it has no time, or extra.snu's `[n회차]` row over several days when no other line of the body (the title and the
+  application period apart) writes a weekday or an hour, since such a row often stands for a series of sittings.
 - **What it publishes:** each passing session becomes its own Global Event with the route `judgement`, at version 1,
   taking the post's Draft with its start, or else a free one, or else a new event linked as another own session of the
-  post. A post called no event stays as it is, with the outcome `no_event`. A session over a period whose end is a day
-  alone, or the 00:00 extra.snu writes where it has no time, is stored as ending at 23:59 of that day in Korea, so that
-  it stays listed through its last day and its card names that day. Failing sessions are never published
+  post. A post called no event stays as it is, with the outcome `no_event`. A Global Event is one sitting within one day,
+  so a passing session over a period is stored, after the checks, as one session per day it is held: each day of its
+  span on one of its weekdays and not left out, from its start to its end hour (`period-days.ts`); each is new unless
+  the rules read its start, and each becomes its own event, titled `title (n회차)` over the open days, or
+  `title · name (n회차)` (P05-129). Each day is compared with the events that exist, held for an Administrator or
+  published on its own, as any session is. A failing session over a period stays whole in its Draft; one whose end is
+  a day alone, or the 00:00 extra.snu writes where it has no time, is stored as ending at 23:59 of that day in Korea.
+  Failing sessions are never published
   (`session-verdict.ts`,
   [ADR 0014](../docs/adr/0014-a-session-whose-place-fails-is-still-compared-as-the-same-event.md)):
   - one that fails only `length`, `placeInLines`, `placeMatches` or `timesConsistent` is compared with the events that
     exist, its place given to the AI as written. The checks it needs are a named list, which `timesConsistent` is
-    outside of, so that a check added later only stops publication. It is attached only when
+    outside of, so that a check added later only stops publication. It is attached when
     its normalised title and start equal the event's (`attachedBy` `rule`, reason `equal_title_and_start_without_place`),
-    or when the AI answers `same`, the starts are equal to the minute and one normalised title holds the other
-    (`attachedBy` `ai`, reason `same_minute_and_contained_title`; the AI's sentence stays in `same_event_answers`).
+    or when the AI answers `same` (`attachedBy` `ai`, reason `same_by_ai_without_place`; the AI's sentence stays in
+    `same_event_answers`; rows attached before keep `same_minute_and_contained_title`).
     Otherwise it is held with `heldFor` `place_unchecked`, or as the AI's answer says. With no candidate, or with
     `SAME_EVENT_AI_CHOICE=off` and no title match, it stays its own Draft with its time filled;
   - one whose lines are in the post and whose time checks, or place checks, all pass fills its Draft with that time, or
@@ -1058,8 +1101,8 @@ DTO the app receives carries any of it. An entry of that list:
 ```
 
 The `judgement` of an event's page holds `outcome` (`judged`, `no_event` for a post called no event, `failed` for one that
-could not be made, `null` while a try runs), `failure`, `attempts`, `announcesEvent`, `modelId`, `judgedAt` and `sessions`,
-each with `start`, `end`, `place`, `overPeriod`, `lines`, `placeId`, `checks` (each `name` and `passed`), `passed` and
+could not be made, `null` while a try runs), `failure`, `attempts`, `isEvent` (stored in the column `announces_event`), `modelId`, `judgedAt` and `sessions`,
+each with `start`, `end`, `place`, `name`, `period`, `overPeriod` (whether it has a period), `lines`, `placeId`, `checks` (each `name` and `passed`), `passed` and
 `globalEventId`, the event it was published as or attached to, or the Draft it fills or waits in.
 
 A collected event is published, with no person involved, when the rules read both its time and its place:
@@ -1067,6 +1110,8 @@ A collected event is published, with no person involved, when the rules read bot
 - its start comes from the post's own statement of the event's time, its body's time line or extra.snu's session field
   (`readFrom` is `body`), and has a time of day. A start read from the header's date does not count, because that date is
   often the application period;
+- it ends within 24 hours of its start: a span over several days is left to the Judgement, which reads on which days
+  it is held;
 - its place names exactly one Place of the [list](#places). Its position is that Place's coordinates.
 
 Any other collected event stays a Draft with whatever was read: an event online or off campus, one whose place
@@ -1090,10 +1135,10 @@ account for makes a Draft:
   name inside a longer one that the place also names does not count, so `서울대 유전공학연구소 신관` is 105-2동 and not also
   105동. A name without a letter, such as OpenStreetMap's `901`, is matched by number only. The university's name
   written onto a name, as in `서울대학교미술관`, is taken apart.
-- Neither a number nor a name alone shows that the place is on this campus: another university has its 체육관, and a
-  government complex its 1동. A number counts when the place also writes `서울대`, `관악캠퍼스`, `SNU` or
-  `Seoul National University`, or a name of that Place beside it, as in `뉴미디어통신공동연구소 이충웅홀(132동 103호)`. A name counts only with the
-  university's.
+- A place is on the Source's campus, Gwanak for both Sources (`campusDefault` in `post-sources.ts`), unless it says
+  otherwise, as a Judgement reads it: `21동 113호` and `906동 3층 세미나실` are 21동 and 906동, and `체육관 2층` is 71동.
+  A place that does not write `서울대`, `관악캠퍼스`, `SNU` or `Seoul National University` counts only when it writes
+  nothing beside a Place's name or number but a floor or a room, so `한빛고등학교 체육관` and `고려대 문화관` name none.
 - A number decides the Place, and a name beside it has to agree: one of the Places the name names, its series
   included, has the same number before the hyphen. `(관악사)학부 생활관 919동` is 919동 only, `국제대학원(140-2동)`
   140-2동, and `302동 학생회관` names none.
@@ -2139,7 +2184,13 @@ without an offset, stops the command. Stops are named by `loop_order`, their pla
 
 `seed/shuttle-timing.json` has the shape in `src/shuttle/shuttle-timing.ts`, in seconds: per stop and band the average
 wait, Σh² / (2Σh) over the observed headways h, and per pair of stops and band the median ride. What the file lacks,
-the fallback in that module covers. The 75% of R11 decides only what the score counts.
+the fallback in that module covers. The 75% of R11 decides only what the score counts. Beside the median rides it holds
+`arrivalRides`, each pair and band's ride at the 25th percentile under the same two-day rule, which the arrival
+estimate counts from the stop a car is at, so that a car seldom comes before the time said (P04 ticket 100). The
+arrival at the destination, and so the choice of the shuttle over walking, still counts the median rides (ticket 102).
+
+`pnpm eval:shuttle-arrival` scores the arrival estimate itself, "when does the next car reach this stop", by
+replaying one logged day through `shuttleTrip`; `eval/shuttle-arrival/README.md` says how.
 
 The file holds less than is derived, as the PM decided on 2026-11-05. It holds no wait, so the fallback answers every
 wait; waits come back only by a later change, once a third logged day agrees. It holds a ride only for a pair and band
@@ -2292,8 +2343,9 @@ columns' days running on by one, so a hidden label is filled in); and takes ever
 on that line (`grid-mapping.ts`). A block whose text was read at a start more than 20 minutes from its placed start is
 read again on its placed day and time. When the fit or the days do not hold, or no grid was sent, the model reads the whole
 picture instead, hour axis included. Code checks the answer (`reading-checks.ts`): a name is the model's when it is
-its printed lines joined or differs from them only in spaces, else its lines joined with spaces; a room must match the
-room pattern; a 12-hour axis becomes 24-hour; a time off the hour labels is kept where its block is checked, never
+its printed lines joined or differs from them only in spaces, else its lines joined with spaces; a room loses a note
+in brackets at its end, whole or cut at the block's edge (`11-215(무선랜제공)`, `36-106A(무선`), and must then match the
+room pattern, whose last part may end in a letter (`36-106A`, P06 ticket 216); a 12-hour axis becomes 24-hour; a time off the hour labels is kept where its block is checked, never
 among the layout's points: any time placed from the pixels, and on the whole picture one that is a single clock time
 (0:00, from 13:00, or zero-padded on a 24-hour axis); times snap to five minutes; and blocks whose names are equal after
 NFC and space normalisation are one class, each time with its own room. Two crossing times of one class are merged
@@ -3645,6 +3697,12 @@ thresholds and subsets and pins the hashes of its world and cases, which `test/e
 checks the server's recall against what `intended.yaml` expects today. `pnpm eval:compare` refuses two runs of different
 worlds. The record is in `eval/p5/README.md`.
 
+#### The Iteration 5 chat suite
+
+`pnpm eval --suite i5 --world <world>` runs that world's cases of the Iteration 5 suite, every one 3 times, and
+`--suite i5-holdout` its holdout; `pnpm eval:i5 <runs…>` writes their combined scorecard. The grid of features and
+situations, the freeze, the runs and their analysis are in `eval/i5/README.md`.
+
 #### Scoring
 
 `pnpm eval` writes the scorecard beside the raw JSON, as `<run>.md`. Scoring never calls the model:
@@ -3684,8 +3742,9 @@ trimmed, Boards by name, ids by seed name.
 
 The scorecard (`eval/run-score.ts`, `eval/scorecard.ts`) gives action recall per kind first, then tool selection and
 argument accuracy, over- and under-calling, the pass rate per category with known failures apart and those now
-passing listed, STEP_LIMIT/TIMEOUT/ERROR per category over every turn that ran, pass^k of the cases run more than once, average steps and
-latency, tokens with cache reads and writes and the estimated cost, the settings, each failed case with its trace and
+passing listed, STEP_LIMIT/TIMEOUT/ERROR per category over every turn that ran, each pass rate with its Wilson 95% interval and N,
+pass^k of the cases run more than once with the unbiased pass@k and pass^k estimates (`eval/stats.ts`), average steps
+and latency with the latency's p50 and p95, tokens with cache reads and writes and the estimated cost, the settings, each failed case with its trace and
 the full text and length of every reply of a case that accepts REFUSE or CHAT and of the `ambiguous-intent` category. The comparison (`eval/compare.ts`) lists
 regressions apart from known failures, which never count as one.
 
@@ -3743,6 +3802,9 @@ Each exported file keeps, at its top, where it came from and the day of the expo
   (ADR 0010, P04 ticket 77). A way up takes longer than the way down. The server's tests about plans and ways bind a
   frozen copy of the table from before the slope (`test/fixtures/walking/walking-table-before-climb.json`), so that
   their numbers stay when the walking model changes.
+- **Drawing the second walking set**: `pnpm walking:draw` draws the pairs of a new walking test set from the seed's
+  Places by a seeded draw and writes `eval/walking/second-set.json`. How it chooses and how the walks are recorded is in
+  `eval/walking/README.md`; the score of the committed table on the first set is in `eval/walking/results/`.
 - **Exporting**: `pnpm seed:export <name>…` repeats the export of the files it names and overwrites them; run without
   a name, it lists the names. An export over the network is one request, sent with a User-Agent that names the
   project, as OpenStreetMap asks. When Overpass answers 504 it is busy: wait some minutes before trying again.
@@ -4697,13 +4759,19 @@ then on what matches it is answered as a match and a new one is told as a Notifi
 characters, trimmed), the topics they were read as, and when it was kept. A User keeps at most 20. Words whose
 normalised form equals an interest the User already has keep nothing new and answer that interest.
 
-**Topics.** A topic is one Korean word, compared normalised: lowercased, without spaces, and without a leading `#`, so
-`#채용 `, `채 용` and `채용` are one topic, as `AI` and `ai` are. `TopicsReader` asks the model of the key `llm.key`
-names, read for each text ([Assistant](#assistant)), with the Assistant's time and output limits, for one to five topics of a text, giving it the
-topics already in use (those of the watched interests, events and Quests, at most 200, the most used first) so that
-the same meaning gets the same word: 채용박람회, 커리어 페어 and 기업 설명회 are all 채용. Without the key `llm.key`
-names, on a failed call, or on an answer of another shape, it gives none and never throws. An interest whose words get none
-is kept with its normalised words as its one topic.
+**Topics.** A topic is one of the fixed list of 22 (`src/interests/list.ts`), shared by events and 파티: AI·코딩,
+진로·취업, 운동, 밥·맛집 and so on, each with a meaning the model reads. `TopicsReader` asks the model of the key
+`llm.key` names, read for each read ([Assistant](#assistant)), with the Assistant's time and output limits:
+
+- a post's title and description get zero to three list topics, or none when no topic fits;
+- a User's words, or a hashtag, get one or two list topics, or none: 채용 관련 행사 is 진로·취업, 축구 is 운동.
+
+An answer with a name outside the list or too many is none. Without the key `llm.key` names, or on a failed call, it
+gives null and never throws. The prompts are those `eval/interests` measured as its list method
+(`eval/interests/README.md`); a change to them, or to the list, changes what was measured. An interest whose words get
+none is kept with no topics and matches nothing; one whose read failed is kept with its normalised words as its one
+topic, as before the list, which matches no post the list tagged. A hashtag's topics are read when a match is asked
+for and kept in each pod's memory; a failed read is asked again next time.
 
 **The topics step.** `TopicsStep.run()` takes up to 10 published Global Events that have not ended and up to 10
 recruiting Quests (Open or Approval, on a Board, with a Sub Quest ahead) that were never read, or that have no topics,
@@ -4711,15 +4779,23 @@ were tried fewer than 2 times, and were last tried longer ago than the topics ca
 and a minute, so that no server asks about a text while another's call about it may still be running; a failed call is
 tried once more at a later step. For each it counts the try and its time (`topicsTries`, `topicsReadAt`) before it
 asks, and only while the count is unchanged and the text is still unread by that rule, so that two servers never ask
-for the same one. It then reads the topics of its title and description and stores them. The topics in use are read
-once a step, and each text's topics join that list, so that two texts of one step that mean the same get the same word.
+for the same one. It then reads the list topics of its title and description and stores them; an answer that no list
+topic fits is kept as read, with its tries used up, so that it is not asked about again.
 A Quest without a Sub Quest ahead is not loaded and no try is counted, so that it is read once a new Sub Quest makes it
 recruiting. An event or a Quest edited after its topics were stored keeps them: the step does not read it again. It
 never throws. `TopicsTimer` runs it every `TOPICS_TICK_SECONDS` seconds (0 to 3600, 60 by default; 0 never, as in the
 tests, which run the step themselves).
 
-**A match** is an event or a Quest whose topics share one with the User's interests: the profile's hashtags and the
-watched interests' topics. `watched` says whether a watched interest matched, not only a hashtag. Each new match of a
+**Free topics from before the list.** Posts and watched interests read before the list keep their free topics (채용,
+배드민턴). The topics step reads a post only once, so it does not give them list topics by itself: a post read before
+keeps its free topics until it ends or stops recruiting, and matches only an interest or hashtag of the same free word.
+A watched interest keeps its free topics, so it matches only those old posts, until it is read again.
+`TopicsRelist` reads them again, ten of each kind a step after the topics step, without telling anyone: the watched
+interests, the published events that have not ended and the recruiting Quests whose topics hold a word outside the
+list. It rewrites stored topics, so it runs only while `TOPICS_RELIST` is `on`; it is `off` by default.
+
+**A match** is an event or a Quest whose topics share one with the User's interests: the list topics of the profile's
+hashtags and the watched interests' topics. `watched` says whether a watched interest matched, not only a hashtag. Each new match of a
 watched interest is told as an `interest-new` Notification ([Notifications](#notifications)), except to a Holder of
 the Quest.
 
@@ -4732,7 +4808,7 @@ the Quest.
     {
       "id": "0b9f7c5e-2a4d-4e8b-9c1a-3f6e5d7a8b90",
       "words": "채용 관련 행사",
-      "topics": ["채용"],
+      "topics": ["진로·취업"],
       "createdAt": "2026-11-15T03:12:00.000Z"
     }
   ]
@@ -4754,7 +4830,8 @@ the Quest.
 **The Assistant's tools**, only for an app that draws answers, with their rules in `INTEREST_RULES`
 (`src/assistant/interests/interest-tools.ts`): `watchInterest({ words })` keeps an interest and answers
 `{ result: 'watching', words, topics }`, or result `none` when 20 are kept; `unwatchInterest({ words })` removes each
-interest whose normalised words, or one of whose topics, equal the normalised words and answers
+interest whose words, or one of whose space-split words, start with the words said, compared normalised (배드민턴
+removes 배드민턴 모임, kept under 운동; 술 leaves 미술 전시), or one of whose topics equals them normalised, and answers
 `{ result: 'removed', words }` with the words removed, or result `none`. The rules call neither for a Friend or the
 shuttle, which `refuse` answers (`not-watched-friend`, `not-watched-shuttle`), nor for a free seat ("지켜봐 드리는 것은
 행사와 모집뿐이에요"), nor for words too vague to match, which are asked about.

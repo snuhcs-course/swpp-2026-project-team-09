@@ -3,6 +3,7 @@
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type GoldPair } from '../eval/collection/gold.ts';
@@ -32,6 +33,7 @@ function outputOf(number: number, title: string, start: Date, placeFailed: boole
     end: null,
     place: '장소',
     placeId: placeFailed ? null : 'p',
+    name: null,
     overPeriod: false,
     passed: !placeFailed,
     comparable: true,
@@ -65,6 +67,7 @@ export function reading(
     links,
     sessions: starts.map((start, index) => ({
       number: index + 1,
+      name: null,
       title: titles?.[index] ?? title,
       startsAt: start,
       endsAt: null,

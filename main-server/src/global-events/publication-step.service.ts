@@ -5,6 +5,8 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable, Logger } from '@nestjs/common';
@@ -18,7 +20,6 @@ import {
   SessionAttachment,
   type Source,
 } from '../generated/prisma/client.js';
-import { type PlaceDto } from '../places/dto/place.dto.js';
 import { PlacesService } from '../places/places.service.js';
 import { type UnsettledPostDto } from './dto/unsettled-post.dto.js';
 import { GlobalEventsService } from './global-events.service.js';
@@ -28,20 +29,16 @@ import {
   judgedDrafts,
   JudgementsService,
   placedOfPost,
-  type PostWithOwnSessions,
   waitsForAJudgement,
   WITH_OWN_SESSIONS,
 } from './judgements.service.js';
+import { retitleOwnEvents } from './post-titles.js';
 import { attachLinked } from './same-event.js';
 import { SameEventChoicesService } from './same-event-choices.service.js';
-import {
-  createDraft,
-  draftValues,
-  publishedValues,
-  settleJudgedSession,
-  settleReadByRules,
-  settleUnpublishedSession,
-} from './session-settling.js';
+import { settleDaysAlone } from './day-only-sittings.js';
+import { keepLeftSessions } from './kept-sessions.js';
+import { draftValues, publishedValues } from './draft-values.js';
+import { settleJudgedSession, settleReadByRules, settleUnpublishedSession } from './session-settling.js';
 import { type StepSwitches } from './session-comparison.js';
 import { verdictOf } from './session-verdict.js';
 import { StepSwitchesService } from './step-switches.service.js';
@@ -110,11 +107,15 @@ export class PublicationStepService {
       if (switches.choosesByAi) {
         await this.sameEventChoices.ask(judgement.sourcePostId, switches.comparesTitles, true);
       }
-      const published = await this.locked(async (tx) =>
-        (await this.isBeingAsked(tx, judgement.sourcePostId, switches))
-          ? false
-          : this.settleJudged(tx, judgement.sourcePostId, switches),
-      );
+      const published = await this.locked(async (tx) => {
+        if (await this.isBeingAsked(tx, judgement.sourcePostId, switches)) {
+          return false;
+        }
+        const since = new Date();
+        const settled = await this.settleJudged(tx, judgement.sourcePostId, switches);
+        await retitleOwnEvents(tx, judgement.sourcePostId, since);
+        return settled;
+      });
       if (published) {
         this.globalEvents.signalChanged();
       }
@@ -138,21 +139,26 @@ export class PublicationStepService {
   // published one. An event an Administrator has changed or discarded meanwhile is left as it is. With automatic
   // publication off, what is not attached stays a Draft. The version stays: it counts an Administrator's changes.
   publishPost(sourcePostId: string): Promise<boolean> {
-    const { judges, switches } = this.stepSwitches.current();
+    const { judges, switches, daysAlone } = this.stepSwitches.current();
     return this.locked(async (tx) => {
       if (await this.isBeingAsked(tx, sourcePostId, switches)) {
         return false;
       }
+      const since = new Date();
       const stored = await tx.sourcePost.findUniqueOrThrow({ where: { id: sourcePostId }, include: WITH_OWN_SESSIONS });
       const byRules = await settleReadByRules(tx, stored, switches);
       const judged = await this.settleJudged(tx, sourcePostId, switches);
+      // A Judgement may have added sittings, which changes the others' titles.
+      await retitleOwnEvents(tx, sourcePostId, since);
       const post = await tx.sourcePost.findUniqueOrThrow({
         where: { id: sourcePostId },
         include: { judgement: true, ...WITH_OWN_SESSIONS },
       });
       // With Judgements turned off meanwhile, no try will come.
       if (!judges || post.judgement === null || !waitsForAJudgement(post, post.judgement)) {
+        const alone = daysAlone && (await settleDaysAlone(tx, post, switches));
         await this.finish(tx, sourcePostId);
+        return byRules || judged || alone;
       }
       return byRules || judged;
     });
@@ -274,33 +280,9 @@ export class PublicationStepService {
       }
       number += settles && draft === undefined ? 1 : 0;
     }
-    await this.keepLeftSessions(tx, post, written, places, number);
+    await keepLeftSessions(tx, post, written, places, number);
     await tx.judgement.update({ where: { sourcePostId }, data: { sessions: written } });
     return published;
-  }
-
-  // With automatic publication off, a passing session stays in a Draft of the post. Should attaching the others have
-  // taken every Draft, the session gets one, or nothing would be left of it.
-  private async keepLeftSessions(
-    tx: Prisma.TransactionClient,
-    post: PostWithOwnSessions,
-    written: JudgedSession[],
-    places: Map<string, PlaceDto>,
-    first: number,
-  ): Promise<void> {
-    const own = await tx.sourcePostSession.count({
-      where: { sourcePostId: post.id, attachedBy: SessionAttachment.own },
-    });
-    let number = first;
-    for (const [index, session] of written.entries()) {
-      const place = places.get(session.placeId ?? '');
-      if (own === 0 && session.passed && session.globalEventId === null && place !== undefined) {
-        // oxlint-disable-next-line no-await-in-loop -- one transaction runs one statement at a time
-        const globalEventId = await createDraft(tx, post, number, publishedValues(session, place));
-        written[index] = { ...session, globalEventId };
-        number += 1;
-      }
-    }
   }
 
   private async stepFailed(sourcePostId: string, error: unknown): Promise<void> {

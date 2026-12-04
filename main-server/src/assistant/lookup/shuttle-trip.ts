@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { shownMinutes, type ShuttleWay } from '../../travel/travel.js';
@@ -27,6 +28,9 @@ export interface ShuttleTrip {
   passed: string | null;
   // At the stop, for a User who sets out now.
   waitMinutes: number;
+  // From the time the caught car is said to come to when it is expected by the median rides, waited at the stop, so
+  // that comes + extraWaitMinutes + rideMinutes + fromStopMinutes is the arrival (P04 ticket 102); 0 by the average wait.
+  extraWaitMinutes: number;
   // Now, or in time for the shuttle reported.
   leave: Date;
   arrival: Date;
@@ -42,31 +46,48 @@ function lapsUntil(first: number, from: number, lap: number): number {
   return first >= from || lap <= 0 ? first : first + Math.ceil((from - first) / lap) * lap;
 }
 
+// When a reported car first reaches the boarding stop at or after `from`, down to the minute, over the given rides.
+function reaches(
+  { order, at }: ReportedShuttle,
+  rides: { boarding: number | undefined; toBoarding: readonly number[]; lap: number },
+  from: number,
+): Date {
+  const ride = order === rides.boarding ? rides.lap : (rides.toBoarding[order] ?? Number.NaN);
+  return minuteOf(lapsUntil(at.getTime() + ride * 1000, from, rides.lap * 1000));
+}
+
 // The first reported shuttle that comes to the boarding stop once the User is there; else the average wait. One
-// reported at the boarding stop has just left it.
+// reported at the boarding stop has just left it. When it comes is said by the arrival rides (P04 ticket 100), so
+// that it seldom comes before the time said; the arrival at the destination counts the median rides (ticket 102), so
+// that the choice of the shuttle over walking is not made on a hopeful ride.
 export function shuttleTrip(legs: ShuttleWay, reported: readonly ReportedShuttle[], now: Date): ShuttleTrip {
   const toStopMinutes = shownMinutes(legs.walkToStopSeconds);
   const rideMinutes = shownMinutes(legs.stops.at(-1)?.rideSeconds ?? 0);
   const fromStopMinutes = shownMinutes(legs.walkFromStopSeconds);
   const atStop = plusMinutes(now, toStopMinutes);
   const boarding = legs.stops[0]?.order;
+  const said = {
+    boarding,
+    toBoarding: legs.arrivalRidesToBoarding ?? legs.ridesToBoarding,
+    lap: legs.arrivalLapSeconds ?? legs.lapSeconds,
+  };
+  const expected = { boarding, toBoarding: legs.ridesToBoarding, lap: legs.lapSeconds };
   const caught = reported
-    .map(({ stop, order, at }) => {
-      const ride = order === boarding ? legs.lapSeconds : (legs.ridesToBoarding[order] ?? Number.NaN);
-      return { stop, comes: minuteOf(lapsUntil(at.getTime() + ride * 1000, atStop.getTime(), legs.lapSeconds * 1000)) };
-    })
+    .map((car) => ({ car, comes: reaches(car, said, atStop.getTime()) }))
     .filter(({ comes }) => comes.getTime() >= atStop.getTime())
     .toSorted((one, other) => one.comes.getTime() - other.comes.getTime())[0];
   const comes = caught?.comes ?? plusMinutes(atStop, shownMinutes(legs.waitSeconds));
+  const boards = caught === undefined ? comes : reaches(caught.car, expected, comes.getTime());
   return {
     stops: legs.stops,
     toStopMinutes,
     rideMinutes,
     fromStopMinutes,
     comes,
-    passed: caught?.stop ?? null,
+    passed: caught?.car.stop ?? null,
     waitMinutes: (comes.getTime() - atStop.getTime()) / MINUTE_MS,
     leave: caught === undefined ? now : plusMinutes(comes, -toStopMinutes),
-    arrival: plusMinutes(comes, rideMinutes + fromStopMinutes),
+    extraWaitMinutes: (boards.getTime() - comes.getTime()) / MINUTE_MS,
+    arrival: plusMinutes(boards, rideMinutes + fromStopMinutes),
   };
 }

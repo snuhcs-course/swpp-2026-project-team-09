@@ -1,0 +1,354 @@
+# The Iteration 5 chat suite
+
+The Assistant's chat (the input bar of the map screen) is evaluated here on every feature it has in Iteration 5, in
+the situations a student meets it in. The suite is the 128 cases that Iteration 5 added to `eval/cases/` beside P19's
+fixed set, and 108 new cases written to fill a grid of features and situations, frozen together with a holdout of 30
+reworded questions. Scoring is by rules only (`eval/score.ts`); no model grades a reply.
+
+## What the Assistant has
+
+The chat's tools, as `src/assistant/chat/chat-assistant.ts` gives them to the app of Iteration 5 (every capability of
+`mobile/src/api/capabilities.ts`: `library`, `answer`, `area`, `meet`, `events`, `plan-set`, `quest-cancel`,
+`party-change`, `pick`, `study-plan`, `study-group`, and `answers`):
+
+| Feature                                     | Tools                                                                                                                                        | Answer kinds                                                |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 밥 (meal)                                   | `planMeal`, `choosePlan`, `whyNotListed`, `leaveClassesOut`                                                                                  | a meal's plans on the map, chosen by number, name or dish   |
+| 공부·도서관 (study)                         | `planStudy`, `planStudyGroup`, `findLibrarySpace`, `showLibrarySeats`                                                                        | ranked study places; a study together; a library answer     |
+| 관정 예약 (booking)                         | `proposeLibraryBooking`, `proposeLibraryCancel`, `proposeLibraryReturn`, `findLibraryFreeSlots`, `showMyLibraryBookings`, `proposeStudyRoom` | a booking card, its cancel or return                        |
+| 행사 (events)                               | `planEvents`, `searchGlobalEvents`, `resolveGlobalEvent`, `readGlobalEvent`, `findFreeTimeEvents`                                            | the events of a day on the map; one event read whole        |
+| 파티 (parties)                              | `planQuests`, `planNewQuest`, `searchRecruitingQuests`, `proposeQuest` (a made 파티 changed), `proposeCancel`                                | 파티 to join, a new 파티, its change or cancel              |
+| 친구 (friends)                              | `findFriend`, `planMeet`, `resolveFriend`, `findFreeFriends`                                                                                 | where a Friend is, a meeting, Friends free together         |
+| 일정·빈 시간 (schedule)                     | `findDay`, `getMyDay`, `askPastTime`, `leaveClassesOut`                                                                                      | my day, a time that has passed asked back, a Class left out |
+| 셔틀 (shuttle)                              | `getShuttle`, `showOnMap`                                                                                                                    | where the shuttle is, with the map button                   |
+| 식당·영업시간 (restaurant)                  | `findMenu`, `restaurantHours`, `getMenus`                                                                                                    | a Restaurant's menu or hours on the map                     |
+| refusals, asking back, small talk (refusal) | `refuse`, the resolvers' asking back, no tool                                                                                                | a refusal with its offers, a question, a short reply        |
+| 길 (way), outside the ten                   | `findWay`, `resolvePlace`                                                                                                                    | the way to a Place                                          |
+
+The 새내기 가이드 (`getTutorial`, `findTutorialOrder`) and the watched interests (`watchInterest`, `unwatchInterest`,
+`showInterestMatches`) are tools too, and have no case in this suite.
+
+## The grid
+
+Each case is in one cell: its feature, and its situation:
+
+- **one**: one question, alone, a short follow-up of two or three turns included;
+- **friends**: the request involves Friends, named or not;
+- **card**: asked from a map card, the words sent as `「name」(kind)에 대해: …` and an event's card with its id
+  (`context.card`, P05 tickets 119 and 124);
+- **several**: two or more requests in one message (P03);
+- **long**: a live conversation of 5 to 8 turns, each turn asserted: follow-ups, a correction midway, a change of topic
+  and back.
+
+The cell of every case is in `suite.yaml`. The 128 cases from before were placed by their category and words
+(`friends` when the words name a Friend or 친구, `several` for the three seat-and-dinner cases and one past-time case);
+the new cases by their writers.
+
+Before, the 128 Iteration 5 cases:
+
+| Feature    | one | friends | card | several | long | All |
+| ---------- | --: | ------: | ---: | ------: | ---: | --: |
+| meal       |  36 |       8 |    0 |       0 |    0 |  44 |
+| study      |  30 |       5 |    0 |       0 |    0 |  35 |
+| booking    |   4 |       0 |    0 |       3 |    0 |   7 |
+| events     |   2 |       0 |    0 |       0 |    0 |   2 |
+| parties    |   6 |       0 |    0 |       0 |    0 |   6 |
+| friends    |   0 |      11 |    0 |       0 |    0 |  11 |
+| schedule   |   5 |       1 |    0 |       1 |    0 |   7 |
+| shuttle    |   0 |       0 |    0 |       0 |    0 |   0 |
+| restaurant |  14 |       0 |    0 |       0 |    0 |  14 |
+| refusal    |   0 |       0 |    0 |       0 |    0 |   0 |
+| way        |   2 |       0 |    0 |       0 |    0 |   2 |
+| **All**    |  99 |      25 |    0 |       4 |    0 | 128 |
+
+After, with the 108 new cases (`eval/cases/grid-*.yaml`):
+
+| Feature    | one | friends | card | several | long | All |
+| ---------- | --: | ------: | ---: | ------: | ---: | --: |
+| meal       |  36 |       8 |    3 |       3 |    3 |  53 |
+| study      |  30 |       5 |    3 |       3 |    3 |  44 |
+| booking    |   7 |       3 |    3 |       3 |    0 |  16 |
+| events     |   6 |       3 |    3 |       3 |    3 |  18 |
+| parties    |   9 |       3 |    3 |       3 |    3 |  21 |
+| friends    |   3 |      11 |    0 |       3 |    3 |  20 |
+| schedule   |   7 |       4 |    0 |       4 |    0 |  15 |
+| shuttle    |   4 |       0 |    3 |       3 |    0 |  10 |
+| restaurant |  16 |       0 |    3 |       3 |    0 |  22 |
+| refusal    |   6 |       3 |    3 |       3 |    0 |  15 |
+| way        |   2 |       0 |    0 |       0 |    0 |   2 |
+| **All**    | 126 |      40 |   24 |      31 |   15 | 236 |
+
+Every cell with a case has at least 3, every feature of the ten at least 10, and every situation at least 10. The
+cells left empty are not separate situations of their feature: no card of the app is a Friend's or a day's (friends
+and schedule × card); the shuttle and a Restaurant's hours are not planned with Friends; and a long conversation about
+a booking, the day, the shuttle, the hours, or a refusal is covered as the change of topic inside the 15 long cases.
+The way to a Place is outside the ten features and keeps its two cases.
+
+The holdout, `holdout.yaml`:
+
+| Feature    | one | friends | card | several | long | All |
+| ---------- | --: | ------: | ---: | ------: | ---: | --: |
+| meal       |   1 |       1 |    0 |       0 |    1 |   3 |
+| study      |   1 |       1 |    1 |       0 |    0 |   3 |
+| booking    |   1 |       0 |    1 |       0 |    1 |   3 |
+| events     |   1 |       0 |    1 |       1 |    0 |   3 |
+| parties    |   1 |       1 |    1 |       0 |    0 |   3 |
+| friends    |   0 |       2 |    0 |       1 |    0 |   3 |
+| schedule   |   1 |       0 |    0 |       1 |    1 |   3 |
+| shuttle    |   1 |       0 |    1 |       1 |    0 |   3 |
+| restaurant |   1 |       0 |    1 |       1 |    0 |   3 |
+| refusal    |   2 |       1 |    0 |       0 |    0 |   3 |
+| **All**    |  10 |       6 |    6 |       5 |    3 |  30 |
+
+## Where the truth comes from
+
+Each case file names its sources in its header: the tickets and specs that define the behaviour
+(`.scratch/iteration-5/**/issues/*.md`, the specs beside them, and `.scratch/iteration-4/` for what was built then),
+the rules the server gives the model (`src/assistant/**`), and the root `GLOSSARY.md`. The expectations were written by
+agents from those sources, and no person has checked them. `truth-check.md` is a sheet of 30 cases, drawn with a fixed
+seed, for a person to check against the sources.
+
+The holdout was written by an agent that read no case file and no expectation: only the case schema (`eval/cases.ts`,
+`eval/expect.ts`), the scoring rules in `main-server/README.md`, the worlds and the same sources. Its questions are its
+own wording.
+
+## What each case asserts
+
+Every case states, for each turn it scores, the actions accepted (TOOL, ASK, PROPOSE, REFUSE, CHAT, TOOL+ASK,
+PROPOSE+ASK), the tools required and forbidden, the arguments the source fixes, and the words the reply must or must
+not hold (`eval/expect.ts`). A live case is asserted turn by turn and stops at its first failed turn. The world each case
+runs in is seeded fresh: `small` (`eval/world-data.ts`, 2026-10-21 14:05), `p4-answer` (`eval/p4/world.yaml`,
+2026-11-02 11:30) or `p6-answer` (`eval/p6/world.yaml`, 2026-11-04 10:05). The new cases and the holdout ask as the
+Iteration 5 app does (`capabilities: released-app`).
+
+## The freeze
+
+`suite.yaml` freezes the 236 cases and the 30 of the holdout by the hash of each one's parsed form, with its cell.
+The rule is additions only: a frozen case is never changed or removed, and a case found wrong after its answers were
+seen is listed under the run, not edited. `test/eval-i5-suite.unit.test.ts` fails when a frozen case is missing or
+changed. `test/eval-i5-suite.integration.test.ts` checks that every seed name and event card a case gives is in its
+world.
+
+## How it runs
+
+```sh
+pnpm eval --suite i5 --world p4-answer --yes          # the suite's cases of one world, each k = 3 times
+pnpm eval --suite i5 --world p6-answer --yes
+pnpm eval --suite i5 --world small --yes
+pnpm eval --suite i5-holdout --world p4-answer --yes  # and the holdout's, world by world
+pnpm eval:i5 eval/results/<run>.json …               # the combined scorecard of the runs
+```
+
+A run of a suite takes the cases of that world and runs each `k` times (`suite.yaml`). Each world's run writes its raw
+answers and its own scorecard to `eval/results/`, named by the day, the commit, the model and the settings, with
+`-i5-<world>` or `-i5-holdout-<world>`. `pnpm eval:i5` reads them and writes the combined scorecard (`report.ts`):
+pass rate, pass@k, and pass^k with Wilson 95% intervals and N, per feature, per situation, per cell, per layer, and the
+cost, tokens, steps and latency.
+
+The freeze is commit `e6591215f` (2026-12-04), made before any model call on these cases. The cases have not changed
+since: the hashes of `suite.yaml` still match every case at each commit below.
+
+`pnpm eval:i5` takes the runs oldest first. A case found in a later run counts by that run alone, so a rerun replaces
+the first results in the rates, while the first runs' files and scorecards stay as they were.
+
+## Results
+
+All runs are of 2026-12-04, with the settings the server uses: `anthropic/claude-haiku-5.5` through OpenRouter (the
+provider and model of `src/common/llm-keys.ts`), at most 8 steps, 30 s and 4,000 output tokens per message (the
+defaults of `src/common/settings.ts`, which Production does not override), sampling at the provider's default, no
+prompt cache on OpenRouter, and k = 3 runs of every case. Each world was seeded fresh in its own PostgreSQL and Redis
+containers, one run at a time.
+
+Every figure is an estimate with its Wilson 95% interval and N. The pass rate is over case runs, and its interval
+treats the runs of one case as independent; pass@3 and pass^3 are the unbiased per-case estimates averaged over the
+cases run 3 times. No thresholds were set before these runs, so nothing here passes or fails one.
+
+### After the harness fix, at `cc1aaf80e`
+
+This is the headline. Every case of the suite and of the holdout has now run 3 times. The cases whose first runs met
+either of the two faults of the evaluation below were run again after it was fixed (`86931e426`). Those faults were
+the evaluation's, not the Assistant's. The holdout cases among them were therefore read twice: 8 of its 30 cases,
+whose first answers had been seen.
+
+| Set                    | Pass rate over runs          | pass@3                       | pass^3                       |
+| ---------------------- | ---------------------------- | ---------------------------- | ---------------------------- |
+| The suite (236 cases)  | 75.8% [72.6, 78.9] (N = 708) | 83.1% [77.7, 87.3] (N = 236) | 68.2% [62.0, 73.8] (N = 236) |
+| The holdout (30 cases) | 93.3% [86.2, 96.9] (N = 90)  | 96.7% [83.3, 99.4] (N = 30)  | 86.7% [70.3, 94.7] (N = 30)  |
+
+| Feature    | Pass rate over runs           | pass@3                        | pass^3                        |
+| ---------- | ----------------------------- | ----------------------------- | ----------------------------- |
+| meal       | 67.3% [59.7, 74.1] (N = 159)  | 75.5% [62.4, 85.1] (N = 53)   | 58.5% [45.1, 70.7] (N = 53)   |
+| study      | 68.9% [60.6, 76.2] (N = 132)  | 77.3% [63.0, 87.2] (N = 44)   | 61.4% [46.6, 74.3] (N = 44)   |
+| booking    | 83.3% [70.4, 91.3] (N = 48)   | 87.5% [64.0, 96.5] (N = 16)   | 81.3% [57.0, 93.4] (N = 16)   |
+| events     | 96.3% [87.5, 99.0] (N = 54)   | 100.0% [82.4, 100.0] (N = 18) | 88.9% [67.2, 96.9] (N = 18)   |
+| parties    | 90.5% [80.7, 95.6] (N = 63)   | 100.0% [84.5, 100.0] (N = 21) | 81.0% [60.0, 92.3] (N = 21)   |
+| friends    | 83.3% [72.0, 90.7] (N = 60)   | 95.0% [76.4, 99.1] (N = 20)   | 70.0% [48.1, 85.5] (N = 20)   |
+| schedule   | 66.7% [52.1, 78.6] (N = 45)   | 73.3% [48.0, 89.1] (N = 15)   | 60.0% [35.7, 80.2] (N = 15)   |
+| shuttle    | 100.0% [88.6, 100.0] (N = 30) | 100.0% [72.2, 100.0] (N = 10) | 100.0% [72.2, 100.0] (N = 10) |
+| restaurant | 65.2% [53.1, 75.5] (N = 66)   | 68.2% [47.3, 83.6] (N = 22)   | 59.1% [38.7, 76.7] (N = 22)   |
+| refusal    | 73.3% [59.0, 84.0] (N = 45)   | 80.0% [54.8, 93.0] (N = 15)   | 66.7% [41.7, 84.8] (N = 15)   |
+| way        | 66.7% [30.0, 90.3] (N = 6)    | 100.0% [34.2, 100.0] (N = 2)  | 50.0% [9.5, 90.5] (N = 2)     |
+
+| Situation | Pass rate over runs          | pass@3                       | pass^3                       |
+| --------- | ---------------------------- | ---------------------------- | ---------------------------- |
+| one       | 72.2% [67.5, 76.5] (N = 378) | 77.8% [69.8, 84.2] (N = 126) | 65.1% [56.4, 72.8] (N = 126) |
+| friends   | 88.3% [81.4, 92.9] (N = 120) | 97.5% [87.1, 99.6] (N = 40)  | 80.0% [65.2, 89.5] (N = 40)  |
+| card      | 86.1% [76.3, 92.3] (N = 72)  | 91.7% [74.2, 97.7] (N = 24)  | 83.3% [64.1, 93.3] (N = 24)  |
+| several   | 82.8% [73.9, 89.1] (N = 93)  | 90.3% [75.1, 96.7] (N = 31)  | 74.2% [56.8, 86.3] (N = 31)  |
+| long      | 42.2% [29.0, 56.7] (N = 45)  | 60.0% [35.7, 80.2] (N = 15)  | 26.7% [10.9, 52.0] (N = 15)  |
+
+Per layer, over every scored turn (a live case's every turn). The action is read as if the words were right, so that a
+failure lands in the lowest layer that needs fixing:
+
+| Layer                 | The suite                     | The holdout                    |
+| --------------------- | ----------------------------- | ------------------------------ |
+| Action                | 94.9% [93.2, 96.2] (N = 882)  | 100.0% [97.0, 100.0] (N = 124) |
+| Tool selection        | 93.3% [91.4, 94.8] (N = 879)  | 96.8% [92.0, 98.7] (N = 124)   |
+| Arguments             | 89.8% [86.9, 92.1] (N = 510)  | 94.2% [84.4, 98.0] (N = 52)    |
+| Cards and map buttons | 88.4% [78.8, 94.0] (N = 69)   | 100.0% [82.4, 100.0] (N = 18)  |
+| Proposal              | 100.0% [79.6, 100.0] (N = 15) | — (N = 0)                      |
+| Words                 | 89.2% [86.1, 91.7] (N = 473)  | 96.7% [88.6, 99.1] (N = 60)    |
+
+Efficiency, over all 1,090 turns sent in both parts: 2.54 steps a turn (p50 2, p95 4), latency 4.8 s a turn (p50
+4.4 s, p95 8.9 s), about 167,500 input and 610 output tokens a turn, and USD 0.021 a case run. The combined scorecard
+is `eval/results/2026-12-04-cc1aaf80e-i5-scorecard.md`.
+
+The holdout passes more often than the suite, and its interval lies above the suite's. Its 30 cases were spread one to
+three per cell. They have no long-conversation case of the meal, study or parties features, and no case of the
+cells that fail most. So the difference says more about which cells the two sets sample than about rewording.
+
+### The first run, at `e6591215f`
+
+The first run's results stay as they were: `eval/results/2026-12-04-e6591215f-*`, with their combined scorecard
+`eval/results/2026-12-04-e6591215f-i5-scorecard.md`. It ran the holdout whole and 117 of the 236 cases, within a
+budget of USD 12:
+
+| Set                       | Pass rate over runs          | pass@3                       | pass^3                       |
+| ------------------------- | ---------------------------- | ---------------------------- | ---------------------------- |
+| The suite (117 cases run) | 72.7% [67.8, 77.1] (N = 348) | 80.0% [71.8, 86.3] (N = 115) | 66.1% [57.0, 74.1] (N = 115) |
+| The holdout (30 cases)    | 68.9% [58.7, 77.5] (N = 90)  | 73.3% [55.6, 85.8] (N = 30)  | 60.0% [42.3, 75.4] (N = 30)  |
+
+### The runs
+
+| Run (`eval/results/2026-12-04-…`)  | Cases run                   | Turns | Estimated cost | Stopped by |
+| ---------------------------------- | --------------------------- | ----: | -------------: | ---------- |
+| `e6591215f-…-i5-p4-answer`         | 84 of 164                   |   381 |       USD 7.01 | the budget |
+| `e6591215f-…-i5-p6-answer`         | 20 of 59                    |    59 |       USD 1.22 | the budget |
+| `e6591215f-…-i5-small`             | 13 of 13                    |    39 |       USD 0.70 | —          |
+| `e6591215f-…-i5-holdout-p4-answer` | 21 of 21                    |    79 |       USD 1.34 | —          |
+| `e6591215f-…-i5-holdout-p6-answer` | 6 of 6                      |    21 |       USD 0.44 | —          |
+| `e6591215f-…-i5-holdout-small`     | 3 of 3                      |     9 |       USD 0.19 | —          |
+| `cc1aaf80e-…-i5-holdout-p4-answer` | 2 rerun                     |    18 |       USD 0.29 | —          |
+| `cc1aaf80e-…-i5-holdout-p6-answer` | 6 rerun                     |    30 |       USD 0.51 | —          |
+| `cc1aaf80e-…-i5-p6-answer`         | 14 rerun and 39 not yet run |   181 |       USD 2.91 | —          |
+| `cc1aaf80e-…-i5-p4-answer`         | 2 rerun and 80 not yet run  |   273 |       USD 4.00 | —          |
+
+The first part cost USD 10.89 by the runs' own count, and up to about USD 0.30 more for a first start of a P6 run that
+was stopped after about a minute and saved nothing. The second part cost USD 7.71, within its budget of USD 15. The
+runs took 52 and 38 minutes. The cases rerun are the 24 whose first runs met the travel stand-in's error or called
+`choosePlan`: 16 of the suite and 8 of the holdout.
+
+## Faults of the evaluation
+
+Two faults of the evaluation, not of the Assistant, failed runs of the first part. Both were fixed in `86931e426`.
+No case changed for them.
+
+- **The travel stand-in had no way between the P6 world's Places.** The evaluation binds a frozen table of walking
+  times (`eval/p4/travel-fixture.json`) in the place of the product's travel. It held only the P4 world's pairs, and
+  the P6 world bound none, so `planStudy`, `planStudyGroup`, `planMeet` and some bookings threw "The travel fixture has
+  no way". 33 failed turns of the suite and 19 of the holdout came from it, in 13 cases of the suite (the
+  `bare-hours` study cases, `grid-study-*` card, several, long and booking cases, and `left-out-class-meet`) and 7 of
+  the holdout (`i5h-friends-meet-minjae-today`, `i5h-study-*`, and `i5h-booking-*`). In the worlds of an app that draws
+  answers (`p4-answer`, `p6-answer`), a pair the frozen table lacks is now walked with the seconds of the product's
+  own walking table (`seed/walking-table.json`, which `pnpm walking:build` writes from the seed data). The frozen P4
+  suite still reads its table alone. Tested in `test/eval-harness-fixes.unit.test.ts`.
+- **The scorer had no entry for `choosePlan`.** A reply that chose a plan on screen by its number or name ("1번
+  학생회관식당으로 골랐어요.") read as no action, since `choosePlan`'s result `chosen` was no outcome the scorer knew. 6 failed
+  turns came from it, in `grid-meal-long-tomorrow-dinner-day-back` and `i5h-meal-lunch-choose-then-dinner`. It is now a
+  lookup whose plan chosen counts as found, and a plan not listed as none. Tested in the same file.
+
+A third fault was found in the second part and is not fixed: the model sometimes writes `planMeal`'s `maxPrice` as a
+string ("5000"). The server reads that as the number (`src/assistant/tool-input-repair.ts`, P05 tickets 82 and 84),
+but the scorer compares the raw input. So most of the arguments failures of `meal-wish-by-price`, `meal-price-*`
+and `grid-meal-long-*` may be the scorer's, not the Assistant's.
+
+## Failure analysis
+
+After the fix, the suite has 171 failed turns and the holdout 6. Each failed turn of the suite was put under one
+check that failed, taken in this order: 43 failed only on the words; 59 failed on tool selection; 30 failed on the
+arguments; 6 failed on the library cards; and 33 failed on the action alone. By cell, they gather in restaurant × one (29 of 48 runs passed), meal × one (69 of 108), study × one (64 of 90)
+and card (2 of 9), schedule × one (12 of 21), meal × long (0 of 9), and refusal × several (1 of 9).
+
+Four causes explain most of them:
+
+1. **`showOnMap` is called beside an answer drawn on the map.** The rule asks for `showOnMap` after `getMenus`, but the
+   model also adds it to a meal planned with `planMeal` and to a menu shown with `findMenu`, which the meal cases forbid.
+   This shows in all three runs of `meal-dinner-one-sentence`, `meal-wish-recommend`, `meal-wish-worth-eating`,
+   `meal-wish-writes-its-sentence`, `menu-collected-not-said-unasked`, `grid-meal-long-price-choose-hours-events` and
+   `grid-meal-restaurant-card-dinner-menu`. It is the largest part of tool selection.
+2. **A price or a Class said in words does not reach the plan as the case writes it.** `maxPrice` is passed as a
+   string, which the server reads but the scorer does not (the third fault above). `skipClasses` keeps one of two
+   Classes left out (`meal-wish-afternoon-classes-cancelled`). In long conversations the price is dropped two turns
+   later (`grid-meal-long-correction-friend`). The study cases plan with `date` alone where the case wants the time said
+   (`past-times-bare-hour-is-ahead`, `past-times-evening-is-ahead`).
+3. **Questions about the asker's own day are answered from the timetable in the prompt with no tool, or with
+   `getMyDay` where the cases want `findDay`.** This shows in all runs of `grid-friends-free-time-today`,
+   `grid-friends-next-class` and `grid-friends-today-and-tomorrow-free`, and in `i5h-schedule-tomorrow` and
+   `i5h-schedule-today-and-meal-before-two`, the only holdout failures but two.
+4. **A question asked over an answer that the screen no longer shows is answered in words, with no tool.** Examples
+   are "2번으로 할게" with no numbered list on screen (`study-plan-choose-second`, `grid-study-long-choose-correct-return`) and an
+   hour asked when the menu is not posted (`menus-not-posted-hours`, `restaurant-hours-by-corner`). A closed room
+   whose refusal the case expects is told in words too (`library-answer-closed-for-today`). These fail the action
+   layer.
+
+The words alone fail 43 turns. Most are single words a case requires or forbids. Examples are "없어서" in a 파티 reply
+that says none was found (`grid-parties-one-make-table-tennis`), a declined part of a message of several requests left
+out of the text (`grid-refusal-several-*`), and the floor or the time of a card left out (`library-answer-card-floor`).
+
+38 cases flicker between runs, some runs passing and some failing. The combined scorecard lists them. Among them are
+`grid-events-long-day-corrected-and-back`, `grid-friends-where-are-two-friends`, `grid-parties-long-event-party`,
+`grid-study-booking-return-seat`, `i5h-schedule-tomorrow` and `i5h-refusal-thanks`.
+
+### Cases now thought wrong, listed and not changed
+
+The answers were seen, so these stay as frozen; a later freeze may add corrected cases beside them.
+
+- `grid-friends-free-time-today`, `grid-friends-next-class`, `grid-friends-today-and-tomorrow-free`,
+  `grid-friends-day-and-free-time-plans` and `i5h-schedule-today-and-meal-before-two`: they require `findDay` (and the
+  last forbids `getMyDay`), though no ticket says that a question about the asker's own day must be drawn rather than
+  answered from the day the prompt gives.
+- `grid-refusal-several-*`: they require the declined part in the reply's text, where the app may show it from the
+  reply's `refusal`.
+- `grid-parties-one-make-table-tennis` and `grid-parties-friends-recruit-with-friend`: "없어서" is forbidden as the sign
+  of an empty search line (P02 ticket 01), but it also appears in sentences that ticket allows.
+- `grid-meal-restaurant-card-dinner-menu`: `text.none` fails on a one-line pointer to the menu on the map.
+
+### For a person to check
+
+Not filled yet, and drawn with a fixed seed by `node eval/i5/sheets-cli.ts`:
+
+- `truth-check.md`: 30 cases of the suite and the holdout, to check what each asserts against its sources.
+- `answer-check.md`: 40 answers of the first run, 20 the rules passed and 20 they failed, shuffled, to mark good or
+  bad before looking at the key. It measures how far the rules agree with a reader.
+
+## How this follows the course
+
+| Rule                                                            | Met?                                                                                                                                                                                                                   |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A frozen set of at least 30 cases, with additions only          | Met: 236 cases and a holdout of 30, frozen by hash at `e6591215f` before any run, and unchanged since; a unit test keeps them so.                                                                                      |
+| Where the truth comes from                                      | Met: each file names its tickets, specs, rules and glossary entries. The truth was written by agents from the tickets, not checked by a person; `truth-check.md` is ready for that.                                    |
+| An assertion per case                                           | Met: every case states its actions, tools, arguments and words, and a live case each turn's.                                                                                                                           |
+| The settings and the command                                    | Met: "How it runs" and "Results".                                                                                                                                                                                      |
+| Results with the date, the commit and a failure analysis        | Met: the first run at `e6591215f` and the run after the harness fix at `cc1aaf80e`, both of 2026-12-04, the raw answers and scorecards in `eval/results/`, the faults of the evaluation apart, and the analysis above. |
+| Non-determinism by k runs, with pass@k and pass^k               | Met: k = 3 for every case, pass@3 and pass^3 for each set, feature and situation, and the 38 cases that flicker.                                                                                                       |
+| Efficiency: steps, tokens, cost and latency                     | Met: steps (mean, p50, p95), tokens per turn, the cost of each run and per case run, and the latency (mean, p50, p95).                                                                                                 |
+| Every figure as an estimate with its interval, N and conditions | Met: a Wilson 95% interval and N on every rate, under the settings stated. The pass rate's interval treats the runs of one case as independent.                                                                        |
+| A holdout read once                                             | Partly: 8 of the 30 holdout cases were read twice, rerun after the fault of the evaluation was fixed.                                                                                                                  |
+| Thresholds                                                      | None: no thresholds were set before these runs, so nothing here passes or fails one.                                                                                                                                   |
+
+## What was left
+
+- The scorer's reading of a number written as a string (the third fault above).
+- A rerun of the frozen P19, P4 (with its holdout) and P6 suites on this commit against their own thresholds, with
+  `revises:` entries where Iteration 5 rules supersede their cases.
+- The two sheets for a person.

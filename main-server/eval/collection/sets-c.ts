@@ -38,28 +38,32 @@ export const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'] as con
 // the files of names have it; the first files were labelled before it was asked.
 const sittingName = z.string().min(1).nullable().optional();
 
+// A period's open days: every day, or the weekdays it names. The first files also hold `unknown`, a span whose open days
+// the post does not give; since the ruling of 2026-12-03 such a post is no event, so the gold file has none.
+const openDays = z.union([z.literal('all'), z.array(z.enum(WEEKDAYS)).min(1)]);
+const openDaysOfFirstFiles = z.union([openDays, z.literal('unknown')]);
+
+const periodFields = {
+  n: z.int().positive(),
+  from: day,
+  to: day,
+  hours: z.string().regex(/^(?:none|\d{2}:\d{2}-\d{2}:\d{2})$/u),
+  // Days or ranges of days left out: 2026-11-03 or 2026-11-03..2026-11-05.
+  except: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}(?:\.\.\d{4}-\d{2}-\d{2})?$/u)),
+  ...whereC,
+  name: sittingName,
+};
+
 const labelCItem = z.strictObject({
   id: z.string().regex(/^c-\d{3}$/u),
   title: z.string(),
   url: z.url(),
   file: z.string(),
-  announcesEvent: z.boolean(),
+  isEvent: z.boolean(),
   sessions: z.array(
     z.strictObject({ n: z.int().positive(), start: dayOrTime, end: dayOrTime, ...whereC, name: sittingName }),
   ),
-  periods: z.array(
-    z.strictObject({
-      n: z.int().positive(),
-      from: day,
-      to: day,
-      weekdays: z.union([z.enum(['all', 'unknown']), z.array(z.enum(WEEKDAYS)).min(1)]),
-      hours: z.string().regex(/^(?:none|\d{2}:\d{2}-\d{2}:\d{2})$/u),
-      // Days or ranges of days left out: 2026-11-03 or 2026-11-03..2026-11-05.
-      except: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}(?:\.\.\d{4}-\d{2}-\d{2})?$/u)),
-      ...whereC,
-      name: sittingName,
-    }),
-  ),
+  periods: z.array(z.strictObject({ ...periodFields, weekdays: openDaysOfFirstFiles })),
   irregular: z.boolean(),
   // The lines of the post each time and place was read from, quoted.
   evidence: z.array(z.string()),
@@ -92,9 +96,10 @@ export const goldCSchema = z.strictObject({
   labelledOn: z.iso.date(),
   items: z.array(
     labelCItem.extend({
+      periods: z.array(z.strictObject({ ...periodFields, weekdays: openDays })),
       // `ruled`: settled by a rule given for that item, which its note quotes. `ruling-2026-12-03`: changed by the user's
       // ruling that a post with no day people gather announces no event (README, Set C).
-      settledBy: z.enum(['agreement', 'third-reading', 'ruled', 'ruling-2026-12-03']),
+      settledBy: z.enum(['agreement', 'third-reading', 'ruled', 'ruling-2026-12-03', 'audit-2026-12-03']),
       needsHuman: z.boolean(),
       // Why a person has to decide, when needsHuman is true.
       reason: z.string().nullable(),

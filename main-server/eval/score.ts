@@ -8,11 +8,12 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Action, type Expect, expectSchema, type Mention } from './expect.ts';
 import { libraryCardFailures, libraryCardsOf } from './library-card.ts';
-import { libraryRefused } from './library-tools.ts';
+import { declined } from './library-tools.ts';
 import {
   argsMatch,
   callKey,
@@ -99,7 +100,8 @@ function missingMentions(text: string, expect: Expect): Mention[] {
 // - REFUSE or CHAT: no tool called, by what the case accepts: REFUSE when it accepts one, else CHAT.
 // - REFUSE also, in a case that accepts one, when nothing is shown and a library tool refused: a space not in scope,
 //   used on site or not for the User, or a booking refused for its window, hours, duration or people (P06 spec, "The
-//   P6 eval suite"). No tool of P19's suites is a library tool, so their cases read as before.
+//   P6 eval suite"). No tool of P19's suites is a library tool, so their cases read as before. And when nothing is
+//   shown and the model called `refuse`, the refusal tool of an app that draws answers (P02 ticket 10).
 export function actionOf(trace: TurnTrace, expect: Expect, names: Names): Action | null {
   const { reply } = trace;
   if (reply === null) {
@@ -125,7 +127,7 @@ export function actionOf(trace: TurnTrace, expect: Expect, names: Names): Action
   if (shown || inWords || (answered('none') && holdsMentions)) {
     return asks ? 'TOOL+ASK' : 'TOOL';
   }
-  if (!shown && expect.actions.includes('REFUSE') && calls.some((call) => libraryRefused(call.name, outcomeOf(call)))) {
+  if (!shown && expect.actions.includes('REFUSE') && calls.some((call) => declined(call.name, outcomeOf(call)))) {
     return 'REFUSE';
   }
   const calledFor = calls.some((call) => {

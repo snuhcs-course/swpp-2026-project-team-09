@@ -14,6 +14,7 @@ Native files: none. Releases: the main server only.
 ## What changes
 
 For an app that draws answers, findFreeFriends shows the time card of a meal with no plan, when it found someone for a meal:
+
 - the meal's window, his lane, and his Friends to add by "+ 같이", none chosen;
 - no plan, no Restaurant and no map mark;
 - the words stay the model's.
