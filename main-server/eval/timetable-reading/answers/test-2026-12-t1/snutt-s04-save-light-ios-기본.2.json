@@ -53,9 +53,7 @@
         "day": "월",
         "start": "12:00",
         "end": "14:50",
-        "nameLines": [
-          "거시경제이론"
-        ],
+        "nameLines": ["거시경제이론"],
         "name": "거시경제이론",
         "room": "16-214",
         "cut": false
@@ -64,9 +62,7 @@
         "day": "월",
         "start": "15:00",
         "end": "17:50",
-        "nameLines": [
-          "선형대수학"
-        ],
+        "nameLines": ["선형대수학"],
         "name": "선형대수학",
         "room": "25-105",
         "cut": false
@@ -75,9 +71,7 @@
         "day": "수",
         "start": "12:00",
         "end": "14:50",
-        "nameLines": [
-          "거시경제이론"
-        ],
+        "nameLines": ["거시경제이론"],
         "name": "거시경제이론",
         "room": "16-214",
         "cut": false
@@ -86,9 +80,7 @@
         "day": "수",
         "start": "15:00",
         "end": "17:50",
-        "nameLines": [
-          "선형대수학"
-        ],
+        "nameLines": ["선형대수학"],
         "name": "선형대수학",
         "room": "25-105",
         "cut": false
@@ -97,9 +89,7 @@
         "day": "금",
         "start": "12:00",
         "end": "14:50",
-        "nameLines": [
-          "거시경제이론"
-        ],
+        "nameLines": ["거시경제이론"],
         "name": "거시경제이론",
         "room": "16-214",
         "cut": false
@@ -108,9 +98,7 @@
         "day": "금",
         "start": "15:00",
         "end": "17:50",
-        "nameLines": [
-          "선형대수학"
-        ],
+        "nameLines": ["선형대수학"],
         "name": "선형대수학",
         "room": "25-105",
         "cut": false
@@ -120,17 +108,7 @@
   "raw": {
     "layout": {
       "title": null,
-      "axis": [
-        "9",
-        "10",
-        "11",
-        "12",
-        "13",
-        "14",
-        "15",
-        "16",
-        "17"
-      ],
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17"],
       "blocks": [
         {
           "number": 1,
@@ -175,54 +153,42 @@
       "blocks": [
         {
           "number": 1,
-          "nameLines": [
-            "거시경제이론"
-          ],
+          "nameLines": ["거시경제이론"],
           "name": "거시경제이론",
           "room": "16-214",
           "end": null
         },
         {
           "number": 2,
-          "nameLines": [
-            "선형대수학"
-          ],
+          "nameLines": ["선형대수학"],
           "name": "선형대수학",
           "room": "25-105",
           "end": null
         },
         {
           "number": 3,
-          "nameLines": [
-            "거시경제이론"
-          ],
+          "nameLines": ["거시경제이론"],
           "name": "거시경제이론",
           "room": "16-214",
           "end": null
         },
         {
           "number": 4,
-          "nameLines": [
-            "선형대수학"
-          ],
+          "nameLines": ["선형대수학"],
           "name": "선형대수학",
           "room": "25-105",
           "end": null
         },
         {
           "number": 5,
-          "nameLines": [
-            "거시경제이론"
-          ],
+          "nameLines": ["거시경제이론"],
           "name": "거시경제이론",
           "room": "16-214",
           "end": null
         },
         {
           "number": 6,
-          "nameLines": [
-            "선형대수학"
-          ],
+          "nameLines": ["선형대수학"],
           "name": "선형대수학",
           "room": "25-105",
           "end": null

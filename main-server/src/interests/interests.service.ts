@@ -15,10 +15,12 @@ import { RecruitingService } from '../quests/recruiting.service.js';
 import { conflict, notFound } from '../quests/refusals.js';
 import { UsersService } from '../users/users.service.js';
 import { type InterestDto, type MatchDto, type MatchesDto, watchSchema } from './dto/interest.dto.js';
+import { LIST_NAMES } from './list.js';
 import { normalisedTopic, normalisedTopics } from './topics.js';
 import { TopicsReader } from './topics-reader.js';
 
-export const INTERESTS_MAX = 20;
+// All 22 list topics, chosen in the app, and room for interests said to the Assistant.
+export const INTERESTS_MAX = 40;
 
 export const interestsFull = (): ConflictException =>
   conflict('INTERESTS_FULL', `A User watches at most ${String(INTERESTS_MAX)} interests.`);
@@ -33,7 +35,7 @@ function matchesOf(found: { id: string; topics: string[] }[], watched: ReadonlyS
 
 // What matches a User's interests, as the Assistant reads it (`interestMatches`).
 export interface InterestMatches {
-  // Whether the User has a hashtag or watches an interest.
+  // Whether the User watches an interest.
   interested: boolean;
   events: { id: string; startsAt: Date | null; endsAt: Date | null }[];
   questIds: string[];
@@ -50,7 +52,8 @@ export class InterestsService {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  // Keeps the words with their list topics, or answers the interest of the same words the User already has.
+  // Keeps the words with their list topics, or answers the interest of the same words the User already has. Words that
+  // are a list topic's name, as the app's 관심 주제 sends them, are kept with that topic without asking the model.
   async watch(userId: string, said: string): Promise<InterestDto> {
     const parsed = watchSchema.shape.words.safeParse(said);
     if (!parsed.success) {
@@ -65,7 +68,9 @@ export class InterestsService {
       throw interestsFull();
     }
     // A failed read keeps the words themselves, as before the list: they match no post the list tagged.
-    const topics = (await this.reader.readWords(words)) ?? normalisedTopics([words]);
+    const topics = LIST_NAMES.includes(words)
+      ? [words]
+      : ((await this.reader.readWords(words)) ?? normalisedTopics([words]));
     const kept = await this.prisma.$transaction(async (tx) => {
       await this.users.lock(userId, tx);
       const again = await this.sameWords(userId, words, tx);
@@ -111,14 +116,14 @@ export class InterestsService {
     return removed.map(({ words }) => words);
   }
 
-  // The published events that have not ended and the recruiting Quests that share a topic with the User's hashtags or
-  // watched interests.
+  // The published events that have not ended and the recruiting Quests that share a topic with the User's watched
+  // interests. The profile's hashtags match nothing.
   async matchesFor(userId: string): Promise<MatchesDto> {
     const { events, quests, watched } = await this.matching(userId);
     return { globalEvents: matchesOf(events, watched), quests: matchesOf(quests, watched) };
   }
 
-  // The same matches as the Assistant reads them (P05 ticket 94): whether the User has a hashtag or watches anything,
+  // The same matches as the Assistant reads them (P05 ticket 94): whether the User watches anything,
   // the events with their starts and ends, earliest first, and the Quests' ids, newest first.
   async interestMatches(userId: string): Promise<InterestMatches> {
     const { events, quests, interested } = await this.matching(userId);
@@ -135,11 +140,10 @@ export class InterestsService {
     watched: ReadonlySet<string>;
     interested: boolean;
   }> {
-    const { hashtags } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     const interests = await this.prisma.watchedInterest.findMany({ where: { userId } });
     const watched = new Set(interests.flatMap(({ topics }) => topics));
-    const all = [...new Set([...(await this.reader.hashtagTopics(hashtags)), ...watched])];
-    const interested = hashtags.length > 0 || interests.length > 0;
+    const all = [...watched];
+    const interested = interests.length > 0;
     if (all.length === 0) {
       return { events: [], quests: [], watched, interested };
     }

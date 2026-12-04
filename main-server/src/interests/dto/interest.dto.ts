@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -22,7 +23,8 @@ export interface InterestDto {
   createdAt: string;
 }
 
-// `watched`: a watched interest matched, not only a hashtag.
+// `watched`: a watched interest matched. Hashtags no longer match, so it is always true; it stays for the apps that
+// read it.
 export interface MatchDto {
   id: string;
   watched: boolean;

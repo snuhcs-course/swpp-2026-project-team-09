@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanInput } from '@/api/assistant-types';
@@ -23,7 +24,7 @@ import { shortTitle } from './short-name';
 // one place shares one mark, and a mark carries the red dot while one of its items is newly posted for the User.
 
 // Why items stand on the map, each named by its card's id ("event:<id>", "party:<id>"). `interest`: the matches of the
-// profile's hashtags and the watched interests, with whether a watched interest matched. `today`: a few of today's
+// watched interests, with whether a watched interest matched (always, since the profile's hashtags match nothing). `today`: a few of today's
 // events for a User who watches nothing, faded. A starred event is meant to be a source of its own beside them.
 export type MarkSource =
   | { kind: 'interest'; items: readonly { id: string; watched: boolean }[] }
@@ -84,7 +85,7 @@ function todaysEvents(events: readonly GlobalEvent[], now: Date): GlobalEvent[] 
     .slice(0, TODAY_MOST);
 }
 
-// The sources of the map: the matches, or for a User with no hashtag and no watched interest, today's first events.
+// The sources of the map: the matches, or for a User with no watched interest, today's first events.
 export function sourcesOf(
   matches: InterestMatches,
   watchesSomething: boolean,

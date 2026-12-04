@@ -1,6 +1,9 @@
 # The 2026-12 timetable test set
 
-40 pictures of weekly timetables from SNUTT and 에브리타임, with a hand-checked truth for each, gathered by the collection guide of 2026-12-03 (ticket P06-215). None of them was used to choose any rule, prompt or check of the timetable reading before the set was frozen.
+40 pictures of weekly timetables from SNUTT and 에브리타임, with a hand-checked truth for each, gathered by the collection guide of 2026-12-03 (ticket P06-215). None of the pictures was used to choose a rule, prompt or check of the timetable reading before the check run of 2026-12-03. Two limits on that:
+
+- Ten of the 40 pictures show timetables the reading was tuned on earlier, captured anew: the old fixtures in `mobile/__tests__/fixtures/timetable-ocr/`. The same blocks: s01 (everytime-2), s05 (snutt-grey-1), s06 (everytime-dark-1), s10 (snutt-3) and s11 (snutt-dark-1), in both apps' pictures where both exist. Close to them: s07 (within everytime-1) and s09 (within snutt-1). A score is reported on all 40 and on the other 30.
+- The room check of P06 ticket 216 was found from the check run on this set, so a score of rooms after it is not from pictures the reading had never met.
 
 ## What is in it
 
@@ -19,15 +22,15 @@ By device: 19 iPhone, 21 Android. Each picture holds one cell of capture (`shot`
 
 ## How the truth was written
 
-The truth is the text printed in that picture, not the course list's name or another picture's. Times of r timetables are the course list's; times of s timetables are read from the hour axis. A name wrapped over lines is joined in reading order; a name cut with "…" keeps the "…", unless the full name is printed on another block of the same picture. `roomLine` is the room as printed, without the note 에브리타임 prints after it, "(무선랜제공)", whole or cut at the block's edge (`36-106A(무선` is `36-106A`), since the app keeps the room without it (P06 ticket 216); `building` is the campus building the room starts with (43-1, 10-1, …), `room` the rest. A block with no room has `null`. Blocks on Saturday are left out (the set covers Monday to Friday). `title` is the timetable's name printed at the top, or `null` when the picture has none.
+The truth is the text printed in that picture, not the course list's name or another picture's. Times of r timetables are the course list's; times of s timetables are read from the hour axis. A name wrapped over lines is joined in reading order; a name cut with "…" keeps the "…", unless the full name is printed on another block of the same picture. `roomLine` is the room as printed, without the note 에브리타임 prints after it, "(무선랜제공)", whole or cut at the block's edge (`36-106A(무선` is `36-106A`), since the app keeps the room without it (P06 ticket 216); `building` is the campus building the room starts with (43-1, 10-1, …), `room` the rest. A block with no room has `null`. Blocks on Saturday are left out (the set covers Monday to Friday): the scorer drops a block read on Saturday or Sunday before it compares, so that reading one right is not counted as invented. `title` is the timetable's name printed at the top, or `null` when the picture has none.
 
 A first draft of every file was written by an agent looking at the pictures, and the collector checked it against the pictures, picture by picture, on 2026-12-03. A second person checks it in the pull request.
 
-Visible, and left as it is: the credits total in SNUTT's header, 에브리타임's grade calculator (0 / 4.3) on two pictures, and the titles the collector gave the timetables. No name or student number is in any picture. The collector agreed that the pictures be committed to this public repository.
+Visible, and left as it is: the credits total in SNUTT's header, 에브리타임's grade calculator (0 / 4.3) on two pictures, and the titles the collector gave the timetables. No student's name or student number is in any picture. One picture, `snutt-s03-shot-dark-android-기본.jpg`, shows SNUTT's course-detail sheet, which prints the course instructor's name: it is the public course catalogue's, and it is left as it is. The collector agreed that the pictures be committed to this public repository.
 
 ## Pass mark, runs and changes
 
-**Pass mark:** 90% of truth blocks all right (time, name and room), over every reading of every picture. The collector fixed it before the first run.
+**Pass mark:** 90% of truth blocks all right (time, name and room), over every reading of every picture. It was set on 2026-12-03 before the check run and committed on 2026-12-04 after it (`d57589f9d`), before any metric run.
 
 **Runs:**
 
@@ -37,7 +40,7 @@ Visible, and left as it is: the credits total in SNUTT's header, 에브리타임
 
 That run checked the set and the scorer. The metric is the run of the scoring ticket, on `5.0/Main` once PR 1005 and P06-216 are merged.
 
-**Frozen:** a picture is never changed, replaced or removed, and new pictures go into a new set. A truth file changes only to follow the picture or the app's stored form, and each change is listed here with its date and reason:
+**Frozen:** once this set is merged, no picture or truth file here is changed, replaced or removed. A case may be added, with its own row in the Record and its date. A later change in how the app stores a value is met in the scorer's normalisation, not by editing a truth file. The changes made before the merge are listed here with their date and reason:
 
 - 2026-12-04: 65 rooms in 에브리타임 pictures lost the note printed after them, "(무선랜제공)", whole or cut. The app now stores a room without it (P06-216), so the truth follows the stored form.
 

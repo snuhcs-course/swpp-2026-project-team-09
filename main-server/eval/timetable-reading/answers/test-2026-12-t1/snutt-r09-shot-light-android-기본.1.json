@@ -53,9 +53,7 @@
         "day": "월",
         "start": "11:00",
         "end": "12:50",
-        "nameLines": [
-          "농구초급"
-        ],
+        "nameLines": ["농구초급"],
         "name": "농구초급",
         "room": null,
         "cut": false
@@ -64,9 +62,7 @@
         "day": "월",
         "start": "13:00",
         "end": "14:50",
-        "nameLines": [
-          "댄스스포츠"
-        ],
+        "nameLines": ["댄스스포츠"],
         "name": "댄스스포츠",
         "room": null,
         "cut": false
@@ -75,9 +71,7 @@
         "day": "수",
         "start": "09:00",
         "end": "10:50",
-        "nameLines": [
-          "달리기와 건강"
-        ],
+        "nameLines": ["달리기와 건강"],
         "name": "달리기와 건강",
         "room": null,
         "cut": false
@@ -86,9 +80,7 @@
         "day": "수",
         "start": "11:00",
         "end": "12:50",
-        "nameLines": [
-          "테니스초급"
-        ],
+        "nameLines": ["테니스초급"],
         "name": "테니스초급",
         "room": null,
         "cut": false
@@ -97,10 +89,7 @@
         "day": "수",
         "start": "13:00",
         "end": "14:50",
-        "nameLines": [
-          "기계체조",
-          "1(마루운동)"
-        ],
+        "nameLines": ["기계체조", "1(마루운동)"],
         "name": "기계체조 1(마루운동)",
         "room": null,
         "cut": false
@@ -109,9 +98,7 @@
         "day": "수",
         "start": "15:00",
         "end": "16:50",
-        "nameLines": [
-          "체력단련"
-        ],
+        "nameLines": ["체력단련"],
         "name": "체력단련",
         "room": null,
         "cut": false
@@ -120,10 +107,7 @@
         "day": "목",
         "start": "10:00",
         "end": "12:50",
-        "nameLines": [
-          "스포츠공학",
-          "개론"
-        ],
+        "nameLines": ["스포츠공학", "개론"],
         "name": "스포츠공학 개론",
         "room": "71-1-213",
         "cut": false
@@ -132,9 +116,7 @@
         "day": "목",
         "start": "13:00",
         "end": "14:50",
-        "nameLines": [
-          "배구"
-        ],
+        "nameLines": ["배구"],
         "name": "배구",
         "room": null,
         "cut": false
@@ -143,9 +125,7 @@
         "day": "목",
         "start": "15:00",
         "end": "16:50",
-        "nameLines": [
-          "태권도"
-        ],
+        "nameLines": ["태권도"],
         "name": "태권도",
         "room": null,
         "cut": false
@@ -154,9 +134,7 @@
         "day": "금",
         "start": "13:00",
         "end": "14:50",
-        "nameLines": [
-          "골프초급"
-        ],
+        "nameLines": ["골프초급"],
         "name": "골프초급",
         "room": null,
         "cut": false
@@ -165,9 +143,7 @@
         "day": "금",
         "start": "15:00",
         "end": "16:50",
-        "nameLines": [
-          "한국무용"
-        ],
+        "nameLines": ["한국무용"],
         "name": "한국무용",
         "room": null,
         "cut": false
@@ -177,18 +153,7 @@
   "raw": {
     "layout": {
       "title": "r9",
-      "axis": [
-        "9",
-        "10",
-        "11",
-        "12",
-        "13",
-        "14",
-        "15",
-        "16",
-        "17",
-        "18"
-      ],
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18"],
       "blocks": [
         {
           "number": 1,
@@ -263,91 +228,67 @@
       "blocks": [
         {
           "number": 1,
-          "nameLines": [
-            "농구초급"
-          ],
+          "nameLines": ["농구초급"],
           "name": "농구초급",
           "room": null
         },
         {
           "number": 2,
-          "nameLines": [
-            "댄스스포츠"
-          ],
+          "nameLines": ["댄스스포츠"],
           "name": "댄스스포츠",
           "room": null
         },
         {
           "number": 3,
-          "nameLines": [
-            "달리기와 건강"
-          ],
+          "nameLines": ["달리기와 건강"],
           "name": "달리기와 건강",
           "room": null
         },
         {
           "number": 4,
-          "nameLines": [
-            "테니스초급"
-          ],
+          "nameLines": ["테니스초급"],
           "name": "테니스초급",
           "room": null
         },
         {
           "number": 5,
-          "nameLines": [
-            "기계체조",
-            "1(마루운동)"
-          ],
+          "nameLines": ["기계체조", "1(마루운동)"],
           "name": "기계체조 1(마루운동)",
           "room": null
         },
         {
           "number": 6,
-          "nameLines": [
-            "체력단련"
-          ],
+          "nameLines": ["체력단련"],
           "name": "체력단련",
           "room": null
         },
         {
           "number": 7,
-          "nameLines": [
-            "스포츠공학",
-            "개론"
-          ],
+          "nameLines": ["스포츠공학", "개론"],
           "name": "스포츠공학 개론",
           "room": "71-1-213"
         },
         {
           "number": 8,
-          "nameLines": [
-            "배구"
-          ],
+          "nameLines": ["배구"],
           "name": "배구",
           "room": null
         },
         {
           "number": 9,
-          "nameLines": [
-            "태권도"
-          ],
+          "nameLines": ["태권도"],
           "name": "태권도",
           "room": null
         },
         {
           "number": 10,
-          "nameLines": [
-            "골프초급"
-          ],
+          "nameLines": ["골프초급"],
           "name": "골프초급",
           "room": null
         },
         {
           "number": 11,
-          "nameLines": [
-            "한국무용"
-          ],
+          "nameLines": ["한국무용"],
           "name": "한국무용",
           "room": null
         }

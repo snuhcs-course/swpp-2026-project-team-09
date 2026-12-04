@@ -12,10 +12,7 @@ import { causeOf, type Model } from '../assistant/adapter.js';
 import { ModelPort } from '../assistant/model-port.js';
 import { type Settings } from '../common/settings.js';
 import { LIST_TOPICS } from './list.js';
-import { listTopicsOfItem, listTopicsOfWords, normalisedTopic, type TopicsLimits } from './topics.js';
-
-// The most hashtags whose topics are kept in memory.
-const HASHTAGS_KEPT = 2000;
+import { listTopicsOfItem, listTopicsOfWords, type TopicsLimits } from './topics.js';
 
 // Reads list topics with the model of the key llm.key names, read for each read. It never throws: no key by that name
 // or a failed call gives null, and an answer of another shape gives no topics.
@@ -23,8 +20,6 @@ const HASHTAGS_KEPT = 2000;
 export class TopicsReader {
   private readonly logger = new Logger(TopicsReader.name);
   private readonly limits: TopicsLimits;
-  // A hashtag's topics, by its normalised word, as each pod read them; a failed read is not kept.
-  private readonly hashtags = new Map<string, string[]>();
 
   constructor(
     private readonly models: ModelPort,
@@ -47,28 +42,6 @@ export class TopicsReader {
       'words',
       async (model) => (await listTopicsOfWords(model, words, LIST_TOPICS, this.limits)).value,
     );
-  }
-
-  // The list topics of a User's hashtags, read as typed words, each hashtag once per pod.
-  async hashtagTopics(hashtags: readonly string[]): Promise<string[]> {
-    const read = await Promise.all(
-      hashtags.map(async (hashtag) => {
-        const word = normalisedTopic(hashtag);
-        const kept = this.hashtags.get(word);
-        if (kept !== undefined || word === '') {
-          return kept ?? [];
-        }
-        const topics = await this.readWords(word);
-        if (topics !== null) {
-          if (this.hashtags.size >= HASHTAGS_KEPT) {
-            this.hashtags.clear();
-          }
-          this.hashtags.set(word, topics);
-        }
-        return topics ?? [];
-      }),
-    );
-    return [...new Set(read.flat())];
   }
 
   private async asked(what: string, ask: (model: Model) => Promise<string[]>): Promise<string[] | null> {

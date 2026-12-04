@@ -53,9 +53,7 @@
         "day": "월",
         "start": "09:30",
         "end": "10:45",
-        "nameLines": [
-          "중급중국어 1"
-        ],
+        "nameLines": ["중급중국어 1"],
         "name": "중급중국어 1",
         "room": "1-101",
         "cut": false
@@ -64,9 +62,7 @@
         "day": "월",
         "start": "11:00",
         "end": "12:15",
-        "nameLines": [
-          "초급중국어 2"
-        ],
+        "nameLines": ["초급중국어 2"],
         "name": "초급중국어 2",
         "room": "6-107",
         "cut": false
@@ -75,9 +71,7 @@
         "day": "화",
         "start": "09:30",
         "end": "10:45",
-        "nameLines": [
-          "초급한문 1"
-        ],
+        "nameLines": ["초급한문 1"],
         "name": "초급한문 1",
         "room": "1-207",
         "cut": false
@@ -86,9 +80,7 @@
         "day": "화",
         "start": "11:00",
         "end": "12:15",
-        "nameLines": [
-          "한자와 동양문화"
-        ],
+        "nameLines": ["한자와 동양문화"],
         "name": "한자와 동양문화",
         "room": "1-103",
         "cut": false
@@ -97,9 +89,7 @@
         "day": "화",
         "start": "14:00",
         "end": "15:15",
-        "nameLines": [
-          "초급한문 2"
-        ],
+        "nameLines": ["초급한문 2"],
         "name": "초급한문 2",
         "room": "14-207",
         "cut": false
@@ -108,9 +98,7 @@
         "day": "수",
         "start": "09:30",
         "end": "10:45",
-        "nameLines": [
-          "중급중국어 1"
-        ],
+        "nameLines": ["중급중국어 1"],
         "name": "중급중국어 1",
         "room": "1-101",
         "cut": false
@@ -119,9 +107,7 @@
         "day": "수",
         "start": "11:00",
         "end": "12:15",
-        "nameLines": [
-          "초급중국어 2"
-        ],
+        "nameLines": ["초급중국어 2"],
         "name": "초급중국어 2",
         "room": "6-107",
         "cut": false
@@ -130,9 +116,7 @@
         "day": "수",
         "start": "18:00",
         "end": "18:50",
-        "nameLines": [
-          "초급중국어 2"
-        ],
+        "nameLines": ["초급중국어 2"],
         "name": "초급중국어 2",
         "room": "3-105/3-106",
         "cut": false
@@ -141,9 +125,7 @@
         "day": "목",
         "start": "09:30",
         "end": "10:45",
-        "nameLines": [
-          "초급한문 1"
-        ],
+        "nameLines": ["초급한문 1"],
         "name": "초급한문 1",
         "room": "1-207",
         "cut": false
@@ -152,9 +134,7 @@
         "day": "목",
         "start": "11:00",
         "end": "12:15",
-        "nameLines": [
-          "한자와 동양문화"
-        ],
+        "nameLines": ["한자와 동양문화"],
         "name": "한자와 동양문화",
         "room": "1-103",
         "cut": false
@@ -163,9 +143,7 @@
         "day": "목",
         "start": "14:00",
         "end": "15:15",
-        "nameLines": [
-          "초급한문 2"
-        ],
+        "nameLines": ["초급한문 2"],
         "name": "초급한문 2",
         "room": "14-207",
         "cut": false
@@ -175,18 +153,7 @@
   "raw": {
     "layout": {
       "title": null,
-      "axis": [
-        "9",
-        "10",
-        "11",
-        "12",
-        "13",
-        "14",
-        "15",
-        "16",
-        "17",
-        "18"
-      ],
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18"],
       "blocks": [
         {
           "number": 1,
@@ -261,99 +228,77 @@
       "blocks": [
         {
           "number": 1,
-          "nameLines": [
-            "중급중국어 1"
-          ],
+          "nameLines": ["중급중국어 1"],
           "name": "중급중국어 1",
           "room": "1-101",
           "end": null
         },
         {
           "number": 2,
-          "nameLines": [
-            "초급중국어 2"
-          ],
+          "nameLines": ["초급중국어 2"],
           "name": "초급중국어 2",
           "room": "6-107",
           "end": null
         },
         {
           "number": 3,
-          "nameLines": [
-            "초급한문 1"
-          ],
+          "nameLines": ["초급한문 1"],
           "name": "초급한문 1",
           "room": "1-207",
           "end": null
         },
         {
           "number": 4,
-          "nameLines": [
-            "한자와 동양문화"
-          ],
+          "nameLines": ["한자와 동양문화"],
           "name": "한자와 동양문화",
           "room": "1-103",
           "end": null
         },
         {
           "number": 5,
-          "nameLines": [
-            "초급한문 2"
-          ],
+          "nameLines": ["초급한문 2"],
           "name": "초급한문 2",
           "room": "14-207",
           "end": null
         },
         {
           "number": 6,
-          "nameLines": [
-            "중급중국어 1"
-          ],
+          "nameLines": ["중급중국어 1"],
           "name": "중급중국어 1",
           "room": "1-101",
           "end": null
         },
         {
           "number": 7,
-          "nameLines": [
-            "초급중국어 2"
-          ],
+          "nameLines": ["초급중국어 2"],
           "name": "초급중국어 2",
           "room": "6-107",
           "end": null
         },
         {
           "number": 8,
-          "nameLines": [
-            "초급중국어 2"
-          ],
+          "nameLines": ["초급중국어 2"],
           "name": "초급중국어 2",
           "room": "3-105/3-106",
           "end": null
         },
         {
           "number": 9,
-          "nameLines": [
-            "초급한문 1"
-          ],
+          "nameLines": ["초급한문 1"],
           "name": "초급한문 1",
           "room": "1-207",
           "end": null
         },
         {
           "number": 10,
-          "nameLines": [
-            "한자와 동양문화"
-          ],
+          "nameLines": ["한자와 동양문화"],
           "name": "한자와 동양문화",
           "room": "1-103",
           "end": null
         },
         {
           "number": 11,
-          "nameLines": [
-            "초급한문 2"
-          ],
+          "nameLines": ["초급한문 2"],
           "name": "초급한문 2",
           "room": "14-207",
           "end": null

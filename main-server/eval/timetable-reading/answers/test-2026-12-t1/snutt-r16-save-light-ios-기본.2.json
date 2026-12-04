@@ -53,10 +53,7 @@
         "day": "월",
         "start": "09:30",
         "end": "10:45",
-        "nameLines": [
-          "한국사의",
-          "새로운 해석"
-        ],
+        "nameLines": ["한국사의", "새로운 해석"],
         "name": "한국사의 새로운 해석",
         "room": "9-119",
         "cut": false
@@ -65,9 +62,7 @@
         "day": "월",
         "start": "12:30",
         "end": "13:45",
-        "nameLines": [
-          "한국의 문화유산"
-        ],
+        "nameLines": ["한국의 문화유산"],
         "name": "한국의 문화유산",
         "room": "14-208",
         "cut": false
@@ -76,9 +71,7 @@
         "day": "월",
         "start": "14:00",
         "end": "15:15",
-        "nameLines": [
-          "한국사"
-        ],
+        "nameLines": ["한국사"],
         "name": "한국사",
         "room": "14-B101",
         "cut": false
@@ -87,9 +80,7 @@
         "day": "화",
         "start": "11:00",
         "end": "12:15",
-        "nameLines": [
-          "현대서양의 형성"
-        ],
+        "nameLines": ["현대서양의 형성"],
         "name": "현대서양의 형성",
         "room": "14-204",
         "cut": false
@@ -98,9 +89,7 @@
         "day": "화",
         "start": "16:00",
         "end": "18:45",
-        "nameLines": [
-          "한국고대사"
-        ],
+        "nameLines": ["한국고대사"],
         "name": "한국고대사",
         "room": "14-203",
         "cut": false
@@ -109,10 +98,7 @@
         "day": "수",
         "start": "09:30",
         "end": "10:45",
-        "nameLines": [
-          "한국사의",
-          "새로운 해석"
-        ],
+        "nameLines": ["한국사의", "새로운 해석"],
         "name": "한국사의 새로운 해석",
         "room": "9-119",
         "cut": false
@@ -121,9 +107,7 @@
         "day": "수",
         "start": "12:30",
         "end": "13:45",
-        "nameLines": [
-          "한국의 문화유산"
-        ],
+        "nameLines": ["한국의 문화유산"],
         "name": "한국의 문화유산",
         "room": "14-208",
         "cut": false
@@ -132,9 +116,7 @@
         "day": "수",
         "start": "14:00",
         "end": "15:15",
-        "nameLines": [
-          "한국사"
-        ],
+        "nameLines": ["한국사"],
         "name": "한국사",
         "room": "14-B101",
         "cut": false
@@ -143,9 +125,7 @@
         "day": "목",
         "start": "11:00",
         "end": "12:15",
-        "nameLines": [
-          "현대서양의 형성"
-        ],
+        "nameLines": ["현대서양의 형성"],
         "name": "현대서양의 형성",
         "room": "14-204",
         "cut": false
@@ -155,18 +135,7 @@
   "raw": {
     "layout": {
       "title": null,
-      "axis": [
-        "9",
-        "10",
-        "11",
-        "12",
-        "13",
-        "14",
-        "15",
-        "16",
-        "17",
-        "18"
-      ],
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18"],
       "blocks": [
         {
           "number": 1,
@@ -229,83 +198,63 @@
       "blocks": [
         {
           "number": 1,
-          "nameLines": [
-            "한국사의",
-            "새로운 해석"
-          ],
+          "nameLines": ["한국사의", "새로운 해석"],
           "name": "한국사의 새로운 해석",
           "room": "9-119",
           "end": null
         },
         {
           "number": 2,
-          "nameLines": [
-            "한국의 문화유산"
-          ],
+          "nameLines": ["한국의 문화유산"],
           "name": "한국의 문화유산",
           "room": "14-208",
           "end": null
         },
         {
           "number": 3,
-          "nameLines": [
-            "한국사"
-          ],
+          "nameLines": ["한국사"],
           "name": "한국사",
           "room": "14-B101",
           "end": null
         },
         {
           "number": 4,
-          "nameLines": [
-            "현대서양의 형성"
-          ],
+          "nameLines": ["현대서양의 형성"],
           "name": "현대서양의 형성",
           "room": "14-204",
           "end": null
         },
         {
           "number": 5,
-          "nameLines": [
-            "한국고대사"
-          ],
+          "nameLines": ["한국고대사"],
           "name": "한국고대사",
           "room": "14-203",
           "end": null
         },
         {
           "number": 6,
-          "nameLines": [
-            "한국사의",
-            "새로운 해석"
-          ],
+          "nameLines": ["한국사의", "새로운 해석"],
           "name": "한국사의 새로운 해석",
           "room": "9-119",
           "end": null
         },
         {
           "number": 7,
-          "nameLines": [
-            "한국의 문화유산"
-          ],
+          "nameLines": ["한국의 문화유산"],
           "name": "한국의 문화유산",
           "room": "14-208",
           "end": null
         },
         {
           "number": 8,
-          "nameLines": [
-            "한국사"
-          ],
+          "nameLines": ["한국사"],
           "name": "한국사",
           "room": "14-B101",
           "end": null
         },
         {
           "number": 9,
-          "nameLines": [
-            "현대서양의 형성"
-          ],
+          "nameLines": ["현대서양의 형성"],
           "name": "현대서양의 형성",
           "room": "14-204",
           "end": null

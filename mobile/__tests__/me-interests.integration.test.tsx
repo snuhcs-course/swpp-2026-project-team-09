@@ -3,8 +3,10 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { within } from '@testing-library/react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { type FakeServer, refusal } from './support/fake-server';
@@ -14,9 +16,11 @@ import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, LOBBY, PHONE_NOW } from './support/server';
 import type { WatchedInterest } from '@/api/interest-types';
+import { MOCK_INTEREST_TOPICS } from '@/api/mock/interests';
 
-// 내 정보 → 관심사 against the fake main server: the profile's hashtags, the watched interests with a way to remove
-// each, and a main server that does not watch interests yet (P05 ticket 08).
+// 내 정보 → 관심사 against the fake main server: the list's topics, chosen and dropped with a tap, the interests said to
+// the Assistant with a way to remove each, the profile's hashtags, and a main server that does not watch interests yet
+// (P05 ticket 08).
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -45,7 +49,20 @@ const BADMINTON: WatchedInterest = {
   createdAt: '2026-10-05T09:00:00.000Z',
 };
 
-const WATCHED_ONLY = '지켜봐 드리는 것은 행사와 모집뿐이에요';
+const RUNNING: WatchedInterest = {
+  id: '2d9f7e5a-4c6f-4a0d-9e3c-5b8a7f9c0db2',
+  words: '러닝',
+  topics: ['운동'],
+  createdAt: '2026-12-04T01:00:00.000Z',
+};
+const MUSIC: WatchedInterest = {
+  id: '3e0a8f6b-5d7a-4b1e-8f4d-6c9b8a0d1ec3',
+  words: '공연·음악',
+  topics: ['공연·음악'],
+  createdAt: '2026-12-04T02:00:00.000Z',
+};
+
+const SPOKEN_NOTE = 'AI에게 말로 맡긴 관심이에요. 행사와 모집만 지켜봐요';
 const NONE_WATCHED = '맡겨 둔 관심이 없어요';
 const REMOVE_JOBS = '채용 관련 행사 지우기';
 
@@ -64,6 +81,7 @@ beforeEach(async () => {
   });
   watched = [JOBS, BADMINTON];
   server.on('GET /interests', () => ({ status: 200, body: watched }));
+  server.on('GET /interests/topics', { status: 200, body: MOCK_INTEREST_TOPICS });
   givePhone({ permission: 'granted', position: ON_CAMPUS });
 });
 
@@ -98,11 +116,12 @@ describe('관심사', () => {
     expect(screen.getByRole('header', { name: '관심사' })).toBeVisible();
     expect(screen.getByText('#러닝')).toBeVisible();
     expect(screen.getByText('#재즈')).toBeVisible();
-    expect(screen.getByText(WATCHED_ONLY)).toBeVisible();
+    expect(screen.getByText('프로필에만 보여요. 프로필 편집에서 바꿀 수 있어요')).toBeVisible();
+    expect(screen.getByText(SPOKEN_NOTE)).toBeVisible();
     expect(screen.getByText('채용 관련 행사')).toBeVisible();
     expect(screen.getByText('채용')).toBeVisible();
     expect(screen.getByText('배드민턴')).toBeVisible();
-    expect(screen.getByText('운동')).toBeVisible();
+    expect(screen.getByText('→ 운동 주제로 맞춰요')).toBeVisible();
     expect(screen.queryByText(NONE_WATCHED)).toBeNull();
   });
 
@@ -116,11 +135,13 @@ describe('관심사', () => {
 
   it('shows the hashtags and an empty list from a main server that does not watch interests', async () => {
     server.on('GET /interests', { status: 404, body: { statusCode: 404, message: 'Cannot GET /interests' } });
+    server.on('GET /interests/topics', { status: 404, body: { statusCode: 404, message: 'Not Found' } });
     await openInterests();
 
     expect(screen.getByText('#러닝')).toBeVisible();
     expect(screen.getByText(NONE_WATCHED)).toBeVisible();
     expect(screen.queryByText('불러오지 못했어요')).toBeNull();
+    expect(screen.queryByRole('header', { name: '관심 주제' })).toBeNull();
   });
 
   it('says so when the profile has no hashtags', async () => {
@@ -128,6 +149,80 @@ describe('관심사', () => {
     await openInterests();
 
     expect(screen.getByText('프로필에 넣은 관심사가 없어요')).toBeVisible();
+  });
+});
+
+describe('관심 주제', () => {
+  it("offers the list's 22 topics, the chosen ones on, and lists the interests said apart", async () => {
+    watched = [MUSIC, RUNNING];
+    await openInterests();
+
+    expect(within(screen.getByTestId('toggle-grid')).getAllByRole('button')).toHaveLength(22);
+    expect(screen.getByRole('button', { name: '공연·음악' })).toBeSelected();
+    expect(screen.getByRole('button', { name: '운동' })).not.toBeSelected();
+    expect(screen.getByText('1개 고름')).toBeVisible();
+    expect(screen.getByText('맞는 행사와 모집을 지도에 표시하고, 새로 뜨면 알려 드려요')).toBeVisible();
+    expect(screen.getByText('러닝')).toBeVisible();
+    expect(screen.getByText('→ 운동 주제로 맞춰요')).toBeVisible();
+    expect(screen.queryByRole('button', { name: '공연·음악 지우기' })).toBeNull();
+  });
+});
+
+describe('changing 관심 주제', () => {
+  it('chooses a topic with a tap, its cell taking no press until it is kept', async () => {
+    watched = [];
+    server.on('POST /interests', () => {
+      const kept = { ...RUNNING, id: 'chosen', words: '운동', topics: ['운동'] };
+      watched = [kept];
+      return { status: 201, body: kept, afterMs: 1000 };
+    });
+    const user = await openInterests();
+
+    await user.press(screen.getByRole('button', { name: '운동' }));
+    expect(screen.getByRole('button', { name: '운동' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '운동' })).toBeSelected();
+    await pass(1500);
+
+    expect(server.received('POST /interests').map(({ body }) => body)).toEqual([{ words: '운동' }]);
+    expect(screen.getByRole('button', { name: '운동' })).toBeSelected();
+    expect(screen.getByRole('button', { name: '운동' })).toBeEnabled();
+    expect(screen.getByText('1개 고름')).toBeVisible();
+    expect(screen.getByText(NONE_WATCHED)).toBeVisible();
+  });
+
+  it('drops a chosen topic with a tap', async () => {
+    watched = [MUSIC];
+    server.on(`DELETE /interests/${MUSIC.id}`, () => {
+      watched = [];
+      return { status: 204 };
+    });
+    const user = await openInterests();
+
+    await user.press(screen.getByRole('button', { name: '공연·음악' }));
+    await pass(500);
+
+    expect(server.received(`DELETE /interests/${MUSIC.id}`)).toHaveLength(1);
+    expect(screen.getByRole('button', { name: '공연·음악' })).not.toBeSelected();
+    expect(screen.getByText('0개 고름')).toBeVisible();
+  });
+});
+
+describe('a failed change of 관심 주제', () => {
+  it('goes back and says so when a change fails', async () => {
+    watched = [MUSIC];
+    server.on('POST /interests', 'no-answer');
+    server.on(`DELETE /interests/${MUSIC.id}`, 'no-answer');
+    const user = await openInterests();
+
+    await user.press(screen.getByRole('button', { name: '운동' }));
+    await pass(500);
+    expect(screen.getByRole('button', { name: '운동' })).not.toBeSelected();
+    expect(screen.getByText('주제를 고르지 못했어요')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: '공연·음악' }));
+    await pass(500);
+    expect(screen.getByRole('button', { name: '공연·음악' })).toBeSelected();
+    expect(screen.getByText('주제를 빼지 못했어요')).toBeOnTheScreen();
   });
 });
 
