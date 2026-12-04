@@ -1,7 +1,7 @@
 # 101: The shuttle estimate counts from when the car reached its stop, and leaves parked cars out
 
 Parent: [P04 spec](../spec.md)
-Status: backlog
+Status: ready-for-agent
 Blocked by: none. Related: [98](98-shuttle-estimate-trusts-standing-cars.md), [100](100-shuttle-arrival-at-the-25th-percentile.md).
 
 Native files: none. Releases: the main server and the worker.
@@ -32,3 +32,25 @@ latest set in Redis by `ShuttleService.storeVehicles`.
 Usual dwell per stop (median, seconds, stops 0–13): 105, 30, 75, 60, 30, 165, 105, 75, 30, 60, 105, 15, 30, 60.
 
 ## Comments
+
+### Built (2026-12-04)
+
+- The rule is in `shuttleTrip` (`src/assistant/lookup/shuttle-trip.ts`), which the server and both scorers in
+  `eval/shuttle-arrival/` run. The dwells are `dwells` in `seed/shuttle-timing.json`, derived by `dwellsOf` in
+  `scripts/shuttle/timing.ts` with the same rule the comparison used; the parking stops and the 10 minutes are in
+  `src/shuttle/shuttle-timing.ts`.
+- Each car's first report at its stop is `arrivedAt` in the Redis key `shuttle:vehicles`, beside the latest set, so
+  every pod reads the same. The app and the socket server are not sent it.
+- After a deploy, a gap of a minute in the reports or a Redis restart, no car's `arrivedAt` is known until it moves to
+  another stop. Until then the car is counted as by ticket 100, and a car parked since before then is kept.
+- Reruns through the product: on 2026-11-02 and 2026-11-03 the product's estimates equal the reference rebuild's at
+  every sample (`results/methods-2026-11-02-80fb8d527.md`, `results/held-out-2026-11-03-80fb8d527.md`). On
+  2026-11-03, 5 minutes ahead: 85.1% within ±2 minutes (95% CI 82.5–87.7%), 6.2% early (4.6–8.0%). That day's figure
+  was read before the method was adopted, so this is a rerun on an analysed day, not a test.
+
+### Agent usage (2026-12-04)
+
+- Agent time: about 30 minutes, an estimate from the gaps under 5 minutes between transcript rows, with opening the
+  pull request; long test and lint runs are undercounted by it.
+- Tokens, measured before the pull request was opened: input 16,837,751, of which 16,620,368 cache reads, 217,219
+  cache writes and 164 uncached; output 68,550. Without cache reads: about 286,000.
