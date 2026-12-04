@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,13 +12,7 @@ import { type Model } from '../../src/assistant/adapter.js';
 import { addTokens, costOf, NO_TOKENS, type Prices, type Tokens } from '../cost.ts';
 import { type GoldPair, labelledPlaces, type PairSide, savedPage, savedPosts } from './gold.ts';
 import { type HangshaAnswer } from './hangsha-way.ts';
-import {
-  ModelCalls,
-  type SavedCalls,
-  type StoredJudgement,
-  storedChoicesSchema,
-  storedJudgementSchema,
-} from './model-calls.ts';
+import { type SavedCalls, type StoredJudgement, storedChoicesSchema, storedJudgementSchema } from './model-calls.ts';
 import { type ReadPost, readPost, workerParsers } from './read-post.ts';
 import { isJudged, type PostReading, readingOf } from './reading.ts';
 import { LABEL_FILES, readCollectionFile } from './sets.ts';
@@ -144,25 +139,24 @@ export function setDPairs(): GoldPair[] {
   }));
 }
 
-// Set D's Judgements, asked once each and kept, as A02's baseline asked set B's: Haiku 5.5 with today's prompt.
-export function setDJudgements(model: Model | null, prices: Prices, budget: number): JudgementOf {
-  const kept = keptOf('judgements');
-  const current = { post: '' };
-  const calls = new ModelCalls(
-    {
-      model: model === null ? null : recording(model, kept, current, prices),
-      asksForJudgements: true,
-      limits: { timeoutMs: 60_000, maxOutputTokens: 4000 },
-      prices,
-      budgetUsd: budget,
-    },
-    { judgements: kept.calls.judgements, choices: {} },
+// Set D's Judgements: the first of set C's three reads with the merged prompt, of its held-out and development parts
+// (README, "Set D, the test run"). A post neither read holds is noted in `missing` and read with no Judgement.
+const SET_C_READS = [
+  new URL('../results/collection-c-held-out/held-out-merged-k1.json', import.meta.url),
+  new URL('../results/collection-c-lab/A2-k1.json', import.meta.url),
+];
+const setCReadSchema = z.record(z.string(), z.object({ answer: z.unknown(), failure: z.string().nullable() }));
+
+export function setCJudgements(missing: string[]): JudgementOf {
+  const reads = new Map(
+    SET_C_READS.flatMap((url) => Object.entries(setCReadSchema.parse(JSON.parse(readFileSync(url, 'utf8'))))),
   );
-  return async (post) => {
-    current.post = post.post;
-    const judgement = await calls.judgement(post);
-    kept.calls.judgements = calls.saved().judgements;
-    keep('judgements', kept);
-    return judgement;
+  return (post) => {
+    const read = reads.get(post.post);
+    if (read === undefined) {
+      missing.push(post.post);
+      return Promise.resolve(null);
+    }
+    return Promise.resolve(storedJudgementSchema.parse({ answer: read.answer, failure: read.failure, modelId: null }));
   };
 }
