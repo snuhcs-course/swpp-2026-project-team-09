@@ -633,8 +633,10 @@ A correction (comment of the review): `grid-parties-one-find-badminton` had been
 failure at `1801541e4` was a TIMEOUT, the Assistant's own, which the retry rule never runs again. Its original three
 runs (2/3) are back in the figures above in place of the rerun (3/3). It moved the 236 from 86.4% to 86.3% and its
 pass^3 from 81.4% to 80.9%, the 217 from 91.7% to 91.6% (pass^3 87.1% to 86.6%), the 271 from 85.5% to 85.4% (pass^3
-79.3% to 79.0%), the parties feature from 92.8% to 91.3% and the one-question situation from 84.5% to 84.2%. No other
-case was run again without an error of the harness or the provider. The sheets drew no answer of that case.
+79.3% to 79.0%), the parties feature from 92.8% to 91.3% and the one-question situation from 84.5% to 84.2%. The
+kept runs' turns went from 1,254 to 1,257, their mean latency from 4.9 s to 5.0 s, and their cost from USD 20.64 to
+USD 20.68. No other case was run again without an error of the harness or the provider. The sheets drew no answer of
+that case.
 
 `study-group-alone-with-group-only`, the case of round one's regression, passes 3/3 in the final run.
 
@@ -644,8 +646,8 @@ case was run again without an error of the harness or the provider. The sheets d
 | Round one             | `7225f748f`                | 84.2% (N = 708) | 78.4%  |
 | Round two             | `0be9fb9d1`'s product code | 86.3% (N = 708) | 80.9%  |
 
-The scorecard gives the cells, the features, the layers and the efficiency. Latency per turn: mean 4.9 s, p50 4.5 s,
-p95 9.5 s.
+The scorecard gives the cells, the features, the layers and the efficiency. Over the 1,257 turns of the kept runs,
+latency per turn is mean 5.0 s, p50 4.5 s, p95 9.5 s, and the estimated cost is USD 20.68.
 
 **Stability.** 57 cases of the suite fail at least one run. 26 fail all three, and 31 flicker (10 pass one run, 21 pass
 two). The server sets no temperature or top-p for this model, because the API refuses them for Claude Haiku 5.5; the
