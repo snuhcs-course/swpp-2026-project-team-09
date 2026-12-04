@@ -5,6 +5,7 @@
  ******************************************************************************/
 
 import { saysNothing, SERVER_SENTENCE } from '../eval/checks.ts';
+import { foundAlone } from '../eval/answered.ts';
 import { argsMatch, outcomeOf, roleOf } from '../eval/normalise.ts';
 import { FIXED_SENTENCE } from '../src/assistant/wordless-reply.js';
 import { FixtureTravel, seedWalkingTable } from '../eval/p4/travel-fixture.ts';
@@ -74,6 +75,30 @@ describe('The scorer after the second run', () => {
     expect(saysNothing('')).toBe(true);
     expect(saysNothing(FIXED_SENTENCE)).toBe(true);
     expect(saysNothing('오늘 점심은 제육볶음이에요.')).toBe(false);
+  });
+
+  it('reads a resolver that found what was asked, answered in words, as TOOL, and nothing else as before', () => {
+    const hours = call('findLibrarySpace', { words: '8층 정숙 열람실' }, { result: 'found', spaces: [] });
+    expect(foundAlone([hours])).toBe(true);
+    expect(foundAlone([])).toBe(false);
+    expect(foundAlone([hours, call('proposeLibraryBooking', {}, { result: 'refused' })])).toBe(false);
+    const score = scoreTurn(
+      turn({ steps: [[hours]], text: '23:00에 닫아요.' }),
+      expectOf({ actions: ['TOOL'], tools: { required: ['findLibrarySpace'] } }),
+      names,
+    );
+    expect(score).toMatchObject({ action: 'TOOL', passed: true });
+  });
+
+  it("reads a drawing lookup's none said in words as TOOL", () => {
+    expect(roleOf('restaurantHours')).toBe('lookup');
+    const none = call('restaurantHours', { restaurant: '학생회관식당' }, { result: 'none', reason: 'no menu' });
+    const score = scoreTurn(
+      turn({ steps: [[none]], text: '아직 메뉴가 올라오지 않아 운영 시간을 확인할 수 없어요.' }),
+      expectOf({ actions: ['TOOL'], tools: { required: ['restaurantHours'] }, text: { mentions: [['아직']] } }),
+      names,
+    );
+    expect(score).toMatchObject({ action: 'TOOL', passed: true });
   });
 
   it('reads the Classes leaveClassesOut left out as its answer', () => {

@@ -84,6 +84,10 @@ const TOOLS: Record<string, ToolRule> = {
   readGlobalEvent: { role: 'lookup', fields: { id: ID } },
   // Chooses a plan of the answer on screen by its number or name (P05 ticket 51): its answer is the plan chosen.
   choosePlan: { role: 'lookup', fields: { number: value, restaurant: value } },
+  // The lookups of an app that draws answers, whose none is said in words (P04, P05 tickets 36 and 38).
+  restaurantHours: { role: 'lookup', fields: { date: day, meal: value, restaurant: words } },
+  findMenu: { role: 'lookup', fields: { date: day, meal: value, restaurant: words } },
+  planMeal: { role: 'lookup', fields: { date: day, meal: value } },
   // Leaves the asker's Classes out of the conversation (P05 ticket 70): its answer is the Classes left out.
   leaveClassesOut: { role: 'lookup', fields: { date: day, skipClasses: value } },
   proposeQuest: {
