@@ -297,6 +297,12 @@ describe("namedPlace, on a building's name alone where the Places name its halls
     expect(named('중앙도서관 1층 로비', 'gwanak')).toEqual({ number: '62', name: '중앙도서관 본관' });
   });
 
+  // c-213 writes a room of 관정관 by the room's name alone: the name may not stand for the 본관 then.
+  it('the name beside a room or a word the rules cannot account for → no Place, never the 본관', () => {
+    expect(named('서울대 중앙도서관 양두석홀+YouTube')).toBeNull();
+    expect(named('서울대학교 중앙도서관 양두석홀')).toBeNull();
+  });
+
   it('the name with another hall written → that hall, never the 본관', () => {
     expect(named('서울대학교 중앙도서관 관정관 양두석홀')?.name).toBe('중앙도서관 관정관');
     expect(named('서울대학교 중앙도서관(관정관) 7층')?.name).not.toBe('중앙도서관 본관');

@@ -1112,7 +1112,13 @@ A collected event is published, with no person involved, when the rules read bot
   often the application period;
 - it ends within 24 hours of its start: a span over several days is left to the Judgement, which reads on which days
   it is held;
-- its place names exactly one Place of the [list](#places). Its position is that Place's coordinates.
+- its place names exactly one Place of the [list](#places). Its position is that Place's coordinates;
+- its post does not say its participants are picked from those who apply (`choosesParticipants` in
+  `src/global-events/chosen-participants.ts`): a review of applications (`서류 심사`), an interview (`면접`, `면담 후`), a
+  screening call, those who passed (`합격자`), or a number to select (`30명 선발`, `선발 방법`). Such a programme's sittings
+  are only for those chosen, so every session of the post is left to the Judgement, which decides with the whole post.
+  First come and draws are taken out before the signs are looked for (`선착순 30명 선발`, `선발방법: 추첨`, "selected based
+  on application order"), and so is `대상자 선정 후`, which only says who gets the link: those posts stay open.
 
 Any other collected event stays a Draft with whatever was read: an event online or off campus, one whose place
 names no Place or several, and a post that is not an event, which mostly writes no such time and place. A rule that
@@ -1144,6 +1150,10 @@ account for makes a Draft:
   140-2동, and `302동 학생회관` names none.
 - A name that another Place's name continues with a number names that whole series: `국제대학원` alone is 140동 or
   국제대학원2, 140-1동, so it names none.
+- A building's name alone names its main hall, the Place named `<name> 본관`, when no Place holds the bare name and the
+  rest of the place is only the campus, a floor or a room: `서울대학교 중앙도서관` and `SNU Commons 중앙도서관 1층` are 62동,
+  중앙도서관 본관. A hall's room may be written by its own name, so `서울대 중앙도서관 양두석홀` (a room of 관정관, 62-1동)
+  and `중앙도서관(관정관)` name no Place by the bare name.
 - The place is cut where it lists several or writes a route, at `,` `，` `、` `/` `&` `·` `ㆍ` `;` `및` `또는` `→` `⇒`
   `->`, but not inside a name, as in `데이터사이언스대학원 및 공과대학 강의동 1`. Every part has to name the same Place, apart from a part that is online
   (`Zoom`, `온라인`, `비대면` and the like) or only a room or a floor. So `서울대학교 103동 444호 & Zoom` is 103동, while

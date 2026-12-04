@@ -14,7 +14,7 @@ describe('choosesParticipants', () => {
   it.each([
     ['a phone screening', 'A brief phone screening will be conducted with those who apply.'],
     ['a pre-screening', 'We will call you for a brief pre-screening to confirm your availability.'],
-    ['selected participants', 'Participants for the group program will be selected based on application order.'],
+    ['participants selected after an interview', 'Participants will be selected after a short interview.'],
     ['a review of papers', '서류 심사 후 최종 합격자 발표'],
     ['an interview', '면접 후 최종 참여자를 선정합니다.'],
     ['a number to select', '38명 내외 선발 예정'],
@@ -34,6 +34,10 @@ describe('choosesParticipants', () => {
     ['an interview skills class', '발표, 면접, 일상 대화에서도 나를 표현하는 법'],
     ['a recruiting talk', '✅ 선발혜택 : 인턴십 우대'],
     ['a link sent to those who signed up', '운영방식: ZOOM을 활용한 비대면(대상자 선정 후 ZOOM링크 발송 예정)'],
+    ['a draw', '신청자 중 추첨으로 30명 선발'],
+    ['a numbered first come', '선착순 30명 선발'],
+    ['a draw as the method', '선발방법: 추첨'],
+    ['first come in English', 'Participants will be selected based on application order.'],
   ])('is false for %s', (_, text) => {
     expect(choosesParticipants(text)).toBe(false);
   });

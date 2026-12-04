@@ -7,10 +7,18 @@
 // Whether a post says its participants are picked from those who apply: a review of papers, an interview, a screening
 // call, those who passed, or a number to be selected. Such a programme's sittings are only for those chosen, which is no
 // event anyone may go to, so the rules leave its sessions to the Judgement, which decides with the whole post.
-// First come (선착순), a capacity or a draw still leaves a programme open, so "선착순 선발" alone says nothing, and nor
-// does "대상자 선정 후 ZOOM 링크 발송", which only says who gets the link.
+// First come (선착순), a capacity or a draw (추첨) still leaves a programme open, so "선착순 30명 선발" or "선발방법: 추첨"
+// alone says nothing, and nor does "대상자 선정 후 ZOOM 링크 발송", which only says who gets the link.
 
-const FIRST_COME = /선발\s*(?:방법|방식)?\s*[:：]?\s*선착순|선착순\s*(?:으로\s*)?(?:선발|선정)/gu;
+// First come or a draw, however the notice words it, taken out before the signs below are looked for.
+const FIRST_COME = new RegExp(
+  [
+    String.raw`(?:선발|선정)\s*(?:방법|방식)?\s*[:：]?\s*(?:선착순|추첨)`,
+    String.raw`(?:선착순|추첨)\s*(?:으로|을\s*통해)?\s*(?:\d+\s*(?:명|팀)\s*(?:내외|이내)?\s*)?(?:선발|선정)`,
+    String.raw`selected\s+(?:based\s+on|by|in)\s+(?:the\s+)?(?:application\s+order|order\s+of\s+application|first[-\s]come|lottery|a\s+draw)`,
+  ].join('|'),
+  'giu',
+);
 
 const SIGNS: RegExp[] = [
   /합격자|합격\s*(?:발표|통보|여부)/u,

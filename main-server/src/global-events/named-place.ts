@@ -137,16 +137,22 @@ function seriesOf(place: PlaceDto, places: PlaceDto[]): PlaceDto[] {
 
 const MAIN_BUILDING = /^(.+)\s+본관$/u;
 
-// A building's main hall goes by the building's name alone: "중앙도서관" is 중앙도서관 본관. Not where a Place holds that
-// name itself, nor where the text writes another hall of it (관정관 of 중앙도서관 관정관).
+// What a floor or a room writes beside a building's name: "1층", "B1", "301호", "지하", "로비".
+const FLOOR_OR_ROOM = /지하|\d+\s*층|[bf]\d+|\d+(?:-\d+)?\s*호|로비/giu;
+
+// A building's main hall goes by the building's name alone: "중앙도서관" is 중앙도서관 본관. Only where the rest of the
+// text is the campus, a floor or a room, since a hall's room may be written by its own name ("중앙도서관 양두석홀" is in
+// 관정관); not where a Place holds that name itself.
 function mainHallNames(text: string, places: PlaceDto[]): { name: string; place: PlaceDto }[] {
   return places.flatMap((place) => {
     const head = MAIN_BUILDING.exec(place.name)?.[1];
     if (head === undefined || places.some(({ name }) => name === head)) return [];
-    const halls = places
-      .filter(({ name }) => name !== place.name && name.startsWith(`${head} `))
-      .map(({ name }) => name.slice(head.length).trim());
-    return halls.some((hall) => wordPattern(hall).test(text)) ? [] : [{ name: head, place }];
+    const rest = text
+      .replaceAll(wordPattern(head), ' ')
+      .replaceAll(CAMPUS, ' ')
+      .replaceAll(ROOM_NAME, ' ')
+      .replaceAll(FLOOR_OR_ROOM, ' ');
+    return /\p{L}/u.test(rest) ? [] : [{ name: head, place }];
   });
 }
 

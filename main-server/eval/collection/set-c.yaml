@@ -7,7 +7,8 @@
 
 # Set C: 100 posts of each Source drawn at random with the seed 20261203, whatever the rules read of them. How they
 # were listed and drawn is in README.md. No answers here: those go in labels/. `part`: 30 posts of each Source
-# for development, drawn with the seed 20261203; the held-out part is read by no evaluated model until the user says so.
+# for development, drawn with the seed 20261203, and the 30 added as c-301–c-330, 45 of each Source in all; the
+# held-out part is read by no evaluated model until the user says so; held-out-fresh is c-201–c-300 (SET-C.md).
 - id: c-001
   post: snu-179411
   part: held-out

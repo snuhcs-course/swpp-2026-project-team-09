@@ -33,16 +33,20 @@ export function isReadByRules(session: CollectedSession, named: PlaceDto | null)
 }
 
 // The Place a session's place names, on the Source's campus unless it names another, as a Judgement reads it: "21동
-// 113호" is Gwanak's 21동. A post that says its participants are chosen is left to the Judgement whatever its sessions.
+// 113호" is Gwanak's 21동. A post that says its participants are chosen (`chosen`, from `postChoosesParticipants`) is left
+// to the Judgement whatever its sessions.
 export function ruleReading(
   source: PostSource,
   session: CollectedSession,
   places: PlaceDto[],
-  post: { title: string; description: string },
+  chosen: boolean,
 ): { named: PlaceDto | null; readByRules: boolean } {
   const named = namedPlace(session.place, places, POST_SOURCES[source].campusDefault);
-  const chosen = choosesParticipants(`${post.title}\n${post.description}`);
   return { named, readByRules: !chosen && isReadByRules(session, named) };
+}
+
+export function postChoosesParticipants({ title, description }: { title: string; description: string }): boolean {
+  return choosesParticipants(`${title}\n${description}`);
 }
 
 // Every session is stored as a Draft: PublicationStepService publishes after the Collection's answer.
@@ -90,6 +94,7 @@ function toStore(
       post.title,
       post.sessions.map(({ name, start }) => ({ name: name ?? null, start: start?.at ?? null })),
     );
+    const chosen = postChoosesParticipants(post);
     return sourcePostId === undefined
       ? []
       : post.sessions.map((session, index) => ({
@@ -98,7 +103,7 @@ function toStore(
           sourcePostId,
           title: titles[index] ?? post.title,
           globalEventId: randomUUID(),
-          ...ruleReading(source, session, places, post),
+          ...ruleReading(source, session, places, chosen),
         }));
   });
 }

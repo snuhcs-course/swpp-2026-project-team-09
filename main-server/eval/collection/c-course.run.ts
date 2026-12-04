@@ -18,8 +18,9 @@ import { goldCSchema, setCSchema } from './sets-c.ts';
 
 // The course's figures for set C's development part (SET-C.md, "How this follows the course"), from runs already saved
 // by the lab: no model is called. `pnpm eval:collection:c-course` prints them into eval/results/collection-c-course.md.
-// COURSE_SETS names each variant's k runs: `A=A-k1,A-k2,A-k3;B1=B1-k1,B1-k2,B1-k3`. COURSE_PART=held-out or
-// held-out-fresh prints that part instead, into eval/results/collection-c-<part>-course.md, or COURSE_OUT when given.
+// COURSE_SETS names each variant's k runs, as `A=A-k1,A-k2,A-k3;B1=B1-k1,B1-k2,B1-k3` (those two read the 60
+// development posts before c-301). COURSE_PART=held-out or held-out-fresh prints that part instead, into
+// eval/results/collection-c-<part>-course.md, or COURSE_OUT when given.
 
 const PARTS = ['development', 'held-out', 'held-out-fresh'] as const;
 const PART = PARTS.find((part) => part === process.env.COURSE_PART) ?? 'development';
@@ -164,7 +165,8 @@ function passRow(label: string, runs: { run: Run }[], items: GoldItemC[]): strin
 }
 
 const DEFAULT_SETS = {
-  development: 'A=A-k1,A-k2,A-k3;B1=B1-k1,B1-k2,B1-k3',
+  // The 90 development posts since c-301–c-330 were added: before the fixes and with them (SET-C.md, "Fixes by cause").
+  development: 'before=before-k1,before-k2,before-k3;fixed=after3-k1,after3-k2,after3-k3',
   'held-out': 'A=held-out-A-k1,held-out-A-k2,held-out-A-k3',
   'held-out-fresh': 'fixed=held-out-fresh-k1,held-out-fresh-k2,held-out-fresh-k3',
 }[PART];

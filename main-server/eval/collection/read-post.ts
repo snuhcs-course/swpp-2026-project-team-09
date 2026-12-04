@@ -7,7 +7,7 @@
  ******************************************************************************/
 
 import { eventsCollectedSchema } from '../../src/global-events/dto/events-collected.dto.js';
-import { ruleReading } from '../../src/global-events/collected-posts.service.js';
+import { postChoosesParticipants, ruleReading } from '../../src/global-events/collected-posts.service.js';
 import { sittingTitles } from '../../src/global-events/sitting-titles.js';
 import { type PlaceDto } from '../../src/places/dto/place.dto.js';
 import { type SavedPost } from './gold.ts';
@@ -118,9 +118,9 @@ export function readPost(
     post.title,
     post.sessions.map(({ name, start }) => ({ name: name ?? null, start: start?.at ?? null })),
   );
+  const chosen = !rulesBefore && postChoosesParticipants(post);
   const sessions = post.sessions.map((session, index) => {
-    const text = rulesBefore ? { title: '', description: '' } : post;
-    const { named, readByRules } = ruleReading(saved.source, session, places, text);
+    const { named, readByRules } = ruleReading(saved.source, session, places, chosen);
     return {
       number: session.number,
       name: session.name ?? null,
