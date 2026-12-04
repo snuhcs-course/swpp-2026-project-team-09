@@ -2318,8 +2318,9 @@ picture in base64 (PNG, JPEG, WebP or GIF, at most 5 MB; the route's JSON limit 
 Without a grid the server finds it on the picture (P06 ticket 213, `picture-grid.ts`): `sharp` decodes the picture
 upright, `grid-finding/small-copy.ts` makes the 330-pixel-wide copy the app's native module made, and
 `grid-finding/` finds the day columns and the class blocks on it, as the app did. With none found, or more than 80, the
-model reads the whole picture. So it does for a picture of more than 16 million pixels, which the server does not
-decode (a decoded picture takes four bytes a pixel, whatever its file's size). An app before that ticket sends the grid it found itself, and it is read as sent;
+model reads the whole picture. So it does for a picture of more than 16 million pixels, or more than five times taller than wide, which the server
+does not decode (a decoded picture takes four bytes a pixel, whatever its file's size, and a narrow one is searched at
+its full height). An app before that ticket sends the grid it found itself, and it is read as sent;
 `"findOnServer": true` has the server find its own even then, for the evaluation's paired comparison. The grid: how many day columns, and each class block's column (from 0 at the
 left), top and bottom in the picture's pixels, fill colour, whether its bottom fades out, and, for one of two classes
 drawn side by side in its column, its `side` (`left` or `right`, P05 ticket 92), which the model is told. No label is in
