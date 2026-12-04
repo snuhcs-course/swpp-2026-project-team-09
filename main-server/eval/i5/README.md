@@ -165,7 +165,8 @@ cases run 3 times. No thresholds were set before these runs, so nothing here pas
 
 ### After the harness fix, at `cc1aaf80e`
 
-This is the headline. Every case of the suite and of the holdout has now run 3 times. The cases whose first runs met
+This was the headline after the harness fix; the runs after the fixes below supersede it. Every case of the suite and
+of the holdout ran 3 times. The cases whose first runs met
 either of the two faults of the evaluation below were run again after it was fixed (`86931e426`). Those faults were
 the evaluation's, not the Assistant's. The holdout cases among them were therefore read twice: 8 of its 30 cases,
 whose first answers had been seen.
@@ -325,17 +326,11 @@ out of the text (`grid-refusal-several-*`), and the floor or the time of a card 
 
 ### Cases now thought wrong, listed and not changed
 
-The answers were seen, so these stay as frozen; a later freeze may add corrected cases beside them.
-
-- `grid-friends-free-time-today`, `grid-friends-next-class`, `grid-friends-today-and-tomorrow-free`,
-  `grid-friends-day-and-free-time-plans` and `i5h-schedule-today-and-meal-before-two`: they require `findDay` (and the
-  last forbids `getMyDay`), though no ticket says that a question about the asker's own day must be drawn rather than
-  answered from the day the prompt gives.
-- `grid-refusal-several-*`: they require the declined part in the reply's text, where the app may show it from the
-  reply's `refusal`.
-- `grid-parties-one-make-table-tennis` and `grid-parties-friends-recruit-with-friend`: "없어서" is forbidden as the sign
-  of an empty search line (P02 ticket 01), but it also appears in sentences that ticket allows.
-- `grid-meal-restaurant-card-dinner-menu`: `text.none` fails on a one-line pointer to the menu on the map.
+This list, written after the run at `cc1aaf80e`, was replaced by the classes of "Fixes after the run at
+`cc1aaf80e`" below. There the `findDay` cases and `grid-refusal-several-*` were found to be the Assistant's faults and
+fixed (the day rule names `findDay`, and the refusal beside an answer was left unsaid by the server), and
+`grid-meal-restaurant-card-dinner-menu` a fault of the scorer. Only the 19 cases of class (b) there are taken as
+wrong expectations.
 
 ### For a person to check
 
@@ -347,23 +342,27 @@ Not filled yet, and drawn with a fixed seed by `node eval/i5/sheets-cli.ts`:
 
 ## How this follows the course
 
-| Rule                                                            | Met?                                                                                                                                                                                                                   |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A frozen set of at least 30 cases, with additions only          | Met: 236 cases and a holdout of 30, frozen by hash at `e6591215f` before any run, and unchanged since; a unit test keeps them so.                                                                                      |
-| Where the truth comes from                                      | Met: each file names its tickets, specs, rules and glossary entries. The truth was written by agents from the tickets, not checked by a person; `truth-check.md` is ready for that.                                    |
-| An assertion per case                                           | Met: every case states its actions, tools, arguments and words, and a live case each turn's.                                                                                                                           |
-| The settings and the command                                    | Met: "How it runs" and "Results".                                                                                                                                                                                      |
-| Results with the date, the commit and a failure analysis        | Met: the first run at `e6591215f` and the run after the harness fix at `cc1aaf80e`, both of 2026-12-04, the raw answers and scorecards in `eval/results/`, the faults of the evaluation apart, and the analysis above. |
-| Non-determinism by k runs, with pass@k and pass^k               | Met: k = 3 for every case, pass@3 and pass^3 for each set, feature and situation, and the 38 cases that flicker.                                                                                                       |
-| Efficiency: steps, tokens, cost and latency                     | Met: steps (mean, p50, p95), tokens per turn, the cost of each run and per case run, and the latency (mean, p50, p95).                                                                                                 |
-| Every figure as an estimate with its interval, N and conditions | Met: a Wilson 95% interval and N on every rate, under the settings stated. The pass rate's interval treats the runs of one case as independent.                                                                        |
-| A holdout read once                                             | Partly: 8 of the 30 holdout cases were read twice, rerun after the fault of the evaluation was fixed.                                                                                                                  |
-| Thresholds                                                      | None: no thresholds were set before these runs, so nothing here passes or fails one.                                                                                                                                   |
+| Rule                                                            | Met?                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A frozen set of at least 30 cases, with additions only          | Met: 236 cases and a holdout of 30, frozen by hash at `e6591215f` before any run, and unchanged since; a unit test keeps them so.                                                                                                             |
+| Where the truth comes from                                      | Met: each file names its tickets, specs, rules and glossary entries. The truth was written by agents from the tickets, not checked by a person; `truth-check.md` is ready for that.                                                           |
+| An assertion per case                                           | Met: every case states its actions, tools, arguments and words, and a live case each turn's.                                                                                                                                                  |
+| The settings and the command                                    | Met: "How it runs" and "Results".                                                                                                                                                                                                             |
+| Results with the date, the commit and a failure analysis        | Met: the runs at `e6591215f`, `cc1aaf80e` (after the harness fix) and `7225f748f` (after the fixes of round one), all of 2026-12-04, the raw answers and scorecards in `eval/results/`, the faults of the evaluation apart, and the analyses. |
+| Non-determinism by k runs, with pass@k and pass^k               | Met: k = 3 for every case, pass@3 and pass^3 for each set, feature and situation, and the 38 cases that flicker.                                                                                                                              |
+| Efficiency: steps, tokens, cost and latency                     | Met: steps (mean, p50, p95), tokens per turn, the cost of each run and per case run, and the latency (mean, p50, p95).                                                                                                                        |
+| Every figure as an estimate with its interval, N and conditions | Met: a Wilson 95% interval and N on every rate, under the settings stated. The pass rate's interval treats the runs of one case as independent.                                                                                               |
+| A holdout read once                                             | Not met after the first read: every holdout case has been run again, and the holdout's failures were read in the analyses after the runs at `e6591215f` and `cc1aaf80e`. Only the first read, at `e6591215f`, is a test figure.               |
+| Thresholds                                                      | None: no thresholds were set before these runs, so nothing here passes or fails one.                                                                                                                                                          |
 
 ## Fixes after the run at `cc1aaf80e`
 
 Every case of the suite that failed in the run at `cc1aaf80e` was read again, without a model call, and put in one of
-three classes. The holdout's failures were not read for this; the fixes come from the suite's failures alone.
+three classes. The classes and the fixes were chosen from the suite's failures. The holdout's failures had been read
+before, though: in the analysis after the run at `e6591215f` (every failed holdout turn listed, mostly the travel
+stand-in's error) and in the one after the run at `cc1aaf80e`, where `i5h-schedule-tomorrow` and
+`i5h-schedule-today-and-meal-before-two` were named as examples of the own-day cause that round one then fixed (see
+"Failure analysis" above). The holdout figures after these fixes are therefore not test figures.
 
 - **(a) A fault of the evaluation**: the scorer or the stand-in is wrong. These were fixed in the harness (the faults
   above).
@@ -485,9 +484,12 @@ that flicker show. Three fell further:
 - `related-meeting-with-the-same-friend` went from 3/3 to 1/3: it asks back from the context lines without `findDay`.
 - `meal-unnamed-friends-dinner` went from 1/3 to 0/3, by its words.
 
-**The holdout, second read.** This is the same 30 cases read a second time, after changes chosen from the suite alone.
-It passed 98.9% [94.0, 99.8] (N = 90), with pass@3 100.0% and pass^3 96.7% (N = 30). The first read, 93.3% [86.2,
-96.9] (N = 90) at `cc1aaf80e`, stays the first read.
+**The holdout, run again.** The same 30 cases passed 98.9% [94.0, 99.8] (N = 90), with pass@3 100.0% and pass^3
+96.7% (N = 30). This is not a test figure: the fixes were chosen from the suite's failures, but the holdout's failures
+had been read before (see the start of this section), and two of them showed the own-day cause these fixes address.
+The only test figure of the holdout is its first read, 68.9% [58.7, 77.5] (N = 90) at `e6591215f`, which the travel
+stand-in's fault pulled down. The read at `cc1aaf80e`, 93.3% [86.2, 96.9], already ran 8 of the cases again after that
+fault was fixed.
 
 **What still fails.** 53 cases of the suite fail at least one run:
 

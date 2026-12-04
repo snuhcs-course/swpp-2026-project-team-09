@@ -180,6 +180,13 @@ function said(value: unknown): string {
 
 const cellName = ({ feature, situation }: Cell): string => `${feature} × ${situation}`;
 
+// What the holdout's figure is (eval/i5/README.md): its failures were read in the analyses after the runs at
+// e6591215f and cc1aaf80e, so only its first read is a test figure.
+const HOLDOUT_READ =
+  'The holdout: only its first read, at `e6591215f`, is a test figure. Its failures were read in the analyses after ' +
+  'the runs at `e6591215f` and `cc1aaf80e`, and two of them named a cause the later fixes address, so a later read of ' +
+  'it is not a test figure.';
+
 function headerSections({ scores, suite, files }: ReportInput, all: readonly CaseRuns[]): string[] {
   const { k } = suite;
   const options = scores[0]?.saved.options ?? {};
@@ -196,6 +203,7 @@ function headerSections({ scores, suite, files }: ReportInput, all: readonly Cas
     'Every rate is an estimate with its Wilson 95% interval and N. The pass rate is over case runs, which treats the ' +
       `runs of one case as independent; pass@${k} and pass^${k} are the unbiased estimates per case, averaged over ` +
       'the cases. No threshold was set for this suite before this run, so nothing here passes or fails it.',
+    HOLDOUT_READ,
     stopped.length === 0 ? '' : `Stopped by the budget: ${stopped.join(', ')}.`,
     missing.length === 0 ? '' : `Not run: ${missing.length} cases (${missing.join(', ')}).`,
   ];
