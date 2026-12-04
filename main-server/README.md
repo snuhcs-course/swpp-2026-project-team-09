@@ -1014,8 +1014,8 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
   prompt variant `period-and-names`, P05-128). A stored Judgement of before keeps `overPeriod` and has no name or period.
   A name is checked by `nameInLines` (in its quoted line, not the post's title, not a round's number alone such as
   `[1회차]`), a period by `periodInLines` (each weekday, hour and day left out written on its lines; held every day only
-  when no line leaves a weekday out, `names-and-periods.ts`). The call is limited by `JUDGEMENT_TIMEOUT_MS` (60,000)
-  and `JUDGEMENT_MAX_OUTPUT_TOKENS` (4,000), is not sent again, and runs outside any transaction, after the Collection's
+  when no line leaves a weekday out, `names-and-periods.ts`). The call is limited by `JUDGEMENT_TIMEOUT_MS` (120,000)
+  and `JUDGEMENT_MAX_OUTPUT_TOKENS` (12,000; a notice of twenty sittings needs about 9,000), is not sent again, and runs outside any transaction, after the Collection's
   answer. It uses the key `llm.key` names, as the Assistant does, so it spends the same credit. `judgement-model.ts` calls the
   model library itself, because the Assistant's adapter runs a User's tools and stays as the chat's evaluations measured it.
 - **What the server checks** (`judgement-checks.ts`), each on its own: the post is called an event, each quoted line is
@@ -1113,6 +1113,9 @@ A collected event is published, with no person involved, when the rules read bot
 - it ends within 24 hours of its start: a span over several days is left to the Judgement, which reads on which days
   it is held;
 - its place names exactly one Place of the [list](#places). Its position is that Place's coordinates;
+- with automatic Judgement on, a post the Judgement reads (`isJudgeable`) is published by the rules only once its
+  Judgement took it for an event (`holdsRulesReading` in `judgements.service.ts`): a post called no event, or whose
+  Judgement could not be made, keeps what the rules read as Drafts;
 - its post does not say its participants are picked from those who apply (`choosesParticipants` in
   `src/global-events/chosen-participants.ts`): a review of applications (`서류 심사`), an interview (`면접`, `면담 후`), a
   screening call, those who passed (`합격자`), or a number to select (`30명 선발`, `선발 방법`). Such a programme's sittings

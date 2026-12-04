@@ -108,6 +108,21 @@ export const VARIANTS: Variant[] = [
   { name: 'held-out-rerun-final-k1', model: HAIKU, prompt: 'base', part: 'held-out' },
   { name: 'held-out-rerun-final-k2', model: HAIKU, prompt: 'base', part: 'held-out' },
   { name: 'held-out-rerun-final-k3', model: HAIKU, prompt: 'base', part: 'held-out' },
+  // Fixes 4 and 5 (SET-C.md, "A third sample"): the rules hold what they read until the Judgement takes the post for an
+  // event, and the Judgement's limits are the product's new defaults. On development, then the third held-out sample
+  // once, and both earlier held-out parts again as reruns.
+  { name: 'fix45-k1', model: HAIKU, prompt: 'base', holdsRules: true },
+  { name: 'fix45-k2', model: HAIKU, prompt: 'base', holdsRules: true },
+  { name: 'fix45-k3', model: HAIKU, prompt: 'base', holdsRules: true },
+  { name: 'held-out-3-k1', model: HAIKU, prompt: 'base', holdsRules: true, part: 'held-out-3' },
+  { name: 'held-out-3-k2', model: HAIKU, prompt: 'base', holdsRules: true, part: 'held-out-3' },
+  { name: 'held-out-3-k3', model: HAIKU, prompt: 'base', holdsRules: true, part: 'held-out-3' },
+  { name: 'held-out-fresh-rerun-k1', model: HAIKU, prompt: 'base', holdsRules: true, part: 'held-out-fresh' },
+  { name: 'held-out-fresh-rerun-k2', model: HAIKU, prompt: 'base', holdsRules: true, part: 'held-out-fresh' },
+  { name: 'held-out-fresh-rerun-k3', model: HAIKU, prompt: 'base', holdsRules: true, part: 'held-out-fresh' },
+  { name: 'held-out-rerun2-k1', model: HAIKU, prompt: 'base', holdsRules: true, part: 'held-out' },
+  { name: 'held-out-rerun2-k2', model: HAIKU, prompt: 'base', holdsRules: true, part: 'held-out' },
+  { name: 'held-out-rerun2-k3', model: HAIKU, prompt: 'base', holdsRules: true, part: 'held-out' },
 ];
 
 function thresholdsRuled(): boolean {
@@ -117,8 +132,12 @@ function thresholdsRuled(): boolean {
 const labels = labelledPlaces();
 const ids = new Map(labels.map(({ label, id }) => [label, id]));
 
+let postersRead: Map<string, Buffer[]> | null = null;
+
 function postersOf(): Map<string, Buffer[]> {
+  if (postersRead !== null) return postersRead;
   const posters = new Map<string, Buffer[]>();
+  postersRead = posters;
   const text = readFileSync(new URL('posters.yaml', import.meta.url), 'utf8');
   for (const [, post, file] of text.matchAll(/post: (\S+)\n\s+file: (\S+)/gu)) {
     posters.set(post, [...(posters.get(post) ?? []), readFileSync(new URL(file, import.meta.url))]);
@@ -153,10 +172,34 @@ function rulesLines(read: ReadPost): string[] {
     .map(({ startsAt, place }) => `- start ${startsAt?.toISOString() ?? ''}, place ${place ?? 'none'}`);
 }
 
+// What the step reads of one post: the rules alone, or with the Judgement the lab asks for.
+async function outputsOf(
+  variant: Variant,
+  lab: Lab,
+  read: ReadPost,
+  post: string,
+): Promise<{ outputs: OutputSession[]; announces: boolean | null; asked: LabAnswer | null }> {
+  if (!isJudged(read)) {
+    return { outputs: readingOf(read, null, labels).outputs, announces: null, asked: null };
+  }
+  const context: LabContext = {
+    labels: labels.map(({ label }) => label),
+    posters: postersOf().get(post) ?? null,
+    rules: rulesLines(read),
+  };
+  const asked = await lab.ask(variant, read, context);
+  const judgement = { answer: asked.answer, failure: asked.failure, modelId: null };
+  const outputs = readingOf(read, judgement, labels, variant.holdsRules === true).outputs;
+  return {
+    outputs: variant.place === undefined ? outputs : withNamedPlaces(outputs, asked),
+    announces: asked.answer?.isEvent ?? null,
+    asked,
+  };
+}
+
 async function runVariant(variant: Variant, lab: Lab): Promise<VariantResult> {
   const parsers = await workerParsers();
   const saved = savedPosts();
-  const posters = postersOf();
   const posts: SystemPost[] = [];
   const costs: number[] = [];
   const times: number[] = [];
@@ -169,25 +212,12 @@ async function runVariant(variant: Variant, lab: Lab): Promise<VariantResult> {
     const record = saved.get(post);
     if (record === undefined) throw new Error(`${post} has no saved page`);
     const read = readPost(record, savedPage(post), parsers, labels, variant.rulesBefore === true);
-    let outputs: OutputSession[];
-    let announces: boolean | null = null;
-    if (isJudged(read)) {
-      const context: LabContext = {
-        labels: labels.map(({ label }) => label),
-        posters: posters.get(post) ?? null,
-        rules: rulesLines(read),
-      };
-      // oxlint-disable-next-line no-await-in-loop -- one call at a time, so that the budget stops the run in time
-      const asked = await lab.ask(variant, read, context);
+    // oxlint-disable-next-line no-await-in-loop -- one call at a time, so that the budget stops the run in time
+    const { outputs, announces, asked } = await outputsOf(variant, lab, read, post);
+    if (asked !== null) {
       costs.push(asked.costUsd);
       times.push(asked.ms);
       failures += asked.answer === null ? 1 : 0;
-      announces = asked.answer?.isEvent ?? null;
-      const judgement = { answer: asked.answer, failure: asked.failure, modelId: null };
-      outputs = readingOf(read, judgement, labels).outputs;
-      outputs = variant.place === undefined ? outputs : withNamedPlaces(outputs, asked);
-    } else {
-      outputs = readingOf(read, null, labels).outputs;
     }
     const sittings = outputs.map(({ start, end, placeId, overPeriod, passed, title }) => ({
       start,

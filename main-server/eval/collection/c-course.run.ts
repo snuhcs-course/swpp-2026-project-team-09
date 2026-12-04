@@ -22,7 +22,7 @@ import { goldCSchema, setCSchema } from './sets-c.ts';
 // development posts before c-301). COURSE_PART=held-out or held-out-fresh prints that part instead, into
 // eval/results/collection-c-<part>-course.md, or COURSE_OUT when given.
 
-const PARTS = ['development', 'held-out', 'held-out-fresh'] as const;
+const PARTS = ['development', 'held-out', 'held-out-fresh', 'held-out-3'] as const;
 const PART = PARTS.find((part) => part === process.env.COURSE_PART) ?? 'development';
 const FOLDER = folderOf({ part: PART });
 const placeIds = new Map(labelledPlaces().map(({ label, id }) => [label, id]));
@@ -169,6 +169,7 @@ const DEFAULT_SETS = {
   development: 'before=before-k1,before-k2,before-k3;fixed=after3-k1,after3-k2,after3-k3',
   'held-out': 'A=held-out-A-k1,held-out-A-k2,held-out-A-k3',
   'held-out-fresh': 'fixed=held-out-fresh-k1,held-out-fresh-k2,held-out-fresh-k3',
+  'held-out-3': 'fixed=held-out-3-k1,held-out-3-k2,held-out-3-k3',
 }[PART];
 
 it("prints the course's figures for set C's development part or its held-out read", () => {

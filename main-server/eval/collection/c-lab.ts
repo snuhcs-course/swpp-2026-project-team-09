@@ -26,10 +26,12 @@ import { type ReadPost } from './read-post.ts';
 export const LAB = new URL('../results/collection-c-lab/', import.meta.url);
 export const HELD_OUT = new URL('../results/collection-c-held-out/', import.meta.url);
 export const HELD_OUT_FRESH = new URL('../results/collection-c-held-out-fresh/', import.meta.url);
+export const HELD_OUT_3 = new URL('../results/collection-c-held-out-3/', import.meta.url);
 
 // Where a variant's answers and results are kept: the held-out read apart from the lab's development runs.
 export function folderOf(variant: Pick<Variant, 'part'>): URL {
   if (variant.part === 'held-out') return HELD_OUT;
+  if (variant.part === 'held-out-3') return HELD_OUT_3;
   return variant.part === 'held-out-fresh' ? HELD_OUT_FRESH : LAB;
 }
 export const HAIKU = 'anthropic/claude-haiku-5.5';
@@ -42,6 +44,8 @@ export interface Variant {
   prompt: 'base' | 'merged' | 'criterion' | 'examples' | 'screening';
   // The rules as they read before the fixes: a post that says its participants are chosen is still read by them.
   rulesBefore?: boolean;
+  // true reads as the step does since fix 4: what the rules read waits for the Judgement to take the post for an event.
+  holdsRules?: boolean;
   // The model names the campus Place from the whole list (C1) or by a tool (C2).
   place?: 'list' | 'tool';
   effort?: 'low' | 'medium' | 'high';
@@ -52,7 +56,7 @@ export interface Variant {
   hints?: boolean;
   // The part of set C it reads; the held-out part only once the thresholds are ruled (SET-C.md, "The held-out read").
   // `held-out-fresh` is the sample drawn after the first held-out part was analysed (SET-C.md, "A fresh held-out part").
-  part?: 'development' | 'held-out' | 'held-out-fresh';
+  part?: 'development' | 'held-out' | 'held-out-fresh' | 'held-out-3';
 }
 
 export interface LabAnswer {
@@ -82,7 +86,8 @@ const withPlaceSchema = z.strictObject({
 
 const linesSchema = z.strictObject({ isEvent: z.boolean(), lines: z.array(z.string()) });
 
-const LIMITS = { timeoutMs: 120_000, maxOutputTokens: 6000 };
+// The product's defaults (settings.ts) since set C's fix 5; the runs before it used 6,000 tokens.
+const LIMITS = { timeoutMs: 120_000, maxOutputTokens: 12_000 };
 
 // Candidate Places for a place as a notice writes it: by building number, then by a name it contains.
 export function findPlace(text: string, labels: string[]): string[] {
@@ -202,6 +207,7 @@ export class Lab {
     mkdirSync(LAB, { recursive: true });
     mkdirSync(HELD_OUT, { recursive: true });
     mkdirSync(HELD_OUT_FRESH, { recursive: true });
+    mkdirSync(HELD_OUT_3, { recursive: true });
   }
 
   spentUsd(): number {
