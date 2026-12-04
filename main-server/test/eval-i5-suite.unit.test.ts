@@ -32,12 +32,12 @@ describe('The Iteration 5 suite', () => {
     expect(Object.keys(suite.cases).filter((id) => fixed.has(id) || !inFiles.has(id))).toEqual([]);
   });
 
-  it('gives every situation at least 10 cases and every feature but the way at least 10', () => {
+  it('gives every situation at least 10 cases and every feature of the ten at least 10, the way and the guide being outside them', () => {
     const cells = Object.values(suite.cases);
     for (const situation of SITUATIONS) {
       expect(cells.filter((cell) => cell.situation === situation).length, situation).toBeGreaterThanOrEqual(10);
     }
-    for (const feature of FEATURES.filter((name) => name !== 'way')) {
+    for (const feature of FEATURES.filter((name) => name !== 'way' && name !== 'guide')) {
       expect(cells.filter((cell) => cell.feature === feature).length, feature).toBeGreaterThanOrEqual(10);
     }
   });

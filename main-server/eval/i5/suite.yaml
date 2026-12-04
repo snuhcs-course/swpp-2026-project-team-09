@@ -990,6 +990,22 @@ cases:
     feature: refusal
     situation: several
     hash: 0e8ce5a54f0750aa
+  grid-review-guide-card-when-can-i-go:
+    feature: guide
+    situation: card
+    hash: dddcacf7550309c5
+  grid-review-guide-when-free-for-it:
+    feature: guide
+    situation: one
+    hash: 175c4f61405fbcba
+  grid-review-guide-student-card:
+    feature: guide
+    situation: one
+    hash: cb96f7927de44db7
+  grid-review-study-and-other-library:
+    feature: refusal
+    situation: several
+    hash: 4b5d8a27bc11da71
 holdout:
   i5h-meal-dinner-today:
     feature: meal
