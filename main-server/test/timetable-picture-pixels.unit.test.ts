@@ -23,6 +23,18 @@ describe('the pixels of a picture the server decodes', () => {
     await expect(pictureGrid(big, 80)).rejects.toThrow(/pixel limit/u);
   });
 
+  it('refuses a narrow picture many times taller than wide, which the small copy would not shrink', async () => {
+    const tall = await plainPng(330, 40_000);
+    expect(330 * 40_000).toBeLessThan(MOST_PIXELS);
+    await expect(decodedPicture(tall)).rejects.toThrow(/too tall/u);
+    await expect(pictureGrid(tall, 80)).rejects.toThrow(/too tall/u);
+  });
+
+  it('decodes a long screenshot four times taller than wide', async () => {
+    const { width, height } = await decodedPicture(await plainPng(1080, 4320));
+    expect([width, height]).toEqual([1080, 4320]);
+  });
+
   it('decodes a picture as large as a tablet screenshot', async () => {
     const { width, height } = await decodedPicture(await plainPng(2800, 1800));
     expect([width, height]).toEqual([2800, 1800]);

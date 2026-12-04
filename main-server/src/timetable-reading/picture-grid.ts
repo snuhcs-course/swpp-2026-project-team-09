@@ -26,8 +26,20 @@ export interface PictureGrid {
 // before decoding it, and the model then reads the whole picture, which the server never decodes.
 export const MOST_PIXELS = 16_000_000;
 
-// The picture's pixels, upright, as RGBA bytes row by row. Throws for a picture of more than MOST_PIXELS.
+// How many times taller than wide a picture may be, upright. A phone's screenshot is a little over twice as tall as
+// wide. The small copy keeps the picture's shape and never widens it, so a narrow picture thousands of pixels tall
+// would be searched at its full height, in arrays of its size, with nothing to stop it.
+export const MOST_TALL = 5;
+
+// The picture's pixels, upright, as RGBA bytes row by row. Throws for a picture of more than MOST_PIXELS, or more than
+// MOST_TALL times taller than wide, before decoding it.
 export async function decodedPicture(bytes: Uint8Array): Promise<{ width: number; height: number; rgba: Uint8Array }> {
+  const { width, height, orientation = 1 } = await sharp(bytes, { limitInputPixels: MOST_PIXELS }).metadata();
+  // EXIF orientations 5 to 8 turn the picture on its side.
+  const [across, down] = orientation >= 5 ? [height, width] : [width, height];
+  if (down > across * MOST_TALL) {
+    throw new Error(`The picture is too tall to find blocks on: ${across} x ${down}`);
+  }
   const { data, info } = await sharp(bytes, { limitInputPixels: MOST_PIXELS })
     .rotate()
     .ensureAlpha()
