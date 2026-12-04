@@ -2409,6 +2409,10 @@ a reading's calls, under the phone's 25 s, and `TIMETABLE_READING_MAX_OUTPUT_TOK
 re-read or an end asked again that fails leaves its blocks out, counted; a second look that fails keeps the near-miss
 names as first read. The experiment that chose this design is
 `pnpm eval:timetable` (`eval/timetable-reading/`, results in `.scratch/iteration-2/P13-timetable-ocr/accuracy.md`).
+The metric is `pnpm eval:timetable-metric`, which reads the frozen test set `eval/timetable-reading/test-2026-12/`
+three times per picture as the server does and writes `eval/timetable-reading/results/<date>-<commit>.md`;
+`RUN=<run> pnpm eval:timetable-metric:score` scores a run's saved answers again without the model. Its rules are P06
+ticket 217's.
 
 ## Tutorial
 
