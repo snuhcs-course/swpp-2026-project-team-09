@@ -21,7 +21,11 @@ describe('The Judgement instructions', () => {
     expect(INSTRUCTIONS).toMatch(
       /A programme whose participants are picked from those who apply is only for those chosen/u,
     );
-    expect(INSTRUCTIONS).toMatch(/screens applicants/u);
-    expect(INSTRUCTIONS).toMatch(/First come \(선착순\), a capacity or a draw still leaves it open/u);
+    expect(INSTRUCTIONS).toMatch(/says how applicants are picked/u);
+    expect(INSTRUCTIONS).toMatch(/only says the link or the details go to those who signed up/u);
+    expect(INSTRUCTIONS).toMatch(/priority when too many apply/u);
+    expect(INSTRUCTIONS).toMatch(
+      /First come \(선착순\), a capacity, priority when too many apply, or a draw still leaves it open/u,
+    );
   });
 });

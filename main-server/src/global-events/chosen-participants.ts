@@ -7,7 +7,8 @@
 // Whether a post says its participants are picked from those who apply: a review of papers, an interview, a screening
 // call, those who passed, or a number to be selected. Such a programme's sittings are only for those chosen, which is no
 // event anyone may go to, so the rules leave its sessions to the Judgement, which decides with the whole post.
-// First come (선착순), a capacity or a draw still leaves a programme open, so "선착순 선발" alone says nothing.
+// First come (선착순), a capacity or a draw still leaves a programme open, so "선착순 선발" alone says nothing, and nor
+// does "대상자 선정 후 ZOOM 링크 발송", which only says who gets the link.
 
 const FIRST_COME = /선발\s*(?:방법|방식)?\s*[:：]?\s*선착순|선착순\s*(?:으로\s*)?(?:선발|선정)/gu;
 
@@ -15,7 +16,7 @@ const SIGNS: RegExp[] = [
   /합격자|합격\s*(?:발표|통보|여부)/u,
   /(?:서류|면접)\s*(?:심사|전형|평가)|면접\s*(?:을|후|진행|일정|대상|예정)/u,
   /면담\s*(?:후|을\s*통해|을\s*거쳐)/u,
-  /(?:참여자|참가자|대상자|수강생|교육생|연수생|단원|팀원|멘티|멘토|인원|학생)\s*(?:을|를|은|는)?\s*(?:최종\s*)?(?:선발|선정)/u,
+  /(?:참여자|참가자|대상자|수강생|교육생|연수생|단원|팀원|멘티|멘토|인원|학생)\s*(?:을|를|은|는)?\s*(?:최종\s*)?(?:선발|선정)(?!\s*후)/u,
   /\d+\s*(?:명|팀)\s*(?:내외|이내)?\s*(?:선발|선정)/u,
   /(?:선발|선정)\s*(?:발표|공지|결과|예정|기준|절차|인원)|선발\s*(?:방법|방식)/u,
   /pre-?screening|phone\s+screening|screening\s+(?:call|interview)/iu,

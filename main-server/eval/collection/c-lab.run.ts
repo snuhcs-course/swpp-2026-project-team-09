@@ -74,6 +74,21 @@ export const VARIANTS: Variant[] = [
   { name: 'fix2-k1', model: HAIKU, prompt: 'base' },
   { name: 'fix2-k2', model: HAIKU, prompt: 'base' },
   { name: 'fix2-k3', model: HAIKU, prompt: 'base' },
+  // Before and after the fixes on the development posts added for them (c-301–c-330), and the whole development part.
+  { name: 'before-k1', model: HAIKU, prompt: 'merged', rulesBefore: true },
+  { name: 'before-k2', model: HAIKU, prompt: 'merged', rulesBefore: true },
+  { name: 'before-k3', model: HAIKU, prompt: 'merged', rulesBefore: true },
+  { name: 'after-k1', model: HAIKU, prompt: 'base' },
+  { name: 'after-k2', model: HAIKU, prompt: 'base' },
+  { name: 'after-k3', model: HAIKU, prompt: 'base' },
+  // After fix 2b, which narrows fix 2's definition (SET-C.md, "Fixes by cause").
+  { name: 'after2-k1', model: HAIKU, prompt: 'base' },
+  { name: 'after2-k2', model: HAIKU, prompt: 'base' },
+  { name: 'after2-k3', model: HAIKU, prompt: 'base' },
+  // After fix 3 as well: a building's name alone names its 본관.
+  { name: 'after3-k1', model: HAIKU, prompt: 'base' },
+  { name: 'after3-k2', model: HAIKU, prompt: 'base' },
+  { name: 'after3-k3', model: HAIKU, prompt: 'base' },
   // The product with the fixes: once on the fresh held-out part, frozen before this read, and again on the first held-out
   // part, which was analysed before the fixes and so gives no test figure.
   { name: 'held-out-fresh-k1', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
@@ -142,7 +157,7 @@ async function runVariant(variant: Variant, lab: Lab): Promise<VariantResult> {
   for (const { id, post } of readCollectionFile('set-c.yaml', setCSchema).filter(({ part }) => part === wanted)) {
     const record = saved.get(post);
     if (record === undefined) throw new Error(`${post} has no saved page`);
-    const read = readPost(record, savedPage(post), parsers, labels);
+    const read = readPost(record, savedPage(post), parsers, labels, variant.rulesBefore === true);
     let outputs: OutputSession[];
     let announces: boolean | null = null;
     if (isJudged(read)) {

@@ -39,7 +39,9 @@ export const OPUS = 'anthropic/claude-opus-5.5';
 export interface Variant {
   name: string;
   model: string;
-  prompt: 'base' | 'criterion' | 'examples' | 'screening';
+  prompt: 'base' | 'merged' | 'criterion' | 'examples' | 'screening';
+  // The rules as they read before the fixes: a post that says its participants are chosen is still read by them.
+  rulesBefore?: boolean;
   // The model names the campus Place from the whole list (C1) or by a tool (C2).
   place?: 'list' | 'tool';
   effort?: 'low' | 'medium' | 'high';

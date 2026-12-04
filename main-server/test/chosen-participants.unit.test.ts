@@ -33,6 +33,7 @@ describe('choosesParticipants', () => {
     ['a seminar on screening', 'AI-based screening and management of chronic disease'],
     ['an interview skills class', '발표, 면접, 일상 대화에서도 나를 표현하는 법'],
     ['a recruiting talk', '✅ 선발혜택 : 인턴십 우대'],
+    ['a link sent to those who signed up', '운영방식: ZOOM을 활용한 비대면(대상자 선정 후 ZOOM링크 발송 예정)'],
   ])('is false for %s', (_, text) => {
     expect(choosesParticipants(text)).toBe(false);
   });

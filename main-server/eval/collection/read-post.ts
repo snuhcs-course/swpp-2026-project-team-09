@@ -95,7 +95,14 @@ export async function workerParsers(): Promise<PostParsers> {
   };
 }
 
-export function readPost(saved: SavedPost, html: string, parsers: PostParsers, places: PlaceDto[]): ReadPost {
+// `rulesBefore` reads as the rules did before a post that says its participants are chosen was left to the Judgement.
+export function readPost(
+  saved: SavedPost,
+  html: string,
+  parsers: PostParsers,
+  places: PlaceDto[],
+  rulesBefore = false,
+): ReadPost {
   const collected =
     saved.source === 'snu_events' ? parsers.snuEvents(html, saved.key) : parsers.extraSnu(html, saved.key);
   const [post] = eventsCollectedSchema.parse({
@@ -112,7 +119,8 @@ export function readPost(saved: SavedPost, html: string, parsers: PostParsers, p
     post.sessions.map(({ name, start }) => ({ name: name ?? null, start: start?.at ?? null })),
   );
   const sessions = post.sessions.map((session, index) => {
-    const { named, readByRules } = ruleReading(saved.source, session, places, post);
+    const text = rulesBefore ? { title: '', description: '' } : post;
+    const { named, readByRules } = ruleReading(saved.source, session, places, text);
     return {
       number: session.number,
       name: session.name ?? null,

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INSTRUCTIONS } from '../../src/global-events/judgement-model.js';
@@ -85,8 +86,20 @@ export const SCREENING = `
 8. Title: Group Counseling Program for Graduate Students. Lines: "After applying, each applicant has a short phone interview, and participants are selected for fit.", "Tuesdays 18:30–20:00, 4 sessions".
    Answer: isEvent false, no sessions: the participants are chosen, so no one could simply go. A 면담, an interview or a screening before taking part counts the same in any language.`;
 
+// The product's prompt as merged before the fixes of SET-C.md, "Fixes by cause" (hash 240535135647): today's with the
+// definition of a programme for those chosen taken back out.
+const CHOSEN_RULE = INSTRUCTIONS.slice(
+  INSTRUCTIONS.indexOf(' are not. A programme whose participants'),
+  INSTRUCTIONS.indexOf(' A notice that gives only a span'),
+);
+export const MERGED = INSTRUCTIONS.replace(CHOSEN_RULE, ' are not:').replace(
+  ' are not: A notice that gives only a span',
+  ' are not: a notice that gives only a span',
+);
+
 export const PROMPTS = {
   base: INSTRUCTIONS,
+  merged: MERGED,
   criterion: INSTRUCTIONS + CRITERION,
   examples: INSTRUCTIONS + CRITERION + EXAMPLES,
   screening: INSTRUCTIONS + CRITERION + EXAMPLES + SCREENING,
