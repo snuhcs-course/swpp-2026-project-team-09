@@ -4,6 +4,7 @@
  * 2026-10-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: a place naming one Place, several, none or somewhere else, by README.md's rules for Global Events, on the
@@ -286,5 +287,18 @@ describe('namedPlace, on a Source whose campus is Gwanak, of real places off the
     ['online only', '온라인'],
   ])('%s, %s → no Place', (_as, text) => {
     expect(named(text, 'gwanak')).toBeNull();
+  });
+});
+
+// Set C's development posts write the main library as "서울대학교 중앙도서관" (c-193), which no Place's name held.
+describe("namedPlace, on a building's name alone where the Places name its halls", () => {
+  it('the name alone → its 본관', () => {
+    expect(named('서울대학교 중앙도서관')).toEqual({ number: '62', name: '중앙도서관 본관' });
+    expect(named('중앙도서관 1층 로비', 'gwanak')).toEqual({ number: '62', name: '중앙도서관 본관' });
+  });
+
+  it('the name with another hall written → that hall, never the 본관', () => {
+    expect(named('서울대학교 중앙도서관 관정관 양두석홀')?.name).toBe('중앙도서관 관정관');
+    expect(named('서울대학교 중앙도서관(관정관) 7층')?.name).not.toBe('중앙도서관 본관');
   });
 });
