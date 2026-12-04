@@ -119,4 +119,4 @@ snutt-s11-shot-dark-android-기본.3 321 ms, 2 calls, 0/0 tokens, failed: APICal
 snutt-s12-save-light-ios-기본.1 198 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
 snutt-s12-save-light-ios-기본.2 139 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
 snutt-s12-save-light-ios-기본.3 136 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
-Wrote /Users/fyoon/Developments/IdeaProjects/swpp-2026-project-team-09/.claude/worktrees/agent-a138cd169f28e4a03/main-server/eval/timetable-reading/results/2026-12-04-21ed4b02.md
+Wrote eval/timetable-reading/results/2026-12-04-21ed4b02.md

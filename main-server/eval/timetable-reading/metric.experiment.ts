@@ -4,7 +4,7 @@
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { wrapLanguageModel } from 'ai';
 import { causeOf } from '../../src/assistant/adapter.ts';
 import { modelThrough } from '../../src/assistant/model-port.ts';
@@ -19,7 +19,10 @@ import {
   codeVersion,
   koreaDate,
   picturesOf,
+  onePromptVersion,
   promptVersion,
+  readSaved,
+  rereadList,
   RESULTS,
   type Saved,
   SERVER_LIMITS,
@@ -27,6 +30,7 @@ import {
   scoredRun,
   textHash,
   writeFormatted,
+  fromMainServer,
 } from './metric-run.ts';
 import { testImageOf, testNames } from './test-set.ts';
 
@@ -182,18 +186,36 @@ function setupLines(run: Run, saved: readonly Saved[], pictures: number): string
   ];
 }
 
+// REREAD=<picture>.<n>,… with RUN=<run> reads those readings again after a technical failure, into a new folder that
+// starts as a copy of the run, so the run's own answers are never overwritten. Everything is checked before any call.
+function rereadFolder(from: string | undefined, commit: string, prompt: string, names: readonly string[]): string {
+  expect(from, 'REREAD needs RUN, the run whose readings are read again').toBeDefined();
+  const run = from ?? '';
+  expect(existsSync(new URL(`${run}/`, ANSWERS)), `answers/${run}/ does not exist`).toBe(true);
+  const saved = names.flatMap((picture) => [1, 2, 3].flatMap((n) => readSaved(run, picture, n) ?? []));
+  expect(onePromptVersion(saved), 'the run was made with another prompt version').toBe(prompt);
+  const name = `${run}-read-again-${commit.slice(0, 8)}`;
+  expect(existsSync(new URL(`${name}/`, ANSWERS)), `answers/${name}/ exists already`).toBe(false);
+  cpSync(new URL(`${run}/`, ANSWERS), new URL(`${name}/`, ANSWERS), { recursive: true });
+  return name;
+}
+
 it('reads the frozen test set for the metric', { timeout: 4 * 60 * 60 * 1000 }, async () => {
   const { commit, changed } = codeVersion();
   expect(changed, 'the metric runs on committed code: commit or stash the changes first').toBe(false);
   expect(apiKey(), `${KEY}, or ENV_FILE naming a file with it`).not.toBe('');
   const date = koreaDate();
-  const name = process.env.RUN ?? `test-2026-12-${date}-${commit.slice(0, 8)}`;
-  mkdirSync(new URL(`${name}/`, ANSWERS), { recursive: true });
-  const run: Run = { name, commit, prompt: promptVersion(), log: new URL(`${name}/log.txt`, ANSWERS) };
-  say(`Run ${name} at ${commit}, prompt version ${run.prompt.hash} (${run.prompt.names.join(', ')})`, run.log);
   const names = testNames();
-  // REREAD=<picture>.<n>,… reads only those readings again, into the run named by RUN, after a technical failure.
-  const reread = process.env.REREAD?.split(',') ?? null;
+  const prompt = promptVersion();
+  const reread = process.env.REREAD === undefined ? null : rereadList(process.env.REREAD, names);
+  const from = process.env.RUN;
+  const name =
+    reread === null
+      ? (from ?? `test-2026-12-${date}-${commit.slice(0, 8)}`)
+      : rereadFolder(from, commit, prompt.hash, names);
+  mkdirSync(new URL(`${name}/`, ANSWERS), { recursive: true });
+  const run: Run = { name, commit, prompt, log: new URL(`${name}/log.txt`, ANSWERS) };
+  say(`Run ${name} at ${commit}, prompt version ${run.prompt.hash} (${run.prompt.names.join(', ')})`, run.log);
   for (const picture of names) {
     for (let n = 1; n <= READS; n += 1) {
       if (reread === null || reread.includes(`${picture}.${n}`)) {
@@ -203,10 +225,11 @@ it('reads the frozen test set for the metric', { timeout: 4 * 60 * 60 * 1000 }, 
     }
   }
   const { scores, saved } = await scoredRun(name, names);
+  onePromptVersion(saved);
   const markdown = resultsMarkdown({
     heading: `Timetable reading metric, ${date}`,
     preface: [
-      `**The metric run of P06 ticket 217**: every picture of \`test-2026-12/\` read ${READS} times as the server reads it, the answers in \`answers/${name}/\`, at commit ${[...new Set(saved.map((one) => `\`${one.commit ?? '?'}\``))].join(' and ')}.${reread === null ? '' : ` The readings ${reread.join(', ')} were read again at \`${commit}\` after a technical failure (an OpenRouter call that returned no HTTP status); each is marked \`reread\` in its file.`}`,
+      `**The metric run of P06 ticket 217**: every picture of \`test-2026-12/\` read ${READS} times as the server reads it, the answers in \`answers/${name}/\`, at commit ${[...new Set(saved.map((one) => `\`${one.commit ?? '?'}\``))].join(' and ')}.${reread === null ? '' : ` The readings ${reread.join(', ')} were read again at \`${commit}\` after a technical failure, into this folder, a copy of \`answers/${from ?? ''}/\`; each is marked \`reread\` in its file.`}`,
     ],
     setup: setupLines(run, saved, names.length),
     scores,
@@ -215,5 +238,5 @@ it('reads the frozen test set for the metric', { timeout: 4 * 60 * 60 * 1000 }, 
   mkdirSync(RESULTS, { recursive: true });
   const file = new URL(`${date}-${commit.slice(0, 8)}.md`, RESULTS);
   await writeFormatted(file, markdown);
-  say(`Wrote ${file.pathname}`, run.log);
+  say(`Wrote ${fromMainServer(file)}`, run.log);
 });

@@ -7,6 +7,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import { z } from 'zod';
@@ -60,6 +61,13 @@ export async function writeFormatted(file: URL, text: string): Promise<void> {
   writeFileSync(file, await format(text, { ...options, filepath: localPath(file) }));
 }
 
+const MAIN_SERVER = new URL('../../', import.meta.url);
+
+// A file's path from `main-server/`, as logs and committed records name it: never this computer's own folders.
+export function fromMainServer(file: URL): string {
+  return relative(fileURLToPath(MAIN_SERVER), fileURLToPath(file));
+}
+
 // A file URL's path on this computer, decoded: a URL's `pathname` keeps a space or a Korean letter percent-encoded.
 export function localPath(file: URL): string {
   return fileURLToPath(file);
@@ -93,6 +101,7 @@ export const savedSchema = z.object({
   platforms: z.array(z.string()).optional(),
   commit: z.string().optional(),
   reread: z.boolean().optional(),
+  promptVersion: z.string().optional(),
   systemPrompts: z.array(z.string()).optional(),
 });
 
@@ -152,6 +161,30 @@ export async function scoredRun(
     saved.push(one);
   }
   return { scores, saved };
+}
+
+// The readings REREAD names, as `<picture>.<n>`, trimmed and in NFC; an empty entry, an unknown picture or a reading
+// past READS is refused before any call is made.
+export function rereadList(value: string, names: readonly string[]): string[] {
+  const entries = value.split(',').map((entry) => entry.normalize('NFC').trim());
+  const wanted = new Set(names.flatMap((name) => Array.from({ length: READS }, (_, index) => `${name}.${index + 1}`)));
+  if (entries.some((entry) => entry === '')) {
+    throw new Error(`REREAD has an empty entry: "${value}"`);
+  }
+  const unknown = entries.filter((entry) => !wanted.has(entry));
+  if (unknown.length > 0) {
+    throw new Error(`REREAD names no reading of the set: ${unknown.join(', ')}`);
+  }
+  return entries;
+}
+
+// The one prompt version a run's readings saved, or null when none saved one; readings of two versions are refused.
+export function onePromptVersion(saved: readonly Pick<Saved, 'promptVersion'>[]): string | null {
+  const versions = [...new Set(saved.flatMap((one) => (one.promptVersion === undefined ? [] : [one.promptVersion])))];
+  if (versions.length > 1) {
+    throw new Error(`The readings were made with more than one prompt version: ${versions.join(', ')}`);
+  }
+  return versions[0] ?? null;
 }
 
 export function picturesOf(names: readonly string[] = testNames()): Map<string, TestPicture> {

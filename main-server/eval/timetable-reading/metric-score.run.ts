@@ -9,8 +9,10 @@ import { groupBy } from './metric.ts';
 import { resultsMarkdown } from './metric-report.ts';
 import {
   codeVersion,
+  fromMainServer,
   koreaDate,
   picturesOf,
+  onePromptVersion,
   promptVersion,
   RESULTS,
   type Saved,
@@ -56,6 +58,7 @@ it('scores the saved answers of a run again', async () => {
     ],
     setup: [
       ...savedSetup(saved),
+      `- The prompt version the readings saved: ${onePromptVersion(saved) ?? 'not saved'}.`,
       `- The prompt version of the code now (not necessarily the run's): \`${prompt.hash}\` over ${prompt.names.join(', ')}.`,
       "- Served as the route serves it: `checkedReading` with `placed` and the grid's sides; where a run saved no sides, the grid is found again from the picture by the code now.",
       `- Command: \`RUN=${run} pnpm eval:timetable-metric:score\` in \`main-server/\`.`,
@@ -66,5 +69,5 @@ it('scores the saved answers of a run again', async () => {
   mkdirSync(RESULTS, { recursive: true });
   const file = new URL(`${date}-${commit.slice(0, 8)}-rescore-${run}.md`, RESULTS);
   await writeFormatted(file, markdown);
-  process.stdout.write(`Wrote ${file.pathname}\n`);
+  process.stdout.write(`Wrote ${fromMainServer(file)}\n`);
 });

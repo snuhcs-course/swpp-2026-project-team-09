@@ -7,7 +7,13 @@
 import { clusteredShare, wilson } from '../eval/timetable-reading/intervals.ts';
 import { measures } from '../eval/timetable-reading/measures.ts';
 import { type ReadingScore } from '../eval/timetable-reading/metric.ts';
-import { localPath, servedFrom } from '../eval/timetable-reading/metric-run.ts';
+import {
+  fromMainServer,
+  localPath,
+  onePromptVersion,
+  rereadList,
+  servedFrom,
+} from '../eval/timetable-reading/metric-run.ts';
 import { pictureOf, testNames } from '../eval/timetable-reading/test-set.ts';
 
 // P06 ticket 217: the metric's measures and intervals, the test set's pictures, and a saved answer served again.
@@ -126,5 +132,39 @@ describe('a file the run writes', () => {
   // Prettier finds the project's settings only from the real folder; a percent-encoded one does not exist.
   it('is named by its decoded path, spaces and Korean letters as they are', () => {
     expect(localPath(new URL('file:///tmp/a%20run/%EA%B8%B0%EB%B3%B8.1.json'))).toBe('/tmp/a run/기본.1.json');
+  });
+});
+
+describe('the readings REREAD names', () => {
+  const names = ['snutt-s09-shot-light-ios-기본', 'snutt-s12-save-light-ios-기본'];
+
+  it('are trimmed and normalised to NFC', () => {
+    const value = ` snutt-s09-shot-light-ios-기본.1 ,${'snutt-s12-save-light-ios-기본'.normalize('NFD')}.3`;
+    expect(rereadList(value, names)).toEqual(['snutt-s09-shot-light-ios-기본.1', 'snutt-s12-save-light-ios-기본.3']);
+  });
+
+  it('refuse an unknown picture, a reading past k, or an empty entry', () => {
+    expect(() => rereadList('snutt-s99-shot-light-ios-기본.1', names)).toThrow(/snutt-s99/u);
+    expect(() => rereadList('snutt-s09-shot-light-ios-기본.4', names)).toThrow(/\.4/u);
+    expect(() => rereadList('snutt-s09-shot-light-ios-기본.1,', names)).toThrow(/empty/u);
+    expect(() => rereadList('', names)).toThrow(/empty/u);
+  });
+});
+
+describe('the prompt version of a run', () => {
+  it('is the one version its readings saved', () => {
+    expect(onePromptVersion([{ promptVersion: 'a' }, { promptVersion: 'a' }])).toBe('a');
+    expect(onePromptVersion([{}])).toBeNull();
+  });
+
+  it('refuses readings of two versions', () => {
+    expect(() => onePromptVersion([{ promptVersion: 'a' }, { promptVersion: 'b' }])).toThrow(/a, b/u);
+  });
+});
+
+describe('a path the run logs', () => {
+  it('is from main-server/, with no folder of this computer', () => {
+    const file = new URL('../eval/timetable-reading/results/2026-12-04-21ed4b02.md', import.meta.url);
+    expect(fromMainServer(file)).toBe('eval/timetable-reading/results/2026-12-04-21ed4b02.md');
   });
 });
