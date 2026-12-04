@@ -5,6 +5,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -24,6 +25,7 @@ import { usePost } from '@/features/party/use-party';
 import type { Ask } from '../room/confirm-sheet';
 import { PostContent, PostHead } from './post-content';
 import { PostFooter } from './post-footer';
+import { noteSheet, useOpened } from '@/telemetry';
 
 interface PostSheetProps {
   // The post shown, or null while the sheet is closed.
@@ -72,6 +74,9 @@ function SheetBody({ questId, onJoin, onAsk }: Omit<PostSheetProps, 'onClose'> &
 // 찾기's 모집글: a pressed card's post slides up over 찾기, as the 행사 tab's detail does, with the 모집글 screen's
 // content and buttons. The top scrolls when it is long, the buttons staying under it.
 export function PostSheet({ questId, onClose, onJoin, onAsk }: PostSheetProps): ReactElement {
+  useOpened(questId !== null, () => {
+    noteSheet('/party/post-sheet');
+  });
   return (
     <BottomSheet
       head={questId === null ? undefined : <SheetHead questId={questId} />}

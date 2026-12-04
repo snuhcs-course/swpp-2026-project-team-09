@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -11,7 +12,7 @@ import type { FakeServer } from './support/fake-server';
 import type { FakeLibrary } from './support/kwanjeong/fake-library';
 import { inCard, pressIn, SEAT_CARD, sendFromBar, startLibraryChat } from './support/library-chat';
 import { fakePostHog } from './support/posthog';
-import { eventsOfAction, outsideRegistry, recorded } from './support/usage-actions';
+import { eventsOfAction, flowEvents, outsideRegistry, recorded } from './support/usage-actions';
 import { openWithUsage } from './support/usage-app';
 import { markLibraryLoggedIn } from '@/library/flag';
 
@@ -37,7 +38,9 @@ jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>(
 
 const ASKED = [
   ['assistant_reply_requested', {}],
-  ['assistant_reply_completed', {}],
+  ['assistant_reply_completed', { answer_kind: 'library', has_action: true, steps: 0 }],
+  // 예약하기 is the answer's `book` button (P08 ticket 18).
+  ['assistant_action_pressed', { answer_kind: 'library', button: 'book' }],
 ];
 
 let server: FakeServer;
@@ -79,6 +82,13 @@ it('sends seat_booking_requested, then seat_booking_completed with the booking',
 
   expect(library.writes()).toHaveLength(1);
   expect(eventsOfAction(client)).toEqual([...ASKED, ['seat_booking_requested', {}], ['seat_booking_completed', {}]]);
+  // The booking started from the answer: its kind, conversation and turn.
+  const [asked] = flowEvents(client);
+  const flow = { origin: 'library', context_id: asked?.[1].context_id, turns: 1 };
+  expect(flowEvents(client).filter(([event]) => event.startsWith('seat_booking_'))).toEqual([
+    ['seat_booking_requested', flow],
+    ['seat_booking_completed', flow],
+  ]);
 });
 
 it('sends seat_booking_failed with refused and seat_taken when the seat was just taken', async () => {

@@ -15,6 +15,7 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Fable 5.2  prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -51,6 +52,7 @@ import { useFriends } from '@/features/friends/use-friends';
 import { FRIEND_PANEL_INSET } from './friend-panel-inset';
 import { ReceivedRequests } from './friend-panel-requests';
 import { useCoverMap } from './map-cover';
+import { track, useOpened } from '@/telemetry';
 
 type Filter = Presence | 'all';
 
@@ -189,6 +191,9 @@ function Chips({
 // The friend panel, the `MainFriends` frame, on glass over the map. A Friend's calendar button closes the panel and
 // opens 파티 만들기 as 비공개 with that Friend invited; a press elsewhere on the row is `onShow`'s.
 export function FriendPanel({ open, onClose, onShow }: FriendPanelProps): ReactElement {
+  useOpened(open, () => {
+    track('friend_panel_opened');
+  });
   const { data: friends, isPending, refetch } = useFriends();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');

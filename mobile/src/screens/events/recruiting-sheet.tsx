@@ -8,6 +8,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -37,6 +38,7 @@ import {
   useMoreBelow,
 } from '@/design-system';
 import { recruitingCounts, type RecruitRowView, toRecruitRows } from '@/features/events/adapter';
+import { noteSheet, useOpened } from '@/telemetry';
 
 interface RecruitingSheetProps {
   event: { id: string; title: string } | null;
@@ -167,6 +169,9 @@ function Body({
 // The `Events` frame's 파티 찾기/모집: the User's own Quest for the event and the Quests gathering for it, and
 // `+ 파티 모집`.
 export function RecruitingSheet({ event, quests, onClose, onRow, onRecruit }: RecruitingSheetProps): ReactElement {
+  useOpened(event !== null, () => {
+    noteSheet('/events/recruiting-sheet');
+  });
   return (
     <BottomSheet
       head={event === null ? undefined : <RecruitHead event={event} />}

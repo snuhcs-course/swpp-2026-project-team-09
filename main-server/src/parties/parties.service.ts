@@ -9,6 +9,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -22,6 +23,7 @@ import { QuestsService } from '../quests/quests.service.js';
 import { questNotFound, takenAloneRefused } from '../quests/refusals.js';
 import { takenAloneNow } from '../quests/taken-alone.js';
 import { UsersService } from '../users/users.service.js';
+import { UsageService } from '../usage/usage.service.js';
 import { type OpenPartyDto } from './dto/party-requests.dto.js';
 import {
   PARTY_INCLUDE,
@@ -46,6 +48,7 @@ export class PartiesService {
     private readonly signals: SignalsService,
     private readonly visibility: VisibilityService,
     private readonly questParty: QuestParty,
+    private readonly usage: UsageService,
   ) {}
 
   // Opening a Quest's Party rings its other Holders (P06 ticket 21).
@@ -107,12 +110,18 @@ export class PartiesService {
 
   // The User's switch for Location Sharing with their Party.
   async setSharing(userId: string, on: boolean): Promise<void> {
-    await this.visibility.announceRemovals(userId, async () => {
+    const changed = await this.visibility.announceRemovals(userId, async () => {
+      const member = await this.prisma.partyMember.findUnique({ where: { userId }, select: { sharing: true } });
       const { count } = await this.prisma.partyMember.updateMany({ where: { userId }, data: { sharing: on } });
       if (count === 0) {
         throw notInParty();
       }
+      return member?.sharing !== on;
     });
+    // A change to the same value sends nothing (P08 ticket 18).
+    if (changed) {
+      this.usage.sent(userId, 'location_sharing_changed', { what: 'party', on });
+    }
   }
 
   async read(userId: string): Promise<PartyDto> {

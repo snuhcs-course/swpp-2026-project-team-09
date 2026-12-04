@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { scrubPath } from './scrub';
@@ -40,25 +41,88 @@ export type FriendshipHow = 'request_accepted' | 'invite_link_accepted';
 // An event without properties of its own.
 type None = Record<never, never>;
 
+// A flow's id (P08 ticket 18): a random UUID made on the phone by `flows.ts`, linked to nothing stored.
+export type ContextId = string;
+
+// What kind of answer the Assistant gave (`answerKind`): `text` for none of the seven, a refusal among them.
+export type AnswerKind = 'plan' | 'party' | 'event' | 'lookup' | 'study' | 'library' | 'fresh_guide' | 'text';
+
+// The answer an action started from, or `none`.
+export type Origin = AnswerKind | 'none';
+
+// The conversation's id and the turn of its question, from 1.
+export interface Turn {
+  context_id: ContextId;
+  turn: number;
+}
+
+// What every stage of an action that may start from an answer carries: the answer's kind, the flow's id, and the turn
+// of the answer whose button was pressed (none for `origin: none`).
+export interface Flow {
+  origin: Origin;
+  context_id: ContextId;
+  turns?: number;
+}
+
+// A button under an answer: the task it starts (`save` a plan kept alone, `create` a 파티 with others, `join`, `book`),
+// or `route` (가는 길), which starts none.
+export type ActionButton = 'create' | 'save' | 'join' | 'book' | 'route';
+
+export type CancelHow = 'stopped' | 'new_conversation' | 'sent_again';
+
+// The set-up steps, in their order.
+export type OnboardingStep = 'onboarding_form' | 'interests' | 'first_run_question' | 'tab_tour';
+
+// The kinds of a tapped push, from the main server's Notification kind.
+export type PushKind = 'invitation' | 'join_request' | 'holder_note' | 'party_news' | 'other';
+
+// What the timetable's import left out, by its counts.
+export interface ImportCounts {
+  classes_added: number;
+  left_out_unsure: number;
+  left_out_rule: number;
+  left_out_over_limit: number;
+}
+
 export interface UsageEvents {
   app_opened: None;
   screen_viewed: { route: ScrubbedRoute };
-  assistant_reply_requested: None;
-  assistant_reply_completed: None;
-  assistant_reply_failed: Failure<ServerCode>;
-  party_creation_requested: { visibility: Visibility };
-  party_creation_completed: { visibility: Visibility };
-  party_creation_failed: { visibility: Visibility } & Failure<ServerCode>;
-  party_join_requested: { how: JoinHow };
-  party_join_completed: { how: JoinHow };
-  party_join_failed: { how: JoinHow } & Failure<ServerCode>;
+  assistant_reply_requested: Turn;
+  assistant_reply_completed: Turn & {
+    answer_kind: AnswerKind;
+    has_action: boolean;
+    steps: number;
+    duration_ms: number;
+  };
+  assistant_reply_failed: Turn & { duration_ms: number } & Failure<ServerCode>;
+  assistant_reply_cancelled: Turn & { how: CancelHow };
+  assistant_action_pressed: Turn & { button: ActionButton; answer_kind: AnswerKind };
+  party_creation_requested: { visibility: Visibility } & Flow;
+  party_creation_completed: { visibility: Visibility } & Flow;
+  party_creation_failed: { visibility: Visibility } & Flow & Failure<ServerCode>;
+  party_join_requested: { how: JoinHow } & Flow;
+  party_join_completed: { how: JoinHow } & Flow;
+  party_join_failed: { how: JoinHow } & Flow & Failure<ServerCode>;
+  solo_plan_creation_requested: Flow;
+  solo_plan_creation_completed: Flow;
+  solo_plan_creation_failed: Flow & Failure<ServerCode>;
   friendship_creation_requested: { how: FriendshipHow };
   friendship_creation_completed: { how: FriendshipHow };
   friendship_creation_failed: { how: FriendshipHow } & Failure<ServerCode>;
-  seat_booking_requested: None;
-  seat_booking_completed: None;
-  seat_booking_failed: Failure<LibraryCode>;
+  seat_booking_requested: Flow;
+  seat_booking_completed: Flow;
+  seat_booking_failed: Flow & Failure<LibraryCode>;
   api_request_failed: { route: ScrubbedRoute; method: Method; reason: Reason };
+  friend_panel_opened: None;
+  assistant_opened: { how: 'input_focused' | 'sheet_raised' };
+  onboarding_step: { step: OnboardingStep; skipped: boolean };
+  timetable_import_requested: None;
+  timetable_import_completed: ImportCounts & { duration_ms: number };
+  timetable_import_failed: { duration_ms: number } & Failure<ServerCode>;
+  timetable_class_added: { from_last_import: boolean };
+  timetable_class_changed: { from_last_import: boolean };
+  timetable_class_deleted: { from_last_import: boolean };
+  push_opened: { kind: PushKind };
 }
 
 export type EventName = keyof UsageEvents;

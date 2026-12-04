@@ -37,6 +37,7 @@
 // 2026-11-30  Opus 5.5   prompted by fyoon46
 // 2026-12-02  Opus 5.5   prompted by fyoon46
 // 2026-12-03  Opus 5.5   prompted by fyoon46
+// 2026-12-04  Opus 5.5   prompted by AhnJinYoung
 // *****************************************************************************
 
 // The main database's schema. Change it, then record the change as a migration (see README.md).
@@ -627,6 +628,9 @@ model Quest {
   // Left from the Leader's mark for every Holder, removed in P06 ticket 190: a mark is now only the Holder's own
   // (QuestHolder.doneAt). No code writes or reads it; dropping the column is a separate change.
   doneAt        DateTime?          @map("done_at")
+  // When the usage event party_closed was sent for it, or claimed by one pod to be sent (P08 ticket 18). Set for every
+  // Quest stored before it, so that none of them sends one.
+  closedSentAt  DateTime?          @map("closed_sent_at")
   holders       QuestHolder[]
   subQuests     SubQuest[]
   joinRequests  QuestJoinRequest[]
@@ -688,12 +692,25 @@ model QuestHolder {
   notedAt       DateTime?          @map("noted_at")
   // When this Holder marked the Quest done; empty while not done. Done is each Holder's own.
   doneAt        DateTime?          @map("done_at")
+  // How the Holder entered (P08 ticket 18, for the usage event party_closed); empty for rows from before it.
+  joinedBy      HolderJoin?        @map("joined_by")
   progress      SubQuestProgress[]
 
   @@unique([questId, userId])
   @@unique([userId, globalEventId])
   @@index([globalEventId])
   @@map("quest_holders")
+}
+
+// How a Holder entered a Quest: with it as it was made, by joining an Open Quest, by a join request accepted, or by an
+// invitation accepted.
+enum HolderJoin {
+  created
+  directly
+  request
+  invitation
+
+  @@map("holder_join")
 }
 
 // One step of a Quest, the same for all its Holders. The attending Sub Quest of a Quest for a Global Event stores no
