@@ -197,6 +197,7 @@ card. It removed AI 매칭 and the match server. Its README is on `iteration-4-d
     Friends books a 관정 group study room at everyone's free time once each Friend has consented;
   - **context**: a card pressed on the map is the question's context, as a chip over the input, and "@" mentions a
     Friend.
+
 - **새내기 가이드**: campus information for new students, each item with facts and a link from official pages, in
   one bottom sheet found from the 편의기능 stack's 가이드 tile. An item opens its guide on the map, its steps each
   with a pin, a few words and 길찾기, and a question from an item's card reaches the Assistant with the item.
@@ -286,28 +287,30 @@ was removed in Iteration 4 (A04).
 ## Demo video
 
 The Iteration 5 demo is a main video, "a student's day", a video of what changed in Iteration 5, and short videos by
-feature, all in [this Google Drive folder](DRIVE_FOLDER_URL_EDITED). The raw screen recordings they were cut from are
-beside them, in [this folder](DRIVE_FOLDER_URL_RAW); "A" and "B" are two phones, phone A and phone B:
+feature, all in [this Google Drive folder](https://drive.google.com/drive/folders/1p2scDbODimdms7PVqRtX1_25s-P3nvya).
+The raw screen recordings they were cut from are beside them, in
+[this folder](https://drive.google.com/drive/folders/1BZxetSOKePKFs0b4ME2_BllSqiBXaWdy); "A" and "B" are two phones,
+phone A and phone B:
 
-| Recording | What it shows                                        |
-| --------- | ---------------------------------------------------- |
-| A-01      | The tab tour and the tabs                            |
-| A-02      | A timetable picture read into classes                |
-| A-03      | The interest topics                                  |
-| A-04      | A Friend Request                                     |
-| A-05      | A meal and its invitation                            |
-| A-06      | A meal changed by words: a cancelled class, a price  |
-| A-07      | A study answer and a 관정도서관 seat booking         |
-| A-08      | Several requests in one message                      |
-| A-10      | Recruiting from an event                             |
-| A-11      | Joining a 파티 and its 한마디                        |
-| A-12      | Finding a 파티 by the Assistant                      |
-| A-13      | 오늘 and 내 정보                                     |
-| A-16      | An activation notice                                 |
-| B-01      | Consent                                              |
-| B-02      | Accepting a Friend Request                           |
-| B-03      | An invitation's push notification                    |
-| B-05      | Activating a 파티                                    |
+| Recording | What it shows                                       |
+| --------- | --------------------------------------------------- |
+| A-01      | The tab tour and the tabs                           |
+| A-02      | A timetable picture read into classes               |
+| A-03      | The interest topics                                 |
+| A-04      | A Friend Request                                    |
+| A-05      | A meal and its invitation                           |
+| A-06      | A meal changed by words: a cancelled class, a price |
+| A-07      | A study answer and a 관정도서관 seat booking        |
+| A-08      | Several requests in one message                     |
+| A-10      | Recruiting from an event                            |
+| A-11      | Joining a 파티 and its 한마디                       |
+| A-12      | Finding a 파티 by the Assistant                     |
+| A-13      | 오늘 and 내 정보                                    |
+| A-16      | An activation notice                                |
+| B-01      | Consent                                             |
+| B-02      | Accepting a Friend Request                          |
+| B-03      | An invitation's push notification                   |
+| B-05      | Activating a 파티                                   |
 
 The Iteration 4 demo is in
 [this Google Drive folder](https://drive.google.com/drive/folders/1wo-oUcbG4fUZ31gISO1c6KoxfBKiGgty). The Iteration 3
