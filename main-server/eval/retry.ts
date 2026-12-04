@@ -5,8 +5,8 @@
  ******************************************************************************/
 
 import { setTimeout as sleep } from 'node:timers/promises';
-import { type CaseRun } from './runner.ts';
-import { type TurnTrace } from './trace.ts';
+import type { CaseRun } from './runner.ts';
+import type { TurnTrace } from './trace.ts';
 
 // A case run that met an error of the harness or the provider, not of the Assistant, is run again after a pause, up
 // to RETRIES times. Only two kinds are: a turn failed as ERROR with a step that carries an error, a call to the model

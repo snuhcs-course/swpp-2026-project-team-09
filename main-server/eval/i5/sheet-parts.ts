@@ -145,8 +145,8 @@ export interface Drawable {
 }
 
 // `perSide` answers the rules passed and `perSide` they failed, each side drawn by its own turn of the features, so
-// that no feature falls to one side only; in every fourth draw of a side a long conversation's turn is taken first
-// where its feature has one. One answer per case. The two sides are shuffled together.
+// that no feature falls to one side only, each side starting at a seeded feature; in about a quarter of the draws,
+// chosen by the seed, a long conversation's turn is taken first where its feature has one. One answer per case. The two sides are shuffled together.
 export function drawBalanced<Item extends Drawable>(
   items: readonly Item[],
   features: readonly string[],
@@ -157,11 +157,14 @@ export function drawBalanced<Item extends Drawable>(
   const used = new Set<string>();
   const side = (passed: boolean): Item[] => {
     const taken: Item[] = [];
+    // A seeded start into the features, so that the features left with one answer fewer differ by the seed, and a
+    // seeded quarter of the draws that take a long conversation first, so that it lands on no fixed features.
+    const offset = Math.floor(next() * features.length);
     for (let round = 0; taken.length < perSide && round < features.length * perSide * 2; round += 1) {
-      const feature = features[round % features.length];
+      const feature = features[(offset + round) % features.length];
       const fits = (item: Item): boolean => !used.has(item.id) && item.feature === feature && item.passed === passed;
-      const pick =
-        (round % 4 === 0 ? pool.find((item) => fits(item) && item.long) : undefined) ?? pool.find((item) => fits(item));
+      const long = next() < 0.25;
+      const pick = (long ? pool.find((item) => fits(item) && item.long) : undefined) ?? pool.find((item) => fits(item));
       if (pick !== undefined) {
         taken.push(pick);
         used.add(pick.id);

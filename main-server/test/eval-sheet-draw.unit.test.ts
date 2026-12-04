@@ -17,6 +17,17 @@ const items: Drawable[] = FEATURES.flatMap((feature) =>
   ),
 );
 
+const longFeatures = (seed: number): string[] =>
+  drawBalanced(items, FEATURES, 4, random(seed))
+    .filter(({ long }) => long)
+    .map(({ feature }) => feature)
+    .toSorted();
+
+const fewest = (seed: number): string => {
+  const drawn3 = drawBalanced(items, FEATURES, 3, random(seed)).filter(({ passed }) => passed);
+  return FEATURES.find((feature) => !drawn3.some((item) => item.feature === feature)) ?? '';
+};
+
 describe('The answers drawn for a person', () => {
   const drawn = drawBalanced(items, FEATURES, 4, random(1));
 
@@ -34,7 +45,12 @@ describe('The answers drawn for a person', () => {
     }
   });
 
-  it("take a long conversation's turn first in every fourth draw of a side", () => {
-    expect(drawn.filter(({ long, feature }) => long && feature === 'meal')).toHaveLength(2);
+  it('take long conversations on features the seed chooses, not on fixed ones', () => {
+    const seen = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((seed) => longFeatures(seed).join(',')));
+    expect(seen.size).toBeGreaterThan(1);
+  });
+
+  it('leave a different feature with fewer answers by the seed when the features do not divide the draws', () => {
+    expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map((seed) => fewest(seed))).size).toBeGreaterThan(1);
   });
 });
