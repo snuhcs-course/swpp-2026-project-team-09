@@ -571,7 +571,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   that gather for it (`GET /quests/recruiting`) when they are more than one. Of the Global Events, only Favorite Events
   stand on the map (`src/features/map/event-pins.ts`), unless the interest marks keep them: once the main server
   answers the matches, every event goes to the marks, which keep one mark per place for what matches a watched
-  interest, with a red dot on what is new (`src/features/map/interest-marks.ts`). A match of a watched interest leaves the map once opened, unless its event is starred or the User holds its 파티; a match of a profile hashtag stands, plain, until it ends. The others are in the 행사 tab only. A
+  interest, with a red dot on what is new (`src/features/map/interest-marks.ts`). A match of a watched interest leaves the map once opened, unless its event is starred or the User holds its 파티; a match of a profile hashtag, which only a main server from before the topic list answers, stands, plain, until it ends. The others are in the 행사 tab only. A
   Favorite Event is the official mark with a filled star at every zoom, and so is a place one of whose events is one.
   With the whole campus in view, events' pins that would overlap merge, as study pins do
   (`src/features/map/event-merges.ts`), into one official pin with their count, the star when one is a Favorite Event,
@@ -895,9 +895,8 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
 - **The first run** (`src/features/first-run/`, `first-run/first-run-ask.tsx`, P05 ticket 09). A User who finishes
   Onboarding on this phone is asked three things, one card at a time at the bottom card's place, each under
   "시작하기 · n/3" and with "나중에", which skips it: "시간표부터 넣어 주세요" ("수업 사이의 빈 시간에 맞춰 짜요",
-  "친구에게는 수업 건물과 끝나는 시각만 보여요"), whose "시간표 넣기" opens 시간표; "무엇에 관심이 있어요?", whose chips
-  (채용, 공연, 동아리 모집, 배드민턴, 스터디, 전시, 축제, and 러닝, the wireframe's) are kept with "{n}개 맡기기", one
-  `POST /interests` each, or "관심을 맡기지 못했어요"; and "친구 한 명을 불러 보세요" ("친구에게는 먼저 내가 있는 건물이
+  "친구에게는 수업 건물과 끝나는 시각만 보여요"), whose "시간표 넣기" opens 시간표; "무엇에 관심이 있어요?" ("맞는 행사와 모집이 새로 뜨면 알려 드려요", "고른 주제는
+  내 정보 → 관심사에서 언제든 바꿀 수 있어요"), whose "관심 주제 고르기" opens 관심사, where the User chooses topics; and "친구 한 명을 불러 보세요" ("친구에게는 먼저 내가 있는 건물이
   보여요"), whose "초대 링크 보내기" makes an Invite Link and opens the share sheet as 친구 추가 does
   (`useSendInviteLink`). The end of Onboarding keeps the three cards for the signed-in User (`src/storage/first-run.ts`,
   under `snunow.first-run:{userId}`), and each answered or skipped card leaves the list; a User without a list, as
@@ -1117,15 +1116,21 @@ are fetched again after it. The first "시간표만" for a Friend above it asks 
 `building` ("{이름}에게 지금 있는 건물까지만 보여요"), and "취소" or closing the sheet nothing; each records the
 question with `recordFriendsAsked([id], 'off')`, and a Friend whose `askedOff` is true is not asked again.
 
-관심사 (`/me/interests`, `src/screens/me/interests-screen.tsx`, P05 ticket 08) has two cards. "프로필 관심사" shows the
-profile's hashtags from the Lobby as chips ("#러닝"), or "프로필에 넣은 관심사가 없어요", over "프로필 편집에서 바꿀 수
-있어요". "맡겨 둔 관심" says "지켜봐 드리는 것은 행사와 모집뿐이에요" and lists the watched interests
-(`GET /interests`), the newest first: the words as said, the topics they were read as where those differ from the
+관심사 (`/me/interests`, `src/screens/me/interests-screen.tsx`, P05 ticket 08) has three cards. "관심 주제", with
+"{n}개 고름" at its right and "맞는 행사와 모집을 지도에 표시하고, 새로 뜨면 알려 드려요", offers the main server's 22
+topics (`GET /interests/topics`, read once) in a `ToggleGrid` of three equal cells to a row. A tap chooses a topic,
+kept as a watched interest whose words are the topic's name (`POST /interests`), or drops it (`DELETE
+/interests/:id`), at once: the cell shows the change and takes no press until the list comes again, and a failed
+change goes back with "주제를 고르지 못했어요" or "주제를 빼지 못했어요". A main server without the route answers 404, and
+the card is left out. "맡겨 둔 관심" says "AI에게 말로 맡긴 관심이에요. 행사와 모집만 지켜봐요" and lists the other
+watched interests (`GET /interests`), the newest first: the words as said, under them the list topics they are matched
+by ("→ 운동 주제로 맞춰요"), or for words kept before the list the topics they were read as where those differ from the
 words (`interestRow` in `src/features/interests/adapter.ts`), and "지우기", which sends `DELETE /interests/:id`, says
 "관심을 지웠어요", and fetches the list again; an interest removed already (404 `INTEREST_NOT_FOUND`) counts as
-removed, and any other failure says "지우지 못했어요". Without one it says "맡겨 둔 관심이 없어요". A main server older
-than the route answers 404, which `listInterests` turns into null: the screen then shows the hashtags and the empty
-list, and 내 정보's row no number.
+removed, and any other failure says "지우지 못했어요". Without one it says "맡겨 둔 관심이 없어요". "프로필 관심사" shows the
+profile's hashtags from the Lobby as chips ("#러닝"), or "프로필에 넣은 관심사가 없어요", over "프로필에만 보여요. 프로필
+편집에서 바꿀 수 있어요": they match nothing. A main server older than the route answers 404, which `listInterests`
+turns into null: the screen then shows the hashtags and the empty list, and 내 정보's row no number.
 
 "로그아웃" asks "로그아웃할까요?", then stops the sending, signs out and shows the sign-in screen. 프로필 편집
 (`profile-edit-screen.tsx`) edits the name, the department, the admission year and the interests with Onboarding's

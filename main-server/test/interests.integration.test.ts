@@ -8,6 +8,7 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { z } from 'zod';
+import { LIST_NAMES } from '../src/interests/list.js';
 import { InterestsStage } from './interests.js';
 
 // Keeping, listing, and removing watched interests through the routes, with a stand-in for the model.
@@ -40,6 +41,16 @@ describe('POST /interests', () => {
     expect(second.status).toBe(201);
   });
 
+  it('keeps a list topic as that topic without asking the model', async () => {
+    const user = await stage.user();
+
+    const response = await stage.watch(user, '공연·음악');
+
+    expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ words: '공연·음악', topics: ['공연·음악'] });
+    expect(stage.topics.asked('공연·음악')).toBe(0);
+  });
+
   it('keeps the words as one topic when the call fails', async () => {
     stage.topics.answer('#고장 난 말', 'fail');
     const user = await stage.user();
@@ -67,14 +78,14 @@ describe('POST /interests', () => {
 });
 
 describe('POST /interests refusing', () => {
-  it('refuses a 21st with 409 INTERESTS_FULL', async () => {
+  it('refuses a 41st with 409 INTERESTS_FULL', async () => {
     const user = await stage.user();
     const kept = await Promise.all(
-      Array.from({ length: 20 }, (_, index) => stage.watch(user, `관심사 ${String(index + 1)}`)),
+      Array.from({ length: 40 }, (_, index) => stage.watch(user, `관심사 ${String(index + 1)}`)),
     );
-    expect(kept.map(({ status }) => status)).toEqual(Array.from({ length: 20 }, () => 201));
+    expect(kept.map(({ status }) => status)).toEqual(Array.from({ length: 40 }, () => 201));
 
-    const response = await stage.watch(user, '관심사 21');
+    const response = await stage.watch(user, '관심사 41');
 
     expect(response.status).toBe(409);
     expect(response.body).toMatchObject({ code: 'INTERESTS_FULL' });
@@ -89,6 +100,16 @@ describe('POST /interests refusing', () => {
 
   it('answers 401 without a sign-in', async () => {
     expect((await request(stage.app.getHttpServer()).get('/interests')).status).toBe(401);
+  });
+});
+
+describe('GET /interests/topics', () => {
+  it("answers the names of the list's 22 topics, in its order", async () => {
+    const response = await stage.get(await stage.user(), '/interests/topics');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(LIST_NAMES);
+    expect(response.body).toHaveLength(22);
   });
 });
 
