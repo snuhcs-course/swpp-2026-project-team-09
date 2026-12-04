@@ -1,0 +1,385 @@
+{
+  "options": {
+    "layoutThinking": true,
+    "parallel": false,
+    "fadeReask": true
+  },
+  "screenshot": "snutt-r05-shot-light-ios-기본",
+  "model": "claude-haiku-5-5",
+  "mode": "picture",
+  "mapped": true,
+  "ms": 11094,
+  "times": {
+    "findingMs": 853,
+    "modelMs": 10240,
+    "checksMs": 1
+  },
+  "inputTokens": 10683,
+  "outputTokens": 2190,
+  "reasoningTokens": 1278,
+  "callsThatThought": 1,
+  "calls": 2,
+  "answer": {
+    "title": "r5",
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": [
+          "고급 역학"
+        ],
+        "name": "고급 역학",
+        "room": "28-101",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "13:30",
+        "end": "15:20",
+        "nameLines": [
+          "빅데이터 천문학"
+        ],
+        "name": "빅데이터 천문학",
+        "room": "19-210",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": [
+          "고급 양자물리"
+        ],
+        "name": "고급 양자물리",
+        "room": "28-101",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": [
+          "인문사회계를",
+          "위한 우주천문학"
+        ],
+        "name": "인문사회계를 위한 우주천문학",
+        "room": "56-105",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": [
+          "은하와 우주"
+        ],
+        "name": "은하와 우주",
+        "room": "19-210",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "16:00",
+        "end": "17:50",
+        "nameLines": [
+          "물리학실험 2"
+        ],
+        "name": "물리학실험 2",
+        "room": "26-303",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": [
+          "고급 역학"
+        ],
+        "name": "고급 역학",
+        "room": "28-101",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "13:30",
+        "end": "15:20",
+        "nameLines": [
+          "빅데이터 천문학"
+        ],
+        "name": "빅데이터 천문학",
+        "room": "19-210",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": [
+          "고급 양자물리"
+        ],
+        "name": "고급 양자물리",
+        "room": "28-101",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": [
+          "인문사회계를",
+          "위한 우주천문학"
+        ],
+        "name": "인문사회계를 위한 우주천문학",
+        "room": "56-105",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": [
+          "은하와 우주"
+        ],
+        "name": "은하와 우주",
+        "room": "19-210",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "16:00",
+        "end": "17:50",
+        "nameLines": [
+          "물리학실험"
+        ],
+        "name": "물리학실험",
+        "room": "26-306",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": "r5",
+      "axis": [
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18"
+      ],
+      "blocks": [
+        {
+          "number": 1,
+          "day": "월",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 2,
+          "day": "월",
+          "start": "13:30",
+          "end": "15:20"
+        },
+        {
+          "number": 3,
+          "day": "월",
+          "start": "15:30",
+          "end": "16:45"
+        },
+        {
+          "number": 4,
+          "day": "화",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 5,
+          "day": "화",
+          "start": "14:00",
+          "end": "15:15"
+        },
+        {
+          "number": 6,
+          "day": "화",
+          "start": "16:00",
+          "end": "17:50"
+        },
+        {
+          "number": 7,
+          "day": "수",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 8,
+          "day": "수",
+          "start": "13:30",
+          "end": "15:20"
+        },
+        {
+          "number": 9,
+          "day": "수",
+          "start": "15:30",
+          "end": "16:45"
+        },
+        {
+          "number": 10,
+          "day": "목",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 11,
+          "day": "목",
+          "start": "14:00",
+          "end": "15:15"
+        },
+        {
+          "number": 12,
+          "day": "목",
+          "start": "16:00",
+          "end": "17:50"
+        }
+      ]
+    },
+    "text": {
+      "title": "r5",
+      "blocks": [
+        {
+          "number": 1,
+          "nameLines": [
+            "고급 역학"
+          ],
+          "name": "고급 역학",
+          "room": "28-101"
+        },
+        {
+          "number": 2,
+          "nameLines": [
+            "빅데이터 천문학"
+          ],
+          "name": "빅데이터 천문학",
+          "room": "19-210"
+        },
+        {
+          "number": 3,
+          "nameLines": [
+            "고급 양자물리"
+          ],
+          "name": "고급 양자물리",
+          "room": "28-101"
+        },
+        {
+          "number": 4,
+          "nameLines": [
+            "인문사회계를",
+            "위한 우주천문학"
+          ],
+          "name": "인문사회계를 위한 우주천문학",
+          "room": "56-105"
+        },
+        {
+          "number": 5,
+          "nameLines": [
+            "은하와 우주"
+          ],
+          "name": "은하와 우주",
+          "room": "19-210"
+        },
+        {
+          "number": 6,
+          "nameLines": [
+            "물리학실험 2"
+          ],
+          "name": "물리학실험 2",
+          "room": "26-303"
+        },
+        {
+          "number": 7,
+          "nameLines": [
+            "고급 역학"
+          ],
+          "name": "고급 역학",
+          "room": "28-101"
+        },
+        {
+          "number": 8,
+          "nameLines": [
+            "빅데이터 천문학"
+          ],
+          "name": "빅데이터 천문학",
+          "room": "19-210"
+        },
+        {
+          "number": 9,
+          "nameLines": [
+            "고급 양자물리"
+          ],
+          "name": "고급 양자물리",
+          "room": "28-101"
+        },
+        {
+          "number": 10,
+          "nameLines": [
+            "인문사회계를",
+            "위한 우주천문학"
+          ],
+          "name": "인문사회계를 위한 우주천문학",
+          "room": "56-105"
+        },
+        {
+          "number": 11,
+          "nameLines": [
+            "은하와 우주"
+          ],
+          "name": "은하와 우주",
+          "room": "19-210"
+        },
+        {
+          "number": 12,
+          "nameLines": [
+            "물리학실험"
+          ],
+          "name": "물리학실험",
+          "room": "26-306"
+        }
+      ]
+    },
+    "idText": null,
+    "reasked": {},
+    "again": 0
+  }
+}

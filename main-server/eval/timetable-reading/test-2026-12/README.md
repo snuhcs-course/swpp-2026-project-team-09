@@ -31,9 +31,9 @@ Visible, and left as it is: the credits total in SNUTT's header, 에브리타임
 
 **Runs:**
 
-| Date       | Code                                                    | Model                             | Readings           | Answers                     |
-| ---------- | ------------------------------------------------------- | --------------------------------- | ------------------ | --------------------------- |
-| 2026-12-03 | PR 1005's head `d6a08202` (the server finds the blocks) | `claude-haiku-5-5`, Anthropic API | 3 per picture, 120 | Kept locally, not committed |
+| Date       | Code                                                    | Model                             | Readings           | Answers                                                            |
+| ---------- | ------------------------------------------------------- | --------------------------------- | ------------------ | ------------------------------------------------------------------ |
+| 2026-12-03 | PR 1005's head `d6a08202` (the server finds the blocks) | `claude-haiku-5-5`, Anthropic API | 3 per picture, 120 | [`answers/test-2026-12-t1/`](../answers/test-2026-12-t1/report.md) |
 
 That run checked the set and the scorer. The metric is the run of the scoring ticket, on `5.0/Main` once PR 1005 and P06-216 are merged.
 

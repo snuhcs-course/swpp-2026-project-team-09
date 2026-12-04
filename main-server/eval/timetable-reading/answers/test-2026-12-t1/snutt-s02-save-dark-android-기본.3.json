@@ -1,0 +1,315 @@
+{
+  "options": {
+    "layoutThinking": true,
+    "parallel": false,
+    "fadeReask": true
+  },
+  "screenshot": "snutt-s02-save-dark-android-기본",
+  "model": "claude-haiku-5-5",
+  "mode": "picture",
+  "mapped": true,
+  "ms": 7369,
+  "times": {
+    "findingMs": 180,
+    "modelMs": 7189,
+    "checksMs": 0
+  },
+  "inputTokens": 9176,
+  "outputTokens": 1404,
+  "reasoningTokens": 725,
+  "callsThatThought": 1,
+  "calls": 2,
+  "answer": {
+    "title": null,
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "09:00",
+        "end": "11:50",
+        "nameLines": [
+          "서양철학의 이해"
+        ],
+        "name": "서양철학의 이해",
+        "room": "7-202",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "12:00",
+        "end": "13:50",
+        "nameLines": [
+          "생물학실험"
+        ],
+        "name": "생물학실험",
+        "room": "26-402",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "15:00",
+        "end": "17:50",
+        "nameLines": [
+          "생물학"
+        ],
+        "name": "생물학",
+        "room": "500-L305",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "09:00",
+        "end": "11:50",
+        "nameLines": [
+          "서양철학의 이해"
+        ],
+        "name": "서양철학의 이해",
+        "room": "7-202",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "12:00",
+        "end": "13:50",
+        "nameLines": [
+          "생물학실험"
+        ],
+        "name": "생물학실험",
+        "room": "26-402",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "15:00",
+        "end": "17:50",
+        "nameLines": [
+          "생물학"
+        ],
+        "name": "생물학",
+        "room": "500-L305",
+        "cut": false
+      },
+      {
+        "day": "금",
+        "start": "09:00",
+        "end": "11:50",
+        "nameLines": [
+          "서양철학의 이해"
+        ],
+        "name": "서양철학의 이해",
+        "room": "7-202",
+        "cut": false
+      },
+      {
+        "day": "금",
+        "start": "12:00",
+        "end": "13:50",
+        "nameLines": [
+          "생물학실험"
+        ],
+        "name": "생물학실험",
+        "room": "26-402",
+        "cut": false
+      },
+      {
+        "day": "금",
+        "start": "15:00",
+        "end": "17:50",
+        "nameLines": [
+          "생물학"
+        ],
+        "name": "생물학",
+        "room": "500-L305",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": null,
+      "axis": [
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18"
+      ],
+      "blocks": [
+        {
+          "number": 1,
+          "day": "월",
+          "start": "9:00",
+          "end": "11:50"
+        },
+        {
+          "number": 2,
+          "day": "월",
+          "start": "12:00",
+          "end": "13:50"
+        },
+        {
+          "number": 3,
+          "day": "월",
+          "start": "15:00",
+          "end": "17:50"
+        },
+        {
+          "number": 4,
+          "day": "수",
+          "start": "9:00",
+          "end": "11:50"
+        },
+        {
+          "number": 5,
+          "day": "수",
+          "start": "12:00",
+          "end": "13:50"
+        },
+        {
+          "number": 6,
+          "day": "수",
+          "start": "15:00",
+          "end": "17:50"
+        },
+        {
+          "number": 7,
+          "day": "금",
+          "start": "9:00",
+          "end": "11:50"
+        },
+        {
+          "number": 8,
+          "day": "금",
+          "start": "12:00",
+          "end": "13:50"
+        },
+        {
+          "number": 9,
+          "day": "금",
+          "start": "15:00",
+          "end": "17:50"
+        }
+      ]
+    },
+    "text": {
+      "title": null,
+      "blocks": [
+        {
+          "number": 1,
+          "nameLines": [
+            "서양철학의 이해"
+          ],
+          "name": "서양철학의 이해",
+          "room": "7-202",
+          "end": null
+        },
+        {
+          "number": 2,
+          "nameLines": [
+            "생물학실험"
+          ],
+          "name": "생물학실험",
+          "room": "26-402",
+          "end": null
+        },
+        {
+          "number": 3,
+          "nameLines": [
+            "생물학"
+          ],
+          "name": "생물학",
+          "room": "500-L305",
+          "end": null
+        },
+        {
+          "number": 4,
+          "nameLines": [
+            "서양철학의 이해"
+          ],
+          "name": "서양철학의 이해",
+          "room": "7-202",
+          "end": null
+        },
+        {
+          "number": 5,
+          "nameLines": [
+            "생물학실험"
+          ],
+          "name": "생물학실험",
+          "room": "26-402",
+          "end": null
+        },
+        {
+          "number": 6,
+          "nameLines": [
+            "생물학"
+          ],
+          "name": "생물학",
+          "room": "500-L305",
+          "end": null
+        },
+        {
+          "number": 7,
+          "nameLines": [
+            "서양철학의 이해"
+          ],
+          "name": "서양철학의 이해",
+          "room": "7-202",
+          "end": null
+        },
+        {
+          "number": 8,
+          "nameLines": [
+            "생물학실험"
+          ],
+          "name": "생물학실험",
+          "room": "26-402",
+          "end": null
+        },
+        {
+          "number": 9,
+          "nameLines": [
+            "생물학"
+          ],
+          "name": "생물학",
+          "room": "500-L305",
+          "end": null
+        }
+      ]
+    },
+    "idText": null,
+    "reasked": {},
+    "again": 0
+  }
+}
