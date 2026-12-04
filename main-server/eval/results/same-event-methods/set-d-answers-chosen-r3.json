@@ -1,0 +1,158 @@
+{
+ "calls": {
+  "judgements": {},
+  "choices": {
+   "extra-PGM012002111": {
+    "choices": [
+     {
+      "startsAt": "2026-09-11T10:00:00.000Z",
+      "reason": "후보는 같은 날 같은 시간이지만 장소가 906동 세미나실이고 프로그램도 연기 커뮤니케이션 수업이므로 다른 행사이다.",
+      "failure": null,
+      "outcome": "none",
+      "globalEventId": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "extra-PGM012002135": {
+    "choices": [
+     {
+      "startsAt": "2026-09-14T10:00:00.000Z",
+      "reason": "같은 날짜(9/14), 시간(19:00), 장소(906동 3층 세미나실)이며 서어서문학과 출신 선배와의 N잡 커리어 특강이라는 같은 프로그램이어서 같은 행사로 보입니다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002072#1"
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "extra-PGM012002217": {
+    "choices": [
+     {
+      "startsAt": "2026-10-26T10:00:00.000Z",
+      "reason": "같은 날짜와 시작 시각이지만 장소가 다르고, 후보는 색연필화 프로그램으로 메이커스 고급반과 다른 활동입니다.",
+      "failure": null,
+      "outcome": "none",
+      "globalEventId": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "extra-PGM012002222": {
+    "choices": [
+     {
+      "startsAt": "2026-10-08T10:00:00.000Z",
+      "reason": "같은 날 같은 시간이지만 장소가 다른 4층 세미나실이고 프로그램도 어반드로잉이라 다른 행사입니다.",
+      "failure": null,
+      "outcome": "none",
+      "globalEventId": null
+     },
+     {
+      "startsAt": "2026-10-15T10:00:00.000Z",
+      "reason": "후보는 같은 날짜와 시간이지만 장소가 3층 세미나실이고 프로그램도 DIY 공예라 다른 행사입니다.",
+      "failure": null,
+      "outcome": "none",
+      "globalEventId": null
+     },
+     {
+      "startsAt": "2026-10-29T10:00:00.000Z",
+      "reason": "후보는 같은 날짜와 시간이지만 장소가 3층 세미나실이고 프로그램도 DIY 공예라 다른 행사입니다.",
+      "failure": null,
+      "outcome": "none",
+      "globalEventId": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "extra-PGM012002371": {
+    "choices": [
+     {
+      "startsAt": "2026-11-02T10:00:00.000Z",
+      "reason": "후보는 같은 날 19시에 시작하지만 장소가 메이커스룸이고 다른 활동(8회차 창작 프로젝트)이므로 같은 행사가 아닙니다.",
+      "failure": null,
+      "outcome": "none",
+      "globalEventId": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-178520": {
+    "choices": [
+     {
+      "startsAt": "2026-11-19T00:00:00.000Z",
+      "reason": "같은 날짜(2026-11-19 09:00)와 같은 장소(영등포공원)에서 진행되는 동일한 봉사활동 공지입니다.",
+      "failure": null,
+      "outcome": "chosen",
+      "globalEventId": "extra-PGM012002409#1"
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   },
+   "snu-179981": {
+    "choices": [
+     {
+      "startsAt": "2026-11-27T07:00:00.000Z",
+      "reason": "후보는 11월 26일 19시에 빅데이터 하이플렉스 학습센터에서 열리는 다른 프로그램이라 시간과 장소가 맞지 않습니다.",
+      "failure": null,
+      "outcome": "none",
+      "globalEventId": null
+     },
+     {
+      "startsAt": "2026-11-27T08:20:00.000Z",
+      "reason": "후보는 시작 시각과 장소가 다른 즉흥공감극장 프로그램이라 같은 행사가 아닙니다.",
+      "failure": null,
+      "outcome": "none",
+      "globalEventId": null
+     }
+    ],
+    "modelId": "anthropic/claude-haiku-5.5"
+   }
+  }
+ },
+ "hangsha": {},
+ "raw": {
+  "extra-PGM012002111": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 같은 날 같은 시간이지만 장소가 906동 세미나실이고 프로그램도 연기 커뮤니케이션 수업이므로 다른 행사이다.\"}]}"
+  ],
+  "extra-PGM012002135": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"같은 날짜(9/14), 시간(19:00), 장소(906동 3층 세미나실)이며 서어서문학과 출신 선배와의 N잡 커리어 특강이라는 같은 프로그램이어서 같은 행사로 보입니다.\"}]}"
+  ],
+  "extra-PGM012002217": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"같은 날짜와 시작 시각이지만 장소가 다르고, 후보는 색연필화 프로그램으로 메이커스 고급반과 다른 활동입니다.\"}]}"
+  ],
+  "extra-PGM012002222": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"같은 날 같은 시간이지만 장소가 다른 4층 세미나실이고 프로그램도 어반드로잉이라 다른 행사입니다.\"},{\"session\":2,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 같은 날짜와 시간이지만 장소가 3층 세미나실이고 프로그램도 DIY 공예라 다른 행사입니다.\"},{\"session\":3,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 같은 날짜와 시간이지만 장소가 3층 세미나실이고 프로그램도 DIY 공예라 다른 행사입니다.\"}]}"
+  ],
+  "extra-PGM012002371": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 같은 날 19시에 시작하지만 장소가 메이커스룸이고 다른 활동(8회차 창작 프로젝트)이므로 같은 행사가 아닙니다.\"}]}"
+  ],
+  "snu-178520": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"same\",\"candidate\":1,\"reason\":\"같은 날짜(2026-11-19 09:00)와 같은 장소(영등포공원)에서 진행되는 동일한 봉사활동 공지입니다.\"}]}"
+  ],
+  "snu-179981": [
+   "{\"sessions\":[{\"session\":1,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 11월 26일 19시에 빅데이터 하이플렉스 학습센터에서 열리는 다른 프로그램이라 시간과 장소가 맞지 않습니다.\"},{\"session\":2,\"answer\":\"different\",\"candidate\":null,\"reason\":\"후보는 시작 시각과 장소가 다른 즉흥공감극장 프로그램이라 같은 행사가 아닙니다.\"}]}"
+  ]
+ },
+ "usage": {
+  "calls": 7,
+  "tokens": {
+   "inputTokens": 16355,
+   "outputTokens": 1720,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0
+  },
+  "costUsd": 0.0024955
+ },
+ "modelIds": [
+  "anthropic/claude-haiku-5.5"
+ ],
+ "ms": [
+  1521,
+  4253,
+  1821,
+  3161,
+  1399,
+  1208,
+  2267
+ ]
+}

@@ -213,6 +213,39 @@ Written and pushed before any same-event call on set D. At this commit no method
   - One product change came after the sheet: the link-rule fix from the code review (`7fa7675ae`). The body-link pairs d-001 and d-002 go through that rule.
   - These 30 pairs are reported apart as the subset "seen". The other 85, "unseen", hold no true pair. So set D measures wrong merges on unseen pairs, but recall only on pairs seen after the method was settled.
 
+### Set D, the test run: results (2026-12-04)
+
+The run was made once, as declared above, after `19e0b04f1` and `dc209b6d7` were pushed. Nothing was changed after it. Every answer, each pair's result and the causes are in `eval/results/same-event-methods/set-d-report.md`, with the `set-d-*` files beside it. No post lacked a saved Judgement, and no call failed. Spent: USD 0.0073, 21 calls over the 3 runs; no Judgement call.
+
+| Kind (pass^3, 95% Wilson)             | Set D, test, all 115 | Set D, unseen 85  | Set B held-out, development (`7fa7675ae`) |
+| ------------------------------------- | -------------------- | ----------------- | ----------------------------------------- |
+| True pairs merged                     | 2/6 (0.10–0.70)      | none in the set   | 20/32 (0.45–0.77)                         |
+| True pairs merged or queued           | 3/6 (0.19–0.81)      | none in the set   | 28/32 (0.72–0.95)                         |
+| Other pairs not merged                | 109/109 (0.97–1.00)  | 85/85 (0.96–1.00) | 64/64                                     |
+| Wrong merges per run (D1)             | 0, 0, 0              | 0, 0, 0           | 0, 0, 0                                   |
+| Queue share of reached sessions (D4)  | 8/76 in each run     |                   | 13/84                                     |
+| Calls per new post / USD per new post | 0.12 / 0.00004       |                   | 0.45 / 0.00023                            |
+
+p and pass@3 equal pass^3 on set D: the three runs decided every pair alike.
+
+**Against the thresholds:**
+
+- Wrong merges = 0: **met** in all 3 runs.
+- True pairs merged or queued ≥ 5/6: **not met**, 3/6 in each run.
+
+**What the run shows:**
+
+- On set D, the step did not take apart any pair the agents call different.
+- It caught 3 of the 6 pairs the agents call the same: two merged by the AI (d-002, d-015) and one queued by the link rule (d-001, a post linking three programmes).
+- The other 3 (d-017, d-032, d-036) never reached the comparison. Their causes are in the reading: a Judgement read sittings as days with no time of day, read four dates as one period, or read a day's timetable as the whole week.
+- As on set B, these are misses of the reading, not of the AI's choice.
+
+**Limits:**
+
+- Six true pairs make an interval of 0.19–0.81, so the recall figure says little either way.
+- All six true pairs were seen after the method was settled.
+- The labels are agents', with no person's check.
+
 ### What a wrong merge would look like
 
 - **Series rounds** (`another-round`, 40 pairs): SHINE AI's 5th lecture (10-23, 43-1동) taken into the 6th (10-30, 61동), or the health week's 태극권 of 11-04 into that of 11-05. Students see one date and miss the other session; the merged event keeps one post's time and place. b-086 and b-111 are exactly this, and P05-140 is what stops it for the title rule.
