@@ -2406,13 +2406,20 @@ reading makes at most 7 model calls
 (`MOST_MODEL_CALLS`: the layout and the text, at most 3 fading ends asked again, one re-read, one second look at
 near-miss names) and the grid at most 80 blocks, as many as the checks read; `TIMETABLE_READING_TIMEOUT_MS` (24 000) is one deadline over all of
 a reading's calls, under the phone's 25 s, and `TIMETABLE_READING_MAX_OUTPUT_TOKENS` (16 000) bounds each call. A
+call that fails with 429 or 529, or that gets no HTTP status at all (a connection lost or refused before any answer,
+which the provider's SDK reports as an `APICallError` with no status; P06 ticket 218), is sent once more after 1 s, by
+the model's own `retriedOnce`, and only while the reading's deadline has not passed; the second failure fails the
+call. The retry is part of the call, so it takes nothing of the 7. Any other status, and any answer the model gave,
+even one that fails its schema, is never sent again; the reading's calls opt in with `DROPPED_CALL_RETRIED`, so the
+Assistant's and the Judgement's calls are still retried on 429 or 529 alone. A
 re-read or an end asked again that fails leaves its blocks out, counted; a second look that fails keeps the near-miss
 names as first read. The experiment that chose this design is
 `pnpm eval:timetable` (`eval/timetable-reading/`, results in `.scratch/iteration-2/P13-timetable-ocr/accuracy.md`).
 The metric is `pnpm eval:timetable-metric`, which reads the frozen test set `eval/timetable-reading/test-2026-12/`
 three times per picture as the server does and writes `eval/timetable-reading/results/<date>-<commit>.md`;
 `RUN=<run> pnpm eval:timetable-metric:score` scores a run's saved answers again without the model. Its rules are P06
-ticket 217's.
+ticket 217's. Since ticket 218 a run also saves each call's HTTP requests, so its results count the calls the server
+sent more than once.
 
 ## Tutorial
 

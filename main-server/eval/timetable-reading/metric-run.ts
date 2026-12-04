@@ -83,6 +83,13 @@ export function howOf(mapped: boolean | null | undefined): How {
 
 const sideSchema = z.enum(['left', 'right']).nullable();
 
+// One model call of a reading: what each of its HTTP requests came to ("HTTP 200", "no HTTP status (TypeError,
+// UND_ERR_SOCKET)", "aborted (TimeoutError)"), more than one when the server tried the call again, and how the call
+// ended ("answered", or the log's cause). Saved from P06 ticket 218's run on.
+const callRecordSchema = z.object({ requests: z.array(z.string()), ended: z.string() });
+
+export type CallRecord = z.infer<typeof callRecordSchema>;
+
 export const savedSchema = z.object({
   model: z.string().optional(),
   options: z.record(z.string(), z.unknown()).optional(),
@@ -103,6 +110,7 @@ export const savedSchema = z.object({
   reread: z.boolean().optional(),
   promptVersion: z.string().optional(),
   systemPrompts: z.array(z.string()).optional(),
+  callLog: z.array(callRecordSchema).optional(),
 });
 
 export type Saved = z.infer<typeof savedSchema>;
@@ -187,19 +195,53 @@ export function onePromptVersion(saved: readonly Pick<Saved, 'promptVersion'>[])
   return versions[0] ?? null;
 }
 
+// Whether every reading recorded its calls' requests: a run at P06 ticket 218's code, where the server tries a
+// reading's call once more when it got no HTTP status.
+function recordsCalls(saved: readonly Saved[]): boolean {
+  return saved.length > 0 && saved.every((one) => one.callLog !== undefined);
+}
+
 // The readings that failed, by kind, out of all: the route's 24 s deadline, a provider's call that returned no HTTP
 // status, anything else; and the readings read again after a provider's failed call. A User meets a failed reading too
-// (the route's 503), so it is a measure of its own. On the OpenRouter route the server retries a call only on 429 or
-// 529 (`retriedOnce` in `adapter.ts`).
+// (the route's 503), so it is a measure of its own. On the OpenRouter route the server retries a call on 429 or 529
+// (`retriedOnce` in `adapter.ts`), and since ticket 218 a timetable reading's call that got no HTTP status too.
 export function failedReadings(saved: readonly Saved[]): string[] {
   const failed = saved.flatMap((one) => (one.failed === undefined ? [] : [one.failed]));
   const deadline = failed.filter((cause) => cause.startsWith('TimeoutError')).length;
   const provider = failed.filter((cause) => cause.startsWith('APICallError') && cause.includes('HTTP none')).length;
   const reread = saved.filter((one) => one.reread === true).length;
+  const retries = recordsCalls(saved)
+    ? "the server tries a call once more on 429 or 529, and a timetable reading's call once more when it got no HTTP status, within the reading's deadline (ticket 218)"
+    : 'the server retries a call only on 429 or 529';
   return [
     '## Failed readings',
     '',
-    `Of ${saved.length} readings, ${failed.length} failed and count every block as missed: ${deadline} cut by the route's 24 s deadline, ${provider} stopped by a provider's call that returned no HTTP status, ${failed.length - deadline - provider} for another cause. ${reread} readings were read again once after a provider's failed call and are counted as read again (each marked \`reread\`). A User meets a failed reading too, as the route's 503; on this route the server retries a call only on 429 or 529.`,
+    `Of ${saved.length} readings, ${failed.length} failed and count every block as missed: ${deadline} cut by the route's 24 s deadline, ${provider} stopped by a provider's call that returned no HTTP status, ${failed.length - deadline - provider} for another cause. ${reread} readings were read again once after a provider's failed call and are counted as read again (each marked \`reread\`). A User meets a failed reading too, as the route's 503; on this route ${retries}.`,
+  ];
+}
+
+// The calls the server sent more than once (P06 ticket 218), by what the first request came to and how the call ended;
+// nothing for a run that did not record its calls.
+export function retriedCalls(saved: readonly Saved[]): string[] {
+  if (!recordsCalls(saved)) {
+    return [];
+  }
+  const calls = saved.flatMap((one) => one.callLog ?? []);
+  const requests = calls.reduce((total, one) => total + one.requests.length, 0);
+  const retried = calls.filter((one) => one.requests.length > 1);
+  const kinds = new Map<string, number>();
+  for (const one of retried) {
+    const kind = `first ${one.requests[0] ?? '?'}, then ${one.requests.slice(1).join(', ')}; the call ${one.ended}`;
+    kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+  }
+  const readings = saved.filter((one) => (one.callLog ?? []).some((call) => call.requests.length > 1)).length;
+  const dropped = calls.filter((one) => one.requests.some((request) => request.startsWith('no HTTP status'))).length;
+  return [
+    '',
+    '## Calls the server tried again',
+    '',
+    `${calls.length} model calls sent ${requests} HTTP requests. ${dropped} calls had a request that got no HTTP status. ${retried.length} calls, in ${readings} readings, were sent more than once:${retried.length === 0 ? ' none.' : ''}`,
+    ...(retried.length === 0 ? [] : ['', ...[...kinds].map(([kind, count]) => `- ${count} × ${kind}`)]),
   ];
 }
 
@@ -215,6 +257,14 @@ export interface ResultsKind {
 // after the first pass was seen; a metric run without them, the first pass under the rule declared before the run;
 // readings no metric run saved (no prompt version), a scoring of saved answers.
 export function resultsKind(run: string, saved: readonly Saved[]): ResultsKind {
+  if (recordsCalls(saved) && saved.every((one) => one.reread !== true)) {
+    return {
+      heading:
+        "Timetable reading metric: the server tries a dropped call once more (ticket 218), under ticket 217's rule as first declared",
+      note: "**A new measurement of a changed product on a set already read (P06 ticket 218).** The server now tries a timetable reading's call once more when it got no HTTP status, within the reading's deadline. Scored under ticket 217's rule as first declared: every block of a failed reading counts as missed, and the runner reads nothing again. The pictures are the same frozen set that ticket 217's run read on 2026-12-04.",
+      slug: 'dropped-call-retried',
+    };
+  }
   if (saved.some((one) => one.reread === true)) {
     return {
       heading:
