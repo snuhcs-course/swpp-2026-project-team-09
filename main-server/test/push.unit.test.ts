@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { type PushLog, readAnswer, requestFailure } from '../src/push/expo-push.js';
@@ -63,6 +64,7 @@ describe('The message of a received invitation', () => {
       title: '홍길동님의 파티 초대',
       body: '저녁 같이',
       url: '/main?card=invitation:invitation-1',
+      kind: 'invitation',
     });
   });
 });
