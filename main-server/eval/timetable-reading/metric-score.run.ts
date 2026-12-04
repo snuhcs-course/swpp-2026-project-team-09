@@ -9,7 +9,9 @@ import { groupBy } from './metric.ts';
 import { resultsMarkdown } from './metric-report.ts';
 import {
   codeVersion,
+  failedReadings,
   fromMainServer,
+  resultsKind,
   koreaDate,
   picturesOf,
   onePromptVersion,
@@ -51,11 +53,15 @@ it('scores the saved answers of a run again', async () => {
   const prompt = promptVersion();
   const { scores, saved } = await scoredRun(run);
   const date = koreaDate();
+  const kind = resultsKind(run, saved);
   const markdown = resultsMarkdown({
-    heading: `Saved answers of ${run}, scored again`,
+    heading: kind.heading,
     preface: [
-      `**A scoring of saved answers, not a metric run.** The answers in \`answers/${run}/\` were scored again on ${date} with the scorer and the server's checks at commit \`${commit.slice(0, 8)}\`${changed ? ' with uncommitted changes' : ''}; no model was called. They are the metric only if the run that saved them was the metric run of P06 ticket 217.`,
+      kind.note,
+      '',
+      `The answers in \`answers/${run}/\` were scored on ${date} with the scorer and the server's checks at commit \`${commit.slice(0, 8)}\`${changed ? ' with uncommitted changes' : ''}; no model was called in this scoring.`,
     ],
+    sections: failedReadings(saved),
     setup: [
       ...savedSetup(saved),
       `- The prompt version the readings saved: ${onePromptVersion(saved) ?? 'not saved'}.`,
@@ -67,7 +73,7 @@ it('scores the saved answers of a run again', async () => {
     pictures: picturesOf(),
   });
   mkdirSync(RESULTS, { recursive: true });
-  const file = new URL(`${date}-${commit.slice(0, 8)}-rescore-${run}.md`, RESULTS);
+  const file = new URL(`${date}-${commit.slice(0, 8)}-${kind.slug}.md`, RESULTS);
   await writeFormatted(file, markdown);
   process.stdout.write(`Wrote ${fromMainServer(file)}\n`);
 });

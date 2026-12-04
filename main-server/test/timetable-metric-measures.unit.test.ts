@@ -8,10 +8,12 @@ import { clusteredShare, wilson } from '../eval/timetable-reading/intervals.ts';
 import { measures } from '../eval/timetable-reading/measures.ts';
 import { type ReadingScore } from '../eval/timetable-reading/metric.ts';
 import {
+  failedReadings,
   fromMainServer,
   localPath,
   onePromptVersion,
   rereadList,
+  resultsKind,
   servedFrom,
 } from '../eval/timetable-reading/metric-run.ts';
 import { pictureOf, testNames } from '../eval/timetable-reading/test-set.ts';
@@ -166,5 +168,37 @@ describe('a path the run logs', () => {
   it('is from main-server/, with no folder of this computer', () => {
     const file = new URL('../eval/timetable-reading/results/2026-12-04-21ed4b02.md', import.meta.url);
     expect(fromMainServer(file)).toBe('eval/timetable-reading/results/2026-12-04-21ed4b02.md');
+  });
+});
+
+describe('what a results file says it is', () => {
+  it('is the metric when readings were read again after a provider’s failed call', () => {
+    const kind = resultsKind('run', [{ promptVersion: 'a' }, { promptVersion: 'a', reread: true }]);
+    expect([kind.slug, kind.heading]).toEqual([
+      'metric',
+      'Timetable reading metric: the metric (provider-failed readings read again once; rule changed after the first pass)',
+    ]);
+  });
+
+  it('is the first pass for a metric run with nothing read again', () => {
+    expect(resultsKind('run', [{ promptVersion: 'a' }]).slug).toBe('first-pass');
+  });
+
+  it('is a scoring of saved answers for readings no metric run saved', () => {
+    expect(resultsKind('test-2026-12-t1', [{}]).slug).toBe('rescore-test-2026-12-t1');
+  });
+});
+
+describe('the failed readings', () => {
+  it('are counted by kind, with the readings read again', () => {
+    const [, , line] = failedReadings([
+      { failed: 'TimeoutError: the time per message ran out' },
+      { failed: 'APICallError: HTTP none from OpenRouter' },
+      { reread: true },
+      {},
+    ]);
+    expect(line).toContain('Of 4 readings, 2 failed');
+    expect(line).toContain("1 cut by the route's 24 s deadline, 1 stopped by a provider's call");
+    expect(line).toContain('1 readings were read again once');
   });
 });

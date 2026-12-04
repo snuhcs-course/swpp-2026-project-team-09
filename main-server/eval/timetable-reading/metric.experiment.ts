@@ -31,6 +31,8 @@ import {
   textHash,
   writeFormatted,
   fromMainServer,
+  failedReadings,
+  resultsKind,
 } from './metric-run.ts';
 import { testImageOf, testNames } from './test-set.ts';
 
@@ -226,17 +228,21 @@ it('reads the frozen test set for the metric', { timeout: 4 * 60 * 60 * 1000 }, 
   }
   const { scores, saved } = await scoredRun(name, names);
   onePromptVersion(saved);
+  const kind = resultsKind(name, saved);
   const markdown = resultsMarkdown({
-    heading: `Timetable reading metric, ${date}`,
+    heading: kind.heading,
     preface: [
-      `**The metric run of P06 ticket 217**: every picture of \`test-2026-12/\` read ${READS} times as the server reads it, the answers in \`answers/${name}/\`, at commit ${[...new Set(saved.map((one) => `\`${one.commit ?? '?'}\``))].join(' and ')}.${reread === null ? '' : ` The readings ${reread.join(', ')} were read again at \`${commit}\` after a technical failure, into this folder, a copy of \`answers/${from ?? ''}/\`; each is marked \`reread\` in its file.`}`,
+      kind.note,
+      '',
+      `Every picture of \`test-2026-12/\` read ${READS} times as the server reads it, the answers in \`answers/${name}/\`, at commit ${[...new Set(saved.map((one) => `\`${one.commit ?? '?'}\``))].join(' and ')}.${reread === null ? '' : ` The readings ${reread.join(', ')} were read again at \`${commit}\` after a technical failure, into this folder, a copy of \`answers/${from ?? ''}/\`; each is marked \`reread\` in its file.`}`,
     ],
     setup: setupLines(run, saved, names.length),
+    sections: failedReadings(saved),
     scores,
     pictures: picturesOf(names),
   });
   mkdirSync(RESULTS, { recursive: true });
-  const file = new URL(`${date}-${commit.slice(0, 8)}.md`, RESULTS);
+  const file = new URL(`${date}-${commit.slice(0, 8)}-${kind.slug}.md`, RESULTS);
   await writeFormatted(file, markdown);
   say(`Wrote ${fromMainServer(file)}`, run.log);
 });

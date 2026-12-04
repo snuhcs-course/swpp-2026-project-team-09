@@ -187,6 +187,56 @@ export function onePromptVersion(saved: readonly Pick<Saved, 'promptVersion'>[])
   return versions[0] ?? null;
 }
 
+// The readings that failed, by kind, out of all: the route's 24 s deadline, a provider's call that returned no HTTP
+// status, anything else; and the readings read again after a provider's failed call. A User meets a failed reading too
+// (the route's 503), so it is a measure of its own. On the OpenRouter route the server retries a call only on 429 or
+// 529 (`retriedOnce` in `adapter.ts`).
+export function failedReadings(saved: readonly Saved[]): string[] {
+  const failed = saved.flatMap((one) => (one.failed === undefined ? [] : [one.failed]));
+  const deadline = failed.filter((cause) => cause.startsWith('TimeoutError')).length;
+  const provider = failed.filter((cause) => cause.startsWith('APICallError') && cause.includes('HTTP none')).length;
+  const reread = saved.filter((one) => one.reread === true).length;
+  return [
+    '## Failed readings',
+    '',
+    `Of ${saved.length} readings, ${failed.length} failed and count every block as missed: ${deadline} cut by the route's 24 s deadline, ${provider} stopped by a provider's call that returned no HTTP status, ${failed.length - deadline - provider} for another cause. ${reread} readings were read again once after a provider's failed call and are counted as read again (each marked \`reread\`). A User meets a failed reading too, as the route's 503; on this route the server retries a call only on 429 or 529.`,
+  ];
+}
+
+export interface ResultsKind {
+  heading: string;
+  note: string;
+  // The end of the results file's name, after its date and commit.
+  slug: string;
+}
+
+// What a results file is, from its saved readings, so that its heading, preface and name never claim more than it is:
+// with readings read again after a provider's failed call, the metric under ticket 217's rule as changed on 2026-12-04
+// after the first pass was seen; a metric run without them, the first pass under the rule declared before the run;
+// readings no metric run saved (no prompt version), a scoring of saved answers.
+export function resultsKind(run: string, saved: readonly Saved[]): ResultsKind {
+  if (saved.some((one) => one.reread === true)) {
+    return {
+      heading:
+        'Timetable reading metric: the metric (provider-failed readings read again once; rule changed after the first pass)',
+      note: "**The metric under ticket 217's rule as changed on 2026-12-04, after the first pass was seen.** A reading stopped by a provider's call that returned no HTTP status is read again once; a reading the route's 24 s deadline cut stays failed. The change was made after the result was seen and raises the figure; the first pass as it came is reported beside it.",
+      slug: 'metric',
+    };
+  }
+  if (saved.length > 0 && saved.every((one) => one.promptVersion !== undefined)) {
+    return {
+      heading: 'Timetable reading metric: the first pass as it came (the rule declared before the run)',
+      note: '**The first pass as it came, under the rule ticket 217 declared before the run:** every block of a failed reading counts as missed. The metric is the figure with the provider-failed readings read again once, under the rule changed after this pass was seen.',
+      slug: 'first-pass',
+    };
+  }
+  return {
+    heading: `Saved answers of ${run}, scored again`,
+    note: '**A scoring of saved answers, not a metric run.**',
+    slug: `rescore-${run}`,
+  };
+}
+
 export function picturesOf(names: readonly string[] = testNames()): Map<string, TestPicture> {
   return new Map(names.map((name) => [name, pictureOf(name)]));
 }

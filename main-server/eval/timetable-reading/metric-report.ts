@@ -22,6 +22,8 @@ export interface ResultsInput {
   setup: string[];
   scores: ReadingScore[];
   pictures: ReadonlyMap<string, TestPicture>;
+  // Sections said after the pass mark, such as the failed readings.
+  sections?: string[];
 }
 
 const percent = (share: number): string => (Number.isNaN(share) ? '–' : `${(share * 100).toFixed(1)}%`);
@@ -210,7 +212,7 @@ function analysis(scores: readonly ReadingScore[]): string[] {
   ];
 }
 
-export function resultsMarkdown({ heading, preface, setup, scores, pictures }: ResultsInput): string {
+export function resultsMarkdown({ heading, preface, setup, scores, pictures, sections = [] }: ResultsInput): string {
   const [all, untuned] = [
     measures(scores),
     measures(scores.filter(({ picture }) => pictures.get(picture)?.tuned === false)),
@@ -231,6 +233,7 @@ export function resultsMarkdown({ heading, preface, setup, scores, pictures }: R
     '',
     "The pass mark, 90% of truth blocks all right over every reading of every picture, is the test set's README's, unchanged.",
     '',
+    ...(sections.length === 0 ? [] : [...sections, '']),
     '## Measures',
     '',
     'Each cell is the share with its 95% interval. Shares of blocks and of readings take a percentile bootstrap that draws whole pictures with replacement (10,000 draws, a fixed seed); pass@3 and pass^3 are shares of pictures, with the Wilson score interval.',
