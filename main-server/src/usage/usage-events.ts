@@ -46,6 +46,15 @@ export interface UsageEvents {
   location_sharing_changed:
     | { what: 'master' | 'party'; on: boolean }
     | { what: 'friend'; on: boolean; level: 'timetable' | 'building' | 'exact' };
+  // A Party (활성 파티) was opened, for its opener: the Holders of its Quest, the opener among them (0 for a Party
+  // without a Quest), and whether any two of them are not Friends.
+  party_activated: { holders: number; strangers: boolean };
+  // A User entered a Party after its opener, by any way in: whether they are not Friends with at least one other
+  // member.
+  party_entered: { stranger_to_members: boolean };
+  // A Holder saved a 한마디 (a cleared one sends nothing): the Quest's visibility and whether any other Holder is not
+  // the writer's Friend. Never the note.
+  holder_note_saved: { visibility: PartyVisibility; strangers_in_party: boolean };
 }
 
 export type JoinHow = 'joined_directly' | 'invitation_accepted' | 'request_accepted';

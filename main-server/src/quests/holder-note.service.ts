@@ -3,11 +3,15 @@
  *
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../common/prisma.service.js';
 import { SignalsService } from '../common/signals.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { holderNoteCounts } from '../usage/party-counts.js';
+import { UsageService } from '../usage/usage.service.js';
 import { CLOCK, type Clock } from './clock.js';
 import { QuestsService } from './quests.service.js';
 import { takenAloneRefused } from './refusals.js';
@@ -23,6 +27,8 @@ export class HolderNoteService {
     private readonly signals: SignalsService,
     private readonly notifications: NotificationsService,
     @Inject(CLOCK) private readonly clock: Clock,
+    private readonly prisma: PrismaService,
+    private readonly usage: UsageService,
   ) {}
 
   // The empty text clears it. The words that are stored change nothing and tell nobody.
@@ -47,6 +53,10 @@ export class HolderNoteService {
       return;
     }
     this.signals.send(holderIds, 'quests-changed');
+    // A 한마디 saved, never its words (P08 ticket 18); a cleared one sends nothing.
+    if (note !== null) {
+      this.usage.sentReading(userId, 'holder_note_saved', () => holderNoteCounts(this.prisma, questId, userId));
+    }
     const { name, at } = written;
     const others = holderIds.filter((id) => id !== userId);
     // Awaited, so that a save and a clear from one phone keep their order.

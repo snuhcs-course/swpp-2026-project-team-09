@@ -4,8 +4,8 @@
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
-import { type Prisma } from '../generated/prisma/client.js';
-import { type UsageEvents } from './usage-events.js';
+import { JoinPolicy, type Prisma } from '../generated/prisma/client.js';
+import { type UsageEvents, visibilityOf } from './usage-events.js';
 
 // The counts the usage events carry about a 파티's members (P08 ticket 18): only how many were Friends, never who.
 
@@ -27,6 +27,11 @@ export async function friendsAmong(db: Db, userId: string, otherIds: readonly st
     select: { userAId: true, userBId: true },
   });
   return new Set(rows.map(({ userAId, userBId }) => (userAId === userId ? userBId : userAId)));
+}
+
+// Whether at least one of these Users is not the User's Friend.
+export async function anyNotFriend(db: Db, userId: string, otherIds: readonly string[]): Promise<boolean> {
+  return (await friendsAmong(db, userId, otherIds)).size < otherIds.length;
 }
 
 // How many pairs of these Users are not Friends.
@@ -57,6 +62,24 @@ export async function joinCounts(
     friends_in_party: friends.size,
     strangers_in_party: others.length - friends.size,
     leader_was_friend: quest !== null && friends.has(quest.leaderId),
+  };
+}
+
+// What a saved 한마디 carries: the Quest's visibility and whether any other Holder is not the writer's Friend, read as
+// they are now. A Quest gone meanwhile counts nobody.
+export async function holderNoteCounts(
+  db: Db,
+  questId: string,
+  userId: string,
+): Promise<UsageEvents['holder_note_saved']> {
+  const quest = await db.quest.findUnique({
+    where: { id: questId },
+    select: { joinPolicy: true, holders: { select: { userId: true } } },
+  });
+  const others = (quest?.holders ?? []).map((holder) => holder.userId).filter((id) => id !== userId);
+  return {
+    visibility: visibilityOf(quest?.joinPolicy ?? JoinPolicy.closed),
+    strangers_in_party: await anyNotFriend(db, userId, others),
   };
 }
 
