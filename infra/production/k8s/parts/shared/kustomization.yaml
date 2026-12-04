@@ -8,6 +8,7 @@
 # 2026-11-20  Opus 5.5   prompted by Jaehyun0320
 # 2026-11-22  Opus 5.5   prompted by TaeHyun79
 # 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+# 2026-12-04  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 # What every target in targets/ applies besides its servers' parts. A target holds only namespaced objects, since the
@@ -30,6 +31,9 @@ configMapGenerator:
       - REDIS_PORT=6379
       - MAIN_SERVER_URL=http://main-server:3000
       - AUTOMATIC_PUBLICATION=on
+      # Reads again, a few each round, the interests and live posts that hold topics from before the fixed list
+      # (main-server/README.md: Interests). It finds nothing once all are read, and can then go back to off.
+      - TOPICS_RELIST=on
       # The next four are the defaults of the global settings an Administrator switches on the admin site's Settings
       # page; a saved value wins over them (infra/production/README.md: The Collections' switches on the admin site).
       - AUTOMATIC_JUDGEMENT=off
