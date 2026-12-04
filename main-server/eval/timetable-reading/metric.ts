@@ -7,7 +7,7 @@
 import { type Weekday } from '../../src/timetable-reading/labels.ts';
 import { type LeftOut, type TimetableReading } from '../../src/timetable-reading/reading-checks.ts';
 import { comparedName, comparedRoom } from './compared.ts';
-import { SATURDAYS_LEFT_OUT, type TestTruth, type TruthBlock } from './test-set.ts';
+import { type TestTruth, type TruthBlock } from './test-set.ts';
 
 // The timetable reading's metric on the frozen test set (P06 ticket 217): each block a reading serves is paired with
 // a truth block, and each pair is judged field by field. The rules are the ticket's, declared before the metric run.
@@ -75,7 +75,9 @@ export interface ReadingScore extends Counts {
   how: How;
   truthBlocks: number;
   invented: number;
+  // Blocks read on Saturday or Sunday, set aside: their count and each said.
   setAside: number;
+  weekend: string[];
   // Every truth block all right and nothing invented.
   whole: boolean;
   faults: Fault[];
@@ -224,35 +226,29 @@ function added(one: Counts, other: Counts): Counts {
   };
 }
 
-// The blocks read that pair with no truth block: on a picture whose truth leaves out its Saturday blocks, a Saturday
-// block is set aside, up to their count; every other is invented.
+export const WEEKEND: readonly Weekday[] = ['saturday', 'sunday'];
+
+// The blocks read that pair with no truth block. One on Saturday or Sunday is outside the set's range (the set's
+// README: it covers Monday to Friday, and its truth leaves weekend blocks out), so it is set aside on every picture:
+// never right, never invented, counted on its own line. Every other is invented.
 function unpaired(
-  picture: string,
   read: readonly ReadBlock[],
   taken: ReadonlySet<number>,
-): { invented: ReadBlock[]; setAside: number } {
-  let left = SATURDAYS_LEFT_OUT[picture] ?? 0;
-  const invented: ReadBlock[] = [];
-  for (const [index, one] of read.entries()) {
-    if (taken.has(index)) {
-      continue;
-    }
-    if (one.weekday === 'saturday' && left > 0) {
-      left -= 1;
-    } else {
-      invented.push(one);
-    }
-  }
-  return { invented, setAside: read.length - taken.size - invented.length };
+): { invented: ReadBlock[]; weekend: ReadBlock[] } {
+  const left = read.filter((_, index) => !taken.has(index));
+  return {
+    invented: left.filter(({ weekday }) => !WEEKEND.includes(weekday)),
+    weekend: left.filter(({ weekday }) => WEEKEND.includes(weekday)),
+  };
 }
 
 function missedCause(
   reading: Reading,
   time: TruthBlock,
-  invented: readonly ReadBlock[],
+  unpairedBlocks: readonly ReadBlock[],
   leftOut: readonly LeftOut[],
 ): string {
-  if (reading.how !== 'failed' && invented.some(({ name }) => comparedName(name) === comparedName(time.name))) {
+  if (reading.how !== 'failed' && unpairedBlocks.some(({ name }) => comparedName(name) === comparedName(time.name))) {
     return 'served at another day or time';
   }
   const dropped = leftOut.find(
@@ -265,9 +261,6 @@ function missedCause(
 }
 
 function inventedCause(one: ReadBlock, truth: TestTruth): string {
-  if (one.weekday === 'saturday' || one.weekday === 'sunday') {
-    return 'on a weekend day the truth does not cover';
-  }
   return truth.times.some(({ name }) => comparedName(name) === comparedName(one.name))
     ? 'a true class at another day or time'
     : 'a class not on the picture';
@@ -280,14 +273,14 @@ export function scoreReading(reading: Reading, truth: TestTruth): ReadingScore {
     const [one, time] = [read[readIndex], truth.times[truthIndex]];
     return one === undefined || time === undefined ? [] : [judged(one, time)];
   });
-  const { invented, setAside } = unpaired(reading.picture, read, new Set(pairs.map(([readIndex]) => readIndex)));
+  const { invented, weekend } = unpaired(read, new Set(pairs.map(([readIndex]) => readIndex)));
   const truthTaken = new Set(pairs.map(([, truthIndex]) => truthIndex));
   const leftOut = reading.served?.kind === 'read' ? reading.served.leftOut : [];
   const missed = truth.times
     .filter((_, index) => !truthTaken.has(index))
     .map((time) => ({
       kind: 'missed' as const,
-      cause: missedCause(reading, time, invented, leftOut),
+      cause: missedCause(reading, time, [...invented, ...weekend], leftOut),
       detail: said(time),
     }));
   const counts = judgements.reduce((sum, { counts: one }) => added(sum, one), NO_COUNTS);
@@ -298,7 +291,8 @@ export function scoreReading(reading: Reading, truth: TestTruth): ReadingScore {
     truthBlocks: truth.times.length,
     ...counts,
     invented: invented.length,
-    setAside,
+    setAside: weekend.length,
+    weekend: weekend.map((one) => `${said(one)} ${one.room ?? '-'}`),
     whole: counts.allRight === truth.times.length && invented.length === 0,
     faults: [
       ...missed,

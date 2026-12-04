@@ -177,7 +177,7 @@ describe('a block missed', () => {
   });
 });
 
-describe('a Saturday block', () => {
+describe('a weekend block', () => {
   const s09 = truthOf(['monday', '09:30', '10:45', '딥러닝의 기초', '301-118']);
   const monday = block('monday', '09:30', '10:45', '딥러닝의 기초', '301-118');
   const saturday = block('saturday', '09:00', '10:50', '(공유)학부생 연구 인턴', null);
@@ -186,16 +186,19 @@ describe('a Saturday block', () => {
   it('read on s09 is set aside, neither right nor invented', () => {
     const score = scoreReading(readingOf(S09, monday, saturday), s09);
     expect([score.allRight, score.invented, score.setAside, score.whole]).toEqual([1, 0, 1, true]);
+    expect(score.weekend).toEqual(['(공유)학부생 연구 인턴 saturday 09:00–10:50 -']);
   });
 
-  it('read twice on s09 is invented the second time', () => {
-    const other = block('saturday', '13:00', '14:50', '(공유)학부생 연구 인턴', null);
-    const score = scoreReading(readingOf(S09, monday, saturday, other), s09);
-    expect([score.setAside, score.invented]).toEqual([1, 1]);
+  it('is set aside on any picture, Saturday or Sunday, however many', () => {
+    const sunday = block('sunday', '13:00', '14:50', '세미나', null);
+    const score = scoreReading(readingOf(OTHER, monday, saturday, sunday), s09);
+    expect([score.setAside, score.invented, score.whole]).toEqual([2, 0, true]);
   });
 
-  it('read on a picture that shows none is invented', () => {
-    const score = scoreReading(readingOf(OTHER, monday, saturday), s09);
-    expect([score.invented, score.whole]).toEqual([1, false]);
+  it('read for a weekday class leaves that class missed', () => {
+    const moved = block('saturday', '09:30', '10:45', '딥러닝의 기초', '301-118');
+    const score = scoreReading(readingOf(OTHER, moved), s09);
+    expect([score.found, score.setAside, score.whole]).toEqual([0, 1, false]);
+    expect(score.faults).toEqual([expect.objectContaining({ kind: 'missed', cause: 'served at another day or time' })]);
   });
 });

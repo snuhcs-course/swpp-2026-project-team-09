@@ -76,10 +76,10 @@ function measureRows(all: Measures, clean: Measures): string[] {
       row(`pass^${READS} (a picture read whole right every time)`, all.passHatK, clean.passHatK, pictures),
       ['Blocks invented', String(all.invented), String(clean.invented), 'blocks served that pair with no truth block'],
       [
-        'Saturday blocks set aside',
+        'Weekend blocks set aside',
         String(all.setAside),
         String(clean.setAside),
-        "snutt-s09 only (the ticket's Saturday rule)",
+        'blocks served on Saturday or Sunday, outside the set; never right, never invented',
       ],
     ],
   );
@@ -115,7 +115,7 @@ function sliceRows(scores: readonly ReadingScore[], pictures: ReadonlyMap<string
 }
 
 function pictureRow(name: string, list: readonly ReadingScore[], tuned: boolean): string[] {
-  const sum = (field: BlockField | 'truthBlocks' | 'invented'): number =>
+  const sum = (field: BlockField | 'truthBlocks' | 'invented' | 'setAside'): number =>
     list.reduce((total, one) => total + one[field], 0);
   const total = sum('truthBlocks');
   return [
@@ -127,6 +127,7 @@ function pictureRow(name: string, list: readonly ReadingScore[], tuned: boolean)
     `${sum('namesRight')}/${total}`,
     `${sum('roomsRight')}/${total}`,
     String(sum('invented')),
+    String(sum('setAside')),
     `${list.filter((one) => one.whole).length}/${list.length}`,
     [...new Set(list.map((one) => one.how))].join(', '),
   ];
@@ -137,7 +138,7 @@ function pictureRows(scores: readonly ReadingScore[], pictures: ReadonlyMap<stri
     pictureRow(name, list, pictures.get(name)?.tuned === true),
   );
   return table(
-    ['Picture', 'Blocks', 'All right', 'Found', 'Times', 'Names', 'Rooms', 'Invented', 'Whole readings', 'How read'],
+    ['Picture', 'Blocks', 'All right', 'Found', 'Times', 'Names', 'Rooms', 'Invented', 'Weekend set aside', 'Whole readings', 'How read'],
     rows,
   );
 }
@@ -164,10 +165,11 @@ function failureRows(scores: readonly ReadingScore[]): string[] {
 
 function faultDetails(scores: readonly ReadingScore[]): string[] {
   return scores
-    .filter(({ faults }) => faults.length > 0)
-    .flatMap(({ picture, n, how, faults }) =>
+    .filter(({ faults, weekend }) => faults.length + weekend.length > 0)
+    .flatMap(({ picture, n, how, faults, weekend }) =>
       [`- ${picture}.${n} (${how}):`].concat(
         faults.map(({ kind, cause, detail }) => `  - ${kind} (${cause}): ${detail}`),
+        weekend.map((detail) => `  - set aside (weekend): ${detail}`),
       ),
     );
 }

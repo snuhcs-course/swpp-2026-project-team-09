@@ -19,11 +19,6 @@ export const TEST_SET = new URL('test-2026-12/', import.meta.url);
 // Each of their pictures, in either app, is tuned: ten pictures in all.
 export const TUNED_TIMETABLES = ['s01', 's05', 's06', 's07', 's09', 's10', 's11'] as const;
 
-// The Saturday blocks each picture shows and its truth leaves out (the set's README: the set covers Monday to Friday).
-// A block read on Saturday on such a picture is set aside, up to this count: neither right nor invented. On every
-// other picture a block read on Saturday or Sunday is invented.
-export const SATURDAYS_LEFT_OUT: Readonly<Record<string, number>> = { 'snutt-s09-shot-light-ios-기본': 1 };
-
 export type App = 'SNUTT' | '에브리타임';
 export type Capture = 'shot' | 'save';
 

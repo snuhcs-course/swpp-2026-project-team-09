@@ -29,6 +29,7 @@ function scoreOf(picture: string, n: number, whole: boolean, allRight: number): 
     allRight,
     invented: 0,
     setAside: 0,
+    weekend: [],
     whole,
     faults: [],
   };
