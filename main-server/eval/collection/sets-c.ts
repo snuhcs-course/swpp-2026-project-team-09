@@ -16,7 +16,7 @@ export const setCSchema = z.array(
   z.strictObject({
     id: z.string().regex(/^c-\d{3}$/u),
     post: postId,
-    part: z.union([partSchema, z.literal('held-out-fresh')]),
+    part: z.union([partSchema, z.literal('held-out-fresh'), z.literal('held-out-3')]),
   }),
 );
 
