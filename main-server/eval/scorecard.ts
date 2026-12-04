@@ -203,7 +203,7 @@ function usageSection(score: RunScore): string[] {
     score.saved.cases.flatMap((run) => run.turns.map(({ latencyMs }) => latencyMs)),
   );
   return [
-    '## Steps, latency and cost',
+    '## Steps, latency and cost, of the case runs kept (the JSON totals also count the attempts run again)',
     table(
       [
         'Turns',

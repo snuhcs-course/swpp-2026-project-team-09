@@ -134,3 +134,40 @@ export function drawnOf(reply: ReplyTrace): string {
   const text = parts.join('; ');
   return text === '' ? 'nothing drawn' : text.slice(0, 220);
 }
+
+// An answer to draw for the sheet: its case, its feature, whether the rules passed it, and whether its case is a long
+// conversation (5 or more turns).
+export interface Drawable {
+  id: string;
+  feature: string;
+  passed: boolean;
+  long: boolean;
+}
+
+// `perSide` answers the rules passed and `perSide` they failed, each side drawn by its own turn of the features, so
+// that no feature falls to one side only; in every fourth draw of a side a long conversation's turn is taken first
+// where its feature has one. One answer per case. The two sides are shuffled together.
+export function drawBalanced<Item extends Drawable>(
+  items: readonly Item[],
+  features: readonly string[],
+  perSide: number,
+  next: () => number,
+): Item[] {
+  const pool = shuffled(items, next);
+  const used = new Set<string>();
+  const side = (passed: boolean): Item[] => {
+    const taken: Item[] = [];
+    for (let round = 0; taken.length < perSide && round < features.length * perSide * 2; round += 1) {
+      const feature = features[round % features.length];
+      const fits = (item: Item): boolean => !used.has(item.id) && item.feature === feature && item.passed === passed;
+      const pick =
+        (round % 4 === 0 ? pool.find((item) => fits(item) && item.long) : undefined) ?? pool.find((item) => fits(item));
+      if (pick !== undefined) {
+        taken.push(pick);
+        used.add(pick.id);
+      }
+    }
+    return taken;
+  };
+  return shuffled([...side(true), ...side(false)], next);
+}

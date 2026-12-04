@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { type EvalCase, loadCases } from '../cases.ts';
 import { currentScores } from './report.ts';
 import { scoreRun } from '../run-score.ts';
-import { drawnOf, expectedOf, random, shuffled } from './sheet-parts.ts';
+import { drawBalanced, drawnOf, expectedOf, random, shuffled } from './sheet-parts.ts';
 import { type Feature, FEATURES, holdoutCases, i5Suite } from './suite.ts';
 
 // The two sheets a person fills (eval/i5/README.md, "For a person to check"), drawn with a fixed seed so that they
@@ -98,6 +98,8 @@ interface Answer {
   text: string;
   drawn: string;
   passed: boolean;
+  // A turn of a long conversation (5 or more turns).
+  long: boolean;
 }
 
 function answersOf(files: readonly string[]): Answer[] {
@@ -123,6 +125,7 @@ function answersOf(files: readonly string[]): Answer[] {
                 text: trace.reply.text,
                 drawn: drawnOf(trace.reply),
                 passed: turn.passed,
+                long: run.turnExpects.length >= 5,
               },
             ],
       ),
@@ -130,30 +133,9 @@ function answersOf(files: readonly string[]): Answer[] {
   );
 }
 
-// 40 answers: by the seed, round the features in turn, 20 the rules passed and 20 they failed, a turn of a long
-// conversation (5 or more turns) taken first in every fourth draw; one answer per case.
-function drawn40(answers: readonly Answer[], next: () => number): Answer[] {
-  const pool = shuffled(answers, next);
-  const taken: Answer[] = [];
-  const used = new Set<string>();
-  for (let round = 0; taken.length < 40 && round < 400; round += 1) {
-    const feature = FEATURES[round % FEATURES.length];
-    const passed = taken.filter((answer) => answer.passed).length < 20 && (round % 2 === 0 || taken.length >= 40);
-    const long = round % 4 === 0;
-    const pick =
-      pool.find((a) => !used.has(a.id) && a.feature === feature && a.passed === passed && (!long || a.turns >= 5)) ??
-      pool.find((a) => !used.has(a.id) && a.feature === feature && a.passed === passed);
-    if (pick !== undefined && taken.filter((a) => a.passed === passed).length < 20) {
-      taken.push(pick);
-      used.add(pick.id);
-    }
-  }
-  return shuffled(taken, next);
-}
-
 function answersSheet(files: readonly string[]): string {
   const next = random(SEED);
-  const drawn = drawn40(answersOf(files), next);
+  const drawn = drawBalanced(answersOf(files), FEATURES, 20, next);
   const rows = drawn.map(
     ({ id, repetition, turn, before, user, text, drawn: shown }, index) =>
       `| ${index + 1} | ${id} (run ${repetition}, turn ${turn}) | ${cell(before === '' ? user : `${before} → **${user}**`)} | ${cell(text)} | ${cell(shown)} | ☐ 자연스러움 ☐ 어색함 | ☐ 지어냄 없음 ☐ 지어냄 |`,
@@ -167,7 +149,7 @@ function answersSheet(files: readonly string[]): string {
     '약 40분 걸립니다.',
     '',
     `Drawn by \`node eval/i5/sheets-cli.ts answers <runs>\` (seed ${SEED}) from the final run's answers: the features in`,
-    'turn, 20 answers the rules passed and 20 they failed, a turn of a long conversation taken first in every fourth',
+    'turn, 20 answers the rules passed and 20 they failed, each side by its own turn of the features, a turn of a long conversation taken first in every fourth',
     'draw, one answer per case. Reported: the share marked natural and the share marked nothing invented, each with its',
     'Wilson 95% interval and N = 40, and how far the marks agree with the rules (the key).',
     '',

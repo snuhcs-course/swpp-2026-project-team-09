@@ -12,6 +12,7 @@ import { type CaseScore } from '../score.ts';
 import { table } from '../scorecard.ts';
 import { estimateText, kRates, rateText } from '../stats.ts';
 import { type Cell, cellOf, FEATURES, type I5Suite, SITUATIONS } from './suite.ts';
+import { harnessError } from '../retry.ts';
 import { usageOfScores, usageTable } from './usage.ts';
 
 // The combined scorecard of the Iteration 5 suite (eval/i5/README.md): the runs of each world scored by the scorer's
@@ -192,10 +193,19 @@ const HOLDOUT_READ =
 function errorsLine(scores: readonly RunScore[]): string {
   const runs = currentScores(scores).flatMap(({ cases }) => cases.map(({ run }) => run));
   const again = runs.filter(({ attempts }) => (attempts ?? 1) > 1).length;
-  const erring = runs.filter(({ turns }) => turns.some(({ failure }) => failure === 'ERROR')).length;
+  const kinds = runs.flatMap(({ retried }) => retried ?? []);
+  const of = (kind: string): number => kinds.filter((each) => each === kind).length;
+  const harness = runs.filter(({ turns }) => turns.some((turn) => harnessError(turn) !== null)).length;
+  const noAnswer = runs.filter(({ turns }) =>
+    turns.some((turn) => turn.failure === 'ERROR' && harnessError(turn) === null),
+  ).length;
   return (
-    `Errors of the harness or the provider: ${again} of the ${runs.length} case runs that count were run again after ` +
-    `one; ${erring} still met one, and count as failed runs.`
+    'Errors: only an error of the harness or the provider is run again (eval/retry.ts): a step that carries an error, ' +
+    "such as the provider's HTTP 429, or a turn with no step, the database timing out. Of the " +
+    `${runs.length} case runs that count, ${again} were run again (retries: ${of('provider')} for the provider, ` +
+    `${of('database')} for the database); ${harness} still met such an error and count as failed runs, an error and ` +
+    `not an answer. ${noAnswer} ended in the Assistant's own no-answer (HTTP 503 with no step error), a failed turn, ` +
+    'never run again.'
   );
 }
 

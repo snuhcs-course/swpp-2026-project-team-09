@@ -124,7 +124,14 @@ for (const { evalCase, repetition, name } of runs) {
           stop: () => log.overBudget(),
         });
       };
-      log.add(await withRetries(once, () => log.overBudget()));
+      log.add(
+        await withRetries(once, {
+          stop: () => log.overBudget(),
+          discard: (run) => {
+            log.discard(run);
+          },
+        }),
+      );
     },
     // Each turn may take its whole time, and the database a little more, on every attempt, with the pauses between.
     (sentTurnsOf(evalCase) * (options.timeoutMs + 30_000) + RETRY_PAUSE_MS) * (RETRIES + 1),
