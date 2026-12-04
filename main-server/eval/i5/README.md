@@ -733,7 +733,23 @@ changed the seat fill and the refusal's words; it kept no result.
 | The holdout, a later read (not a test figure)     | 94.4% [87.6, 97.6] (N = 90)  | 98.9% [94.0, 99.8] (N = 90)                     |
 | The holdout: pass@3 / pass^3                      | 100.0% / 86.7%               | 100.0% / 96.7% [83.3, 99.4]                     |
 
-These are development figures, and the intervals of the two columns overlap. The combined scorecard is
+**The "Round three, partial" column is not a figure of any one product.** It mixes the runs of two products: the 90
+rerun cases on `504269031`, and the other 181 cases on `0be9fb9d1`. Round three changed words that every chat of an
+app that draws answers reads, not only the rerun features': the refusal rules (`withRefusals` in
+`chat/chat-assistant.ts` adds them to every such chat; the small-talk line, and "answer only another part of the
+message"), `resolveFriend`'s description, and the library rule. The 181 cases were never read with the round-three
+prompt, so a change in them is unmeasured: the column can gain only from the rerun features, and a loss elsewhere
+could not show. Its gain over round two is an upper reading until a full run on `504269031`.
+
+The comparison the run supports is the same 90 rerun cases in both rounds, their round-two runs on `0be9fb9d1`
+against their runs on `504269031`:
+
+| The 90 rerun cases (study 54, booking 17, refusal 19) | Pass rate over runs          | pass@3                      | pass^3                      |
+| ----------------------------------------------------- | ---------------------------- | --------------------------- | --------------------------- |
+| Round two, on `0be9fb9d1`                             | 78.1% [72.8, 82.7] (N = 270) | 83.3% [74.3, 89.6] (N = 90) | 70.0% [59.9, 78.5] (N = 90) |
+| Round three, on `504269031`                           | 85.2% [80.5, 88.9] (N = 270) | 90.0% [82.1, 94.6] (N = 90) | 77.8% [68.2, 85.1] (N = 90) |
+
+These are development figures, and the intervals of the two rounds overlap. The combined scorecard is
 `eval/results/2026-12-04-504269031-i5-scorecard.md`; its usage table sums every file it reads, the superseded runs
 included. One holdout case run met the provider's HTTP 429 after both retries and was run again alone
 (`…-i5-holdout-p4-answer-2`); no run that counts met an error of the harness or the provider.
