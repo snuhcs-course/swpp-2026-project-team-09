@@ -3,6 +3,7 @@
  *
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
@@ -175,6 +176,10 @@ export const LABEL_FILES = {
   cSecondPosters: 'labels/c.second.posters.yaml',
   cFirstNames: 'labels/c.first.names.yaml',
   cSecondNames: 'labels/c.second.names.yaml',
+  cFirstFresh: 'labels/c.first.fresh.yaml',
+  cSecondFresh: 'labels/c.second.fresh.yaml',
+  cFirstFreshPosters: 'labels/c.first.fresh.posters.yaml',
+  cSecondFreshPosters: 'labels/c.second.fresh.posters.yaml',
   dFirst: 'labels/d.first.yaml',
   dSecond: 'labels/d.second.yaml',
   dGold: 'labels/d.gold.yaml',

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -15,7 +16,7 @@ export const setCSchema = z.array(
   z.strictObject({
     id: z.string().regex(/^c-\d{3}$/u),
     post: postId,
-    part: partSchema,
+    part: z.union([partSchema, z.literal('held-out-fresh')]),
   }),
 );
 
@@ -99,7 +100,14 @@ export const goldCSchema = z.strictObject({
       periods: z.array(z.strictObject({ ...periodFields, weekdays: openDays })),
       // `ruled`: settled by a rule given for that item, which its note quotes. `ruling-2026-12-03`: changed by the user's
       // ruling that a post with no day people gather announces no event (README, Set C).
-      settledBy: z.enum(['agreement', 'third-reading', 'ruled', 'ruling-2026-12-03', 'audit-2026-12-03']),
+      settledBy: z.enum([
+        'agreement',
+        'third-reading',
+        'ruled',
+        'ruling-2026-12-03',
+        'audit-2026-12-03',
+        'audit-2026-12-04',
+      ]),
       needsHuman: z.boolean(),
       // Why a person has to decide, when needsHuman is true.
       reason: z.string().nullable(),

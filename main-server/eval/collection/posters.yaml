@@ -149,3 +149,27 @@
   url: https://extra.snu.ac.kr/comm/cmfile/download.do?encFileGrpSeq=e984c38321e756e74eff680b979fcbcf&encFileSeq=7f7b5eef71f84a309853ce1ddbdef42c
   fetchedAt: 2026-12-03T10:04:06.897Z
   bytes: 2009699
+- id: c-217
+  post: snu-177386
+  file: posters/snu-177386-1.jpg
+  url: https://www.snu.ac.kr/snunow/events?md=down&bbsidx=177386&fileidx=58529
+  fetchedAt: 2026-12-04T06:33:25.695Z
+  bytes: 370701
+- id: c-231
+  post: snu-180278
+  file: posters/snu-180278-1.png
+  url: https://www.snu.ac.kr/snunow/events?md=down&bbsidx=180278&fileidx=60947
+  fetchedAt: 2026-12-04T06:33:28.223Z
+  bytes: 747676
+- id: c-249
+  post: snu-178019
+  file: posters/snu-178019-1.png
+  url: https://www.snu.ac.kr/snunow/events?md=down&bbsidx=178019&fileidx=59096
+  fetchedAt: 2026-12-04T06:33:30.647Z
+  bytes: 350295
+- id: c-256
+  post: extra-PGM012002019
+  file: posters/extra-PGM012002019-1.png
+  url: https://extra.snu.ac.kr/comm/cmfile/download.do?encFileGrpSeq=6ea713c9fe4d9cde775c348c3caa3de6&encFileSeq=6a8ac3356f9d3ca7ab83fd0c71f52d4e
+  fetchedAt: 2026-12-04T06:33:41.162Z
+  bytes: 264776
