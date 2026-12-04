@@ -11,9 +11,9 @@ The AI assistant, "SNU Now AI", answers on the map. Asked "배고파" or "민수
 is open, the time everyone is free, and each person's way there. One press sends the invitations, and each invited
 Friend gets a push notification with their own way and the time to leave. It also finds events, parties and study
 spaces, books 관정도서관 seats and rooms, and watches for new events a User cares about
-([Features](#features-at-the-end-of-iteration-4)). New students get a 새내기 튜토리얼 of twelve tutorial quests,
-shown as guides on the map. A screenshot of a timetable becomes classes, read by the AI when the User agrees. The
-app's screens are in Korean.
+([Features](#features-at-the-end-of-iteration-5)). One message may hold several requests, answered as steps on the
+map. New students get a 새내기 가이드 of campus information, shown as guides on the map. A picture of a timetable
+becomes classes, read by the main server when the User agrees. The app's screens are in Korean.
 
 A **party** is any gathering of Users; the code still uses the Iteration 1 names (a party is a `Quest`), see
 [GLOSSARY.md](GLOSSARY.md).
@@ -26,19 +26,19 @@ site for Administrators.
 The fastest way to try the app needs no build and no server of your own:
 
 1. Install the Production APK,
-   [`snunow-app-26.11.18-2.apk`](https://github.com/snuhcs-course/swpp-2026-project-team-09/releases/download/snunow/app/26.11.18-2/snunow-app-26.11.18-2.apk),
-   on an ARM Android phone ([APKs](#apks)). It talks to Production at `https://api.snunow.com` and updates its
-   JavaScript by itself.
+   [`snunow-app-26.11.26-2.apk`](https://github.com/snuhcs-course/swpp-2026-project-team-09/releases/download/snunow/app/26.11.26-2/snunow-app-26.11.26-2.apk),
+   the app 1.0.5, on an ARM Android phone ([APKs](#apks)). It talks to Production at `https://api.snunow.com` and
+   updates its JavaScript by itself.
 2. Sign in with an SNU Google account, on the Gwanak campus
-   ([Known limitations and todos](#known-limitations-and-todos)). Allow notifications when the app asks, to get push
-   notifications.
-3. Alone, you can try SNU Now AI's answers on the map ("배고파", "오늘 볼 만한 거 있어?", "공부할 자리", the way to a
-   building), the ☆ on an event and a watched interest, a timetable read from a screenshot, 관정도서관 booking (with an
-   SNU account that can log in to the library), the 새내기 튜토리얼 (offered when the admission year is this year or
-   later or the 소속 is 교환학생, or turned on from 내 정보), the map's 식당, 셔틀버스 and 공부공간 layers, a
-   Private Zone, and opening a party.
-4. With a second account you can try Friends and their levels, Location Sharing, a meal or a meeting planned with a
-   Friend and its invitation, joining a party and an active party.
+   ([Known limitations and todos](#known-limitations-and-todos)). Answer the consent screen, which asks again after
+   an update of the policies, and allow notifications when the app asks, to get push notifications.
+3. Alone, you can try SNU Now AI's answers on the map ("배고파", "오늘 볼 만한 거 있어?", "공부할 자리 있어?", the way
+   to a building, several requests in one message), the ☆ on an event and the interest topics, a timetable read from a
+   picture, 관정도서관 booking (with an SNU account that can log in to the library), the 새내기 가이드 (from the
+   편의기능 stack's 가이드 tile), the map's 식당, 셔틀버스 and 공부공간 layers, 오늘, a Private Zone, and opening a
+   party.
+4. With a second account you can try Friends and their levels, Location Sharing, a meal, a meeting or studying
+   together planned with a Friend and its invitation, joining a party and its 한마디, and an active party.
    [The three demo flows](#the-three-demo-flows) say what each flow needs.
 
 Production holds no demo data: its events are collected from the university, and its Users are real. To run the whole
@@ -49,7 +49,7 @@ and [Running the app](#running-the-app); the build needs the team's Kakao keys.
 
 - [Quick start](#quick-start)
 - [What the demo demonstrates](#what-the-demo-demonstrates)
-  - [New in Iteration 4](#new-in-iteration-4)
+  - [New in Iteration 5](#new-in-iteration-5)
 - [Demo video](#demo-video)
 - [Evaluation](#evaluation)
 - [Known limitations and todos](#known-limitations-and-todos)
@@ -69,39 +69,61 @@ and [Running the app](#running-the-app); the build needs the team's Kakao keys.
 
 ## What the demo demonstrates
 
-### New in Iteration 4
+### New in Iteration 5
 
-Iteration 4 ran from 2026-11-07 to 2026-11-20, and its work was merged into `4.0/Main` between 2026-11-14 and
-2026-11-20. Its goals were to bind the map and the Assistant together, so that an answer is drawn where it happens,
-and to fix what the heuristic evaluation and the user acceptance tests found. What it added is described once, in
-[Features](#features-at-the-end-of-iteration-4), and measured in [Evaluation](#evaluation):
+Iteration 5 ran from 2026-11-21 to 2026-12-04, and its work was merged into `5.0/Main` between 2026-11-20 and
+2026-12-04. Its goals were to make the map the Assistant's answer screen for every kind of request, to finish the app
+for daily use, and to measure the app's use. What it added is described once, in
+[Features](#features-at-the-end-of-iteration-5):
 
-- The agentic map: the answer frame over the map, Plans computed by the server, invitations sent from a Plan and a
-  Plan taken alone: SNU Now AI's "Added in Iteration 4" items.
-- Push notifications and the Notifications kept in 알림: their own entry.
-- Favorite Events and watched interests: Global Events and the admin site.
-- A level for each Friend, Private Zones and what each Friend sees: Location Sharing.
-- A timetable screenshot read by the AI: Timetable.
-- The 관정도서관 seat card with a time bar and a seat picture, and a room that waits for its booking window: SNU Now
-  AI's 관정도서관 item.
-- The 새내기 튜토리얼 as a list with guides on the map: its own entry.
-- The AI's key chosen on the admin site, with the Anthropic API beside OpenRouter: Global Events and the admin site.
-- The first run, the tour of the tabs, and the name and department from the SNU account: Sign-in and Onboarding.
-- A merge queue and change detection in CI: [Running the tests](#running-the-tests).
+- The map-first answer screen: every answer that docks is one card, with a time card whose bar is the time the User
+  keeps free, and the candidates as numbered marks on the map; events and 파티 are answered in the same frame.
+- Several requests in one message: each becomes a step, in time order, with its own answer, standing on the map as a
+  flag and on the bar as a span.
+- Studying: "공부할 자리 있어?" ranks study places on the map; 관정관 opens today's seat ticket, and studying with
+  Friends books a 관정 group study room at everyone's free time once each Friend has consented.
+- The map and the chat bound both ways: a card on the map is the question's context, shown as a chip over the input,
+  and "@" mentions a Friend in the input.
+- Interests: a fixed list of 22 topics, chosen on 관심사, matches new events and 파티.
+- The timetable picture: the app sends the picture alone, and the main server finds its class blocks and reads them.
+- The bottom bar: 파티, 행사, the map and AI in the middle, 오늘 and 내 정보; 알림 grew into 오늘, with 답할 것,
+  오늘 일정 and 지난 알림 on one page and the User's 관정도서관 bookings as tickets.
+- The 새내기 튜토리얼 became the 새내기 가이드, information only, each item with facts and a link from official
+  pages, found from the 편의기능 stack's 가이드 tile; the tour of the tabs stays on 내 정보.
+- Friends: a friend panel with received requests and 보낸 요청, and the friend moment when a request is accepted.
+- Quests: the 파티 room as one page; a Quest is marked done as a whole, by the Leader for every Holder or by a member
+  for themselves; each member leaves one sentence, a 한마디, shown in the room, 알림 and the map's card.
+- Crash reports and usage data: the app reports crashes to Sentry and its use to PostHog, only as the User's consent
+  allows; the consent screen asks again when the policies add a kind of data. The servers' warnings and errors are
+  posted to Slack.
+- Estimates: the shuttle's arrival counts the 25th-percentile ride from a car's first report at its stop, and the
+  walking estimates were measured again.
+- Collection: rules read titles, periods and places, and a same-event step catches duplicates that a Judgement read.
+- CI: the app's and the main server's integration tests run at the nightly level, not on a Main's push or a Release.
 
-Removed in Iteration 4: AI 매칭 and the match server (A04), the room's 파티 채팅, which only its sender saw, the
-map's 오늘의 발자국, the timetable's 빈 시간 말하기, and the chat sheet, which the answer frame replaced.
+Removed in Iteration 5: the per-step done of a Quest, which marking a Quest done as a whole replaced, "여기면
+어때?" on a meal's Plan, and profile hashtags as a match for interests.
 
-The last Release, `snunow/all/26.11.20-1`, deployed `b86c73d0` of 2026-11-20, the commit this README describes, so
-Production runs everything below.
+The last Release, `snunow/all/26.12.04-4`, deployed `182df9ac` of 2026-12-04. The commits merged after it, the last
+usage events, a retry of the timetable reading and the fix of PR 1028, are not on Production yet.
 
-### Features at the end of Iteration 4
+### Iteration 4, as history
 
-- **Sign-in and Onboarding**: Sign in with Google, for SNU accounts only; a consent screen; Onboarding with the name
+Iteration 4, merged into `4.0/Main` between 2026-11-14 and 2026-11-20, bound the map and the Assistant together: the
+answer frame over the map, Plans computed by the server, invitations from a Plan, push notifications, favorite events
+and watched interests, a level for each Friend and Private Zones, the timetable read by the AI, and the 관정도서관 seat
+card. It removed AI 매칭 and the match server. Its README is on `iteration-4-demo`.
+
+### Features at the end of Iteration 5
+
+- **Sign-in and Onboarding**: Sign in with Google, for SNU accounts only; a consent screen, which also asks about
+  usage data and asks again after an update of the policies; Onboarding with the name
   and the department taken from the SNU account, which cannot be changed; one Session per User, so a sign-in on
   another phone signs the first one out. A first run asks for a timetable, interests and one Friend, each with 나중에,
-  and a tour names the four tabs; 탭 안내 다시 보기 on 내 정보 shows it again. 프로필 편집 keeps a 학번, a 학적상
-  이름 and a 소속 privately, for group study rooms and the tutorial.
+  and a tour names the tabs (파티, 행사, the map and AI in the middle, 오늘 and 내 정보); 탭 안내 다시 보기 on 내 정보
+  shows it again. 프로필 편집 keeps a 학번, a 학적상 이름 and a 소속 privately, for group study rooms.
+- **Crash reports and usage data**: the app reports its crashes to Sentry, scrubbed before they leave, and its use to
+  PostHog, only while the User's choice allows; 내 정보 has a switch for each.
 - **Updates**: the app takes its JavaScript from EAS Update and runs a new bundle from its next start; when a newer
   native build is out, it says 업데이트가 필요합니다 at its start. 내 정보 shows the app's version and the Release it
   runs.
@@ -128,12 +150,16 @@ Production runs everything below.
   sideways swipe; the tab bar's + opens 파티 만들기; a card in 찾기 opens its post; join requests and invitations, with 보낸 신청 that the User can take back and waiting
   invitations the Leader can cancel; the room with the party's steps (일정), walking times, the Leader's controls and
   the hand-over of the Leader's role. A member the Leader removed comes back only by a request the Leader accepts.
-  Something a User does alone, a meal, a seat or an event, is a Quest too, with no members.
+  Something a User does alone, a meal, a seat or an event, is a Quest too, with no members, and reads 혼자. The room
+  is one page; each member leaves one sentence, a 한마디, shown in the room, 오늘 and the map's card. A Quest is marked
+  done as a whole, by the Leader for every Holder or by a member for themselves.
 - **Active party (활성 파티)**: any member activates the party when they are about to meet; the members who accept see
   each other on the map, Friends or not, until they pause, leave or the Leader ends it. A User is in at most one.
-- **Notifications (알림)**: an accepted or declined invitation, the time to leave for a step (지금 나서요, with the
+- **오늘 and its Notifications**: 오늘, a tab of its own, shows 답할 것, 오늘 일정, the User's 관정도서관 bookings
+  as tickets, and 지난 알림. Notifications are sent for an accepted or declined invitation, the time to leave for a step (지금 나서요, with the
   walk or shuttle time and 파티 켜기), a changed step, a member who arrived, a group study room's news, and a new event
-  or party that matches a watched interest. 알림 keeps them for 30 days. On Android an invitation and every
+  or party that matches a watched interest, a 파티 that ends and a member who is removed. 오늘 keeps them for 30
+  days. On Android an invitation and every
   Notification but the answers to an invitation are also sent as push notifications through Expo's push service; a
   tapped push opens its card.
 - **Navigation**: on Android, a swipe from the screen's left edge goes back, as the back button does, and closes an
@@ -144,41 +170,48 @@ Production runs everything below.
   (학관, 중도), and turns one sentence into a Proposal that the User makes or edits. 500 messages per User a day; the
   conversation stays on the phone: the main server neither stores it nor writes it to its log. It calls Claude Haiku 5.5 through the Anthropic API or OpenRouter, by the key an
   Administrator chooses. Added in Iteration 3 and kept: searches with a time window that leave out parties the User
-  cannot enter, joining before recruiting, 공강 파티, 관정도서관 booking, answers about the tutorial, and 시설
+  cannot enter, joining before recruiting, 공강 파티, 관정도서관 booking, and 시설
   예약하기 on a Proposal at a bookable Place. Added in Iteration 4:
   - **Plans**: for a meal, a meeting with Friends, events, parties to join and a new party, the server computes a
     Plan from timetables, travel times and opening hours, and the app draws it: the place, the time and each person's
-    way. Arrows move between Plans, and chips, ＋ 같이, the time band and 여기면 어때? change one. The model only
+    way. Arrows move between Plans, and chips, ＋ 같이, and the time band change one. The model only
     chooses what to ask for;
   - **이대로 초대** makes the 비공개 파티 and its invitations in one step; each invited Friend opens the invitation
-    on the map with their own way there and answers 수락 or 거절; the Leader sees the answer in 알림. **여기로** takes a Plan
+    on the map with their own way there and answers 수락 or 거절; the Leader sees the answer in 오늘. **여기로** takes a Plan
     alone, as a Quest of the User's own. **만나기** on a Friend's card asks for a Plan to meet;
   - **Lookups on the map**: the way to a Place, a named restaurant's menu and closing time, where a Friend is (only
-    what the User's own map shows of them), today's classes, the order to do the tutorial's quests in, and the study
-    spaces near what the map shows; an answer's walking routes follow the campus's paths;
+    what the User's own map shows of them), today's classes, and the study spaces near what the map shows; an answer's walking routes follow the campus's paths;
   - **관정도서관**: the seat card's time is a bar whose ends are dragged in 30-minute steps, and 자리 선택하기 opens a
     picture of the room that zooms and shows every seat number; a login takes effect at once. A group study room is
     booked with Friends, each asked to share their 학번; a room asked for before its booking window opens waits and
     notifies the booker, and a booked seat becomes a Quest with the time to leave;
   - **watched interests**: "채용 행사 뜨면 알려 줘" watches an interest, as 내 정보 › 관심사 does;
   - it says plainly what it does not do, and never tells a Friend's course names or rooms.
-- **새내기 튜토리얼**: fifteen tutorial quests in five categories (생활, 공부·학사, 이동, 건강, 문화·여가), in a list
-  with a tab for each category, offered to Users whose admission year is this year or later or whose 소속 is
-  교환학생, and turned on by anyone from 내 정보. Pressing a quest starts it and opens its guide on the map: its steps,
-  each with a pin, a few words and 길찾기, and ✓ 완료 at the end. Progress is kept on the server.
+
+  Added in Iteration 5:
+  - **The map-first answer**: every answer that docks is one card, with a time card whose bar is the time the User
+    keeps free; candidates are numbered marks on the map, and events and 파티 are answered in the same frame;
+  - **several requests in one message** become steps in time order, each with its own answer, as flags on the map and
+    spans on the bar;
+  - **studying**: "공부할 자리 있어?" ranks study places on the map; 관정관 opens today's seat ticket; studying with
+    Friends books a 관정 group study room at everyone's free time once each Friend has consented;
+  - **context**: a card pressed on the map is the question's context, as a chip over the input, and "@" mentions a
+    Friend.
+- **새내기 가이드**: campus information for new students, each item with facts and a link from official pages, in
+  one bottom sheet found from the 편의기능 stack's 가이드 tile. An item opens its guide on the map, its steps each
+  with a pin, a few words and 길찾기, and a question from an item's card reaches the Assistant with the item.
 - **관정도서관 login**: the library's own login page in the app; the library session stays on the phone and never
   reaches the servers or the model, and it ends when the User signs out.
-- **Timetable**: classes entered with their times and Places, or imported from an SNUTT or 에브리타임 screenshot.
-  After the User agrees once, the phone finds the class blocks and the server's AI reads them, keeping no copy
-  ([ADR 0015](docs/adr/0015-a-timetable-screenshot-is-read-by-the-ai-with-the-phones-blocks.md)); when the server
-  gives nothing, the app says it cannot read the timetable now. Up to 10 timetable versions on the
+- **Timetable**: classes entered with their times and Places, or imported from an SNUTT or 에브리타임 picture.
+  After the User agrees once, the app sends the picture alone, and the main server finds the class blocks and its AI
+  reads them, keeping no copy; when the server gives nothing, the app says it cannot read the timetable now. Up to 10 timetable versions on the
   phone; a week grid from 09 to 22 on 내 정보, where a block opens its class; today's classes appear on the map's
   to-do list.
 - **Global Events and the admin site**: events collected four times a day from the university's events list and
   published shortly after each Collection when the rules read their time and place; an event over a period is
   published too, and reads M월 D일까지. The 행사 tab lists each event as a row with its date, and a row opens a sheet
-  with 원문 보기 and the parties going. ☆ 즐겨찾기 keeps an event on the User's map until it ends. A User watches up
-  to 20 interests (관심사); the AI reads the topics of new events and recruiting parties, and a match is marked on the
+  with 원문 보기 and the parties going. ☆ 즐겨찾기 keeps an event on the User's map until it ends. A User chooses
+  among 22 interest topics (관심사); new events and recruiting parties are matched to the topics, and a match is marked on the
   map and sent as a Notification. On the admin site, Administrators review Drafts, correct and publish them, create
   and cancel events, see the Places on a map, see each Source's Collection status and the posts left unsettled, see
   each published event's Publication Route (an Administrator, a Rule or a Judgement) and filter by it, work the
@@ -200,27 +233,27 @@ Each flow is what Users do with the app on campus. Each says what it needs; the 
 ([Quick start](#quick-start)) runs all three.
 
 1. **A meal planned on the map**: two Friends with timetables. One asks "배고파" or "(the Friend's name)랑 점심", and
-   SNU Now AI draws a Plan: a restaurant open then, the time both are free, and each one's way. The User moves
-   between Plans, changes the time on the band, and presses 이대로 초대. The Friend gets a push notification, opens
+   SNU Now AI answers on the map with one card: a restaurant open then, the time both are free, each one's way, and
+   the other candidates as numbered marks. The User picks a candidate, changes the time on the time card's bar, and
+   presses 이대로 초대. The Friend gets a push notification, opens
    the invitation on the map with their own way, and presses 수락. When it is time to leave, both get 지금 나서요; 파티
    켜기 activates the party and they see each other on the map.
    - Needs: two SNU Google accounts that are Friends, each with today's classes in its timetable (the demo data makes
      no classes), on Android phones that allow notifications, on campus.
 2. **Events that find the User**: a User opens the 행사 tab, presses a row and stars the event with ☆; it stays on
-   the map. The User asks SNU Now AI "채용 행사 뜨면 알려 줘". After the next Collection, a new event that matches is
+   the map. The User chooses an interest topic on 내 정보 › 관심사. After the next Collection, a new event that matches is
    marked on the map with "!" and arrives as a push notification. "오늘 볼 만한 거 있어?" draws the events the User
    can reach between classes, each with the time they would arrive and how long they could stay, and the User opens a
    party for one from its card. On the admin site, the event's Publication Route reads Rule.
    - Needs: one SNU Google account with today's classes, an event collected after the interest is watched (collect by
      hand on your own servers, below), and an Administrator's account on the admin site to see the Publication Route.
-3. **A timetable, a guide and a seat**: a new student picks a timetable screenshot with 이미지로 불러오기, agrees to
-   the AI reading, and gets a timetable version with every class. The User opens 새내기 튜토리얼 시작하기, picks a
-   tutorial quest in the list and follows its guide on the map to ✓ 완료. Then "공부할 자리" gives a 관정도서관 seat
-   card timed from the User's arrival; the User logs in on the library's own page, drags the time bar, picks a seat
+3. **A timetable, a guide and a seat**: a new student picks a timetable picture with 이미지로 불러오기, agrees to
+   the reading, and gets a timetable version with every class. The User opens the 새내기 가이드 from the 편의기능
+   stack's 가이드 tile, picks an item and follows its guide on the map. Then "공부할 자리 있어?" ranks study places on
+   the map, and 관정관 opens today's seat ticket timed from the User's arrival; the User logs in on the library's own page, drags the time bar, picks a seat
    by its number on the room's picture and presses 예약하기. The seat becomes a Quest with the time to leave, and
    "취소해줘" brings a cancel card, whose 취소하기 cancels the booking.
-   - Needs: one SNU Google account whose admission year is this year or later, or whose 소속 is 교환학생 (or with the
-     tutorial turned on from 내 정보), a timetable screenshot from SNUTT or 에브리타임, and an SNU account that can
+   - Needs: one SNU Google account, a timetable picture from SNUTT or 에브리타임, and an SNU account that can
      log in to the library.
 
 To run the flows on your own servers: [Setup](#setup), [Running the servers](#running-the-servers) (collect the
@@ -252,9 +285,33 @@ was removed in Iteration 4 (A04).
 
 ## Demo video
 
+The Iteration 5 demo is a main video, "a student's day", a video of what changed in Iteration 5, and short videos by
+feature, all in [this Google Drive folder](DRIVE_FOLDER_URL_EDITED). The raw screen recordings they were cut from are
+beside them, in [this folder](DRIVE_FOLDER_URL_RAW); "A" and "B" are two phones, phone A and phone B:
+
+| Recording | What it shows                                        |
+| --------- | ---------------------------------------------------- |
+| A-01      | The tab tour and the tabs                            |
+| A-02      | A timetable picture read into classes                |
+| A-03      | The interest topics                                  |
+| A-04      | A Friend Request                                     |
+| A-05      | A meal and its invitation                            |
+| A-06      | A meal changed by words: a cancelled class, a price  |
+| A-07      | A study answer and a 관정도서관 seat booking         |
+| A-08      | Several requests in one message                      |
+| A-10      | Recruiting from an event                             |
+| A-11      | Joining a 파티 and its 한마디                        |
+| A-12      | Finding a 파티 by the Assistant                      |
+| A-13      | 오늘 and 내 정보                                     |
+| A-16      | An activation notice                                 |
+| B-01      | Consent                                              |
+| B-02      | Accepting a Friend Request                           |
+| B-03      | An invitation's push notification                    |
+| B-05      | Activating a 파티                                    |
+
 The Iteration 4 demo is in
-[this Google Drive folder](https://drive.google.com/drive/folders/1wo-oUcbG4fUZ31gISO1c6KoxfBKiGgty). It shows
-[the three demo flows](#the-three-demo-flows). The Iteration 3 demo is
+[this Google Drive folder](https://drive.google.com/drive/folders/1wo-oUcbG4fUZ31gISO1c6KoxfBKiGgty). The Iteration 3
+demo is
 [Team09 iteration3 demo](https://www.youtube.com/watch?v=PB54HriEl-8) on YouTube, and the Iteration 1 and 2 videos are
 in [this Google Drive folder](https://drive.google.com/drive/folders/1LnGPIOsQbjt4Or9v-cogjmvhMoUhx7y6).
 
@@ -270,6 +327,10 @@ on the Anthropic path, a different condition, is in [main-server/eval/a02-baseli
 The plans, every metric and the failures are in the
 [Testing Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Testing-Documentation),
 section 3, and each run's file is in [main-server/eval/results/](main-server/eval/results/).
+
+The table below is the Iteration 4 run. Iteration 5's measurements (the timetable reading on a frozen set of 40
+pictures, the 22 interest topics, collection's title, period and place rules, the same-event step, and the shuttle and
+walking estimates) are in the Wiki's Testing Documentation and under [main-server/eval/](main-server/eval/).
 
 | What it tests                                                                                       | Iteration 3, reported → Iteration 4 (`dc4336b4`)                                                                                               | Target                                | Met                                                                                                                                                                                                                                                                     |
 | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -299,23 +360,22 @@ that is off in Production: the Judgements ran with `AUTOMATIC_JUDGEMENT` on, and
 What the demo cannot show, and what is known not to work yet:
 
 - **Push notifications on Android only.** The iOS build is signed without the push entitlement, so an iPhone gets
-  none; 알림 lists the same Notifications there. On Android a push arrives only when notifications are allowed. No push
+  none; 오늘 lists the same Notifications there. On Android a push arrives only when notifications are allowed. No push
   is sent for a join request, an activation or a seat that should be returned.
 - **Background sharing on Android only.** The app runs on Android and iOS (see [mobile/README.md](mobile/README.md),
   "Build the app for iOS"), but sharing in the background is built for Android alone, in a build of the app (not Expo
   Go), and the APKs are Android builds. The iOS build is made by hand, and its update notice has nothing to download.
   A User who swipes the app away stops the sharing, and the app says so when opened again.
-- **What Production runs.** The last Release, `snunow/all/26.11.20-1`, deployed `b86c73d0` of 2026-11-20, the commit
-  this README describes. `AUTOMATIC_PUBLICATION` is on, and `AUTOMATIC_JUDGEMENT`, `SAME_EVENT_TITLE_RULE`,
+- **What Production runs.** The last Release, `snunow/all/26.12.04-4`, deployed `182df9ac` of 2026-12-04; the six
+  commits merged after it, up to PR 1028, are not on Production yet. `AUTOMATIC_PUBLICATION` is on, and `AUTOMATIC_JUDGEMENT`, `SAME_EVENT_TITLE_RULE`,
   `SAME_EVENT_AI_CHOICE` and `EXTRA_SNU_COLLECTION` are off (`infra/production/k8s/parts/shared/kustomization.yaml`);
   `LIBRARY_BOOKING_ENABLED` and `TUTORIAL_KWANJEONG_CHECK` are left at their defaults, on and off. The AI's key is the
   one the setting `llm.key` names on the admin site. [infra/production/README.md](infra/production/README.md) says how
   to turn on the Judgements, the same-event rules and extra.snu's Collections, how to stop automatic publication at
   once, and how to add an AI key.
-- **Merged late, and checked on a phone only in part.** The 새내기 튜토리얼's guides, the 행사 tab's rows, the
-  관정도서관 seat picture, the timetable's AI reading and the notices of a changed step and an arrival were
-  merged in the last three days of the iteration. Their tests pass; the timetable reading was measured on nine
-  screenshots and not on a phone.
+- **Known faults found on Production on 2026-12-04.** Making a 파티 for an event with a second 일정 added in the
+  form fails to save; the fix, PR 1028, is merged into `5.0/Main` and waits for the next Release. Pressing some
+  interest marks on the map answers 답을 가져오지 못했어요; it is open.
 - **ARM only.** Kakao's map SDK ships ARM libraries only, so the app is built for `arm64-v8a` alone. It runs on an
   ARM phone or an arm64 emulator (an Apple Silicon Mac). On the x86_64 emulator of an Intel Mac or most Windows PCs, a
   development build made with `ANDROID_X86_64=1` adds `x86_64` and runs everything but Kakao's map; for the map, use a
