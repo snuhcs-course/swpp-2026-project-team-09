@@ -11,6 +11,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -21,7 +22,7 @@ import { signIn, signOut } from '@/auth/sign-in';
 import { keep, openKept, readKept } from '@/storage/kept';
 
 const NO_CONSENT = { version: null, usage: null };
-const AGREED = { version: 1, usage: true };
+const AGREED = { version: 2, usage: true };
 
 const ANSWERS: OnboardingAnswers = {
   name: '홍길동',

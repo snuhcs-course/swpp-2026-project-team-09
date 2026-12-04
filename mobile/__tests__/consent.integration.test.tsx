@@ -7,6 +7,7 @@
  * 2026-11-25  Fable 5.2  prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { fireEvent, userEvent } from '@testing-library/react-native';
@@ -87,8 +88,8 @@ describe('the consent screen', () => {
     expect(screen.getByRole('header', { name: ONBOARDING })).toBeVisible();
     expect(screen.queryByRole('header', { name: TITLE })).toBeNull();
     expect(await readKept()).toMatchObject({
-      consent: { version: 1, usage: false },
-      mockAccountConsent: { version: 1, usage: false },
+      consent: { version: 2, usage: false },
+      mockAccountConsent: { version: 2, usage: false },
     });
   });
 

@@ -8,6 +8,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -171,7 +172,7 @@ function useConsent(usage: boolean | null): { working: boolean; agreed: () => vo
 }
 
 // Asks the User to agree to the three legal documents, after a sign-in and before Onboarding, whenever the account
-// holds no consent to the current version and none is carried over from this phone (`consentScreenAsks`), and to
+// holds no consent to the current version (`consentAsked`), and to
 // choose on usage data. A User who does not agree
 // signs out. No wireframe draws this screen; its look is the design system's.
 export function ConsentScreen(): ReactElement {
