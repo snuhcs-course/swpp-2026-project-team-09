@@ -26,6 +26,7 @@ describe('choosesParticipants', () => {
     ['first come, then a review', '선착순 30명 선발 후 서류 검토'],
     ['a draw, then a talk', '추첨으로 선정 후 면담 진행'],
     ['a lottery, then an interview', 'Participants will be selected by lottery after an interview.'],
+    ['an interview, then a lottery', 'After a short interview, participants will be selected by lottery.'],
   ])('is true for %s', (_, text) => {
     expect(choosesParticipants(text)).toBe(true);
   });
@@ -44,6 +45,8 @@ describe('choosesParticipants', () => {
     ['a draw as the method', '선발방법: 추첨'],
     ['first come in English', 'Participants will be selected based on application order.'],
     ['first come with papers to send', '선착순 30명 선발 (신청 서류 제출 필요)'],
+    ['first come, then prize judging', '참가팀 선착순 20팀 선정 후 본선 심사'],
+    ['a draw, then a film screening', 'Seats are selected by lottery. Screening at 7 pm.'],
   ])('is false for %s', (_, text) => {
     expect(choosesParticipants(text)).toBe(false);
   });
