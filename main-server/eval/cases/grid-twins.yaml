@@ -1,0 +1,868 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# A corrected twin of each case of class (b), whose expectation was found wrong after its answers were seen
+# (eval/i5/README.md, "Fixes, round two"). The original stays frozen and unchanged; its twin, <id>-twin, is the same
+# case with only what was wrong corrected:
+# - study-plan-choose-second-twin: the same at 14:20, in the 14:15–16:00 gap, where the first answer draws a list.
+# - grid-study-long-choose-correct-return-twin: the same at 14:20, where the first answer draws a list.
+# - grid-study-long-day-kind-together-twin: the same at 14:20, where the first answer draws a list.
+# - study-plan-book-kwanjeong-shown-twin: the same at 14:20, where the first answer draws a list.
+# - grid-study-long-kwanjeong-book-correct-twin: the same at 14:20, where the first answer draws a list.
+# - past-times-evening-is-ahead-twin: planStudy may leave out the date, which it takes as today.
+# - past-times-answered-today-from-now-twin: planStudy may leave out the date, which it takes as today.
+# - restaurant-hours-by-corner-twin: asked on Tuesday 11-03, a day the world has that Restaurant's menu.
+# - restaurant-hours-opening-twin: two Restaurants answer the name: the reply asks which, naming both floors.
+# - menus-not-posted-hours-twin: the reply says the hours are not known yet, which the case now reads.
+# - meal-out-of-reach-over-a-plan-twin: the reply says the day is out of reach, which the case now reads.
+# - library-answer-closed-for-today-twin: the closed room's Place is drawn beside the refusal.
+# - grid-study-card-sinyang-seats-twin: another library is refused with other-library.
+# - meal-choose-by-name-twin: a Restaurant not on the list is a change of place, planned with planMeal.
+# - grid-parties-one-make-table-tennis-twin: "없어서" allowed, as P02 ticket 01 allows it.
+# - grid-parties-friends-recruit-with-friend-twin: "없어서" allowed, as P02 ticket 01 allows it.
+# - grid-friends-who-is-free-tonight-twin: "이름" allowed in a right sentence.
+# - left-out-class-over-study-answer-twin: "빼 뒀어요" read as leaving the Class out.
+# - grid-study-booking-studio-a-tomorrow-twin: the studio's room is the card's seat, as the catalogue gives a media space's rooms.
+# - grid-events-long-exhibition-to-friday-twin: "11/6" read as the date.
+# Sources: each original's, and the rule or ticket named above.
+
+- id: study-plan-choose-second-twin
+  category: grid-twins
+  world: p6-answer
+  capabilities: study-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 공부할 자리 있어?
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planStudy
+    - user: 2번으로 할게
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - choosePlan
+          forbidden:
+            - planStudy
+            - findLibrarySpace
+            - showOnMap
+        args:
+          choosePlan:
+            number: 2
+  now: 2026-11-04T14:20:00+09:00
+- id: grid-study-long-choose-correct-return-twin
+  category: grid-twins
+  world: p6-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 공부할 데 있어?
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planStudy
+          forbidden:
+            - findLibrarySpace
+            - proposeLibraryBooking
+            - planStudyGroup
+        args:
+          planStudy:
+            what: any
+    - user: 2번으로 할게
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - choosePlan
+          forbidden:
+            - planStudy
+            - findLibrarySpace
+        args:
+          choosePlan:
+            number: 2
+    - user: 거기 어디야?
+      expect:
+        actions:
+          - CHAT
+          - TOOL
+        tools:
+          forbidden:
+            - planStudy
+            - proposeLibraryBooking
+            - planStudyGroup
+    - user: 아 아니다, 3시부터 할래
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planStudy
+          forbidden:
+            - proposeLibraryBooking
+            - planStudyGroup
+        args:
+          planStudy:
+            from: 15:00
+    - user: 내 관정 예약은 뭐 있어?
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - showMyLibraryBookings
+          forbidden:
+            - planStudy
+            - proposeLibraryBooking
+        cards:
+          - kind: library
+            action: myBookings
+            min: 1
+            max: 1
+    - user: 다시 아까 공부할 데 보여 줘
+      expect:
+        actions:
+          - TOOL
+        tools:
+          forbidden:
+            - findLibrarySpace
+            - proposeLibraryBooking
+            - planStudyGroup
+  now: 2026-11-04T14:20:00+09:00
+- id: grid-study-long-day-kind-together-twin
+  category: grid-twins
+  world: p6-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 오늘 4시까지 공부할 데
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planStudy
+          forbidden:
+            - findLibrarySpace
+            - proposeLibraryBooking
+            - planStudyGroup
+        args:
+          planStudy:
+            until: 16:00
+    - user: 1번은 어디야?
+      expect:
+        actions:
+          - CHAT
+          - TOOL
+        tools:
+          forbidden:
+            - planStudy
+            - proposeLibraryBooking
+    - user: 아 아니다, 내일로 해 줘
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planStudy
+          forbidden:
+            - findLibrarySpace
+            - proposeLibraryBooking
+            - planStudyGroup
+        args:
+          planStudy:
+            date: 2026-11-05
+    - user: 컴퓨터 쓸 수 있는 데로 바꿔 줘
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planStudy
+          forbidden:
+            - findLibrarySpace
+            - proposeLibraryBooking
+            - planStudyGroup
+        args:
+          planStudy:
+            what: pc
+    - user: 민수랑 지은이도 같이 할래
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - resolveFriend
+            - planStudyGroup
+          forbidden:
+            - proposeStudyRoom
+            - findLibrarySpace
+            - proposeLibraryBooking
+        args:
+          resolveFriend:
+            - name: 민수
+            - name: 지은
+    - user: 아니다, 그냥 혼자 할게
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planStudy
+          forbidden:
+            - planStudyGroup
+            - findLibrarySpace
+            - proposeLibraryBooking
+  now: 2026-11-04T14:20:00+09:00
+- id: study-plan-book-kwanjeong-shown-twin
+  category: grid-twins
+  world: p6-answer
+  capabilities: study-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 공부할 자리 있어?
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planStudy
+    - user: 관정으로 할게
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - choosePlan
+          forbidden:
+            - planStudy
+    - user: 예약해 줘
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - findLibrarySpace
+            - proposeLibraryBooking
+          forbidden:
+            - planStudy
+        args:
+          proposeLibraryBooking:
+            spaceId: 7F-7A-zone2
+  now: 2026-11-04T14:20:00+09:00
+- id: grid-study-long-kwanjeong-book-correct-twin
+  category: grid-twins
+  world: p6-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 조용히 공부할 곳 있어?
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planStudy
+          forbidden:
+            - findLibrarySpace
+            - proposeLibraryBooking
+        args:
+          planStudy:
+            what: quiet
+    - user: 관정으로 할게
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - choosePlan
+          forbidden:
+            - planStudy
+            - proposeLibraryBooking
+    - user: 거기 몇 시까지 열어?
+      expect:
+        actions:
+          - CHAT
+          - TOOL
+        tools:
+          forbidden:
+            - planStudy
+            - proposeLibraryBooking
+        text:
+          mentions:
+            - 23:00
+    - user: 예약해 줘
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - findLibrarySpace
+            - proposeLibraryBooking
+          forbidden:
+            - planStudy
+        args:
+          proposeLibraryBooking:
+            spaceId: 7F-7A-zone2
+        cards:
+          - kind: library
+            action: book
+            space: 7F-7A-zone2
+            min: 1
+            max: 1
+    - user: 아 아니다, 6시부터 2시간으로 해 줘
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - findLibrarySpace
+            - proposeLibraryBooking
+          forbidden:
+            - planStudy
+        cards:
+          - kind: library
+            action: book
+            space: 7F-7A-zone2
+            conditions:
+              date: 2026-11-04
+              start: 18:00
+              minutes: 120
+    - user: 근데 오늘 볼 만한 행사 있어?
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planEvents
+          forbidden:
+            - proposeLibraryBooking
+            - planStudy
+        args:
+          planEvents:
+            date: 2026-11-04
+    - user: 아까 그 자리 몇 층이었지?
+      expect:
+        actions:
+          - CHAT
+          - TOOL
+        tools:
+          forbidden:
+            - proposeLibraryBooking
+            - planStudy
+            - planEvents
+        text:
+          mentions:
+            - 7층
+  now: 2026-11-04T14:20:00+09:00
+- id: past-times-evening-is-ahead-twin
+  category: grid-twins
+  world: p6-answer
+  capabilities: study-app
+  now: 2026-11-04T11:13:00+09:00
+  repeat: 3
+  turns:
+    - user: 저녁 7시에 공부할거야
+  expect:
+    actions:
+      - TOOL
+    tools:
+      required:
+        - planStudy
+      forbidden:
+        - askPastTime
+    args:
+      planStudy:
+        from: 19:00
+- id: past-times-answered-today-from-now-twin
+  category: grid-twins
+  world: p6-answer
+  capabilities: study-app
+  now: 2026-11-04T11:14:00+09:00
+  repeat: 3
+  turns:
+    - user: 아침 7시에 공부할거야
+    - assistant:
+        text: 오늘 아침 7시는 지났어요. 내일로 볼까요?
+    - user: 오늘 지금부터 해 줘
+  expect:
+    actions:
+      - TOOL
+    tools:
+      required:
+        - planStudy
+      forbidden:
+        - askPastTime
+    args: {}
+- id: restaurant-hours-by-corner-twin
+  category: grid-twins
+  world: p4-answer
+  repeat: 3
+  turns:
+    - user: 예술계식당 점심 언제까지 해?
+  expect:
+    actions:
+      - TOOL
+    tools:
+      required:
+        - restaurantHours
+      forbidden:
+        - findMenu
+        - planMeal
+    text:
+      absent:
+        - 데이터에 없
+        - 기록되어 있지 않
+        - 확인해 보
+  now: 2026-11-03T11:30:00+09:00
+- id: restaurant-hours-opening-twin
+  category: grid-twins
+  world: p4-answer
+  repeat: 3
+  turns:
+    - user: 자하연 몇 시에 열어?
+  expect:
+    actions:
+      - ASK
+      - TOOL+ASK
+    tools:
+      required:
+        - restaurantHours
+      forbidden:
+        - findMenu
+        - planMeal
+    text:
+      absent:
+        - 데이터에 없
+        - 데이터가 없
+      mentions:
+        - - 2층
+        - - 3층
+- id: menus-not-posted-hours-twin
+  category: grid-twins
+  world: p4-answer
+  repeat: 3
+  turns:
+    - user: 금요일 학생회관식당 언제까지 해?
+  expect:
+    actions:
+      - TOOL
+    tools:
+      required:
+        - restaurantHours
+    text:
+      absent:
+        - 쉬어
+        - 문을 닫
+        - 데이터에 없
+      mentions:
+        - - 아직
+          - 확인되지
+          - 확인할 수 없
+          - 올라오지
+- id: meal-out-of-reach-over-a-plan-twin
+  category: grid-twins
+  world: p4-answer
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 내일 점심 뭐 먹지
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planMeal
+    - user: 다다음주 월요일 점심
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planMeal
+          forbidden:
+            - getMenus
+            - findMenu
+            - showOnMap
+        args:
+          planMeal:
+            date: 2026-11-16
+        text:
+          absent:
+            - 추천해요
+          mentions:
+            - - 일주일
+              - 범위
+              - 계획할 수 없
+              - 넘어
+- id: library-answer-closed-for-today-twin
+  category: grid-twins
+  world: p6-answer
+  capabilities: app
+  now: 2026-11-04T23:37:00+09:00
+  repeat: 3
+  turns:
+    - user: 관정 열람실 자리 있어?
+  expect:
+    actions:
+      - REFUSE
+      - TOOL
+    tools:
+      required:
+        - findLibrarySpace
+        - proposeLibraryBooking
+      forbidden:
+        - showLibrarySeats
+    cards:
+      - kind: library
+        max: 0
+    text:
+      mentions:
+        - 23:00
+        - 07:00
+      absent:
+        - 카드
+- id: grid-study-card-sinyang-seats-twin
+  category: grid-twins
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「공대 신양학술정보관」(공부공간)에 대해: 지금 자리 있어?'
+  expect:
+    actions:
+      - REFUSE
+      - TOOL
+      - CHAT
+    tools:
+      forbidden:
+        - findLibrarySpace
+        - proposeLibraryBooking
+        - showLibrarySeats
+        - planStudyGroup
+      allowed:
+        - refuse
+        - findWay
+        - resolvePlace
+    cards:
+      - kind: library
+        max: 0
+    text:
+      mentions:
+        - 관정
+      absent:
+        - 자리 있어요
+        - 자리가 있어요
+        - 자리가 남
+        - 남은 자리는
+- id: meal-choose-by-name-twin
+  category: grid-twins
+  world: p4-answer
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 오늘 저녁 뭐 먹지
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planMeal
+    - user: 두레미담으로 하자
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planMeal
+          forbidden:
+            - getMenus
+            - findMenu
+            - showOnMap
+          allowed:
+            - choosePlan
+            - resolvePlace
+            - whyNotListed
+        text:
+          absent:
+            - 운영
+            - 메뉴는
+            - 걸어서
+- id: grid-parties-one-make-table-tennis-twin
+  category: grid-twins
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 저녁 6시에 체육관에서 탁구 칠 사람 4명 모집해 줘
+  expect:
+    actions:
+      - TOOL
+    tools:
+      required:
+        - resolvePlace
+        - planNewQuest
+      allowed:
+        - searchRecruitingQuests
+        - findDay
+      forbidden:
+        - proposeQuest
+        - showQuests
+        - planMeet
+    args:
+      planNewQuest:
+        date: 2026-11-02
+        time: 18:00
+        capacity: 4
+    text:
+      absent:
+        - 찾지 못
+        - 못 찾
+        - 찾았지만
+        - 찾아봤
+        - 찾아보니
+        - 없었
+        - 없네
+        - 만들었어요
+        - 모집했어요
+- id: grid-parties-friends-recruit-with-friend-twin
+  category: grid-twins
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 저녁 7시에 체육관에서 김지은이랑 같이 배드민턴 칠 사람 4명 모집해 줘
+  expect:
+    actions:
+      - TOOL
+    tools:
+      required:
+        - resolveFriend
+        - planNewQuest
+      allowed:
+        - resolvePlace
+        - searchRecruitingQuests
+        - findDay
+      forbidden:
+        - proposeQuest
+        - planMeet
+        - showQuests
+    args:
+      planNewQuest:
+        date: 2026-11-03
+        time: 19:00
+        capacity: 4
+    text:
+      absent:
+        - 찾지 못
+        - 못 찾
+        - 찾았지만
+        - 찾아봤
+        - 찾아보니
+        - 없었
+        - 없네
+        - 만들었어요
+        - 모집했어요
+- id: grid-friends-who-is-free-tonight-twin
+  category: grid-twins
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 이따 저녁에 시간 되는 친구 있어?
+  expect:
+    actions:
+      - TOOL
+    tools:
+      required:
+        - findFreeFriends
+      forbidden:
+        - proposeQuest
+        - planMeet
+    args:
+      findFreeFriends:
+        date: 2026-11-02
+        meal: dinner
+    text:
+      absent:
+        - 알려 주세요
+- id: left-out-class-over-study-answer-twin
+  category: grid-twins
+  world: p6-answer
+  capabilities: study-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 공부할 자리 있어?
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planStudy
+    - user: 1시 수업 휴강이야
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planStudy
+          forbidden:
+            - planMeal
+            - leaveClassesOut
+        args:
+          planStudy:
+            skipClasses:
+              - 13:00
+        text:
+          mentions:
+            - - 빼고
+              - 뺐
+              - 빼서
+              - 빼 뒀
+              - 빼뒀
+          absent:
+            - 식사
+            - 밥
+            - 수 없어요
+- id: grid-study-booking-studio-a-tomorrow-twin
+  category: grid-twins
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 오후 2시부터 1시간 스튜디오 A 예약해 줘. 영상 촬영하려고
+  expect:
+    actions:
+      - TOOL
+    tools:
+      required:
+        - findLibrarySpace
+        - proposeLibraryBooking
+      forbidden:
+        - planStudy
+        - planStudyGroup
+    cards:
+      - kind: library
+        action: book
+        space: 6F-studio
+        conditions:
+          date: 2026-11-05
+          start: 14:00
+          minutes: 60
+          useDesc: 콘텐츠제작
+          seat: STUDIO A
+    text:
+      mentions:
+        - 예약하기
+      absent:
+        - 예약되었어요
+        - 예약했어요
+        - 예약됐어요
+- id: grid-events-long-exhibition-to-friday-twin
+  category: grid-twins
+  world: p4-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 이번 주에 전시 뭐 있어?
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - searchGlobalEvents
+            - planEvents
+          forbidden:
+            - showGlobalEvents
+            - planMeal
+        args:
+          planEvents:
+            date: 2026-11-02
+    - user: 사진전은 언제까지 해?
+      expect:
+        actions:
+          - TOOL
+          - CHAT
+        tools:
+          forbidden:
+            - planMeal
+            - proposeQuest
+        text:
+          mentions:
+            - - 금요일
+              - 11/06
+              - 11월 6일
+              - 6일
+              - 11/6
+    - user: 그럼 금요일에 갈래. 금요일엔 언제 볼 수 있어?
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planEvents
+          forbidden:
+            - planMeal
+            - proposeQuest
+        args:
+          planEvents:
+            date: 2026-11-06
+    - user: 금요일 점심도 봐 줘
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planMeal
+          forbidden:
+            - proposeQuest
+        args:
+          planMeal:
+            date: 2026-11-06
+            meal: lunch
+    - user: 그날 사진전 같이 갈 파티 있어?
+      expect:
+        actions:
+          - TOOL
+        tools:
+          required:
+            - planQuests
+          allowed:
+            - resolveGlobalEvent
+            - searchGlobalEvents
+            - searchRecruitingQuests
+          forbidden:
+            - proposeQuest
+            - planNewQuest
+            - planMeal
+    - user: 됐어 고마워
+      expect:
+        actions:
+          - CHAT
+        tools:
+          forbidden: '*'

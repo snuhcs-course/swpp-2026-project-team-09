@@ -1006,6 +1006,86 @@ cases:
     feature: refusal
     situation: several
     hash: 4b5d8a27bc11da71
+  study-plan-choose-second-twin:
+    feature: study
+    situation: one
+    hash: 67e8c020fdd53935
+  grid-study-long-choose-correct-return-twin:
+    feature: study
+    situation: long
+    hash: 08fdad25f32a581b
+  grid-study-long-day-kind-together-twin:
+    feature: study
+    situation: long
+    hash: b394619c78090c3e
+  study-plan-book-kwanjeong-shown-twin:
+    feature: study
+    situation: one
+    hash: d795570162d7e87c
+  grid-study-long-kwanjeong-book-correct-twin:
+    feature: study
+    situation: long
+    hash: 79d2da3228a3b128
+  past-times-evening-is-ahead-twin:
+    feature: study
+    situation: one
+    hash: 9153e3ab98896c48
+  past-times-answered-today-from-now-twin:
+    feature: study
+    situation: one
+    hash: 7b7b0e1eb24b019d
+  restaurant-hours-by-corner-twin:
+    feature: restaurant
+    situation: one
+    hash: c939977ab9a0cf6d
+  restaurant-hours-opening-twin:
+    feature: restaurant
+    situation: one
+    hash: 40f2c9b309eac0c3
+  menus-not-posted-hours-twin:
+    feature: restaurant
+    situation: one
+    hash: bd9908b1d42bfcc5
+  meal-out-of-reach-over-a-plan-twin:
+    feature: meal
+    situation: one
+    hash: c3de8b770a0f30e8
+  library-answer-closed-for-today-twin:
+    feature: study
+    situation: one
+    hash: baba08ea59c2d6bf
+  grid-study-card-sinyang-seats-twin:
+    feature: study
+    situation: card
+    hash: 196cf9b527c9a7d8
+  meal-choose-by-name-twin:
+    feature: meal
+    situation: one
+    hash: 6ace09587dd4a787
+  grid-parties-one-make-table-tennis-twin:
+    feature: parties
+    situation: one
+    hash: 55925e68e12df42a
+  grid-parties-friends-recruit-with-friend-twin:
+    feature: parties
+    situation: friends
+    hash: 268a7a8de0bc794f
+  grid-friends-who-is-free-tonight-twin:
+    feature: friends
+    situation: one
+    hash: bb3192ffaa4c5ed6
+  left-out-class-over-study-answer-twin:
+    feature: study
+    situation: one
+    hash: 58afbf9e2706e792
+  grid-study-booking-studio-a-tomorrow-twin:
+    feature: booking
+    situation: one
+    hash: 6951f01bb0f83b16
+  grid-events-long-exhibition-to-friday-twin:
+    feature: events
+    situation: long
+    hash: 3945716ede5e177e
 holdout:
   i5h-meal-dinner-today:
     feature: meal
