@@ -3,6 +3,8 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { userEvent } from '@testing-library/react-native';
@@ -11,6 +13,7 @@ import { type FakeServer, refusal } from './fake-server';
 import { SAVE } from './onboarding';
 import { LOBBY } from './server';
 import type { WatchedInterest } from '@/api/interest-types';
+import { MOCK_INTEREST_TOPICS } from '@/api/mock/interests';
 import type { Friend, TimetableClass } from '@/api/types';
 import { keep } from '@/storage/kept';
 
@@ -67,6 +70,7 @@ export function answerFirstRun(server: FakeServer): Held {
   server.on('GET /timetable/classes', () => ({ status: 200, body: held.classes }));
   server.on('GET /places', { status: 200, body: [] });
   server.on('GET /interests', () => ({ status: 200, body: held.interests }));
+  server.on('GET /interests/topics', { status: 200, body: MOCK_INTEREST_TOPICS });
   server.on('GET /friends', () => ({ status: 200, body: held.friends }));
   server.on('POST /interests', (request) => {
     const kept = interestOf(wordsOf(request.body), held.interests.length);
@@ -78,7 +82,7 @@ export function answerFirstRun(server: FakeServer): Held {
 
 // The User finishes Onboarding on this phone and lands on the map.
 export async function finishOnboarding(): Promise<User> {
-  await keep({ signedIn: true, consent: { version: 1, usage: false }, onboardingCompleted: true });
+  await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
   await startApp();
   await pass(1000);
   const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });

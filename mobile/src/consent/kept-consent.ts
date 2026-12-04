@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useEffect, useState } from 'react';
@@ -11,7 +12,7 @@ import { allowUsage } from '@/telemetry';
 
 // The version of the legal documents the app shows. Raised together with the main server's `CONSENT_VERSION`
 // (`main-server/src/users/consent.ts`), in one pull request: a User whose account holds a lower one is asked again.
-export const CONSENT_VERSION = 1;
+export const CONSENT_VERSION = 2;
 
 // No consent: an account that agreed to none, an answer without the field, and the phone after a sign-out.
 export const NO_CONSENT: Consent = { version: null, usage: null };

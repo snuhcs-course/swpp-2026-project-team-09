@@ -502,14 +502,12 @@ User agreed to and the choice on usage data (the main server's README, "Consent"
 `consent: { version, usage }` in `src/storage/kept.ts`, written through `keepConsent` (`src/consent/kept-consent.ts`)
 from the sign-in's answer, each Lobby, the consent's answer and the switch "사용 기록 보내기", and emptied at a
 sign-out and at a Session's end. A missing field in an answer reads as null. The screen shows after a sign-in, or
-after the loading screen with a kept Session, when the copy's version is null or lower than `CONSENT_VERSION` (1,
+after the loading screen with a kept Session, when the copy's version is null or lower than `CONSENT_VERSION` (2,
 raised together with the main server's); the start decides from the copy, without the network. The Session remembers
 where the User goes next.
 
-A User who agreed on this phone before the account kept a consent (the old `consented: true`, which nothing writes
-true any more) and whose account holds no version is not asked again: at the sign-in or the start the app sends the
-current version with usage data off, quietly (`consentScreenAsks` in `src/consent/choices.ts`), and goes on. A failed
-send asks nothing and is tried again at the next start; until then the copy holds no version, which counts as off.
+The phone's old `consented: true` stood for version 1 only, so it no longer carries over: a phone with it is asked
+like any other.
 
 The screen lists the three documents and the sentence on error reports, and below them, in a soft box, the optional
 item (선택) on usage data: its title "사용 기록을 앱 개선에 이용해요", one sentence, a link to the privacy policy's part
@@ -571,7 +569,7 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   that gather for it (`GET /quests/recruiting`) when they are more than one. Of the Global Events, only Favorite Events
   stand on the map (`src/features/map/event-pins.ts`), unless the interest marks keep them: once the main server
   answers the matches, every event goes to the marks, which keep one mark per place for what matches a watched
-  interest, with a red dot on what is new (`src/features/map/interest-marks.ts`). A match of a watched interest leaves the map once opened, unless its event is starred or the User holds its 파티; a match of a profile hashtag stands, plain, until it ends. The others are in the 행사 tab only. A
+  interest, with a red dot on what is new (`src/features/map/interest-marks.ts`). A match of a watched interest leaves the map once opened, unless its event is starred or the User holds its 파티; a match of a profile hashtag, which only a main server from before the topic list answers, stands, plain, until it ends. The others are in the 행사 tab only. A
   Favorite Event is the official mark with a filled star at every zoom, and so is a place one of whose events is one.
   With the whole campus in view, events' pins that would overlap merge, as study pins do
   (`src/features/map/event-merges.ts`), into one official pin with their count, the star when one is a Favorite Event,
@@ -895,9 +893,8 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
 - **The first run** (`src/features/first-run/`, `first-run/first-run-ask.tsx`, P05 ticket 09). A User who finishes
   Onboarding on this phone is asked three things, one card at a time at the bottom card's place, each under
   "시작하기 · n/3" and with "나중에", which skips it: "시간표부터 넣어 주세요" ("수업 사이의 빈 시간에 맞춰 짜요",
-  "친구에게는 수업 건물과 끝나는 시각만 보여요"), whose "시간표 넣기" opens 시간표; "무엇에 관심이 있어요?", whose chips
-  (채용, 공연, 동아리 모집, 배드민턴, 스터디, 전시, 축제, and 러닝, the wireframe's) are kept with "{n}개 맡기기", one
-  `POST /interests` each, or "관심을 맡기지 못했어요"; and "친구 한 명을 불러 보세요" ("친구에게는 먼저 내가 있는 건물이
+  "친구에게는 수업 건물과 끝나는 시각만 보여요"), whose "시간표 넣기" opens 시간표; "무엇에 관심이 있어요?" ("맞는 행사와 모집이 새로 뜨면 알려 드려요", "고른 주제는
+  내 정보 → 관심사에서 언제든 바꿀 수 있어요"), whose "관심 주제 고르기" opens 관심사, where the User chooses topics; and "친구 한 명을 불러 보세요" ("친구에게는 먼저 내가 있는 건물이
   보여요"), whose "초대 링크 보내기" makes an Invite Link and opens the share sheet as 친구 추가 does
   (`useSendInviteLink`). The end of Onboarding keeps the three cards for the signed-in User (`src/storage/first-run.ts`,
   under `snunow.first-run:{userId}`), and each answered or skipped card leaves the list; a User without a list, as
@@ -1117,15 +1114,21 @@ are fetched again after it. The first "시간표만" for a Friend above it asks 
 `building` ("{이름}에게 지금 있는 건물까지만 보여요"), and "취소" or closing the sheet nothing; each records the
 question with `recordFriendsAsked([id], 'off')`, and a Friend whose `askedOff` is true is not asked again.
 
-관심사 (`/me/interests`, `src/screens/me/interests-screen.tsx`, P05 ticket 08) has two cards. "프로필 관심사" shows the
-profile's hashtags from the Lobby as chips ("#러닝"), or "프로필에 넣은 관심사가 없어요", over "프로필 편집에서 바꿀 수
-있어요". "맡겨 둔 관심" says "지켜봐 드리는 것은 행사와 모집뿐이에요" and lists the watched interests
-(`GET /interests`), the newest first: the words as said, the topics they were read as where those differ from the
+관심사 (`/me/interests`, `src/screens/me/interests-screen.tsx`, P05 ticket 08) has three cards. "관심 주제", with
+"{n}개 고름" at its right and "맞는 행사와 모집을 지도에 표시하고, 새로 뜨면 알려 드려요", offers the main server's 22
+topics (`GET /interests/topics`, read once) in a `ToggleGrid` of three equal cells to a row. A tap chooses a topic,
+kept as a watched interest whose words are the topic's name (`POST /interests`), or drops it (`DELETE
+/interests/:id`), at once: the cell shows the change and takes no press until the list comes again, and a failed
+change goes back with "주제를 고르지 못했어요" or "주제를 빼지 못했어요". A main server without the route answers 404, and
+the card is left out. "맡겨 둔 관심" says "AI에게 말로 맡긴 관심이에요. 행사와 모집만 지켜봐요" and lists the other
+watched interests (`GET /interests`), the newest first: the words as said, under them the list topics they are matched
+by ("→ 운동 주제로 맞춰요"), or for words kept before the list the topics they were read as where those differ from the
 words (`interestRow` in `src/features/interests/adapter.ts`), and "지우기", which sends `DELETE /interests/:id`, says
 "관심을 지웠어요", and fetches the list again; an interest removed already (404 `INTEREST_NOT_FOUND`) counts as
-removed, and any other failure says "지우지 못했어요". Without one it says "맡겨 둔 관심이 없어요". A main server older
-than the route answers 404, which `listInterests` turns into null: the screen then shows the hashtags and the empty
-list, and 내 정보's row no number.
+removed, and any other failure says "지우지 못했어요". Without one it says "맡겨 둔 관심이 없어요". "프로필 관심사" shows the
+profile's hashtags from the Lobby as chips ("#러닝"), or "프로필에 넣은 관심사가 없어요", over "프로필에만 보여요. 프로필
+편집에서 바꿀 수 있어요": they match nothing. A main server older than the route answers 404, which `listInterests`
+turns into null: the screen then shows the hashtags and the empty list, and 내 정보's row no number.
 
 "로그아웃" asks "로그아웃할까요?", then stops the sending, signs out and shows the sign-in screen. 프로필 편집
 (`profile-edit-screen.tsx`) edits the name, the department, the admission year and the interests with Onboarding's
@@ -2098,20 +2101,10 @@ app does not show it. The native modules are checked on it.
 ## Text recognition (OCR)
 
 `modules/snu-now-ocr` is a local Expo module around Google ML Kit Text Recognition v2 with the Korean recogniser, made
-for reading a timetable screenshot on the phone (P13). The phone no longer reads one itself (P06 ticket 212): the module
-is kept for the small copy of the pixels it gives, and its text is not used. Android uses `com.google.mlkit:text-recognition-korean`, whose
+for reading a timetable screenshot on the phone (P13). No JavaScript calls it any more: the phone no longer reads a
+picture itself (P06 ticket 212), and the main server finds the class blocks on the picture (P06 ticket 213). It stays
+installed until a native Release removes it. Android uses `com.google.mlkit:text-recognition-korean`, whose
 model is bundled in the app, so no download is needed at first use; iOS uses the pod `GoogleMLKit/TextRecognitionKorean`.
-
-`src/features/timetable-ocr/native-ocr.ts` is the one file that touches it. `readImageText(uri)` takes a `file://` or
-`content://` URI, such as the image picker gives, and answers one of:
-
-- `read`, with the image's `width` and `height`, its `lines` (each with its `text`, its `box` `{x, y, w, h}` in the
-  image's pixels, its `confidence` and its `elements`, the words, alike) and `pixels`: a copy about 330 pixels wide, the
-  aspect kept, as RGBA bytes in base64, with the `scale` back to the original (original = copy × scale);
-- `unavailable` where the build has no module: Expo Go, the web and the tests;
-- `failed`, with a message, when the image could not be opened or ML Kit failed.
-
-ML Kit gives a confidence on Android only; on iOS every `confidence` is null. Nothing reads the text or the confidence.
 
 ### Reading a timetable screenshot (`이미지로 불러오기`)
 
@@ -2122,15 +2115,14 @@ send the app asks once, in a confirm sheet: "시간표 사진을 AI로 읽어요
 yes is remembered on the phone until a
 sign-out or the end of the Session (`src/storage/reading-notice.ts`). Then `use-import-from-image.ts`:
 
-1. runs the native module on the picture for its small copy of the pixels (`readImageText`; the copy comes with ML
-   Kit's answer, which is not used);
-2. finds the grid from those pixels alone (`grid-geometry.ts`): how many day columns, and each class block's column,
-   top and bottom, colour, and whether its bottom fades out. No OCR'd label is used, so a label ML Kit misreads cannot
-   misplace a block;
-3. sends the picture in base64 with that grid to `POST /timetable/readings` (`apiClient.readTimetableImage`); the
-   server's AI reads the labels and the text, and the server places the blocks. The answer's rooms are linked to
-   buildings on the phone (`server-reading.ts`);
-4. when the server gives no reading, tells the User in a toast, with the way on: "오늘은 사진으로 더 읽을 수 없어요.
+1. sends the picture alone in base64 to `POST /timetable/readings` (`apiClient.readTimetableImage`); the server finds
+   the class blocks on it, its AI reads the labels and the text, and the server places the blocks (P06 ticket 213). The
+   answer's rooms are linked to buildings on the phone (`server-reading.ts`);
+2. in a development build, the phone-preview build among them, prints one line per reading for Metro:
+   `[timetable reading] made · picked to shown N ms · grid true · server finding … ms · model … ms · checks … ms`, from the
+   picture picked to the result shown, with the server's own `times` (`reading-timing.ts`). A released app prints
+   nothing;
+3. when the server gives no reading, tells the User in a toast, with the way on: "오늘은 사진으로 더 읽을 수 없어요.
    내일 다시 시도하거나 직접 입력해 주세요" for the daily limit (429), "이 사진은 읽을 수 없어요. 다른 사진으로 시도하거나 직접
    입력해 주세요" for a picture the model cannot take (422), and "지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접
    입력해 주세요" for no answer within 25 s, any other refusal, a server without the route (404) and the mock build;

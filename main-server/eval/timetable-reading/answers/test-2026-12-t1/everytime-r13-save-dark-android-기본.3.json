@@ -1,0 +1,290 @@
+{
+  "options": {
+    "layoutThinking": true,
+    "parallel": false,
+    "fadeReask": true
+  },
+  "screenshot": "everytime-r13-save-dark-android-기본",
+  "model": "claude-haiku-5-5",
+  "mode": "picture",
+  "mapped": true,
+  "ms": 16712,
+  "times": {
+    "findingMs": 173,
+    "modelMs": 16538,
+    "checksMs": 1
+  },
+  "inputTokens": 6425,
+  "outputTokens": 3487,
+  "reasoningTokens": 2617,
+  "callsThatThought": 2,
+  "calls": 2,
+  "answer": {
+    "title": null,
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "09:30",
+        "end": "10:45",
+        "nameLines": ["핵연료주기", "공학"],
+        "name": "핵연료주기공학",
+        "room": "36-106A(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["원자로", "수치해석과", "설계"],
+        "name": "원자로 수치해석과 설계",
+        "room": "36-106A(무선",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["핵계측"],
+        "name": "핵계측",
+        "room": "36-106A(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "13:30",
+        "end": "15:20",
+        "nameLines": ["원자핵공학", "학사논", "문연구", "1"],
+        "name": "원자핵공학학사논문연구 1",
+        "room": "36-106A(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": ["핵공학개론 2"],
+        "name": "핵공학개론 2",
+        "room": "36-208",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "09:30",
+        "end": "10:45",
+        "nameLines": ["핵연료주기", "공학"],
+        "name": "핵연료주기공학",
+        "room": "36-106A(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["원자로", "수치해석과", "설계"],
+        "name": "원자로 수치해석과 설계",
+        "room": "36-106A(무선",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "17:00",
+        "end": "17:50",
+        "nameLines": ["원자핵공", "학세미나", "1"],
+        "name": "원자핵공학세미나 1",
+        "room": null,
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["핵계측"],
+        "name": "핵계측",
+        "room": "36-106A(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": ["핵공학개론 2"],
+        "name": "핵공학개론 2",
+        "room": "36-208",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": null,
+      "axis": ["9", "10", "11", "12", "1", "2", "3", "4", "5"],
+      "blocks": [
+        {
+          "number": 1,
+          "day": "월",
+          "start": "9:30",
+          "end": "10:45"
+        },
+        {
+          "number": 2,
+          "day": "월",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 3,
+          "day": "화",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 4,
+          "day": "화",
+          "start": "13:30",
+          "end": "15:20"
+        },
+        {
+          "number": 5,
+          "day": "화",
+          "start": "15:30",
+          "end": "16:45"
+        },
+        {
+          "number": 6,
+          "day": "수",
+          "start": "9:30",
+          "end": "10:45"
+        },
+        {
+          "number": 7,
+          "day": "수",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 8,
+          "day": "수",
+          "start": "17:00",
+          "end": "17:50"
+        },
+        {
+          "number": 9,
+          "day": "목",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 10,
+          "day": "목",
+          "start": "15:30",
+          "end": "16:45"
+        }
+      ]
+    },
+    "text": {
+      "title": null,
+      "blocks": [
+        {
+          "number": 1,
+          "nameLines": ["핵연료주기", "공학"],
+          "name": "핵연료주기공학",
+          "room": "36-106A(무선랜제공)",
+          "end": null
+        },
+        {
+          "number": 2,
+          "nameLines": ["원자로", "수치해석과", "설계"],
+          "name": "원자로 수치해석과 설계",
+          "room": "36-106A(무선",
+          "end": null
+        },
+        {
+          "number": 3,
+          "nameLines": ["핵계측"],
+          "name": "핵계측",
+          "room": "36-106A(무선랜제공)",
+          "end": null
+        },
+        {
+          "number": 4,
+          "nameLines": ["원자핵공학", "학사논", "문연구", "1"],
+          "name": "원자핵공학학사논문연구 1",
+          "room": "36-106A(무선랜제공)",
+          "end": null
+        },
+        {
+          "number": 5,
+          "nameLines": ["핵공학개론 2"],
+          "name": "핵공학개론 2",
+          "room": "36-208",
+          "end": null
+        },
+        {
+          "number": 6,
+          "nameLines": ["핵연료주기", "공학"],
+          "name": "핵연료주기공학",
+          "room": "36-106A(무선랜제공)",
+          "end": null
+        },
+        {
+          "number": 7,
+          "nameLines": ["원자로", "수치해석과", "설계"],
+          "name": "원자로 수치해석과 설계",
+          "room": "36-106A(무선",
+          "end": null
+        },
+        {
+          "number": 8,
+          "nameLines": ["원자핵공", "학세미나", "1"],
+          "name": "원자핵공학세미나 1",
+          "room": null,
+          "end": null
+        },
+        {
+          "number": 9,
+          "nameLines": ["핵계측"],
+          "name": "핵계측",
+          "room": "36-106A(무선랜제공)",
+          "end": null
+        },
+        {
+          "number": 10,
+          "nameLines": ["핵공학개론 2"],
+          "name": "핵공학개론 2",
+          "room": "36-208",
+          "end": null
+        }
+      ]
+    },
+    "idText": null,
+    "reasked": {},
+    "again": 0
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "screenshot": "everytime-s04-shot-light-android-기본.jpg",
+  "app": "에브리타임",
+  "title": "겨울",
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "12:00",
+      "end": "14:45",
+      "name": "거시경제이론",
+      "roomLine": "16-214",
+      "building": "16",
+      "room": "214"
+    },
+    {
+      "weekday": "monday",
+      "start": "15:00",
+      "end": "17:45",
+      "name": "선형대수학",
+      "roomLine": "25-105",
+      "building": "25",
+      "room": "105"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "12:00",
+      "end": "14:45",
+      "name": "거시경제이론",
+      "roomLine": "16-214",
+      "building": "16",
+      "room": "214"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "15:00",
+      "end": "17:45",
+      "name": "선형대수학",
+      "roomLine": "25-105",
+      "building": "25",
+      "room": "105"
+    },
+    {
+      "weekday": "friday",
+      "start": "12:00",
+      "end": "14:45",
+      "name": "거시경제이론",
+      "roomLine": "16-214",
+      "building": "16",
+      "room": "214"
+    },
+    {
+      "weekday": "friday",
+      "start": "15:00",
+      "end": "17:45",
+      "name": "선형대수학",
+      "roomLine": "25-105",
+      "building": "25",
+      "room": "105"
+    }
+  ]
+}

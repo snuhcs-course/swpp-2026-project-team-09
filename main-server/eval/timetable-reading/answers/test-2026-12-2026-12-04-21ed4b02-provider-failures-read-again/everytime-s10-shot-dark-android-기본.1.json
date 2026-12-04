@@ -1,0 +1,157 @@
+{
+  "screenshot": "everytime-s10-shot-dark-android-기본",
+  "model": "anthropic/claude-haiku-5.5",
+  "modelIds": ["anthropic/claude-haiku-5.5"],
+  "systemPrompts": ["4f4fa3f09d45", "164650027269", "62c688df3c17"],
+  "promptVersion": "8d49a9bd2ea5",
+  "commit": "21ed4b0298d3b4ab9fdf18b8fac42b07c7301599",
+  "ms": 20755,
+  "inputTokens": 13701,
+  "outputTokens": 5278,
+  "calls": 3,
+  "mode": "picture",
+  "mapped": false,
+  "sides": [],
+  "findingMs": 86,
+  "modelMs": 20668,
+  "answer": {
+    "title": "2026년 2학기",
+    "axis": ["11", "12", "1", "2", "3", "4", "5", "6", "7", "8"],
+    "blocks": [
+      {
+        "day": "",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["컴퓨터", "신기술 특강"],
+        "name": "컴퓨터 신기술 특강",
+        "room": "302-209",
+        "cut": false
+      },
+      {
+        "day": "",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["컴퓨터", "신기술 특강"],
+        "name": "컴퓨터 신기술 특강",
+        "room": "302-209",
+        "cut": false
+      },
+      {
+        "day": "",
+        "start": "1:00",
+        "end": "2:15",
+        "nameLines": ["음악과 사회"],
+        "name": "음악과 사회",
+        "room": "220-203(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "",
+        "start": "1:00",
+        "end": "2:15",
+        "nameLines": ["음악과 사회"],
+        "name": "음악과 사회",
+        "room": "220-203(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "",
+        "start": "3:30",
+        "end": "4:45",
+        "nameLines": ["소프트웨어", "개발의", "원리와 실습"],
+        "name": "소프트웨어 개발의 원리와 실습",
+        "room": "302-311-1(무",
+        "cut": false
+      },
+      {
+        "day": "",
+        "start": "3:30",
+        "end": "4:45",
+        "nameLines": ["소프트웨어", "개발의", "원리와 실습"],
+        "name": "소프트웨어 개발의 원리와 실습",
+        "room": "302-311-1(무",
+        "cut": false
+      },
+      {
+        "day": "",
+        "start": "7:00",
+        "end": "8:50",
+        "nameLines": ["소프트웨어", "개발의", "원리와 실습"],
+        "name": "소프트웨어 개발의 원리와 실습",
+        "room": "302-311-1(무선랜제공)",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "whole": {
+      "title": "2026년 2학기",
+      "axis": ["11", "12", "1", "2", "3", "4", "5", "6", "7", "8"],
+      "blocks": [
+        {
+          "day": "",
+          "start": "11:00",
+          "end": "12:15",
+          "nameLines": ["컴퓨터", "신기술 특강"],
+          "name": "컴퓨터 신기술 특강",
+          "room": "302-209",
+          "cut": false
+        },
+        {
+          "day": "",
+          "start": "11:00",
+          "end": "12:15",
+          "nameLines": ["컴퓨터", "신기술 특강"],
+          "name": "컴퓨터 신기술 특강",
+          "room": "302-209",
+          "cut": false
+        },
+        {
+          "day": "",
+          "start": "1:00",
+          "end": "2:15",
+          "nameLines": ["음악과 사회"],
+          "name": "음악과 사회",
+          "room": "220-203(무선랜제공)",
+          "cut": false
+        },
+        {
+          "day": "",
+          "start": "1:00",
+          "end": "2:15",
+          "nameLines": ["음악과 사회"],
+          "name": "음악과 사회",
+          "room": "220-203(무선랜제공)",
+          "cut": false
+        },
+        {
+          "day": "",
+          "start": "3:30",
+          "end": "4:45",
+          "nameLines": ["소프트웨어", "개발의", "원리와 실습"],
+          "name": "소프트웨어 개발의 원리와 실습",
+          "room": "302-311-1(무",
+          "cut": false
+        },
+        {
+          "day": "",
+          "start": "3:30",
+          "end": "4:45",
+          "nameLines": ["소프트웨어", "개발의", "원리와 실습"],
+          "name": "소프트웨어 개발의 원리와 실습",
+          "room": "302-311-1(무",
+          "cut": false
+        },
+        {
+          "day": "",
+          "start": "7:00",
+          "end": "8:50",
+          "nameLines": ["소프트웨어", "개발의", "원리와 실습"],
+          "name": "소프트웨어 개발의 원리와 실습",
+          "room": "302-311-1(무선랜제공)",
+          "cut": false
+        }
+      ]
+    }
+  }
+}

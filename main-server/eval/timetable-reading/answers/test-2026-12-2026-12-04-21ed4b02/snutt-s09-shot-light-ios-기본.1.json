@@ -1,0 +1,13 @@
+{
+  "screenshot": "snutt-s09-shot-light-ios-기본",
+  "model": "anthropic/claude-haiku-5.5",
+  "modelIds": [],
+  "systemPrompts": ["4f4fa3f09d45", "164650027269"],
+  "promptVersion": "8d49a9bd2ea5",
+  "commit": "21ed4b0298d3b4ab9fdf18b8fac42b07c7301599",
+  "ms": 18192,
+  "inputTokens": 0,
+  "outputTokens": 0,
+  "calls": 2,
+  "failed": "APICallError: HTTP none from OpenRouter"
+}

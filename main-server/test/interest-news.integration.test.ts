@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -62,12 +63,12 @@ async function taggedQuest(leader: TestUser): Promise<string> {
 }
 
 describe('A hashtag', () => {
-  it('matches the job fair, not as a watched interest, and tells nothing', async () => {
+  it('matches nothing and tells nothing: it shows on the profile only', async () => {
     const user = await stage.user();
     expect((await patchProfile(stage.app, user.accessToken, { hashtags: ['#채용'] })).status).toBe(200);
     const event = await stage.tagged(await stage.jobFair());
 
-    expect((await matchesOf(user)).globalEvents).toContainEqual({ id: event.id, watched: false });
+    expect((await matchesOf(user)).globalEvents.map(({ id }) => id)).not.toContain(event.id);
     expect(await noticesOf(user, `event:${event.id}`)).toEqual([]);
   });
 });

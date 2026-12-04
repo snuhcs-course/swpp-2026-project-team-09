@@ -6,6 +6,7 @@
  * 2026-11-24  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { QueryClient } from '@tanstack/react-query';
@@ -15,8 +16,7 @@ import { suggestionOf } from '@/api/server/http';
 import { asksMainServer } from '@/api/servers';
 import { myUserId } from '@/auth/sign-in';
 import { loadTokens } from '@/auth/tokens';
-import { consentScreenAsks } from '@/consent/choices';
-import { usageChosen } from '@/consent/kept-consent';
+import { consentAsked, usageChosen } from '@/consent/kept-consent';
 import { openKept } from '@/storage/kept';
 import { allowUsage, identifyUser } from '@/telemetry';
 import { behindConsent, type Opened } from './session';
@@ -30,7 +30,7 @@ import { behindConsent, type Opened } from './session';
 // ONBOARDING_REQUIRED leads to Onboarding with the suggestion it carries.
 export async function readStart(queryClient: QueryClient, onKeptRead: () => void): Promise<Opened> {
   const server = asksMainServer();
-  const [{ signedIn, consent, consented, onboardingCompleted, suggestion }, tokens] = await Promise.all([
+  const [{ signedIn, consent, onboardingCompleted, suggestion }, tokens] = await Promise.all([
     openKept(),
     server ? loadTokens() : null,
   ]);
@@ -42,9 +42,9 @@ export async function readStart(queryClient: QueryClient, onKeptRead: () => void
   // data is sent only when the phone's copy of the account's consent allows it.
   allowUsage(usageChosen(consent));
   identifyUser(myUserId());
-  // The phone's copy of the account's consent decides, before the Lobby: a copy without the current version asks,
-  // unless the phone kept the earlier consent, which is carried over first (`consentScreenAsks`).
-  if (await consentScreenAsks(consent, consented, { carryOver: true })) {
+  // The phone's copy of the account's consent decides, before the Lobby: a copy without the current version asks. The
+  // earlier phone-only `consented` is no longer carried over (ticket 18): it stood for version 1.
+  if (consentAsked(consent)) {
     return behindConsent(
       onboardingCompleted ? { status: 'ready', suggestion: null } : { status: 'onboarding', suggestion },
       true,

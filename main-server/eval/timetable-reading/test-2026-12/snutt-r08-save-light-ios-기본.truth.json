@@ -1,0 +1,97 @@
+{
+  "screenshot": "snutt-r08-save-light-ios-기본.png",
+  "app": "SNUTT",
+  "title": null,
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "양자물리 및 교육 1",
+      "roomLine": "13-119",
+      "building": "13",
+      "room": "119"
+    },
+    {
+      "weekday": "monday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "전자기 및 교육 1",
+      "roomLine": "13-413",
+      "building": "13",
+      "room": "413"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "일반물리학및실험 2",
+      "roomLine": "11-101",
+      "building": "11",
+      "room": "101"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "물리수학 및 교육 1",
+      "roomLine": "13-413",
+      "building": "13",
+      "room": "413"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "14:00",
+      "end": "17:50",
+      "name": "물리실험 및 시범 2",
+      "roomLine": "13-107",
+      "building": "13",
+      "room": "107"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "양자물리 및 교육 1",
+      "roomLine": "13-119",
+      "building": "13",
+      "room": "119"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "전자기 및 교육 1",
+      "roomLine": "13-413",
+      "building": "13",
+      "room": "413"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "14:00",
+      "end": "15:50",
+      "name": "일반물리학및실험 2",
+      "roomLine": "13-106",
+      "building": "13",
+      "room": "106"
+    },
+    {
+      "weekday": "thursday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "일반물리학및실험 2",
+      "roomLine": "11-101",
+      "building": "11",
+      "room": "101"
+    },
+    {
+      "weekday": "thursday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "물리수학 및 교육 1",
+      "roomLine": "13-413",
+      "building": "13",
+      "room": "413"
+    }
+  ]
+}

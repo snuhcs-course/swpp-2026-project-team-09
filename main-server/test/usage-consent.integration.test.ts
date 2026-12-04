@@ -2,12 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
 import { Server } from 'node:http';
 import { inject } from 'vitest';
 import { type PrismaClient } from '../src/generated/prisma/client.js';
+import { CONSENT_VERSION } from '../src/users/consent.js';
 import { lobbyConsentOf, putConsent, putUsageConsent, storedConsentOf } from './consent.js';
 import { connect } from './containers.js';
 import { googleSubject } from './google.js';
@@ -31,7 +33,7 @@ afterAll(async () => {
 async function agreed(usage: boolean): Promise<{ sub: string; accessToken: string }> {
   const sub = googleSubject();
   const { accessToken } = await signIn(app, { sub });
-  await putConsent(app, accessToken, { version: 1, usage }).expect(204);
+  await putConsent(app, accessToken, { version: CONSENT_VERSION, usage }).expect(204);
   return { sub, accessToken };
 }
 
@@ -42,24 +44,28 @@ describe('PUT /users/me/usage-consent', () => {
 
     expect((await putUsageConsent(app, accessToken, { usage: false })).status).toBe(204);
     const off = await storedConsentOf(prisma, sub);
-    expect(off).toMatchObject({ consentVersion: 1, usageConsent: false, consentedAt: before.consentedAt });
+    expect(off).toMatchObject({
+      consentVersion: CONSENT_VERSION,
+      usageConsent: false,
+      consentedAt: before.consentedAt,
+    });
     expect(off.usageChosenAt?.getTime()).toBeGreaterThanOrEqual(before.usageChosenAt?.getTime() ?? Infinity);
-    expect(await lobbyConsentOf(app, accessToken)).toEqual({ version: 1, usage: false });
+    expect(await lobbyConsentOf(app, accessToken)).toEqual({ version: CONSENT_VERSION, usage: false });
 
     expect((await putUsageConsent(app, accessToken, { usage: true })).status).toBe(204);
     expect(await storedConsentOf(prisma, sub)).toMatchObject({
-      consentVersion: 1,
+      consentVersion: CONSENT_VERSION,
       usageConsent: true,
       consentedAt: before.consentedAt,
     });
-    expect(await lobbyConsentOf(app, accessToken)).toEqual({ version: 1, usage: true });
+    expect(await lobbyConsentOf(app, accessToken)).toEqual({ version: CONSENT_VERSION, usage: true });
   });
 
   it('answers the same choice again 204', async () => {
     const { sub, accessToken } = await agreed(false);
 
     expect((await putUsageConsent(app, accessToken, { usage: false })).status).toBe(204);
-    expect(await storedConsentOf(prisma, sub)).toMatchObject({ consentVersion: 1, usageConsent: false });
+    expect(await storedConsentOf(prisma, sub)).toMatchObject({ consentVersion: CONSENT_VERSION, usageConsent: false });
   });
 });
 
@@ -81,7 +87,7 @@ describe('PUT /users/me/usage-consent refused', () => {
   });
 
   it.each([
-    ['a version, which this route never takes', { usage: true, version: 1 }],
+    ['a version, which this route never takes', { usage: true, version: CONSENT_VERSION }],
     ['a usage that is not a boolean', { usage: 1 }],
     ['no body', {}],
   ])('refuses %s with 400', async (_case, body) => {

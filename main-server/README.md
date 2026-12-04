@@ -180,8 +180,8 @@ A User reads and edits their own profile. The routes name no User, so they never
 
 The account keeps the consent the User gave on the app's consent screen, so that a new phone, or a sign-in again,
 does not ask again, and a changed text does. `CONSENT_VERSION` in `src/users/consent.ts` is the version of the legal
-documents the app shows, 1 for now. The app holds the same number, and the two are raised together, in one pull
-request.
+documents the app shows, 2 since the beta test's usage data. The app holds the same number, and the two are raised
+together, in one pull request.
 
 - Four columns of `users` hold it, all empty for an account that has agreed to nothing: `consent_version`, the version
   agreed to; `usage_consent`, the usage data choice given with it; `consented_at`, when the version was agreed to; and
@@ -2155,14 +2155,20 @@ How a vehicle is stored:
   Vehicles are told apart by the operator's `carid`.
 - The vehicles are in Redis, not in a table: they are the present state of something outside, replaced every 15
   seconds, of which no history is kept. The latest set is the one key `shuttle:vehicles`, in the form
-  `GET /shuttle/vehicles` answers, and the key expires a minute after the set was stored, which is how a position is no
-  longer served. Redis counts the minute, so it does not depend on the worker's clock. The Collection status of `shuttle_vehicles` is recorded in the database, as every Source's is.
+  `GET /shuttle/vehicles` answers plus each car's `arrivedAt`, and the key expires a minute after the set was stored,
+  which is how a position is no longer served. Redis counts the minute, so it does not depend on the worker's clock. The Collection status of `shuttle_vehicles` is recorded in the database, as every Source's is.
 - Each set stored goes to the socket server as the event `shuttle-vehicles-updated`, in the form `GET /shuttle/vehicles`
   answers, and the socket server sends it to every connected app (see the
   [socket server](../socket-server/README.md#shuttle-vehicles)). The event does not wait for an answer: an app that
   missed one gets the next set 15 seconds later.
+- `arrivedAt` is when the car was first reported at the stop it is at (P04 ticket 101), carried from the set stored
+  before: kept while the car stays at its stop, the set's time when it moved or is new. With no set stored before, as
+  after a gap of a minute in the reports, a Redis restart or each morning (the worker collects nothing outside service
+  hours), it is null, and it stays null for a car until it moves; a
+  set stored before the field existed counts as a set without it. The app and the socket server are not sent it.
 - A message from the worker reaches one main server, however many run, so each set is stored and sent once. Every
-  main server reads the vehicles from the same key.
+  main server reads the vehicles, and so the `arrivedAt` times, from the same key. The worker sends a set every 15
+  seconds, so two sets are not stored at once.
 
 The worker's two routes, which follow [Requests from the worker server](#requests-from-the-worker-server):
 
@@ -2198,6 +2204,10 @@ the fallback in that module covers. The 75% of R11 decides only what the score c
 `arrivalRides`, each pair and band's ride at the 25th percentile under the same two-day rule, which the arrival
 estimate counts from the stop a car is at, so that a car seldom comes before the time said (P04 ticket 100). The
 arrival at the destination, and so the choice of the shuttle over walking, still counts the median rides (ticket 102).
+It also holds `dwells`, per stop the median time a car stands there in service (ticket 101). For a car whose
+`arrivedAt` is known, `shuttleTrip` counts the median ride from then, no earlier than now + the ride − the stop's
+dwell, and leaves out a car standing 10 minutes or more at 정문, 38동 or 신소재공동연구소. A car whose `arrivedAt` is not
+known, as right after a deploy, is counted as by ticket 100. `eval/shuttle-arrival/` runs the same `shuttleTrip`.
 
 `pnpm eval:shuttle-arrival` scores the arrival estimate itself, "when does the next car reach this stop", by
 replaying one logged day through `shuttleTrip`; `eval/shuttle-arrival/README.md` says how.
@@ -2324,8 +2334,14 @@ held today as a Class Quest, computed from these and never stored (see [Quests](
 `POST /timetable/readings` reads a screenshot of a weekly timetable with the AI's model (the key `llm.key` names, Claude
 Haiku 5.5), for `이미지로 불러오기` (P15-52,
 [ADR 0015](../docs/adr/0015-a-timetable-screenshot-is-read-by-the-ai-with-the-phones-blocks.md)). The body is the
-picture in base64 (PNG, JPEG, WebP or GIF, at most 5 MB; the route's JSON limit is 7 MB, every other route's 1 MB) and,
-when the phone found it from the pixels, the grid: how many day columns, and each class block's column (from 0 at the
+picture in base64 (PNG, JPEG, WebP or GIF, at most 5 MB; the route's JSON limit is 7 MB, every other route's 1 MB).
+Without a grid the server finds it on the picture (P06 ticket 213, `picture-grid.ts`): `sharp` decodes the picture
+upright, `grid-finding/small-copy.ts` makes the 330-pixel-wide copy the app's native module made, and
+`grid-finding/` finds the day columns and the class blocks on it, as the app did. With none found, or more than 80, the
+model reads the whole picture. So it does for a picture of more than 16 million pixels, or more than five times taller than wide, which the server
+does not decode (a decoded picture takes four bytes a pixel, whatever its file's size, and a narrow one is searched at
+its full height). An app before that ticket sends the grid it found itself, and it is read as sent;
+`"findOnServer": true` has the server find its own even then, for the evaluation's paired comparison. The grid: how many day columns, and each class block's column (from 0 at the
 left), top and bottom in the picture's pixels, fill colour, whether its bottom fades out, and, for one of two classes
 drawn side by side in its column, its `side` (`left` or `right`, P05 ticket 92), which the model is told. No label is in
 it.
@@ -2381,9 +2397,12 @@ with it within 5 minutes, with the layout or when asked once more about that blo
 }
 ```
 
-`usedGrid` says whether the blocks were placed on the grid the phone sent. Only then does the phone add the blocks it
-kept back (cut at the top) to what was left out; on the whole picture's reading the model saw those
-blocks itself.
+`usedGrid` says whether the blocks were placed on a grid. On the server's own grid, the blocks it found and did not
+read are in `leftOut` as `start-uncertain` (cut at the top) or `too-narrow` (two side by side that cannot be read
+apart); an app before P06 ticket 213 adds the ones it kept back itself, only when `usedGrid` is true. On the whole
+picture's reading the model saw those blocks itself. `times` says where the server's time went, in milliseconds:
+`findingMs` (decoding and finding the blocks, 0 when they were sent), `modelMs` and `checksMs`; the reading's log line
+says the same.
 
 or `{ "kind": "none" }` for a picture with no timetable. Refused with 400 for a body of another shape, 413 above the
 limit, 422 `UNREADABLE_IMAGE` for bytes that are no picture the model takes, 429 once a User has asked
@@ -2400,6 +2419,10 @@ a reading's calls, under the phone's 25 s, and `TIMETABLE_READING_MAX_OUTPUT_TOK
 re-read or an end asked again that fails leaves its blocks out, counted; a second look that fails keeps the near-miss
 names as first read. The experiment that chose this design is
 `pnpm eval:timetable` (`eval/timetable-reading/`, results in `.scratch/iteration-2/P13-timetable-ocr/accuracy.md`).
+The metric is `pnpm eval:timetable-metric`, which reads the frozen test set `eval/timetable-reading/test-2026-12/`
+three times per picture as the server does and writes `eval/timetable-reading/results/<date>-<commit>.md`;
+`RUN=<run> pnpm eval:timetable-metric:score` scores a run's saved answers again without the model. Its rules are P06
+ticket 217's.
 
 ## Tutorial
 
@@ -4747,7 +4770,7 @@ its kind to the kinds the list reads in `src/notifications/notifications.service
 belongs to.
 
 `interest-new` is kept by the topics step of [Interests](#interests), at the step's time, for each User with a watched
-interest that matches what the step has just read and that was kept before that time. A hashtag alone tells nothing.
+interest that matches what the step has just read and that was kept before that time.
 The title takes the subject particle as the other kinds do. The line leaves out the start or the Place when it is
 unknown, and is empty when both are. The body is then `<Place>이에요.`, `<HH:MM>에 시작해요.` or
 `맡겨 둔 관심에 맞아요.`; 이에요 is 예요 after a Place whose last syllable has no final consonant. It rings once, at the
@@ -4759,22 +4782,23 @@ A User asks the Assistant to watch for a kind of event or recruiting party ("채
 then on what matches it is answered as a match and a new one is told as a Notification. `src/interests/` holds it.
 
 **What is kept.** A watched interest is one row of `watched_interests`: the User, the words as said (1 to 60
-characters, trimmed), the topics they were read as, and when it was kept. A User keeps at most 20. Words whose
-normalised form equals an interest the User already has keep nothing new and answer that interest.
+characters, trimmed), the topics they were read as, and when it was kept. A User keeps at most 40, room for all 22
+list topics and for interests said to the Assistant. Words whose normalised form equals an interest the User already
+has keep nothing new and answer that interest.
 
 **Topics.** A topic is one of the fixed list of 22 (`src/interests/list.ts`), shared by events and 파티: AI·코딩,
 진로·취업, 운동, 밥·맛집 and so on, each with a meaning the model reads. `TopicsReader` asks the model of the key
 `llm.key` names, read for each read ([Assistant](#assistant)), with the Assistant's time and output limits:
 
 - a post's title and description get zero to three list topics, or none when no topic fits;
-- a User's words, or a hashtag, get one or two list topics, or none: 채용 관련 행사 is 진로·취업, 축구 is 운동.
+- a User's words get one or two list topics, or none: 채용 관련 행사 is 진로·취업, 축구 is 운동. Words that are exactly a
+  list topic's name, as the app's 관심 주제 sends them, are kept with that one topic, and the model is not asked.
 
 An answer with a name outside the list or too many is none. Without the key `llm.key` names, or on a failed call, it
 gives null and never throws. The prompts are those `eval/interests` measured as its list method
 (`eval/interests/README.md`); a change to them, or to the list, changes what was measured. An interest whose words get
 none is kept with no topics and matches nothing; one whose read failed is kept with its normalised words as its one
-topic, as before the list, which matches no post the list tagged. A hashtag's topics are read when a match is asked
-for and kept in each pod's memory; a failed read is asked again next time.
+topic, as before the list, which matches no post the list tagged.
 
 **The topics step.** `TopicsStep.run()` takes up to 10 published Global Events that have not ended and up to 10
 recruiting Quests (Open or Approval, on a Board, with a Sub Quest ahead) that were never read, or that have no topics,
@@ -4791,19 +4815,21 @@ tests, which run the step themselves).
 
 **Free topics from before the list.** Posts and watched interests read before the list keep their free topics (채용,
 배드민턴). The topics step reads a post only once, so it does not give them list topics by itself: a post read before
-keeps its free topics until it ends or stops recruiting, and matches only an interest or hashtag of the same free word.
+keeps its free topics until it ends or stops recruiting, and matches only an interest of the same free word.
 A watched interest keeps its free topics, so it matches only those old posts, until it is read again.
 `TopicsRelist` reads them again, ten of each kind a step after the topics step, without telling anyone: the watched
 interests, the published events that have not ended and the recruiting Quests whose topics hold a word outside the
 list. It rewrites stored topics, so it runs only while `TOPICS_RELIST` is `on`; it is `off` by default.
 
-**A match** is an event or a Quest whose topics share one with the User's interests: the list topics of the profile's
-hashtags and the watched interests' topics. `watched` says whether a watched interest matched, not only a hashtag. Each new match of a
-watched interest is told as an `interest-new` Notification ([Notifications](#notifications)), except to a Holder of
+**A match** is an event or a Quest whose topics share one with the User's watched interests. The profile's hashtags
+match nothing: they show on the profile only. `watched` is therefore always true; it stays in the answer for the apps
+that read it. Each new match of a watched interest is told as an `interest-new` Notification ([Notifications](#notifications)), except to a Holder of
 the Quest.
 
 **Routes**, each for the signed-in User:
 
+- `GET /interests/topics` answers the names of the list's 22 topics, in the list's order, which the app's 관심 주제
+  offers: `["AI·코딩", "진로·취업", ...]`.
 - `GET /interests` answers the watched interests, the newest first:
 
   ```json
@@ -4818,7 +4844,7 @@ the Quest.
   ```
 
 - `POST /interests` with `{ "words": "채용 관련 행사" }` keeps one and answers it, 201, in the shape of an item above.
-  It answers 400 for empty words or words over 60 characters, and 409 with the code `INTERESTS_FULL` for a 21st.
+  It answers 400 for empty words or words over 60 characters, and 409 with the code `INTERESTS_FULL` for a 41st.
 - `DELETE /interests/:id` removes one and answers 204, or 404 with the code `INTEREST_NOT_FOUND` for another User's or
   a missing one.
 - `GET /interests/matches` answers the matches among the published events that have not ended and the recruiting list:
@@ -4832,14 +4858,14 @@ the Quest.
 
 **The Assistant's tools**, only for an app that draws answers, with their rules in `INTEREST_RULES`
 (`src/assistant/interests/interest-tools.ts`): `watchInterest({ words })` keeps an interest and answers
-`{ result: 'watching', words, topics }`, or result `none` when 20 are kept; `unwatchInterest({ words })` removes each
+`{ result: 'watching', words, topics }`, or result `none` when 40 are kept; `unwatchInterest({ words })` removes each
 interest whose words, or one of whose space-split words, start with the words said, compared normalised (배드민턴
 removes 배드민턴 모임, kept under 운동; 술 leaves 미술 전시), or one of whose topics equals them normalised, and answers
 `{ result: 'removed', words }` with the words removed, or result `none`. The rules call neither for a Friend or the
 shuttle, which `refuse` answers (`not-watched-friend`, `not-watched-shuttle`), nor for a free seat ("지켜봐 드리는 것은
 행사와 모집뿐이에요"), nor for words too vague to match, which are asked about.
 
-`showInterestMatches({ what })` (P05 ticket 94) shows what matches the User's hashtags and watched interests, the
+`showInterestMatches({ what })` (P05 ticket 94) shows what matches the User's watched interests, the
 matches of `GET /interests/matches` with each event's start and end (`InterestsService.interestMatches`).
 
 - It asks for the same answers a press on an interest mark does, through the same path: `PlanAnswersService.plan`, as
@@ -4854,7 +4880,7 @@ matches of `GET /interests/matches` with each event's start and end (`InterestsS
 - It answers `{ result: 'shown', events?: { day, shown, onOtherDays, laterThanAWeek }, parties?: { shown },
 partiesNotShown? }`. Here `shown` counts the plans drawn, `onOtherDays` the matching events not shown on later days
   within the week (and past the 20 of the day shown), and `laterThanAWeek` those later.
-- It answers result `none` in two ways: when the User has no hashtag and watches nothing, and the model offers to watch
+- It answers result `none` in two ways: when the User watches nothing, and the model offers to watch
   one; and when nothing matches, or nothing that matches can be attended or reached within a week (with
   `laterThanAWeek`). Only an answer with a plan is drawn.
 

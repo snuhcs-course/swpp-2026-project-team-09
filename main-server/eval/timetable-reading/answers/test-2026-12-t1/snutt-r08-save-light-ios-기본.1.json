@@ -1,0 +1,290 @@
+{
+  "options": {
+    "layoutThinking": true,
+    "parallel": false,
+    "fadeReask": true
+  },
+  "screenshot": "snutt-r08-save-light-ios-기본",
+  "model": "claude-haiku-5-5",
+  "mode": "picture",
+  "mapped": true,
+  "ms": 10111,
+  "times": {
+    "findingMs": 148,
+    "modelMs": 9962,
+    "checksMs": 1
+  },
+  "inputTokens": 9541,
+  "outputTokens": 1991,
+  "reasoningTokens": 1142,
+  "callsThatThought": 1,
+  "calls": 2,
+  "answer": {
+    "title": null,
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "09:30",
+        "end": "10:45",
+        "nameLines": ["양자물리 및", "교육 1"],
+        "name": "양자물리 및 교육 1",
+        "room": "13-119",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["전자기 및 교육 1"],
+        "name": "전자기 및 교육 1",
+        "room": "13-413",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "09:30",
+        "end": "10:45",
+        "nameLines": ["일반물리학및실", "험 2"],
+        "name": "일반물리학및실험 2",
+        "room": "11-101",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["물리수학 및", "교육 1"],
+        "name": "물리수학 및 교육 1",
+        "room": "13-413",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "14:00",
+        "end": "17:50",
+        "nameLines": ["물리실험 및", "시범 2"],
+        "name": "물리실험 및 시범 2",
+        "room": "13-107",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "09:30",
+        "end": "10:45",
+        "nameLines": ["양자물리 및", "교육 1"],
+        "name": "양자물리 및 교육 1",
+        "room": "13-119",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["전자기 및 교육 1"],
+        "name": "전자기 및 교육 1",
+        "room": "13-413",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "14:00",
+        "end": "15:50",
+        "nameLines": ["일반물리학및실", "험 2"],
+        "name": "일반물리학및실험 2",
+        "room": "13-106",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "09:30",
+        "end": "10:45",
+        "nameLines": ["일반물리학및실", "험 2"],
+        "name": "일반물리학및실험 2",
+        "room": "11-101",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["물리수학 및", "교육 1"],
+        "name": "물리수학 및 교육 1",
+        "room": "13-413",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": null,
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17"],
+      "blocks": [
+        {
+          "number": 1,
+          "day": "월",
+          "start": "9:30",
+          "end": "10:45"
+        },
+        {
+          "number": 2,
+          "day": "월",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 3,
+          "day": "화",
+          "start": "9:30",
+          "end": "10:45"
+        },
+        {
+          "number": 4,
+          "day": "화",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 5,
+          "day": "화",
+          "start": "14:00",
+          "end": "17:50"
+        },
+        {
+          "number": 6,
+          "day": "수",
+          "start": "9:30",
+          "end": "10:45"
+        },
+        {
+          "number": 7,
+          "day": "수",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 8,
+          "day": "수",
+          "start": "14:00",
+          "end": "15:50"
+        },
+        {
+          "number": 9,
+          "day": "목",
+          "start": "9:30",
+          "end": "10:45"
+        },
+        {
+          "number": 10,
+          "day": "목",
+          "start": "11:00",
+          "end": "12:15"
+        }
+      ]
+    },
+    "text": {
+      "title": null,
+      "blocks": [
+        {
+          "number": 1,
+          "nameLines": ["양자물리 및", "교육 1"],
+          "name": "양자물리 및 교육 1",
+          "room": "13-119",
+          "end": null
+        },
+        {
+          "number": 2,
+          "nameLines": ["전자기 및 교육 1"],
+          "name": "전자기 및 교육 1",
+          "room": "13-413",
+          "end": null
+        },
+        {
+          "number": 3,
+          "nameLines": ["일반물리학및실", "험 2"],
+          "name": "일반물리학및실험 2",
+          "room": "11-101",
+          "end": null
+        },
+        {
+          "number": 4,
+          "nameLines": ["물리수학 및", "교육 1"],
+          "name": "물리수학 및 교육 1",
+          "room": "13-413",
+          "end": null
+        },
+        {
+          "number": 5,
+          "nameLines": ["물리실험 및", "시범 2"],
+          "name": "물리실험 및 시범 2",
+          "room": "13-107",
+          "end": null
+        },
+        {
+          "number": 6,
+          "nameLines": ["양자물리 및", "교육 1"],
+          "name": "양자물리 및 교육 1",
+          "room": "13-119",
+          "end": null
+        },
+        {
+          "number": 7,
+          "nameLines": ["전자기 및 교육 1"],
+          "name": "전자기 및 교육 1",
+          "room": "13-413",
+          "end": null
+        },
+        {
+          "number": 8,
+          "nameLines": ["일반물리학및실", "험 2"],
+          "name": "일반물리학및실험 2",
+          "room": "13-106",
+          "end": null
+        },
+        {
+          "number": 9,
+          "nameLines": ["일반물리학및실", "험 2"],
+          "name": "일반물리학및실험 2",
+          "room": "11-101",
+          "end": null
+        },
+        {
+          "number": 10,
+          "nameLines": ["물리수학 및", "교육 1"],
+          "name": "물리수학 및 교육 1",
+          "room": "13-413",
+          "end": null
+        }
+      ]
+    },
+    "idText": null,
+    "reasked": {},
+    "again": 0
+  }
+}

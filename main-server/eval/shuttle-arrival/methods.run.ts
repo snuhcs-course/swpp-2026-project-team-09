@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { execFileSync } from 'node:child_process';
@@ -63,9 +64,18 @@ function methods(day: CleanedDay): [string, string, Estimator][] {
   const q40 = quantileRides(day, 0.4);
   const base = { rides: median, fromArrival: false, dwell: null, parkedAfterMinutes: null };
   return [
-    ['(a) today: shuttleTrip, median ride from now', 'no', productEstimator({ ...timing, waits: {} })],
+    [
+      '(a) before P04-100: shuttleTrip, median ride from now',
+      'no',
+      productEstimator({ days: timing.days, waits: {}, rides: timing.rides }),
+    ],
     ['(a′) the same, rebuilt here (check: equals a)', 'no', methodEstimator(base)],
-    ['(c) median ride from now, the 25th-percentile ride', 'no', methodEstimator({ ...base, rides: q25 })],
+    ['(c) ride from now, the 25th-percentile ride', 'no', methodEstimator({ ...base, rides: q25 })],
+    [
+      '(P04-100) shuttleTrip, 25th-percentile ride from now; what it does when no first sight is known (check: equals c)',
+      'no',
+      productEstimator({ days: timing.days, waits: {}, rides: timing.rides, arrivalRides: timing.arrivalRides }),
+    ],
     ['(b) median ride from the car’s first set at its stop', 'yes', methodEstimator({ ...base, fromArrival: true })],
     [
       '(b + dwell) as b, no earlier than now + ride − usual dwell',
@@ -86,6 +96,11 @@ function methods(day: CleanedDay): [string, string, Estimator][] {
       '(b + dwell + parked, 25th pct) as above, 25th-percentile rides',
       'yes',
       methodEstimator({ rides: q25, fromArrival: true, dwell, parkedAfterMinutes: 10 }),
+    ],
+    [
+      '(P04-101, shipped) shuttleTrip with each car’s first sight at its stop (check: equals b + dwell + parked)',
+      'kept in Redis',
+      productEstimator({ ...timing, waits: {} }, { firstSeen: true }),
     ],
   ];
 }
@@ -180,7 +195,7 @@ test('the arrival methods and the waits on the development day', () => {
     '',
     `Run ${new Date().toISOString()} at commit ${run}. ${asks.length} lead samples, 08–19. In-sample: rides, dwells and samples all come from ${DAY}; 2026-11-03 was not read.`,
     '',
-    'Early = the car came more than a minute before the time said (a User who comes then misses it). Late = more than a minute after. "New state": whether the server would need to keep, per car, when it was first seen at its stop; today it keeps only the latest set.',
+    'Early = the car came more than a minute before the time said (a User who comes then misses it). Late = more than a minute after. "New state": whether the method needs, per car, when it was first seen at its stop; since P04 ticket 101 the server keeps it in Redis beside the latest set. Rows named after a ticket run the product\'s own `shuttleTrip`; the lettered rows are this file\'s rebuilds.',
     '',
     '| Method | new state | 10 min: ±2 | 10 min: early | 5 min: ±2 | 5 min: early | 2 min: ±2 | 2 min: early | all: MAE s | ±1 | ±2 | ±3 | ±5 | all: early | all: late |',
     '| --- | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |',

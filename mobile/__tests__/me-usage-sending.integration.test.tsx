@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -55,8 +56,8 @@ afterEach(() => {
 });
 
 async function openMe(usage: boolean): Promise<void> {
-  server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 1, usage } } });
-  const user = await openMain({ consent: { version: 1, usage } });
+  server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 2, usage } } });
+  const user = await openMain({ consent: { version: 2, usage } });
   await user.press(screen.getByRole('tab', { name: '내 정보' }));
   await pass(500);
 }
