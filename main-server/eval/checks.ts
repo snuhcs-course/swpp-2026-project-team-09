@@ -7,7 +7,6 @@
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { FIXED_SENTENCE } from '../src/assistant/wordless-reply.js';
 import { type Expect } from './expect.ts';
 import { type ReplyTrace } from './trace.ts';
 
@@ -27,10 +26,13 @@ export type CheckName =
   | 'steps';
 
 // Whether the model wrote no words: the reply is empty, or holds only the sentence the server writes in their place
-// so that no reply goes back empty (src/assistant/wordless-reply.ts).
+// so that no reply goes back empty: FIXED_SENTENCE of src/assistant/wordless-reply.ts, written out because the scoring
+// CLIs run in plain Node, which cannot load that module (a unit test keeps the two the same).
+export const SERVER_SENTENCE = '아래에서 확인해 보세요.';
+
 export function saysNothing(text: string): boolean {
   const words = text.trim();
-  return words === '' || words === FIXED_SENTENCE;
+  return words === '' || words === SERVER_SENTENCE;
 }
 
 // The reply's steps that differ from those expected, in order.

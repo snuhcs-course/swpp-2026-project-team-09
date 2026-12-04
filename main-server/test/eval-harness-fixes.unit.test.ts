@@ -4,7 +4,7 @@
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { saysNothing } from '../eval/checks.ts';
+import { saysNothing, SERVER_SENTENCE } from '../eval/checks.ts';
 import { argsMatch, outcomeOf, roleOf } from '../eval/normalise.ts';
 import { FIXED_SENTENCE } from '../src/assistant/wordless-reply.js';
 import { FixtureTravel, seedWalkingTable } from '../eval/p4/travel-fixture.ts';
@@ -70,6 +70,7 @@ describe('The scorer after the second run', () => {
   });
 
   it('takes the sentence the server writes in place of no words as no words', () => {
+    expect(SERVER_SENTENCE).toBe(FIXED_SENTENCE);
     expect(saysNothing('')).toBe(true);
     expect(saysNothing(FIXED_SENTENCE)).toBe(true);
     expect(saysNothing('오늘 점심은 제육볶음이에요.')).toBe(false);
