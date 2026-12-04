@@ -3,11 +3,12 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { generateText, Output } from 'ai';
 import { z } from 'zod';
-import { type Model } from '../assistant/adapter.js';
+import { DROPPED_CALL_RETRIED, type Model } from '../assistant/adapter.js';
 
 // P15-52: the model's half of reading a timetable screenshot. It reads what is printed, as printed, and nothing else;
 // the code's half (reading-checks.ts) turns that into classes and leaves out what fails a check. Nothing here names an
@@ -196,6 +197,7 @@ async function ask<Answer>(
     timeout: { totalMs: timeoutMs },
     ...(signal === undefined ? {} : { abortSignal: signal }),
     providerOptions: {
+      ...DROPPED_CALL_RETRIED,
       openrouter: { provider: { require_parameters: true, data_collection: 'deny' } },
       ...(thinking ? {} : { anthropic: { thinking: { type: 'disabled' } } }),
     },

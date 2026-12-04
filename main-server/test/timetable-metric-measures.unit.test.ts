@@ -14,6 +14,7 @@ import {
   onePromptVersion,
   rereadList,
   resultsKind,
+  retriedCalls,
   servedFrom,
 } from '../eval/timetable-reading/metric-run.ts';
 import { pictureOf, testNames } from '../eval/timetable-reading/test-set.ts';
@@ -184,6 +185,12 @@ describe('what a results file says it is', () => {
     expect(resultsKind('run', [{ promptVersion: 'a' }]).slug).toBe('first-pass');
   });
 
+  it('is the run of ticket 218 when every reading recorded its calls', () => {
+    const kind = resultsKind('run', [{ promptVersion: 'a', callLog: [] }]);
+    expect(kind.slug).toBe('dropped-call-retried');
+    expect(kind.note).toContain('every block of a failed reading counts as missed');
+  });
+
   it('is a scoring of saved answers for readings no metric run saved', () => {
     expect(resultsKind('test-2026-12-t1', [{}]).slug).toBe('rescore-test-2026-12-t1');
   });
@@ -200,5 +207,30 @@ describe('the failed readings', () => {
     expect(line).toContain('Of 4 readings, 2 failed');
     expect(line).toContain("1 cut by the route's 24 s deadline, 1 stopped by a provider's call");
     expect(line).toContain('1 readings were read again once');
+  });
+});
+
+describe('the calls the server tried again', () => {
+  const answered = { requests: ['HTTP 200'], ended: 'answered' };
+  const droppedThenAnswered = {
+    requests: ['no HTTP status (TypeError, UND_ERR_SOCKET)', 'HTTP 200'],
+    ended: 'answered',
+  };
+
+  it('are counted by what the first request came to and how the call ended', () => {
+    const lines = retriedCalls([{ callLog: [answered, droppedThenAnswered] }, { callLog: [droppedThenAnswered] }]);
+    expect(lines).toContain(
+      '3 model calls sent 5 HTTP requests. 2 calls had a request that got no HTTP status. 2 calls, in 2 readings, were sent more than once:',
+    );
+    expect(lines).toContain('- 2 × first no HTTP status (TypeError, UND_ERR_SOCKET), then HTTP 200; the call answered');
+  });
+
+  it('are not reported for a run that did not record its calls', () => {
+    expect(retriedCalls([{ callLog: [answered] }, {}])).toEqual([]);
+  });
+
+  it("make the failed readings say the server's rule of ticket 218", () => {
+    const [, , line] = failedReadings([{ callLog: [answered] }]);
+    expect(line).toContain("a timetable reading's call once more when it got no HTTP status");
   });
 });
