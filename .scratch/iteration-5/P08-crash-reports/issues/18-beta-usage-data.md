@@ -1,7 +1,7 @@
 # 18: Beta: usage data for the beta test's plan
 
 Parent: [P08 spec](../spec.md), [Beta additions](../spec.md#beta-additions)
-Status: needs-triage
+Status: ready-for-agent
 Priority: must, with good and spare parts marked as in the spec's table. The consent part ships before everything else.
 Blocked by: None. The survey card and the bug report button (plan sections 5.1 and 5.2) must exist before their
 events; no ticket builds them yet.
@@ -159,6 +159,16 @@ any text. Each side's registry and README's "Usage data" gain every word below.
   혼자 sends these **instead of** `party_creation_*`, so a solo plan is counted once and the app's `party_creation_*`
   counts 파티 made with others only, as the main server's does.
 
+- **Added on 2026-12-04: `context_id`.** The Assistant's conversation gets a `context_id` (a UUID v4 made on the
+  phone) when it starts, and 새 대화 makes a new one. Each `assistant_reply_*` carries `context_id` and `turn` (1, 2, 3,
+  …). The origin keeps `context_id` with the answer's kind; the action it starts carries the same `context_id` and
+  `turns` (the turn of the answer whose button was pressed). An action from no answer gets a fresh `context_id` at
+  `_requested`, kept through `_completed` and `_failed`. The app sends it as `X-Context-Id` on the assistant request
+  and the four actions' requests, from one place in the API client (`call`). The main server's middleware accepts only
+  a UUID and keeps it for the request; the PostHog sender adds `context_id` to the events sent while handling it. Cron
+  events have none. It is never logged as anything but an opaque id. Tests: the app's id kept across a conversation,
+  new at 새 대화, carried to the action and its header; the main server's header as a property, a non-UUID ignored.
+
 ### 4. Reach (app)
 
 - **`noteSheet(word)`** in the layer, which sends `screen_viewed` with a scrubbed route made of the tab's route and the
@@ -222,6 +232,8 @@ line, a log, or a screenshot.
   4. **AI 품질 신호 (시간표)**: 불러오기 성공률, 불러오기 시간, 빠진 수업 (by reason), 하루 안에 고치거나 지운 수업 ÷
      불러온 수업, and 하루 안에 직접 추가한 수업 ÷ (불러온 + 직접 추가).
   5. **피드백**: 설문 카드 (shown → opened → submitted), 버그 제보 화면, 알림 열기 by kind, and 새내기 가이드 조회.
+  Added on 2026-12-04: section 2 also has **AI 대화 턴 수**: for actions with `origin` other than `none`, the
+  distribution of `turns` by task. A flow's server and app events can now be joined on `context_id`.
 - No links section. Each query is kept as JSON under `../references/18-*.json` with no key; each insight's link is
   written under Comments. The API calls are ticket 16's.
 
@@ -243,10 +255,10 @@ line, a log, or a screenshot.
 Consent (ships first):
 
 - [ ] The policy's part names every new kind, and a person reviewed the Korean wording.
-- [ ] Both `CONSENT_VERSION`s are 2, and each side's consent tests say so.
-- [ ] An account at version 1 sees the consent screen at its next start, and the main server sends nothing for it until
+- [x] Both `CONSENT_VERSION`s are 2, and each side's consent tests say so.
+- [x] An account at version 1 sees the consent screen at its next start, and the main server sends nothing for it until
       it answers. (Integration tests: the app's `consent-account`, the main server's `consent` and `usage-events`.)
-- [ ] A phone with the old `consented: true` and an account at version 1 or none is asked, not carried over; an account
+- [x] A phone with the old `consented: true` and an account at version 1 or none is asked, not carried over; an account
       that agreed to 2 on one phone is not asked on another. (Integration tests.)
 - [ ] The Release ran before 2026-12-06 18:00.
 
@@ -254,27 +266,27 @@ Main server (integration tests through the started server, the clock moved where
 
 - [ ] A 파티 made by a Plan with two Friends sends `invited_count` 2; by the form, 0; for a Global Event,
       `global_event` true.
-- [ ] A join by a Friend of the Leader into a 파티 with one other Holder who is not their Friend sends
+- [x] A join by a Friend of the Leader into a 파티 with one other Holder who is not their Friend sends
       `friends_in_party` 1, `strangers_in_party` 1, and `leader_was_friend` true, for each of the three ways.
-- [ ] A join request sends `party_join_requested` for the asker; accepting it sends `party_join_answered` `approved`
+- [x] A join request sends `party_join_requested` for the asker; accepting it sends `party_join_answered` `approved`
       and declining it `declined`, each with its `minutes`, for the Leader; a withdrawn request sends no answer.
-- [ ] `party_closed` is sent once with `time_over` when the last step's end passes and not again when the 파티 is
+- [x] `party_closed` is sent once with `time_over` when the last step's end passes and not again when the 파티 is
       later deleted; once with `deleted` when the Leader removes it first, and when its last Holder leaves; with two
       pods' checks racing, once. Its counts are right for a 파티 of four with one pair not Friends, entered one way
       each. A Quest taken alone, a Class Quest, and a Booking Party send none.
 - [ ] Two Holders of one 파티 who become Friends send `same_party` true for each, crossed requests too; two by an Invite
       Link with no common Quest, false.
-- [ ] Each of the three Location Sharing changes sends one event with the right words; a repeated value sends none; a
+- [x] Each of the three Location Sharing changes sends one event with the right words; a repeated value sends none; a
       User who chose no sends none.
 - [ ] (Spare) Opening a Party for a Quest of three, one pair not Friends, sends `holders` 3 and `strangers` true;
       entering by each way sends `party_entered`; a 한마디 saved sends its event, one cleared sends nothing.
-- [ ] A push's data carries the Notification's `kind`.
-- [ ] No property holds an id, a name, or a title. (Unit test on the registry's types.)
+- [x] A push's data carries the Notification's `kind`.
+- [x] No property holds an id, a name, or a title. (Unit test on the registry's types.)
 
 App (integration tests over the fake main server unless said):
 
-- [ ] `answerKind` gives the right word for a reply of each kind and for a plain reply. (Unit test over fixtures.)
-- [ ] A reply sends `_completed` with its kind, `has_action`, and `duration_ms`; a failure sends `duration_ms`.
+- [x] `answerKind` gives the right word for a reply of each kind and for a plain reply. (Unit test over fixtures.)
+- [x] A reply sends `_completed` with its kind, `has_action`, and `duration_ms`; a failure sends `duration_ms`.
 - [ ] 그만, 새 대화, and a new message while waiting each send `assistant_reply_cancelled` with its `how`; nothing is
       sent when no reply is awaited.
 - [ ] Each action button sends `assistant_action_pressed` with its `button` and kind.
@@ -294,7 +306,7 @@ App (integration tests over the fake main server unless said):
       `guide_viewed`; once they exist, the survey card's four events and the bug button's scrubbed route are sent.
 - [ ] No property holds an answer's text, a card's content, or a class's name, room, or time. (Type-level test on the
       registry.)
-- [ ] The fingerprint is unchanged.
+- [x] The fingerprint is unchanged.
 
 Dashboard:
 
@@ -314,3 +326,29 @@ All: lint, format, types, and the migration's check pass.
   summed over both sessions. It is an estimate.
 - Tokens: about 1.1 M input, of which about 0.9 M cache reads and 0.1 M cache writes, and about 70 k output, including
   subagents. It is an estimate.
+
+### Progress (2026-12-04)
+
+Built on branch `5.0/P08-18-beta-usage-data`, not yet merged: the consent part (its own two commits, first), the main
+server's events with `context_id`, and the app's answer, action, origin, solo-plan, sheet, Friend panel, timetable and
+`push_opened` events with `context_id`. Not built yet: `assistant_opened`, `onboarding_step`, `guide_viewed`, the
+spare server events, the survey card and bug button events (blocked), and the dashboard. Boxes left open are either not
+built, or built without the integration test they name (unit tests only): the Plan with two Friends' `invited_count`
+2, crossed requests' and an Invite Link's `same_party`, the cancel's "nothing when no reply is awaited", the Proposal's
+origin and the form's 혼자 through the app, the sheets, and `push_opened` warm and cold. Where the code differs from
+the text above:
+
+- `same_party` is read just after the friendship is committed, not inside its transaction.
+- `party_closed` at a deletion is sent once the deletion is seen committed (polled for at most 10 s), not threaded
+  through the callers. Every Quest stored before the migration counts as sent and never sends one. One sent from a
+  deletion inside a request carries that request's `context_id`.
+- `assistant_action_pressed` takes the kind of the latest answer that came, not of the bubble the button is under; in a
+  conversation they differ only when the User presses a button of an earlier answer.
+- The guide's 퀘스트에 넣기 sends `solo_plan_creation_*`; the dock's events answer 여기로 sends `save`.
+
+### Agent usage (2026-12-04, implementation)
+
+- Agent time: about 4 hours over two sessions of one agent (a VM restart cut the first), including waits for tests. It
+  is an estimate.
+- Tokens: about 25 M input, of which about 23 M cache reads and 1.5 M cache writes, and about 250 k output. It is an
+  estimate.

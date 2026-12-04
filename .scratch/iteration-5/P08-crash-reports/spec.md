@@ -586,6 +586,14 @@ holds the current version with usage chosen, read for each event; the app's even
   yes/no, never who.
 - The main server's properties are strings today (`UsageMessage` in `main-server/src/usage/usage.service.ts`); they
   become strings, numbers, and booleans, typed per event as now.
+- **Added on 2026-12-04: `context_id`.** A random UUID made on the phone, linked to nothing stored, that ties one flow's
+  events together. The Assistant's conversation gets one when it starts and 새 대화 makes another; each
+  `assistant_reply_*` carries it with `turn` (1, 2, 3, …). An action started from an answer's button
+  (`party_creation_*`, `party_join_*`, `seat_booking_*`, `solo_plan_creation_*`) carries the same `context_id` and
+  `turns`, the turn of the answer whose button was pressed; an action from no answer gets a fresh one at `_requested`,
+  kept to its end. The app sends it as the `X-Context-Id` header on those requests; the main server accepts only a
+  UUID, keeps it for the request, and puts it on the events that request sends. The minute's checks send none. It is
+  never logged as anything but an opaque id. The policy lists kinds, not properties, so it is not named there.
 - `party_join_requested` is also the app's first stage of a join (`how`, from the joining User's or the Leader's
   phone). The main server's, with `source: server`, is a join request stored, and has no `how`. Every insight that
   reads the name filters on `source`, as ticket 16's response rates already do.
@@ -630,6 +638,8 @@ holds the current version with usage chosen, read for each event; the app's even
 - Section 3 has "합류 요청 승인 비율" (`party_join_answered` `approved` over all answered, with the requests never
   answered beside it) and "리더 응답 시간" (the median and p90 of `minutes`).
 - Korean insight names. Built through PostHog's API as ticket 16 was, each query kept as JSON under `references/`.
+- Added on 2026-12-04: section 2 also has "AI 대화 턴 수", for actions with `origin` other than `none` the distribution of
+  `turns` by task. A flow's server and app events can be joined on `context_id`.
 
 ### Changes to the owner's list
 
