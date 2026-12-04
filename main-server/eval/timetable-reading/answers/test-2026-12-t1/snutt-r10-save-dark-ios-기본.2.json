@@ -53,9 +53,7 @@
         "day": "월",
         "start": "09:30",
         "end": "10:45",
-        "nameLines": [
-          "식품미생물학"
-        ],
+        "nameLines": ["식품미생물학"],
         "name": "식품미생물학",
         "room": "200-8112",
         "cut": false
@@ -64,9 +62,7 @@
         "day": "월",
         "start": "12:30",
         "end": "13:45",
-        "nameLines": [
-          "식품생화학 2"
-        ],
+        "nameLines": ["식품생화학 2"],
         "name": "식품생화학 2",
         "room": "203-101",
         "cut": false
@@ -75,9 +71,7 @@
         "day": "월",
         "start": "15:30",
         "end": "19:20",
-        "nameLines": [
-          "식품미생물실험"
-        ],
+        "nameLines": ["식품미생물실험"],
         "name": "식품미생물실험",
         "room": "200-1021",
         "cut": false
@@ -86,9 +80,7 @@
         "day": "화",
         "start": "11:00",
         "end": "12:15",
-        "nameLines": [
-          "식품효소공학"
-        ],
+        "nameLines": ["식품효소공학"],
         "name": "식품효소공학",
         "room": "200-1021",
         "cut": false
@@ -97,9 +89,7 @@
         "day": "화",
         "start": "12:30",
         "end": "13:45",
-        "nameLines": [
-          "식품위생학"
-        ],
+        "nameLines": ["식품위생학"],
         "name": "식품위생학",
         "room": "200-8112",
         "cut": false
@@ -108,9 +98,7 @@
         "day": "수",
         "start": "09:30",
         "end": "10:45",
-        "nameLines": [
-          "식품미생물학"
-        ],
+        "nameLines": ["식품미생물학"],
         "name": "식품미생물학",
         "room": "200-8112",
         "cut": false
@@ -119,9 +107,7 @@
         "day": "수",
         "start": "12:30",
         "end": "13:45",
-        "nameLines": [
-          "식품생화학 2"
-        ],
+        "nameLines": ["식품생화학 2"],
         "name": "식품생화학 2",
         "room": "203-101",
         "cut": false
@@ -130,9 +116,7 @@
         "day": "목",
         "start": "11:00",
         "end": "12:15",
-        "nameLines": [
-          "식품효소공학"
-        ],
+        "nameLines": ["식품효소공학"],
         "name": "식품효소공학",
         "room": "200-8112",
         "cut": false
@@ -141,9 +125,7 @@
         "day": "목",
         "start": "12:30",
         "end": "13:45",
-        "nameLines": [
-          "식품위생학"
-        ],
+        "nameLines": ["식품위생학"],
         "name": "식품위생학",
         "room": "200-8112",
         "cut": false
@@ -153,19 +135,7 @@
   "raw": {
     "layout": {
       "title": null,
-      "axis": [
-        "9",
-        "10",
-        "11",
-        "12",
-        "13",
-        "14",
-        "15",
-        "16",
-        "17",
-        "18",
-        "19"
-      ],
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"],
       "blocks": [
         {
           "number": 1,
@@ -228,81 +198,63 @@
       "blocks": [
         {
           "number": 1,
-          "nameLines": [
-            "식품미생물학"
-          ],
+          "nameLines": ["식품미생물학"],
           "name": "식품미생물학",
           "room": "200-8112",
           "end": null
         },
         {
           "number": 2,
-          "nameLines": [
-            "식품생화학 2"
-          ],
+          "nameLines": ["식품생화학 2"],
           "name": "식품생화학 2",
           "room": "203-101",
           "end": null
         },
         {
           "number": 3,
-          "nameLines": [
-            "식품미생물실험"
-          ],
+          "nameLines": ["식품미생물실험"],
           "name": "식품미생물실험",
           "room": "200-1021",
           "end": null
         },
         {
           "number": 4,
-          "nameLines": [
-            "식품효소공학"
-          ],
+          "nameLines": ["식품효소공학"],
           "name": "식품효소공학",
           "room": "200-1021",
           "end": null
         },
         {
           "number": 5,
-          "nameLines": [
-            "식품위생학"
-          ],
+          "nameLines": ["식품위생학"],
           "name": "식품위생학",
           "room": "200-8112",
           "end": null
         },
         {
           "number": 6,
-          "nameLines": [
-            "식품미생물학"
-          ],
+          "nameLines": ["식품미생물학"],
           "name": "식품미생물학",
           "room": "200-8112",
           "end": null
         },
         {
           "number": 7,
-          "nameLines": [
-            "식품생화학 2"
-          ],
+          "nameLines": ["식품생화학 2"],
           "name": "식품생화학 2",
           "room": "203-101",
           "end": null
         },
         {
           "number": 8,
-          "nameLines": [
-            "식품효소공학"
-          ],
+          "nameLines": ["식품효소공학"],
           "name": "식품효소공학",
           "room": "200-8112",
           "end": null
         },
         {
           "number": 9,
-          "nameLines": [
-            "식품위생학"
-          ],
+          "nameLines": ["식품위생학"],
           "name": "식품위생학",
           "room": "200-8112",
           "end": null
