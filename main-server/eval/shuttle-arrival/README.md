@@ -87,7 +87,7 @@ The first method, ticket 100, scored 71.5% within ±2 minutes and 7.6% early on 
 (ticket 98), was cars standing at their stop. So the method was changed to count from each car's first report at its
 stop and to leave parked cars out, and the same day was measured again: 85.1% (95% CI 82.5–87.7%) and 6.2% early
 (4.6–8.0%), meeting both bars on a day used in choosing the method, so not a held-out test
-(`results/held-out-2026-11-03-786c62190.md`). Both logged days were used in choosing the method; a new test needs a day
+(`results/held-out-2026-11-03-1178a4fb7.md`). Both logged days were used in choosing the method; a new test needs a day
 no method was chosen on (`## More days`). Both scorers run the product's own `shuttleTrip`, whose estimates equal the reference rebuild's at
 every sample of both days.
 
