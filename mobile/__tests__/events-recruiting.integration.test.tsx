@@ -13,6 +13,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -104,7 +105,8 @@ describe('the sheet of the Quests gathering for an event', () => {
     await openSheet(user);
 
     expect(screen.getByTestId('sheet-body')).toHaveStyle({ paddingTop: 0 });
-    expect(screen.getByRole('button', { name: /^내 파티 1\/1명/u })).toHaveStyle({ paddingVertical: space[3] });
+    // The row runs from side to side and its line inside keeps the vertical padding (P06 ticket 130).
+    expect(screen.getAllByTestId('recruit-row-line')[0]).toHaveStyle({ paddingVertical: space[3] });
   });
 
   it('names the Leader of a Quest the User holds and does not lead, as 참여 중', async () => {

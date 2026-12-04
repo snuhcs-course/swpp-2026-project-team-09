@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -223,10 +224,12 @@ describe('the map while the frame is hidden', () => {
     const hidden = fit.mock.calls.length;
 
     await reopen(user);
+    // "이어서" frames the answer in one move, once its card told its height or after 120 ms (P06 ticket 179).
+    await pass(500);
 
     expect(screen.getByLabelText(PLAN_MARK)).toBeOnTheScreen();
     expect(mapLines()).toEqual(['answer:route:0', 'answer:route:1']);
-    expect(fit.mock.calls.length).toBeGreaterThan(hidden);
+    expect(fit.mock.calls.length).toBe(hidden + 1);
   });
 });
 

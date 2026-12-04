@@ -9,6 +9,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -63,7 +64,7 @@ function Row({ row, onPress }: { row: RecruitRowView; onPress: () => void }): Re
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={styles.line}>
+      <View style={styles.line} testID="recruit-row-line">
         <View style={styles.rowBody}>
           <View style={styles.rowTop}>
             <RowBadge badge={row.badge} />
