@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')), n as (select count() as testers from testers) select multiIf(e.properties.step = 'onboarding_form', '1. 처음 정보 입력', e.properties.step = 'interests', '2. 관심사', e.properties.step = 'first_run_question', '3. 첫 질문', e.properties.step = 'tab_tour', '4. 탭 둘러보기', toString(e.properties.step)) as `단계`, uniq(e.person_id) as `지나간 테스터`, uniqIf(e.person_id, e.properties.skipped = true) as `건너뛴 테스터`, any(n.testers) as `테스터`, round(uniq(e.person_id) / nullIf(any(n.testers), 0), 3) as `지나간 비율` from events e join testers t on e.person_id = t.person_id cross join n where e.event = 'onboarding_step' and e.properties.source = 'app' group by `단계` order by `단계`",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

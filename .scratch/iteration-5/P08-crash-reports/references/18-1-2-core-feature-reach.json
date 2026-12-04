@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')), f as (select t.person_id as pid, max(e.event in ('assistant_opened', 'assistant_reply_requested')) as ai, max(e.event in ('party_creation_requested', 'party_join_requested') and e.properties.source = 'app') as party, max(e.event in ('friend_panel_opened', 'friendship_creation_requested') or (e.event = 'screen_viewed' and e.properties.route like '/me/friends%')) as friends, max(e.event = 'location_sharing_changed') as sharing from events e join testers t on e.person_id = t.person_id where e.timestamp >= t.first_open and e.timestamp < t.first_open + interval 3 day and e.event in ('assistant_opened', 'assistant_reply_requested', 'party_creation_requested', 'party_join_requested', 'friend_panel_opened', 'friendship_creation_requested', 'screen_viewed', 'location_sharing_changed') group by pid), n as (select count() as testers from testers) select tupleElement(x, 2) as `기능`, sum(tupleElement(x, 3)) as `3일 안에 쓴 테스터`, any(n.testers) as `테스터`, round(sum(tupleElement(x, 3)) / nullIf(any(n.testers), 0), 3) as `접근률` from (select arrayJoin([(1, 'AI', ai), (2, '파티', party), (3, '친구', friends), (4, '위치 공유', sharing), (5, '넷 중 3개 이상', if(ai + party + friends + sharing >= 3, 1, 0))]) as x from f) as a cross join n group by tupleElement(x, 1), tupleElement(x, 2) order by tupleElement(x, 1)",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

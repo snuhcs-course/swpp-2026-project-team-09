@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')) select multiIf(multiIf(e.event like 'solo_plan_creation_%', 'save', e.event like 'party_creation_%', 'create', e.event like 'party_join_%', 'join', e.event like 'seat_booking_%', 'book', '') = 'save', '1. 일정 추가 (save)', multiIf(e.event like 'solo_plan_creation_%', 'save', e.event like 'party_creation_%', 'create', e.event like 'party_join_%', 'join', e.event like 'seat_booking_%', 'book', '') = 'create', '2. 파티 생성 (create)', multiIf(e.event like 'solo_plan_creation_%', 'save', e.event like 'party_creation_%', 'create', e.event like 'party_join_%', 'join', e.event like 'seat_booking_%', 'book', '') = 'join', '3. 파티 참여 (join)', multiIf(e.event like 'solo_plan_creation_%', 'save', e.event like 'party_creation_%', 'create', e.event like 'party_join_%', 'join', e.event like 'seat_booking_%', 'book', '') = 'book', '4. 좌석 예약 (book)', toString(multiIf(e.event like 'solo_plan_creation_%', 'save', e.event like 'party_creation_%', 'create', e.event like 'party_join_%', 'join', e.event like 'seat_booking_%', 'book', ''))) as `태스크`, multiIf(e.properties.reason = 'network', '네트워크', e.properties.reason = 'timeout', '시간 초과', e.properties.reason = 'server_error', '서버 오류', e.properties.reason = 'refused', '거절', toString(e.properties.reason)) as `이유`, ifNull(toString(e.properties.code), '') as `코드`, count() as `실패` from events e join testers t on e.person_id = t.person_id where e.event in ('solo_plan_creation_failed', 'party_creation_failed', 'party_join_failed', 'seat_booking_failed') and e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and isNotNull(e.properties.origin) and e.properties.origin != 'none' group by `태스크`, `이유`, `코드` order by `태스크`, `실패` desc",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

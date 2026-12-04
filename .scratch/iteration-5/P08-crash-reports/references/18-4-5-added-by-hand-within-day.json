@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')), imp as (select e.person_id as pid, e.timestamp as ts, toFloat(e.properties.classes_added) as added from events e join testers t on e.person_id = t.person_id where e.event = 'timetable_import_completed' and e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC')), adds as (select e.person_id as pid, e.timestamp as ts, e.uuid as id from events e join testers t on e.person_id = t.person_id where e.event = 'timetable_class_added' and e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and e.properties.from_last_import = false), near as (select adds.id as id from adds join imp on adds.pid = imp.pid where adds.ts >= imp.ts and adds.ts < imp.ts + interval 1 day group by adds.id), total as (select sum(added) as added from imp) select any(total.added) as `불러온 수업`, count(near.id) as `하루 안에 직접 추가`, round(count(near.id) / nullIf(any(total.added) + count(near.id), 0), 3) as `직접 추가 비율` from total left join near on 1 = 1",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

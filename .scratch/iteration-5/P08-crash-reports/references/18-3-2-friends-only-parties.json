@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "select if(toFloat(properties.members) >= 2, '두 명 이상', '아무도 합류하지 않음 (1명)') as `파티`, count() as `끝난 파티`, countIf(toFloat(properties.pairs_not_friends) = 0) as `친구끼리만`, if(`파티` = '두 명 이상', round(countIf(toFloat(properties.pairs_not_friends) = 0) / count(), 3), null) as `친구끼리만 비율` from events where event = 'party_closed' and properties.source = 'server' and timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and {filters} group by `파티` order by `파티` desc",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

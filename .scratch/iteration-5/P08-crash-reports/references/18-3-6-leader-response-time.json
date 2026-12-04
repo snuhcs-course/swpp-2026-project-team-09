@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "select * from ( select if(properties.answer = 'approved', '승인', '거절') as `답`, count() as `답한 요청`, quantile(0.5)(toFloat(properties.minutes)) as `중앙값 (분)`, quantile(0.9)(toFloat(properties.minutes)) as `p90 (분)` from events where event = 'party_join_answered' and properties.source = 'server' and timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and {filters} group by `답` union all select '전체', count(), quantile(0.5)(toFloat(properties.minutes)), quantile(0.9)(toFloat(properties.minutes)) from events where event = 'party_join_answered' and properties.source = 'server' and timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and {filters}) order by `답한 요청` desc",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}
