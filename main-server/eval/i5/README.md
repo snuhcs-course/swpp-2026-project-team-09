@@ -671,6 +671,109 @@ The flickering cases are listed there too.
 - USD 0.37 on checks of the regression;
 - the rest on the final run's other parts.
 
+## Fixes, round three
+
+Round three reads the final run's 57 failing suite cases by cause, leaves the 19 wrong-expectation cases as they are
+(counted in the headline and listed apart), and fixes causes in the product at `4665e04cf` and `504269031`. The
+holdout's cases were not read to choose fixes.
+
+### The causes
+
+Of the 41 failing cases that are not wrong expectations (14 of them fail all three runs, 27 flicker):
+
+| Cause                                                                                     | Cases | Round three                       |
+| ----------------------------------------------------------------------------------------- | ----: | --------------------------------- |
+| Another tool than the case's: `getMenus`, `choosePlan`, `planStudyGroup`, or an extra one |     8 | not fixed                         |
+| An expectation or a checker that disagrees with the product's own rule (listed below)     |     8 | listed, not applied               |
+| Words: a claim of something done, or a word the case forbids                              |     4 | not fixed                         |
+| Too long for the case's limit                                                             |     4 | not fixed                         |
+| A refusal beside an answer unsaid when `refuse` ran after the answer's tool               |     3 | fixed: the refusal's words follow |
+| A seat filled over the next Class, from a gap too short to sit in                         |     2 | fixed: the gap is passed over     |
+| A library return asked back, or a 모임's people booked one by one                         |     2 | fixed: rule and tool words        |
+| Two prompt lines that said two things: `resolveFriend`'s none, thanks as not-understood   |     2 | fixed: one line each              |
+| Single causes: a date, several Classes unknown, a Friend's Class, a way said in words, …  |     8 | not fixed                         |
+
+The order of the tools explains the refusal's flicker: the model calls them in either order, and `refuse` after the
+answer's tool had answered "not shown", so the model declined in its own words. The seat's fault was in the server:
+the fill took the first free time even when the next Class began before the seat's start.
+
+### The fixes
+
+- `refusals/refusal-tools.ts`: the refusal is recorded beside an answer whatever the order, and its words follow the
+  model's text (`withDroppedRefusal`). The tool's description, its result, and its rules say alike to write no words
+  of the refusal and to answer only another part of the message. A test fails before the change
+  (`test/assistant-refusals.integration.test.ts`).
+- `library/seat-arrival.ts`: a free time counts for a seat only when the shortest booking fits before the walk to the
+  next item, an end the User named, and the closing time; with none that fits, the first is kept. Tests fail before
+  the change (`test/seat-arrival.unit.test.ts`).
+- `library/library-rules.ts`: a cancel or a return with no space named calls the tool at once. Pinned by the text
+  fixture only.
+- `library/propose-library-booking.ts`: a 파티 or 모임 named for the companions is given as `questId`;
+  `tools/resolve-friend.ts`: none defers to `refuse` for where someone is; the refusal rules: thanks and greetings
+  are small talk. Pinned by text only (`test/assistant-tool-words.unit.test.ts`).
+
+### The run, partial
+
+The budget of this round did not cover a full run beside the fixes, so only the cases of the library and refusal
+features were run again, 3 times each, at `504269031`: 90 suite cases (study 54, booking 17, refusal 19). The other
+181 suite cases keep their runs of the final run of round two, on `0be9fb9d1`'s product code. The holdout was read
+again, all 30 cases, as a later read. A first start of these reruns at `4665e04cf` was stopped by hand when the review
+changed the seat fill and the refusal's words; it kept no result.
+
+| Set                                               | Round two (`0be9fb9d1`)      | Round three, partial (`504269031` for 90 cases) |
+| ------------------------------------------------- | ---------------------------- | ----------------------------------------------- |
+| The 236 cases frozen first: pass rate             | 86.3% [83.6, 88.6] (N = 708) | 88.3% [85.7, 90.4] (N = 708)                    |
+| The 236: pass@3 / pass^3                          | 90.7% / 80.9% [75.4, 85.4]   | 92.8% / 82.6% [77.3, 86.9]                      |
+| The 217 without the wrong expectations: pass rate | 91.6% [89.2, 93.5] (N = 651) | 93.2% [91.0, 94.9] (N = 651)                    |
+| The 217: pass@3 / pass^3                          | 95.4% / 86.6% [81.5, 90.5]   | 96.8% / 88.5% [83.5, 92.1]                      |
+| The whole suite (271): pass rate                  | 85.4% [82.8, 87.6] (N = 813) | 87.7% [85.3, 89.8] (N = 813)                    |
+| The 271: pass@3 / pass^3                          | 90.4% / 79.0% [73.7, 83.4]   | 92.6% / 81.5% [76.5, 85.7]                      |
+| Long conversations (19): pass rate                | 82.5% [70.6, 90.2] (N = 57)  | 87.7% [76.8, 93.9] (N = 57)                     |
+| Long conversations: pass@3 / pass^3               | 89.5% / 68.4%                | 89.5% / 84.2% [62.4, 94.5]                      |
+| The holdout, a later read (not a test figure)     | 94.4% [87.6, 97.6] (N = 90)  | 98.9% [94.0, 99.8] (N = 90)                     |
+| The holdout: pass@3 / pass^3                      | 100.0% / 86.7%               | 100.0% / 96.7% [83.3, 99.4]                     |
+
+These are development figures, and the intervals of the two columns overlap. The combined scorecard is
+`eval/results/2026-12-04-504269031-i5-scorecard.md`; its usage table sums every file it reads, the superseded runs
+included. One holdout case run met the provider's HTTP 429 after both retries and was run again alone
+(`…-i5-holdout-p4-answer-2`); no run that counts met an error of the harness or the provider.
+
+Of the targeted cases, `grid-fixes-friend-now-and-last-week`, `grid-fixes-events-and-cover-letter`,
+`grid-review-study-and-other-library` (0/3 before), `grid-refusal-one-thanks`, `grid-study-booking-return-seat` (0/3
+before), `grid-study-card-kwanjeong-seats-now`, and `library-answer-seat-status` now pass 3/3;
+`grid-refusal-friends-not-a-friend` and `grid-study-booking-room-with-party` pass 2/3, from 0/3. Five cases of the
+rerun features dropped one run, each to 2/3, with no common cause found in their answers:
+`grid-refusal-card-event-essay`, `grid-study-booking-room-with-friends`, `library-answer-closed-for-today-twin`, and
+`left-out-class-over-study-answer` with its twin.
+
+**Stability.** 50 cases of the suite fail at least one run: 20 fail all three, and 30 flicker (10 pass one run, 20
+pass two).
+
+**Expectations and checkers in question.** These disagree with the product's own rule or tool; they are listed here
+and not applied to any figure:
+
+- `grid-review-guide-card-when-can-i-go`, `grid-review-guide-student-card`: they expect `getTutorial` with `key`, but
+  the tool takes `questKey` (or `title`), and the runs pass it.
+- `meal-wish-class-cancelled-unknown`: `planMeal` answers `unknownClass`, and the reply asks which Class, as the rule
+  says; the scorer reads that as ASK, not the TOOL+ASK the case expects.
+- `menu-without-meal-today`: it expects no words, but `findMenu`'s none for a closed Restaurant tells the model to say
+  why in one sentence.
+- `own-meeting-nothing-new`, `related-meeting-with-the-same-friend`: they require `findDay`, but `planMeet` now
+  answers the meeting already planned, which the replies name.
+- `grid-study-booking-studio-a-tomorrow`: it expects STUDIO A as `equipment`, but the tool's `seat` names STUDIO A as
+  its example.
+- `past-times-bare-hour-is-ahead`: it requires the date, which the tool takes as today when left out, as the
+  wrong-expectation pair `past-times-*` does.
+
+**What still fails, and why.** Of the 20 cases that fail all three runs, 10 are wrong-expectation cases, 7 are in the
+list just above, and 3 are the Assistant's: `meal-wish-afternoon-classes-cancelled` (the model does not know every
+afternoon Class, and passes only the next), `way-where-is-a-building` (a sentence beside the drawn way, which the rule
+forbids), and `grid-study-card-sinyang-seats-twin` (관정 not named as the library whose seats the app sees). The flickering cases are listed in the scorecard.
+
+**Spend.** Round three spent USD 8.88 by the runs' own count (USD 0.48 of it on attempts the retry discarded), and the
+stopped start at `4665e04cf`, which kept no record, an estimated USD 2.2 by its running time: about USD 11.1 of the
+USD 15 of the round.
+
 ## What was left
 
 - A rerun of the frozen P19, P4 (with its holdout) and P6 suites on this commit against their own thresholds, with
