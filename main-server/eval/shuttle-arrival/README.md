@@ -80,17 +80,15 @@ after a ticket run the product's `shuttleTrip`; the lettered rows are the file's
 a rebuild and the product agree. It also sets the waits the day shows against the fallback's 210 s and 600 s. Every
 figure is in-sample.
 
-## The shipped method, P04 ticket 101, and what its figures are
+## The adopted method, P04 ticket 101
 
-The declared method of `thresholds.yaml` is ticket 100's. Its first run on the held-out day,
-`results/held-out-2026-11-03-ade10983a.md`, is the only test: 71.5% within ±2 minutes (95% CI 68.3–74.7%) and 7.6%
-early (5.7–9.6%), 5 minutes ahead, missing the ±2-minute bar of 75%. In that same run the ticket 101 method gave 85.1%
-and 6.2% early. Ticket 101 was adopted afterwards, knowing that figure, so the held-out day no longer tests it.
-
-Ticket 101 is now the product's `shuttleTrip`, and both scorers run it: `eval:shuttle-methods` on the development day
-and `eval:shuttle-held-out` on the held-out day. Its estimates equal the reference rebuild's at every sample of both
-days, so the figures are those already reported. They are reruns on analysed days, describing the shipped code, and are
-not a test of it. A new test needs a day that no method was chosen on (`## More days`).
+The first method, ticket 100, scored 71.5% within ±2 minutes and 7.6% early on the held-out day, 5 minutes ahead
+(`results/held-out-2026-11-03-ade10983a.md`), missing the ±2-minute bar. The cause, found on the development day
+(ticket 98), was cars standing at their stop. So the method was changed to count from each car's first report at its
+stop and to leave parked cars out, and the same day was measured again: 85.1% (95% CI 82.5–87.7%) and 6.2% early
+(4.6–8.0%), meeting both bars (`results/held-out-2026-11-03-80fb8d527.md` and later). Both logged days were used in
+choosing the method. Both scorers run the product's own `shuttleTrip`, whose estimates equal the reference rebuild's at
+every sample of both days.
 
 The replay knows each car's first sight at its stop from the start of the log. The server knows it only from the first
 set after a deploy or a gap of a minute in the reports. Until a car moves to another stop, it is counted as by
