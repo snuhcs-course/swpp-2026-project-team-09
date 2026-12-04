@@ -1,0 +1,61 @@
+{
+  "screenshot": "snutt-r01-shot-light-android-기본.jpg",
+  "app": "SNUTT",
+  "title": "r1",
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "11:00",
+      "end": "13:50",
+      "name": "시민경제교육과시장경제",
+      "roomLine": "11-215",
+      "building": "11",
+      "room": "215"
+    },
+    {
+      "weekday": "monday",
+      "start": "14:00",
+      "end": "16:50",
+      "name": "사회와 법률",
+      "roomLine": "11-215",
+      "building": "11",
+      "room": "215"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "10:00",
+      "end": "12:50",
+      "name": "정치와 사회",
+      "roomLine": "11-215",
+      "building": "11",
+      "room": "215"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "17:00",
+      "end": "19:50",
+      "name": "통합사회교육론",
+      "roomLine": "10-105",
+      "building": "10",
+      "room": "105"
+    },
+    {
+      "weekday": "thursday",
+      "start": "09:00",
+      "end": "10:50",
+      "name": "학교폭력예방 및 학생의 이해",
+      "roomLine": "10-105",
+      "building": "10",
+      "room": "105"
+    },
+    {
+      "weekday": "thursday",
+      "start": "14:00",
+      "end": "16:50",
+      "name": "사회와철학",
+      "roomLine": "11-215",
+      "building": "11",
+      "room": "215"
+    }
+  ]
+}

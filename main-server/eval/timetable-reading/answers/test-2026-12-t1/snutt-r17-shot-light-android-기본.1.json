@@ -1,0 +1,351 @@
+{
+  "options": {
+    "layoutThinking": true,
+    "parallel": false,
+    "fadeReask": true
+  },
+  "screenshot": "snutt-r17-shot-light-android-기본",
+  "model": "claude-haiku-5-5",
+  "mode": "picture",
+  "mapped": true,
+  "ms": 13979,
+  "times": {
+    "findingMs": 364,
+    "modelMs": 13614,
+    "checksMs": 1
+  },
+  "inputTokens": 13866,
+  "outputTokens": 2617,
+  "reasoningTokens": 1728,
+  "callsThatThought": 3,
+  "calls": 3,
+  "answer": {
+    "title": "r17",
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "13:00",
+        "end": "14:50",
+        "nameLines": [
+          "영양평가 및",
+          "실습"
+        ],
+        "name": "영양평가 및 실습",
+        "room": "222-635",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "15:00",
+        "end": "16:50",
+        "nameLines": [
+          "영양평가 및",
+          "실습"
+        ],
+        "name": "영양평가 및 실습",
+        "room": "222-635",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "10:00",
+        "end": "11:50",
+        "nameLines": [
+          "식품화학"
+        ],
+        "name": "식품화학",
+        "room": "222-505",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": [
+          "식품재료학"
+        ],
+        "name": "식품재료학",
+        "room": "222-112",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "09:00",
+        "end": "09:50",
+        "nameLines": [
+          "조리원리및실…"
+        ],
+        "name": "조리원리및실…",
+        "room": "222-635",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "10:00",
+        "end": "13:50",
+        "nameLines": [
+          "조리원리및실",
+          "습"
+        ],
+        "name": "조리원리및실습",
+        "room": "222-637",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "14:00",
+        "end": "15:50",
+        "nameLines": [
+          "식생활문화 및",
+          "실습"
+        ],
+        "name": "식생활문화 및 실습",
+        "room": "222-635",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "16:00",
+        "end": "17:50",
+        "nameLines": [
+          "식생활문화 및",
+          "실습"
+        ],
+        "name": "식생활문화 및 실습",
+        "room": "222-637",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "10:00",
+        "end": "11:50",
+        "nameLines": [
+          "식품화학"
+        ],
+        "name": "식품화학",
+        "room": "222-505",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": [
+          "식품재료학"
+        ],
+        "name": "식품재료학",
+        "room": "222-112",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": "r17",
+      "axis": [
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18"
+      ],
+      "blocks": [
+        {
+          "number": 1,
+          "day": "월",
+          "start": "13:00",
+          "end": "14:50"
+        },
+        {
+          "number": 2,
+          "day": "월",
+          "start": "15:00",
+          "end": "16:50"
+        },
+        {
+          "number": 3,
+          "day": "화",
+          "start": "10:00",
+          "end": "11:50"
+        },
+        {
+          "number": 4,
+          "day": "화",
+          "start": "15:30",
+          "end": "16:45"
+        },
+        {
+          "number": 5,
+          "day": "수",
+          "start": "9:00",
+          "end": "9:50"
+        },
+        {
+          "number": 6,
+          "day": "수",
+          "start": "10:00",
+          "end": "13:50"
+        },
+        {
+          "number": 7,
+          "day": "수",
+          "start": "14:00",
+          "end": "15:50"
+        },
+        {
+          "number": 8,
+          "day": "수",
+          "start": "16:00",
+          "end": "17:50"
+        },
+        {
+          "number": 9,
+          "day": "목",
+          "start": "10:00",
+          "end": "11:50"
+        },
+        {
+          "number": 10,
+          "day": "목",
+          "start": "15:30",
+          "end": "16:45"
+        }
+      ]
+    },
+    "text": {
+      "title": "r17",
+      "blocks": [
+        {
+          "number": 1,
+          "nameLines": [
+            "영양평가 및",
+            "실습"
+          ],
+          "name": "영양평가 및 실습",
+          "room": "222-635",
+          "end": null
+        },
+        {
+          "number": 2,
+          "nameLines": [
+            "영양평가 및",
+            "실습"
+          ],
+          "name": "영양평가 및 실습",
+          "room": "222-635",
+          "end": null
+        },
+        {
+          "number": 3,
+          "nameLines": [
+            "식품화학"
+          ],
+          "name": "식품화학",
+          "room": "222-505",
+          "end": null
+        },
+        {
+          "number": 4,
+          "nameLines": [
+            "식품재료학"
+          ],
+          "name": "식품재료학",
+          "room": "222-112",
+          "end": null
+        },
+        {
+          "number": 5,
+          "nameLines": [
+            "조리원리및실…"
+          ],
+          "name": "조리원리및실…",
+          "room": "222-635",
+          "end": null
+        },
+        {
+          "number": 6,
+          "nameLines": [
+            "조리원리및실",
+            "습"
+          ],
+          "name": "조리원리및실습",
+          "room": "222-637",
+          "end": null
+        },
+        {
+          "number": 7,
+          "nameLines": [
+            "식생활문화 및",
+            "실습"
+          ],
+          "name": "식생활문화 및 실습",
+          "room": "222-635",
+          "end": null
+        },
+        {
+          "number": 8,
+          "nameLines": [
+            "식생활문화 및",
+            "실습"
+          ],
+          "name": "식생활문화 및 실습",
+          "room": "222-637",
+          "end": null
+        },
+        {
+          "number": 9,
+          "nameLines": [
+            "식품화학"
+          ],
+          "name": "식품화학",
+          "room": "222-505",
+          "end": null
+        },
+        {
+          "number": 10,
+          "nameLines": [
+            "식품재료학"
+          ],
+          "name": "식품재료학",
+          "room": "222-112",
+          "end": null
+        }
+      ]
+    },
+    "idText": null,
+    "reasked": {},
+    "again": 0
+  }
+}

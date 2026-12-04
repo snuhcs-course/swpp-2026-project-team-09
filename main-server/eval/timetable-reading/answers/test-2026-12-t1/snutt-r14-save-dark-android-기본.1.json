@@ -1,0 +1,379 @@
+{
+  "options": {
+    "layoutThinking": true,
+    "parallel": false,
+    "fadeReask": true
+  },
+  "screenshot": "snutt-r14-save-dark-android-기본",
+  "model": "claude-haiku-5-5",
+  "mode": "picture",
+  "mapped": true,
+  "ms": 12036,
+  "times": {
+    "findingMs": 1633,
+    "modelMs": 10402,
+    "checksMs": 1
+  },
+  "inputTokens": 9222,
+  "outputTokens": 2237,
+  "reasoningTokens": 1301,
+  "callsThatThought": 2,
+  "calls": 2,
+  "answer": {
+    "title": null,
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": [
+          "미국문화와",
+          "현대사회의 이해"
+        ],
+        "name": "미국문화와 현대사회의 이해",
+        "room": "1-203",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "12:30",
+        "end": "13:45",
+        "nameLines": [
+          "대학영어 2:",
+          "글쓰기"
+        ],
+        "name": "대학영어 2: 글쓰기",
+        "room": "3-105",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "17:00",
+        "end": "18:15",
+        "nameLines": [
+          "영문학과 몸"
+        ],
+        "name": "영문학과 몸",
+        "room": "1-101",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": [
+          "포스트휴머니즘",
+          "시대의 영문학"
+        ],
+        "name": "포스트휴머니즘 시대의 영문학",
+        "room": "6-106",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "17:00",
+        "end": "18:15",
+        "nameLines": [
+          "대학영어 1"
+        ],
+        "name": "대학영어 1",
+        "room": "4-201",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": [
+          "미국문화와",
+          "현대사회의 이해"
+        ],
+        "name": "미국문화와 현대사회의 이해",
+        "room": "1-203",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "12:30",
+        "end": "13:45",
+        "nameLines": [
+          "대학영어 2:",
+          "글쓰기"
+        ],
+        "name": "대학영어 2: 글쓰기",
+        "room": "3-105",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "17:00",
+        "end": "18:15",
+        "nameLines": [
+          "영문학과 몸"
+        ],
+        "name": "영문학과 몸",
+        "room": "1-101",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": [
+          "포스트휴머니즘",
+          "시대의 영문학"
+        ],
+        "name": "포스트휴머니즘 시대의 영문학",
+        "room": "6-106",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "17:00",
+        "end": "18:15",
+        "nameLines": [
+          "대학영어 1"
+        ],
+        "name": "대학영어 1",
+        "room": "4-201",
+        "cut": false
+      },
+      {
+        "day": "금",
+        "start": "14:00",
+        "end": "14:50",
+        "nameLines": [
+          "대학영어 1"
+        ],
+        "name": "대학영어 1",
+        "room": "2-102",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": null,
+      "axis": [
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18"
+      ],
+      "blocks": [
+        {
+          "number": 1,
+          "day": "월",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 2,
+          "day": "월",
+          "start": "12:30",
+          "end": "13:45"
+        },
+        {
+          "number": 3,
+          "day": "월",
+          "start": "17:00",
+          "end": "18:15"
+        },
+        {
+          "number": 4,
+          "day": "화",
+          "start": "14:00",
+          "end": "15:15"
+        },
+        {
+          "number": 5,
+          "day": "화",
+          "start": "17:00",
+          "end": "18:15"
+        },
+        {
+          "number": 6,
+          "day": "수",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 7,
+          "day": "수",
+          "start": "12:30",
+          "end": "13:45"
+        },
+        {
+          "number": 8,
+          "day": "수",
+          "start": "17:00",
+          "end": "18:15"
+        },
+        {
+          "number": 9,
+          "day": "목",
+          "start": "14:00",
+          "end": "15:15"
+        },
+        {
+          "number": 10,
+          "day": "목",
+          "start": "17:00",
+          "end": "18:15"
+        },
+        {
+          "number": 11,
+          "day": "금",
+          "start": "14:00",
+          "end": "14:50"
+        }
+      ]
+    },
+    "text": {
+      "title": null,
+      "blocks": [
+        {
+          "number": 1,
+          "nameLines": [
+            "미국문화와",
+            "현대사회의 이해"
+          ],
+          "name": "미국문화와 현대사회의 이해",
+          "room": "1-203",
+          "end": null
+        },
+        {
+          "number": 2,
+          "nameLines": [
+            "대학영어 2:",
+            "글쓰기"
+          ],
+          "name": "대학영어 2: 글쓰기",
+          "room": "3-105",
+          "end": null
+        },
+        {
+          "number": 3,
+          "nameLines": [
+            "영문학과 몸"
+          ],
+          "name": "영문학과 몸",
+          "room": "1-101",
+          "end": null
+        },
+        {
+          "number": 4,
+          "nameLines": [
+            "포스트휴머니즘",
+            "시대의 영문학"
+          ],
+          "name": "포스트휴머니즘 시대의 영문학",
+          "room": "6-106",
+          "end": null
+        },
+        {
+          "number": 5,
+          "nameLines": [
+            "대학영어 1"
+          ],
+          "name": "대학영어 1",
+          "room": "4-201",
+          "end": null
+        },
+        {
+          "number": 6,
+          "nameLines": [
+            "미국문화와",
+            "현대사회의 이해"
+          ],
+          "name": "미국문화와 현대사회의 이해",
+          "room": "1-203",
+          "end": null
+        },
+        {
+          "number": 7,
+          "nameLines": [
+            "대학영어 2:",
+            "글쓰기"
+          ],
+          "name": "대학영어 2: 글쓰기",
+          "room": "3-105",
+          "end": null
+        },
+        {
+          "number": 8,
+          "nameLines": [
+            "영문학과 몸"
+          ],
+          "name": "영문학과 몸",
+          "room": "1-101",
+          "end": null
+        },
+        {
+          "number": 9,
+          "nameLines": [
+            "포스트휴머니즘",
+            "시대의 영문학"
+          ],
+          "name": "포스트휴머니즘 시대의 영문학",
+          "room": "6-106",
+          "end": null
+        },
+        {
+          "number": 10,
+          "nameLines": [
+            "대학영어 1"
+          ],
+          "name": "대학영어 1",
+          "room": "4-201",
+          "end": null
+        },
+        {
+          "number": 11,
+          "nameLines": [
+            "대학영어 1"
+          ],
+          "name": "대학영어 1",
+          "room": "2-102",
+          "end": null
+        }
+      ]
+    },
+    "idText": null,
+    "reasked": {},
+    "again": 0
+  }
+}

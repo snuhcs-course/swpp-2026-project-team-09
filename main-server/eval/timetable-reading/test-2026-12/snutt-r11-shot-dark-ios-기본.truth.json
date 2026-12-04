@@ -1,0 +1,106 @@
+{
+  "screenshot": "snutt-r11-shot-dark-ios-기본.png",
+  "app": "SNUTT",
+  "title": "r11",
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "13:00",
+      "end": "14:50",
+      "name": "지구과학야외실습",
+      "roomLine": "13-102",
+      "building": "13",
+      "room": "102"
+    },
+    {
+      "weekday": "monday",
+      "start": "15:00",
+      "end": "16:50",
+      "name": "지구과학야외실습",
+      "roomLine": "13-102",
+      "building": "13",
+      "room": "102"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "09:00",
+      "end": "10:50",
+      "name": "천체지구과학 및 실험 2",
+      "roomLine": "13-102",
+      "building": "13",
+      "room": "102"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "11:00",
+      "end": "12:50",
+      "name": "지구과학 학습지도 및 교재연구",
+      "roomLine": "13-101",
+      "building": "13",
+      "room": "101"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "17:00",
+      "end": "18:15",
+      "name": "에어로졸 화학과 기후 변화",
+      "roomLine": "13-102",
+      "building": "13",
+      "room": "102"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "14:00",
+      "end": "15:50",
+      "name": "해양지구과학 및 실험 2",
+      "roomLine": "13-102",
+      "building": "13",
+      "room": "102"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "16:00",
+      "end": "17:50",
+      "name": "해양지구과학 및 실험 2",
+      "roomLine": "13-102",
+      "building": "13",
+      "room": "102"
+    },
+    {
+      "weekday": "thursday",
+      "start": "09:00",
+      "end": "10:50",
+      "name": "천체지구과학 및 실험 2",
+      "roomLine": "13-102",
+      "building": "13",
+      "room": "102"
+    },
+    {
+      "weekday": "thursday",
+      "start": "11:00",
+      "end": "12:50",
+      "name": "지구과학 학습지도 및 교재연구",
+      "roomLine": "13-101",
+      "building": "13",
+      "room": "101"
+    },
+    {
+      "weekday": "thursday",
+      "start": "17:00",
+      "end": "18:15",
+      "name": "에어로졸 화학과 기후 변화",
+      "roomLine": "13-102",
+      "building": "13",
+      "room": "102"
+    },
+    {
+      "weekday": "friday",
+      "start": "13:00",
+      "end": "14:50",
+      "name": "지구과학실험",
+      "roomLine": "10-1-101",
+      "building": "10-1",
+      "room": "101"
+    }
+  ]
+}
