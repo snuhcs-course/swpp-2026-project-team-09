@@ -267,10 +267,24 @@ No case changed for them.
   turns came from it, in `grid-meal-long-tomorrow-dinner-day-back` and `i5h-meal-lunch-choose-then-dinner`. It is now a
   lookup whose plan chosen counts as found, and a plan not listed as none. Tested in the same file.
 
-A third fault was found in the second part and is not fixed: the model sometimes writes `planMeal`'s `maxPrice` as a
-string ("5000"). The server reads that as the number (`src/assistant/tool-input-repair.ts`, P05 tickets 82 and 84),
-but the scorer compares the raw input. So most of the arguments failures of `meal-wish-by-price`, `meal-price-*`
-and `grid-meal-long-*` may be the scorer's, not the Assistant's.
+Three more were found in the run at `cc1aaf80e` and fixed in `42d889b85` and `7225f748f`, again with no case changed
+(tested in the same file):
+
+- **A number written as a string.** The model sometimes writes `planMeal`'s `maxPrice` as "5000". The server reads
+  that as the number (`src/assistant/tool-input-repair.ts`, P05 tickets 82 and 84), but the scorer compared the raw
+  input. 5 cases failed on it alone (`meal-wish-by-price` and `meal-price-*`). The scorer now reads such a string as
+  the server does, where the case expects a number.
+- **The server's sentence in place of no words.** When the model writes nothing beside what the app draws, the server
+  writes "아래에서 확인해 보세요." so that no reply goes back empty. `text.none` failed on it
+  (`menu-without-meal-another-day`). That sentence now counts as no words.
+- **`leaveClassesOut`'s answer.** Its result `leftOut` was no outcome the scorer knew, so a reply that left a Class
+  out read as no action (`left-out-class-nothing-on-screen`). It is now a lookup whose Classes left out count as
+  found.
+
+One more is known and not fixed: a resolver that finds what was asked and is answered in words, such as
+`findLibrarySpace` for a room's hours (`library-answer-card-hours`) or `resolveGlobalEvent` for an event's place
+(`grid-events-long-day-corrected-and-back`), reads as no action. Changing it would change how the frozen P6 suite
+is read, so it is left as it is.
 
 ## Failure analysis
 
@@ -346,9 +360,153 @@ Not filled yet, and drawn with a fixed seed by `node eval/i5/sheets-cli.ts`:
 | A holdout read once                                             | Partly: 8 of the 30 holdout cases were read twice, rerun after the fault of the evaluation was fixed.                                                                                                                  |
 | Thresholds                                                      | None: no thresholds were set before these runs, so nothing here passes or fails one.                                                                                                                                   |
 
+## Fixes after the run at `cc1aaf80e`
+
+Every case of the suite that failed in the run at `cc1aaf80e` was read again, without a model call, and put in one of
+three classes. The holdout's failures were not read for this; the fixes come from the suite's failures alone.
+
+- **(a) A fault of the evaluation**: the scorer or the stand-in is wrong. These were fixed in the harness (the faults
+  above).
+- **(b) The case's expectation is wrong.** These cases stay frozen and unchanged, and the figures are given with and
+  without them.
+- **(c) The Assistant is wrong.** These were fixed in the Assistant by their cause, the largest causes first. No fix
+  is keyed to a case's words.
+
+| Class | Cases | Causes                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----- | ----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (a)   |     9 | a number written as a string 5, the server's sentence for no words 1, `leaveClassesOut`'s answer 1, a resolver's answer in words read as no action 2 (not fixed)                                                                                                                                                                                                                                                                       |
+| (b)   |    19 | no list on screen at the world's clock 5, a date the tool takes as today when left out 2, a none answered in words with no words in the case to read it by 2, words a ticket allows forbidden 3, word lists that miss the reply's form 2, the world lacks a menu 1, two Restaurants answer a name 1, another library's refusal 1, the closed room's Place drawn beside its refusal 1, a Restaurant off the list is a change of place 1 |
+| (c)   |    47 | `showOnMap` beside an answer the app draws 14, the asker's own day told without `findDay` 6, a refusal beside an answer left unsaid 3, words beside a booking card 4 (not fixed), a Friend's cancelled Class passed over 2 (not fixed), single cases 18 (not fixed)                                                                                                                                                                    |
+
+By cell, as (a)/(b)/(c):
+
+| Feature    | one    | friends | card  | several | long  |
+| ---------- | ------ | ------- | ----- | ------- | ----- |
+| meal       | 5/2/10 | 0/0/2   |       |         | 0/0/3 |
+| study      | 1/6/4  |         | 0/1/2 |         | 0/3/0 |
+| booking    | 0/0/2  | 0/0/1   |       |         |       |
+| events     |        |         |       |         | 1/1/0 |
+| parties    | 0/1/0  | 0/1/0   |       | 0/0/1   | 0/0/1 |
+| friends    | 0/1/0  | 0/0/2   |       | 0/0/1   | 0/0/2 |
+| schedule   | 1/0/2  | 0/0/1   |       | 0/0/2   |       |
+| restaurant | 1/3/3  |         | 0/0/1 | 0/0/1   |       |
+| refusal    | 0/0/1  | 0/0/1   |       | 0/0/3   |       |
+| way        | 0/0/1  |         |       |         |       |
+
+The cases of class (b), listed and not changed: `study-plan-choose-second`, `grid-study-long-choose-correct-return`,
+`grid-study-long-day-kind-together`, `study-plan-book-kwanjeong-shown` and `grid-study-long-kwanjeong-book-correct`.
+At the P6 world's clock the asker has 15 minutes between two Classes, so the first answer draws no list, and "2번으로
+할게" or "관정으로 할게" is rightly answered as having nothing to choose from. Also listed:
+
+- `past-times-evening-is-ahead` and `past-times-answered-today-from-now`: they require a date that `planStudy` takes as
+  today when it is left out.
+- `restaurant-hours-by-corner`: the world has no menu of that Restaurant that day.
+- `restaurant-hours-opening`: two Restaurants answer the name, and asking which follows the rule.
+- `menus-not-posted-hours` and `meal-out-of-reach-over-a-plan`: a none is answered in words, and the cases give no
+  words to read it by.
+- `library-answer-closed-for-today`: the closed room's Place is now drawn beside the refusal.
+- `grid-study-card-sinyang-seats`: another library's refusal is the rule's answer.
+- `meal-choose-by-name`: a Restaurant not on the list is a change of place by the rule.
+- `grid-parties-one-make-table-tennis` and `grid-parties-friends-recruit-with-friend`: "없어서" is forbidden though the
+  ticket allows it.
+- `grid-friends-who-is-free-tonight`: "이름" is forbidden in a right sentence.
+- `left-out-class-over-study-answer` and `grid-events-long-exhibition-to-friday`: the word lists miss the reply's form.
+
+Two causes the earlier analysis named turned out not to be the Assistant's. The long conversations did not lose the
+price: it was kept, written as a string (class a). And "2번으로 할게" with nothing on screen was answered rightly
+(class b).
+
+### What was fixed
+
+- **`showOnMap` beside an answer the app draws** (`ab7286d3e`). It is refused there in code already. The chat rules
+  and the tool's description now say not to call it where another tool drew its answer.
+- **The asker's own day told without `findDay`** (`ab7286d3e`). The day rule now covers any question about the
+  asker's own Classes or Free Time (when or where a Class is, the next one, when the day ends, 공강): it is drawn with
+  `findDay`, even when the context lines hold the answer, and never with `getMyDay`. `getMyDay`'s description says
+  the same.
+- **A refusal beside an answer left unsaid** (`ab7286d3e`). A refusal is not kept beside an answer, and `refuse`
+  tells the model to write nothing of it, so the declined part of a message of two requests reached nobody. Its first
+  line now follows the reply's words. This is in code, with a unit test
+  (`test/assistant-refusal-beside-answer.unit.test.ts`).
+
+For the two prompt causes the cases are the test. `eval/cases/grid-fixes.yaml` adds nine cases with the same three
+causes in other words, frozen into `suite.yaml` as additions (`076f9b249`), so that a fix is not fitted to the
+sentences it came from.
+
+### The run after the fixes, at `7225f748f`
+
+All on 2026-12-04, with the same settings, k = 3. These are development figures: the fixes were chosen from these
+cases' failures.
+
+- **An iteration on the failing cells:** the 24 cases of the three causes, the nine added cases and two schedule cases
+  that could regress, in `…-7225f748f-…-i5-p4-answer.json`, for USD 2.39. 93.9% of their runs passed.
+- **The whole suite:** `…-i5-p4-answer-2.json`. Its run met the provider's errors: HTTP 429 and requests with no
+  answer, 147 of its 699 turns and every turn of the runs started after it (`…-i5-p6-answer.json`, `…-i5-small.json`
+  and `…-i5-holdout-*.json`, at USD 0 to 1.03). Those files are kept as they were.
+- **Runs again on the same commit:** the 51 P4 cases those errors cut (`…-i5-p4-answer-3.json`), and the P6 and small
+  worlds and the holdout whole (`…-2.json`). One turn of the P4 rerun still met a provider error.
+
+The combined scorecard is `eval/results/2026-12-04-7225f748f-i5-scorecard.md`. Read by today's scorer, before at
+`cc1aaf80e` and after at `7225f748f`:
+
+| Set                               | Before: pass rate            | After: pass rate             | Before: pass@3 / pass^3 | After: pass@3 / pass^3  |
+| --------------------------------- | ---------------------------- | ---------------------------- | ----------------------- | ----------------------- |
+| The 236 cases frozen first        | 78.4% [75.2, 81.3] (N = 708) | 84.2% [81.3, 86.7] (N = 708) | 86.0% / 70.3% (N = 236) | 88.6% / 78.4% (N = 236) |
+| The suite with the 9 added (245)  | —                            | 84.5% [81.7, 86.9] (N = 735) | —                       | 89.0% / 78.4% (N = 245) |
+| Without the 19 cases of class (b) | 83.6% [80.5, 86.2] (N = 651) | 89.1% [86.5, 91.2] (N = 678) | 90.3% / 76.5% (N = 217) | 93.4% / 83.2% (N = 226) |
+| Long conversations                | 42.2% [29.0, 56.7] (N = 45)  | 71.1% [56.6, 82.3] (N = 45)  | 60.0% / 26.7% (N = 15)  | 80.0% / 53.3% (N = 15)  |
+
+As published at `cc1aaf80e`, before the scorer's three fixes, the suite passed 75.8% [72.6, 78.9]. So about 2.6
+points of the rise come from the scorer and about 5.8 from the Assistant. Latency per turn after the fixes: mean 4.4 s,
+p50 4.1 s, p95 8.8 s (before: 4.8 s, 4.4 s, 8.9 s).
+
+Runs passed per cell, the 236 cases frozen first, before → after:
+
+| Feature    | one             | friends       | card      | several      | long      |
+| ---------- | --------------- | ------------- | --------- | ------------ | --------- |
+| meal       | 78/108 → 88/108 | 20/24 → 17/24 | 9/9 → 9/9 | 9/9 → 9/9    | 0/9 → 8/9 |
+| study      | 64/90 → 59/90   | 15/15 → 15/15 | 2/9 → 2/9 | 9/9 → 9/9    | 1/9 → 2/9 |
+| booking    | 16/21 → 16/21   | 6/9 → 6/9     | 9/9 → 9/9 | 9/9 → 9/9    |           |
+| events     | 18/18 → 17/18   | 9/9 → 8/9     | 9/9 → 9/9 | 9/9 → 9/9    | 7/9 → 9/9 |
+| parties    | 26/27 → 27/27   | 7/9 → 9/9     | 9/9 → 9/9 | 8/9 → 9/9    | 7/9 → 6/9 |
+| friends    | 8/9 → 9/9       | 30/33 → 29/33 |           | 8/9 → 9/9    | 4/9 → 7/9 |
+| schedule   | 15/21 → 21/21   | 11/12 → 10/12 |           | 7/12 → 12/12 |           |
+| shuttle    | 12/12 → 11/12   |               | 9/9 → 9/9 | 9/9 → 9/9    |           |
+| restaurant | 33/48 → 36/48   |               | 8/9 → 8/9 | 8/9 → 9/9    |           |
+| refusal    | 15/18 → 17/18   | 8/9 → 7/9     | 9/9 → 9/9 | 1/9 → 9/9    |           |
+| way        | 4/6 → 5/6       |               |           |              |           |
+
+34 cases passed more runs than before and 18 fewer. Most of the 18 lost one run of three, within what the 38 cases
+that flicker show. Three fell further:
+
+- `study-group-alone-with-group-only` went from 3/3 to 0/3. Asked from an app with the study answer together and no
+  ranked places, the model now calls `findStudyNearby` with no map area. It is not established whether the fixes
+  caused this.
+- `related-meeting-with-the-same-friend` went from 3/3 to 1/3: it asks back from the context lines without `findDay`.
+- `meal-unnamed-friends-dinner` went from 1/3 to 0/3, by its words.
+
+**The holdout, second read.** This is the same 30 cases read a second time, after changes chosen from the suite alone.
+It passed 98.9% [94.0, 99.8] (N = 90), with pass@3 100.0% and pass^3 96.7% (N = 30). The first read, 93.3% [86.2,
+96.9] (N = 90) at `cc1aaf80e`, stays the first read.
+
+**What still fails.** 53 cases of the suite fail at least one run:
+
+- the 18 of class (b) still failing (`grid-study-long-day-kind-together` now passes 2/3);
+- the 2 of class (a) not fixed;
+- words beside a booking card (4);
+- a Friend's cancelled Class passed over in silence (2);
+- `showOnMap` forbidden and called in 2 failed turns of 2 cases, down from 18 failed turns of 14 cases (`meal-breakfast-planned-none`,
+  `grid-meal-restaurant-card-dinner-menu`). The other cases of that cause still fail on something else:
+  `past-times-bare-hour-is-ahead` on a date left out (as in class b), `meal-breakfast-planned-none` on reading a
+  breakfast none as no action, and `meal-wish-tomorrow-nearest` on its words, with "내일" planned as today;
+- the single cases, and the runs lost in the flickering cases above.
+
+The second part's spend was USD 21.36 by the runs' own count.
+
 ## What was left
 
-- The scorer's reading of a number written as a string (the third fault above).
+- The scorer's reading of a resolver's answer in words, with the frozen P6 suite's reading kept apart.
+- Words beside a booking card, and a Friend's cancelled Class, the two causes of class (c) left.
 - A rerun of the frozen P19, P4 (with its holdout) and P6 suites on this commit against their own thresholds, with
   `revises:` entries where Iteration 5 rules supersede their cases.
 - The two sheets for a person.

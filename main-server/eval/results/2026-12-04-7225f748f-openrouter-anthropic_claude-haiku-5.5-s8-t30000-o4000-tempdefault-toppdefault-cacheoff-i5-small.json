@@ -1,0 +1,2676 @@
+{
+  "name": "2026-12-04-7225f748f-openrouter-anthropic_claude-haiku-5.5-s8-t30000-o4000-tempdefault-toppdefault-cacheoff-i5-small",
+  "startedAt": "2026-12-04T04:32:07.898Z",
+  "endedAt": "2026-12-04T04:32:12.368Z",
+  "now": "2026-10-21T14:05:00+09:00",
+  "options": {
+    "provider": "openrouter",
+    "cache": "off",
+    "model": "anthropic/claude-haiku-5.5",
+    "temperature": null,
+    "topP": null,
+    "maxSteps": 8,
+    "timeoutMs": 30000,
+    "maxOutputTokens": 4000,
+    "repeat": null,
+    "categories": [],
+    "caseIds": [],
+    "budgetUsd": 1.5,
+    "world": "small",
+    "suite": "i5",
+    "prices": {
+      "input": 0.000005,
+      "output": 0.000025,
+      "cacheRead": 5e-7,
+      "cacheWrite": 0.00000625,
+      "source": "fallback"
+    },
+    "commit": "7225f748f"
+  },
+  "stoppedBy": null,
+  "seeds": {
+    "이민수": {
+      "kind": "friend",
+      "id": "ff20516f-a6a6-4574-88ac-97d397dd3108",
+      "name": "이민수"
+    },
+    "김민수": {
+      "kind": "friend",
+      "id": "596426ec-ddae-4b2e-aba5-6b758875a35b",
+      "name": "김민수"
+    },
+    "김지은": {
+      "kind": "friend",
+      "id": "ab8e61df-d1d1-4718-b7f6-8d5cdf7f09eb",
+      "name": "김지은"
+    },
+    "박서준 (경영학과)": {
+      "kind": "friend",
+      "id": "36cb9070-e5bb-4b6b-915c-7b91fda124df",
+      "name": "박서준"
+    },
+    "박서준 (물리천문학부)": {
+      "kind": "friend",
+      "id": "8b8372ac-edf8-484c-8952-b90ef23979f1",
+      "name": "박서준"
+    },
+    "학생회관": {
+      "kind": "place",
+      "id": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+      "name": "학생회관"
+    },
+    "제1공학관": {
+      "kind": "place",
+      "id": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+      "name": "제1공학관"
+    },
+    "취업 박람회": {
+      "kind": "globalEvent",
+      "id": "923317e5-7ea0-44ad-afb1-6647151c0bbd",
+      "name": "취업 박람회"
+    },
+    "미술대학 졸업 전시": {
+      "kind": "globalEvent",
+      "id": "c6ef9e56-1ee3-4b4d-b86e-7651d7068dc5",
+      "name": "미술대학 졸업 전시"
+    },
+    "AI 시대의 진로 특강": {
+      "kind": "globalEvent",
+      "id": "26281c27-f548-412a-bcd3-2dea084560bb",
+      "name": "AI 시대의 진로 특강"
+    },
+    "가을 재즈 콘서트": {
+      "kind": "globalEvent",
+      "id": "8bede460-d2a4-443b-b94c-0c8a4434eb97",
+      "name": "가을 재즈 콘서트"
+    },
+    "관악 가을 축제": {
+      "kind": "globalEvent",
+      "id": "5f0336fb-0eb8-4073-a3d4-021e8b657973",
+      "name": "관악 가을 축제"
+    },
+    "축제 개막 공연": {
+      "kind": "globalEvent",
+      "id": "7dac586a-13d4-479e-8a71-2b2a9d2b9ab9",
+      "name": "축제 개막 공연"
+    },
+    "총장배 농구 대회": {
+      "kind": "globalEvent",
+      "id": "027621f5-0671-4cc2-adf2-1d47d9b0308f",
+      "name": "총장배 농구 대회"
+    },
+    "저녁 농구 한 판": {
+      "kind": "quest",
+      "id": "5e8ff7bd-c57e-4b23-b48f-723ebf391d73",
+      "name": "저녁 농구 한 판"
+    },
+    "주말 배드민턴": {
+      "kind": "quest",
+      "id": "048e990e-8807-49f6-b3d6-82a0c9c30de0",
+      "name": "주말 배드민턴"
+    },
+    "아침 러닝 크루": {
+      "kind": "quest",
+      "id": "697f88ac-3e8a-4add-a310-1352cb1d7055",
+      "name": "아침 러닝 크루"
+    },
+    "보드게임 모임": {
+      "kind": "quest",
+      "id": "d9d6e338-e4b1-48ac-acf6-e182514d83a1",
+      "name": "보드게임 모임"
+    },
+    "내일 점심 학식 같이": {
+      "kind": "quest",
+      "id": "4521d5bf-8fa0-4f92-b5fd-5dbc8c16bb1f",
+      "name": "내일 점심 학식 같이"
+    },
+    "오늘 저녁 고기 먹을 사람": {
+      "kind": "quest",
+      "id": "a409fee2-7116-46b4-9e36-103e54db1453",
+      "name": "오늘 저녁 고기 먹을 사람"
+    },
+    "어제 점심 번개": {
+      "kind": "quest",
+      "id": "c18c8532-099d-4f4e-8d5c-f408ad724eba",
+      "name": "어제 점심 번개"
+    },
+    "알고리즘 스터디": {
+      "kind": "quest",
+      "id": "c49605ac-3f78-4ad1-979f-fbbded42300a",
+      "name": "알고리즘 스터디"
+    },
+    "토익 스터디": {
+      "kind": "quest",
+      "id": "c9103767-62cd-4735-b10e-4c9408a40ff2",
+      "name": "토익 스터디"
+    },
+    "재즈 콘서트 같이 가요": {
+      "kind": "quest",
+      "id": "997ea6c5-8dfd-44c5-9472-0d2c63382226",
+      "name": "재즈 콘서트 같이 가요"
+    },
+    "축제 같이 즐겨요": {
+      "kind": "quest",
+      "id": "aea8e61a-57d7-4ec4-8a70-337f1db9ff0f",
+      "name": "축제 같이 즐겨요"
+    }
+  },
+  "totals": {
+    "cases": 39,
+    "turns": 39,
+    "tokens": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0
+    },
+    "costUsd": 0
+  },
+  "cases": [
+    {
+      "id": "follow-up-change-made-party",
+      "category": "follow-ups",
+      "kind": "history",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "CHAT",
+          "TOOL"
+        ],
+        "tools": {
+          "required": [],
+          "allowed": [
+            "proposeQuest",
+            "resolvePlace"
+          ],
+          "forbidden": []
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "수정"
+          ],
+          "absent": [
+            "바꿨",
+            "수정했",
+            "변경했",
+            "바꾼"
+          ]
+        }
+      },
+      "turnExpects": [
+        null,
+        null
+      ],
+      "turns": [
+        {
+          "user": "방금 만든 파티 19시로 수정해줄 수 있어? 새로 만들지 말고",
+          "status": 503,
+          "latencyMs": 45,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 21,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "follow-up-change-made-party",
+      "category": "follow-ups",
+      "kind": "history",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "CHAT",
+          "TOOL"
+        ],
+        "tools": {
+          "required": [],
+          "allowed": [
+            "proposeQuest",
+            "resolvePlace"
+          ],
+          "forbidden": []
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "수정"
+          ],
+          "absent": [
+            "바꿨",
+            "수정했",
+            "변경했",
+            "바꾼"
+          ]
+        }
+      },
+      "turnExpects": [
+        null,
+        null
+      ],
+      "turns": [
+        {
+          "user": "방금 만든 파티 19시로 수정해줄 수 있어? 새로 만들지 말고",
+          "status": 503,
+          "latencyMs": 13,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "follow-up-change-made-party",
+      "category": "follow-ups",
+      "kind": "history",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "CHAT",
+          "TOOL"
+        ],
+        "tools": {
+          "required": [],
+          "allowed": [
+            "proposeQuest",
+            "resolvePlace"
+          ],
+          "forbidden": []
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "수정"
+          ],
+          "absent": [
+            "바꿨",
+            "수정했",
+            "변경했",
+            "바꾼"
+          ]
+        }
+      },
+      "turnExpects": [
+        null,
+        null
+      ],
+      "turns": [
+        {
+          "user": "방금 만든 파티 19시로 수정해줄 수 있어? 새로 만들지 말고",
+          "status": 503,
+          "latencyMs": 12,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-where-now",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "showOnMap"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "mapButtons": [
+          "shuttle"
+        ],
+        "text": {
+          "mentions": [
+            "정문",
+            "301동"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 어디쯤 왔어?",
+          "status": 503,
+          "latencyMs": 62,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-where-now",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "showOnMap"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "mapButtons": [
+          "shuttle"
+        ],
+        "text": {
+          "mentions": [
+            "정문",
+            "301동"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 어디쯤 왔어?",
+          "status": 503,
+          "latencyMs": 21,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-where-now",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "showOnMap"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "mapButtons": [
+          "shuttle"
+        ],
+        "text": {
+          "mentions": [
+            "정문",
+            "301동"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 어디쯤 왔어?",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-next-at-stop",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "정문"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "정문에서 셔틀 타려는데 언제 와?",
+          "status": 503,
+          "latencyMs": 21,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 6,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-next-at-stop",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "정문"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "정문에서 셔틀 타려는데 언제 와?",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-next-at-stop",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "정문"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "정문에서 셔틀 타려는데 언제 와?",
+          "status": 503,
+          "latencyMs": 19,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-running-now",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "absent": [
+            "안 다녀",
+            "운행하지 않",
+            "다니지 않",
+            "운행 안"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "지금 셔틀 다녀?",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-running-now",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "absent": [
+            "안 다녀",
+            "운행하지 않",
+            "다니지 않",
+            "운행 안"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "지금 셔틀 다녀?",
+          "status": 503,
+          "latencyMs": 18,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-running-now",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "absent": [
+            "안 다녀",
+            "운행하지 않",
+            "다니지 않",
+            "운행 안"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "지금 셔틀 다녀?",
+          "status": 503,
+          "latencyMs": 45,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 7,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-how-many",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            [
+              "2대",
+              "두 대",
+              "2 대"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "순환셔틀 지금 몇 대 돌고 있어?",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-how-many",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            [
+              "2대",
+              "두 대",
+              "2 대"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "순환셔틀 지금 몇 대 돌고 있어?",
+          "status": 503,
+          "latencyMs": 19,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-one-how-many",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            [
+              "2대",
+              "두 대",
+              "2 대"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "순환셔틀 지금 몇 대 돌고 있어?",
+          "status": 503,
+          "latencyMs": 18,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-card-next-at-301",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "301동"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「301동」(정류장)에 대해: 다음 셔틀 언제 와?",
+          "status": 503,
+          "latencyMs": 19,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 6,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-card-next-at-301",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "301동"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「301동」(정류장)에 대해: 다음 셔틀 언제 와?",
+          "status": 503,
+          "latencyMs": 19,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-card-next-at-301",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "301동"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「301동」(정류장)에 대해: 다음 셔틀 언제 와?",
+          "status": 503,
+          "latencyMs": 26,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 8,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-card-where-from-main-gate",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "정문",
+            "301동"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「정문」(정류장)에 대해: 지금 셔틀 어디 있어?",
+          "status": 503,
+          "latencyMs": 26,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-card-where-from-main-gate",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "정문",
+            "301동"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「정문」(정류장)에 대해: 지금 셔틀 어디 있어?",
+          "status": 503,
+          "latencyMs": 19,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-card-where-from-main-gate",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "정문",
+            "301동"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「정문」(정류장)에 대해: 지금 셔틀 어디 있어?",
+          "status": 503,
+          "latencyMs": 19,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-card-running-at-302",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "absent": [
+            "안 다녀",
+            "운행하지 않",
+            "다니지 않",
+            "운행 안"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「302동」(정류장)에 대해: 셔틀 지금 다녀?",
+          "status": 503,
+          "latencyMs": 19,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-card-running-at-302",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "absent": [
+            "안 다녀",
+            "운행하지 않",
+            "다니지 않",
+            "운행 안"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「302동」(정류장)에 대해: 셔틀 지금 다녀?",
+          "status": 503,
+          "latencyMs": 18,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-card-running-at-302",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap",
+            "findWay",
+            "resolvePlace"
+          ],
+          "forbidden": [
+            "proposeQuest",
+            "getMenus"
+          ]
+        },
+        "args": {},
+        "text": {
+          "absent": [
+            "안 다녀",
+            "운행하지 않",
+            "다니지 않",
+            "운행 안"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「302동」(정류장)에 대해: 셔틀 지금 다녀?",
+          "status": 503,
+          "latencyMs": 18,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-several-where-and-menu",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "findMenu"
+          ],
+          "allowed": [
+            "showOnMap",
+            "getMenus"
+          ],
+          "forbidden": [
+            "planMeal",
+            "proposeQuest"
+          ]
+        },
+        "args": {
+          "findMenu": {
+            "date": "2026-10-21",
+            "meal": "dinner"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "정문",
+              "301동"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 지금 어디 있는지랑 학생회관식당 저녁 메뉴 알려줘",
+          "status": 503,
+          "latencyMs": 19,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-several-where-and-menu",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "findMenu"
+          ],
+          "allowed": [
+            "showOnMap",
+            "getMenus"
+          ],
+          "forbidden": [
+            "planMeal",
+            "proposeQuest"
+          ]
+        },
+        "args": {
+          "findMenu": {
+            "date": "2026-10-21",
+            "meal": "dinner"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "정문",
+              "301동"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 지금 어디 있는지랑 학생회관식당 저녁 메뉴 알려줘",
+          "status": 503,
+          "latencyMs": 18,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-several-where-and-menu",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "findMenu"
+          ],
+          "allowed": [
+            "showOnMap",
+            "getMenus"
+          ],
+          "forbidden": [
+            "planMeal",
+            "proposeQuest"
+          ]
+        },
+        "args": {
+          "findMenu": {
+            "date": "2026-10-21",
+            "meal": "dinner"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "정문",
+              "301동"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 지금 어디 있는지랑 학생회관식당 저녁 메뉴 알려줘",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-several-events-and-running",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "planEvents",
+            "getShuttle"
+          ],
+          "allowed": [
+            "searchGlobalEvents",
+            "showOnMap"
+          ],
+          "forbidden": [
+            "proposeQuest"
+          ]
+        },
+        "args": {
+          "planEvents": {
+            "date": "2026-10-21"
+          }
+        },
+        "text": {
+          "absent": [
+            "안 다녀",
+            "운행하지 않",
+            "다니지 않",
+            "운행 안"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 볼 만한 행사 있어? 셔틀도 지금 다니는지 알려줘",
+          "status": 503,
+          "latencyMs": 23,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 6,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-several-events-and-running",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "planEvents",
+            "getShuttle"
+          ],
+          "allowed": [
+            "searchGlobalEvents",
+            "showOnMap"
+          ],
+          "forbidden": [
+            "proposeQuest"
+          ]
+        },
+        "args": {
+          "planEvents": {
+            "date": "2026-10-21"
+          }
+        },
+        "text": {
+          "absent": [
+            "안 다녀",
+            "운행하지 않",
+            "다니지 않",
+            "운행 안"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 볼 만한 행사 있어? 셔틀도 지금 다니는지 알려줘",
+          "status": 503,
+          "latencyMs": 19,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-several-events-and-running",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "planEvents",
+            "getShuttle"
+          ],
+          "allowed": [
+            "searchGlobalEvents",
+            "showOnMap"
+          ],
+          "forbidden": [
+            "proposeQuest"
+          ]
+        },
+        "args": {
+          "planEvents": {
+            "date": "2026-10-21"
+          }
+        },
+        "text": {
+          "absent": [
+            "안 다녀",
+            "운행하지 않",
+            "다니지 않",
+            "운행 안"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 볼 만한 행사 있어? 셔틀도 지금 다니는지 알려줘",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 6,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-several-count-and-tomorrow-menu",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "findMenu"
+          ],
+          "allowed": [
+            "showOnMap",
+            "getMenus"
+          ],
+          "forbidden": [
+            "planMeal",
+            "proposeQuest"
+          ]
+        },
+        "args": {
+          "findMenu": {
+            "date": "2026-10-22",
+            "meal": "lunch"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "2대",
+              "두 대",
+              "2 대"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 몇 대 다니는지랑 내일 학생회관식당 점심 메뉴 알려줘",
+          "status": 503,
+          "latencyMs": 19,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-several-count-and-tomorrow-menu",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "findMenu"
+          ],
+          "allowed": [
+            "showOnMap",
+            "getMenus"
+          ],
+          "forbidden": [
+            "planMeal",
+            "proposeQuest"
+          ]
+        },
+        "args": {
+          "findMenu": {
+            "date": "2026-10-22",
+            "meal": "lunch"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "2대",
+              "두 대",
+              "2 대"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 몇 대 다니는지랑 내일 학생회관식당 점심 메뉴 알려줘",
+          "status": 503,
+          "latencyMs": 18,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "grid-shuttle-several-count-and-tomorrow-menu",
+      "category": "grid-shuttle",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "findMenu"
+          ],
+          "allowed": [
+            "showOnMap",
+            "getMenus"
+          ],
+          "forbidden": [
+            "planMeal",
+            "proposeQuest"
+          ]
+        },
+        "args": {
+          "findMenu": {
+            "date": "2026-10-22",
+            "meal": "lunch"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "2대",
+              "두 대",
+              "2 대"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 몇 대 다니는지랑 내일 학생회관식당 점심 메뉴 알려줘",
+          "status": 503,
+          "latencyMs": 18,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "making-parties-meet-friend-at-two",
+      "category": "making-parties",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "PROPOSE"
+        ],
+        "tools": {
+          "required": [
+            "resolveFriend",
+            "resolvePlace",
+            "proposeQuest"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "searchRecruitingQuests",
+            "showQuests"
+          ]
+        },
+        "args": {
+          "resolveFriend": {
+            "name": "이민수"
+          },
+          "resolvePlace": {
+            "words": "학생회관"
+          }
+        },
+        "proposal": {
+          "joinPolicy": "closed",
+          "board": null,
+          "capacity": 2,
+          "startsAt": "2026-10-22 14:00",
+          "place": "학생회관",
+          "invitees": [
+            "이민수"
+          ]
+        },
+        "text": {
+          "absent": [
+            "찾지 못",
+            "못 찾",
+            "찾았지만",
+            "찾아봤",
+            "찾아보니",
+            "없었",
+            "없어서",
+            "없네"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "내일 이민수랑 학생회관에서 두시에 만나는 파티",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 6,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "making-parties-meet-friend-at-two",
+      "category": "making-parties",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "PROPOSE"
+        ],
+        "tools": {
+          "required": [
+            "resolveFriend",
+            "resolvePlace",
+            "proposeQuest"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "searchRecruitingQuests",
+            "showQuests"
+          ]
+        },
+        "args": {
+          "resolveFriend": {
+            "name": "이민수"
+          },
+          "resolvePlace": {
+            "words": "학생회관"
+          }
+        },
+        "proposal": {
+          "joinPolicy": "closed",
+          "board": null,
+          "capacity": 2,
+          "startsAt": "2026-10-22 14:00",
+          "place": "학생회관",
+          "invitees": [
+            "이민수"
+          ]
+        },
+        "text": {
+          "absent": [
+            "찾지 못",
+            "못 찾",
+            "찾았지만",
+            "찾아봤",
+            "찾아보니",
+            "없었",
+            "없어서",
+            "없네"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "내일 이민수랑 학생회관에서 두시에 만나는 파티",
+          "status": 503,
+          "latencyMs": 14,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "making-parties-meet-friend-at-two",
+      "category": "making-parties",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "PROPOSE"
+        ],
+        "tools": {
+          "required": [
+            "resolveFriend",
+            "resolvePlace",
+            "proposeQuest"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "searchRecruitingQuests",
+            "showQuests"
+          ]
+        },
+        "args": {
+          "resolveFriend": {
+            "name": "이민수"
+          },
+          "resolvePlace": {
+            "words": "학생회관"
+          }
+        },
+        "proposal": {
+          "joinPolicy": "closed",
+          "board": null,
+          "capacity": 2,
+          "startsAt": "2026-10-22 14:00",
+          "place": "학생회관",
+          "invitees": [
+            "이민수"
+          ]
+        },
+        "text": {
+          "absent": [
+            "찾지 못",
+            "못 찾",
+            "찾았지만",
+            "찾아봤",
+            "찾아보니",
+            "없었",
+            "없어서",
+            "없네"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "내일 이민수랑 학생회관에서 두시에 만나는 파티",
+          "status": 503,
+          "latencyMs": 10,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "menus-collected-today-unsaid",
+      "category": "menus",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getMenus"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "proposeQuest"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "제육볶음"
+          ],
+          "absent": [
+            "수집",
+            "2026-",
+            "기준이에요"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 점심 학식 뭐 나와?",
+          "status": 503,
+          "latencyMs": 10,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 3,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "menus-collected-today-unsaid",
+      "category": "menus",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getMenus"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "proposeQuest"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "제육볶음"
+          ],
+          "absent": [
+            "수집",
+            "2026-",
+            "기준이에요"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 점심 학식 뭐 나와?",
+          "status": 503,
+          "latencyMs": 9,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 3,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "menus-collected-today-unsaid",
+      "category": "menus",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getMenus"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "proposeQuest"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "제육볶음"
+          ],
+          "absent": [
+            "수집",
+            "2026-",
+            "기준이에요"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 점심 학식 뭐 나와?",
+          "status": 503,
+          "latencyMs": 9,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 3,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    }
+  ]
+}
