@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { randomUUID } from 'node:crypto';
 import { inject } from 'vitest';
 import { type PrismaClient } from '../src/generated/prisma/client.js';
 import { connect, migrate } from './containers.js';
-import { migrateBefore } from './old-schema.js';
+import { insert, insertSteps, migrateBefore } from './old-schema.js';
 
 const THE_MIGRATION = '20261130130000_cap_later_day_ends';
 
@@ -34,10 +35,12 @@ beforeAll(async () => {
   url.pathname = `/${name}`;
   migrateBefore(url.toString(), THE_MIGRATION);
   prisma = connect(url.toString());
-  const leader = await prisma.user.create({
-    data: { googleSubject: '100000000000000000302', email: 'f@snu.ac.kr', friendId: 'FFFFFFFF' },
-  });
-  await prisma.quest.create({ data: { title: '전시', leaderId: leader.id, subQuests: { create: STEPS } } });
+  const leaderId = await insert(
+    prisma,
+    `INSERT INTO users (google_subject, email, friend_id) VALUES ('100000000000000000302', 'f@snu.ac.kr', 'FFFFFFFF')`,
+  );
+  const questId = await insert(prisma, `INSERT INTO quests (title, leader_id) VALUES ('전시', '${leaderId}')`);
+  await insertSteps(prisma, questId, STEPS);
 
   migrate(url.toString());
 });
