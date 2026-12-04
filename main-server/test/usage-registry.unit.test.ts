@@ -12,7 +12,8 @@ import { type UsageEvents } from '../src/usage/usage-events.js';
 type Properties = { [E in keyof UsageEvents]: UsageEvents[E] extends infer P ? (P extends object ? P : never) : never };
 type AnyProperties = Properties[keyof Properties];
 type KeysOf<T> = T extends object ? keyof T : never;
-type ValuesOf<T> = T extends object ? T[keyof T] : never;
+// An optional property counts by its value when present.
+type ValuesOf<T> = T extends object ? Required<T>[keyof T] : never;
 
 // A value that is the whole of `string`, which could hold any text, rather than a closed list of words.
 type OpenText<T> = T extends string ? (string extends T ? true : never) : never;

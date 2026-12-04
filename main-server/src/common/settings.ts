@@ -27,6 +27,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { createPrivateKey, createPublicKey } from 'node:crypto';
@@ -205,6 +206,12 @@ export const settingsSchema = z
     // How often, in seconds, the main server sends the Notifications whose time has come. 0 never sends them by itself,
     // so an empty value is refused rather than read as 0.
     NOTIFICATIONS_TICK_SECONDS: z.string().regex(/^\d+$/u).default('15').pipe(z.coerce.number<string>().max(3600)),
+    // Whether the minute's check sends party_closed for the 파티 whose time ended (P08 ticket 18). "off" in the tests,
+    // which run the check themselves, so that another file's clock cannot close their 파티.
+    PARTY_CLOSED_CHECK: z
+      .enum(['on', 'off'])
+      .default('on')
+      .transform((value) => value === 'on'),
     // How often, in seconds, the topics of new events and recruiting Quests are read (README.md: Interests). 0 never,
     // so an empty value is refused rather than read as 0.
     TOPICS_TICK_SECONDS: z.string().regex(/^\d+$/u).default('60').pipe(z.coerce.number<string>().max(3600)),

@@ -226,8 +226,9 @@ joins; `party_join_requested` (a join request stored, with `leader_was_friend`) 
 `approved` or `declined`, and the Leader's delay in whole `minutes`, sent for the Leader) are new.
 `friendship_creation_completed` carries `same_party`, whether the two hold one Quest. `party_closed` is sent once per
 파티 to its Leader, or the earliest Holder who chose usage data, with `members`, `pairs_not_friends`, `visibility`, the
-counts of Holders who joined each way (`QuestHolder.joinedBy`) and `ended`: `time_over` from the minute's check
-(`src/quests/party-closings.ts`, which claims each Quest through `Quest.closedSentAt`, so two pods send it once) or
+counts of Holders who joined each way (`QuestHolder.joinedBy`; left out if any Holder's is null) and `ended`: `time_over` from the minute's check
+(`src/quests/party-closings.ts`, which claims each Quest through `Quest.closedSentAt`, so two pods send it once;
+`PARTY_CLOSED_CHECK=off` turns it off, as the tests do) or
 `deleted` once a deletion is seen committed. Quests taken alone, Class and Tutorial Quests and booking parties send
 none, and every Quest stored before the migration counts as sent. `location_sharing_changed` (`what` `master`,
 `party` or `friend`, `on`, and a Friend's `level`) is sent only for a change. Properties are strings, numbers or
@@ -235,8 +236,11 @@ booleans of closed lists, typed in `src/usage/usage-events.ts`; `test/usage-regi
 string or an id, name, title, text or place key. A push's data also carries its Notification's `kind`.
 
 **`context_id`.** A request's `X-Context-Id` header, a UUID and nothing else (`src/common/request-context.middleware.ts`),
-is kept for the request, and every event sent while handling it carries it as `context_id`, so that one flow's app and
-server events can be joined. Anything else in the header is ignored. The minute's checks send none. It is never logged.
+is kept for the request, and every event sent while handling it for the signed-in User of that request carries it as
+`context_id`, so that one flow's app and server events can be joined. Another User's event sent during it (the
+applicant's `party_join_completed` when a Leader approves, a `party_closed` told to another Holder) carries none, so
+that no `context_id` links two people. Anything else in the header is ignored. The minute's checks send none. It is
+never logged.
 
 Every event also carries `source: "server"`, and nothing else: no text of a message or an answer, no title, Place,
 coordinates, name, Student Number or Friend list, no person property, and GeoIP is off. Not counted: a Quest taken

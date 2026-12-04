@@ -5,8 +5,10 @@
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../common/prisma.service.js';
+import { Settings } from '../common/settings.js';
 import { HolderJoin, type Prisma } from '../generated/prisma/client.js';
 import { pairsNotFriends } from '../usage/party-counts.js';
 import { type UsageEvents, visibilityOf } from '../usage/usage-events.js';
@@ -14,6 +16,7 @@ import { UsageService } from '../usage/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { CLOCK, type Clock } from './clock.js';
 import { subQuestsAheadWhere } from './dto/quest.dto.js';
+import { aloneByCount } from './taken-alone.js';
 
 // How long a deletion's event waits for the deleting transaction to commit, and how often it looks.
 const DELETION_WAIT_MS = 10_000;
@@ -21,8 +24,10 @@ const DELETION_LOOK_MS = 100;
 
 const CLOSING_SELECT = {
   leaderId: true,
+  globalEventId: true,
   joinPolicy: true,
   takenAlone: true,
+  _count: { select: { holders: true, invitations: true } },
   seatStay: true,
   closedSentAt: true,
   holders: { select: { userId: true, joinedBy: true }, orderBy: [{ joinedAt: 'asc' }, { userId: 'asc' }] },
@@ -56,6 +61,7 @@ export class PartyClosings {
     private readonly usage: UsageService,
     private readonly users: UsersService,
     @Inject(CLOCK) private readonly clock: Clock,
+    private readonly settings: ConfigService<Settings, true>,
   ) {}
 
   // Call in the transaction that deletes the Quest, before its Holders' rows go. The event is sent once the deletion
@@ -68,9 +74,16 @@ export class PartyClosings {
     }
   }
 
+  // The minute's check, unless PARTY_CLOSED_CHECK is off (the tests, which call `check` themselves).
+  @Cron('20 * * * * *', { name: 'party-closed-check' })
+  async scheduled(): Promise<void> {
+    if (this.settings.get('PARTY_CLOSED_CHECK', { infer: true })) {
+      await this.check();
+    }
+  }
+
   // The 파티 whose last step's end has passed, each claimed by this pod alone. A check that starts while the previous
   // one still runs is skipped.
-  @Cron('20 * * * * *', { name: 'party-closed-check' })
   async check(): Promise<void> {
     if (this.checking) {
       return;
@@ -124,7 +137,9 @@ export class PartyClosings {
     ended: UsageEvents['party_closed']['ended'],
     db: Prisma.TransactionClient,
   ): Promise<Closing | null> {
-    if (quest.closedSentAt !== null || quest.takenAlone || quest.seatStay) {
+    // Taken alone by the rule of what the Quest is now (a Plan whose invitations were all declined is, whatever its
+    // stored `takenAlone`), so a Closed 파티 left with its last Holder sends none either.
+    if (quest.closedSentAt !== null || aloneByCount(quest) || quest.seatStay) {
       return null;
     }
     if ((await db.roomRequest.count({ where: { questId, madeForBooking: true } })) > 0) {
@@ -132,15 +147,22 @@ export class PartyClosings {
     }
     const holderIds = quest.holders.map(({ userId }) => userId);
     const joinedBy = (way: HolderJoin): number => quest.holders.filter((holder) => holder.joinedBy === way).length;
+    // A Holder added by a pod older than `joinedBy` (during the rollout) has none: the counts would be wrong, so the
+    // event leaves them out rather than report 0.
+    const ways = quest.holders.some((holder) => holder.joinedBy === null)
+      ? {}
+      : {
+          joined_directly: joinedBy(HolderJoin.directly),
+          joined_by_request: joinedBy(HolderJoin.request),
+          joined_by_invitation: joinedBy(HolderJoin.invitation),
+        };
     return {
       told: [quest.leaderId, ...holderIds.filter((id) => id !== quest.leaderId)],
       properties: {
         members: holderIds.length,
         pairs_not_friends: await pairsNotFriends(db, holderIds),
         visibility: visibilityOf(quest.joinPolicy),
-        joined_directly: joinedBy(HolderJoin.directly),
-        joined_by_request: joinedBy(HolderJoin.request),
-        joined_by_invitation: joinedBy(HolderJoin.invitation),
+        ...ways,
         ended,
       },
     };

@@ -214,6 +214,20 @@ describe('context_id', () => {
       { visibility: 'private', invited_count: 0, global_event: false, source: 'server' },
     ]);
   });
+
+  it("goes only on the request's own User's events: a Leader's approval gives the applicant's none", async () => {
+    const { leader, joiner, questId } = await partyWithStranger('approval');
+    const requestId = await joinRequestOf(app, joiner, questId);
+    await eventsOf(joiner, 'party_join_requested');
+    const contextId = '5f2c8a1e-7b3d-4e9f-a6c0-2d4e6f8a0b1c';
+
+    await answerJoinRequest(app, leader, { questId, requestId }, 'accept').set('X-Context-Id', contextId).expect(204);
+
+    expect(await eventsOf(leader, 'party_join_answered')).toEqual([
+      { answer: 'approved', minutes: 0, context_id: contextId, source: 'server' },
+    ]);
+    expect(await eventsOf(joiner, 'party_join_completed')).toEqual([{ how: 'request_accepted', ...COUNTS }]);
+  });
 });
 
 describe('friendship_creation_completed of an Invite Link, and none of the admin site', () => {

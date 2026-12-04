@@ -29,14 +29,15 @@ export interface UsageEvents {
   party_join_requested: { leader_was_friend: boolean };
   // The Leader answered a join request, for the Leader, with whole minutes from the request to the answer.
   party_join_answered: { answer: 'approved' | 'declined'; minutes: number };
-  // A 파티 closed, once, for one of its Holders who chose usage data: its time ended or it was deleted.
+  // A 파티 closed, once, for one of its Holders who chose usage data: its time ended or it was deleted. The three
+  // `joined_*` counts are left out when a Holder's way in is not known (added by an older pod during the rollout).
   party_closed: {
     members: number;
     pairs_not_friends: number;
     visibility: PartyVisibility;
-    joined_directly: number;
-    joined_by_request: number;
-    joined_by_invitation: number;
+    joined_directly?: number;
+    joined_by_request?: number;
+    joined_by_invitation?: number;
     ended: 'time_over' | 'deleted';
   };
   // A friendship was stored; sent once for each of the two Users. `same_party`: the two held one Quest.

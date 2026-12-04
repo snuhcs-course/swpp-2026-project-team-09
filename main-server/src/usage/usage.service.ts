@@ -8,7 +8,7 @@
 import { Inject, Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PostHog, type PostHogOptions } from 'posthog-node';
-import { currentContextId } from '../common/request-context.js';
+import { contextIdFor } from '../common/request-context.js';
 import { Settings } from '../common/settings.js';
 import { UsersService } from '../users/users.service.js';
 import { type JoinPolicy } from '../generated/prisma/client.js';
@@ -111,11 +111,12 @@ export class UsageService implements OnApplicationShutdown {
 
   // As `sent`, with properties read from the database only once the account is known to allow the event, as the counts
   // of a 파티's members. A failed read drops the event with a warning.
-  // An event sent while a request is handled carries the app's `context_id` of it, if the app named one (P08 ticket
-  // 18); one of the minute's check carries none.
+  // An event sent while a request is handled carries the app's `context_id` of it, if the app named one and the event
+  // is the signed-in User's own (P08 ticket 18); another User's event sent during it, and one of the minute's check,
+  // carry none.
   sentReading<E extends UsageEvent>(userId: string, event: E, read: () => Promise<UsageEvents[E]>): void {
     if (this.client !== null) {
-      void this.send(this.client, userId, event, read, currentContextId());
+      void this.send(this.client, userId, event, read, contextIdFor(userId));
     }
   }
 

@@ -5,6 +5,7 @@
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Server } from 'node:http';
 import { inject } from 'vitest';
 import { type PrismaClient } from '../src/generated/prisma/client.js';
@@ -164,6 +165,30 @@ describe('party_closed at its deletion', () => {
   });
 });
 
+describe('party_closed of a Holder added before joined_by', () => {
+  it('leaves out the three joined_* counts rather than count them 0', async () => {
+    const { leader, questId, others } = await partyOfFour();
+    await prisma.questHolder.update({
+      where: { questId_userId: { questId, userId: others[0].id } },
+      data: { joinedBy: null },
+    });
+    await choose(leader);
+
+    await endQuest(app, leader, questId).expect(204);
+
+    expect(await closedOnce(leader)).toEqual([
+      {
+        distinctId: leader.id,
+        members: 4,
+        pairs_not_friends: 1,
+        visibility: 'public',
+        ended: 'deleted',
+        source: 'server',
+      },
+    ]);
+  });
+});
+
 describe('party_closed at its time', () => {
   it('is sent once when its last step ends, by one of two pods racing, and not again at its deletion', async () => {
     const { leader, questId } = await partyOfFour();
@@ -175,7 +200,13 @@ describe('party_closed at its time', () => {
     const { PartyClosings } = await import('../src/quests/party-closings.js');
     const { UsageService } = await import('../src/usage/usage.service.js');
     const { UsersService } = await import('../src/users/users.service.js');
-    const otherPod = new PartyClosings(app.get(PrismaService), app.get(UsageService), app.get(UsersService), clock);
+    const otherPod = new PartyClosings(
+      app.get(PrismaService),
+      app.get(UsageService),
+      app.get(UsersService),
+      clock,
+      app.get(ConfigService),
+    );
 
     await Promise.all([app.get(PartyClosings).check(), otherPod.check()]);
 

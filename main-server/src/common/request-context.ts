@@ -17,9 +17,11 @@ export interface RequestContextValues {
   contextId?: string;
 }
 
-// The flow of the request being handled, if the app named one.
-export function currentContextId(): string | undefined {
-  return requestContext.getStore()?.contextId;
+// The flow of the request being handled, if the app named one and the request is this User's own: an event of
+// another User sent during it (an applicant's, when a Leader approves) carries none, so that no flow links two people.
+export function contextIdFor(userId: string): string | undefined {
+  const values = requestContext.getStore();
+  return values?.userId === userId ? values.contextId : undefined;
 }
 
 // One storage for the process, imported where it is needed rather than injected: the logger is made before the Nest

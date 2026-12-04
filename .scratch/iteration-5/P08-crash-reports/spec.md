@@ -592,7 +592,8 @@ holds the current version with usage chosen, read for each event; the app's even
   (`party_creation_*`, `party_join_*`, `seat_booking_*`, `solo_plan_creation_*`) carries the same `context_id` and
   `turns`, the turn of the answer whose button was pressed; an action from no answer gets a fresh one at `_requested`,
   kept to its end. The app sends it as the `X-Context-Id` header on those requests; the main server accepts only a
-  UUID, keeps it for the request, and puts it on the events that request sends. The minute's checks send none. It is
+  UUID, keeps it for the request, and puts it on the events that request sends for its own signed-in User; another
+  User's event sent during it (an applicant's, when a Leader approves) carries none. The minute's checks send none. It is
   never logged as anything but an opaque id. The policy lists kinds, not properties, so it is not named there.
 - `party_join_requested` is also the app's first stage of a join (`how`, from the joining User's or the Leader's
   phone). The main server's, with `source: server`, is a join request stored, and has no `how`. Every insight that

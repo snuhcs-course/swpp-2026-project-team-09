@@ -165,8 +165,9 @@ any text. Each side's registry and README's "Usage data" gain every word below.
   `turns` (the turn of the answer whose button was pressed). An action from no answer gets a fresh `context_id` at
   `_requested`, kept through `_completed` and `_failed`. The app sends it as `X-Context-Id` on the assistant request
   and the four actions' requests, from one place in the API client (`call`). The main server's middleware accepts only
-  a UUID and keeps it for the request; the PostHog sender adds `context_id` to the events sent while handling it. Cron
-  events have none. It is never logged as anything but an opaque id. Tests: the app's id kept across a conversation,
+  a UUID and keeps it for the request; the PostHog sender adds `context_id` to the events sent while handling it for
+  that request's signed-in User only, so that another User's event (an applicant's, when a Leader approves) carries
+  none and no `context_id` links two people. Cron events have none. It is never logged as anything but an opaque id. Tests: the app's id kept across a conversation,
   new at 새 대화, carried to the action and its header; the main server's header as a property, a non-UUID ignored.
 
 ### 4. Reach (app)
@@ -341,7 +342,16 @@ the text above:
 - `same_party` is read just after the friendship is committed, not inside its transaction.
 - `party_closed` at a deletion is sent once the deletion is seen committed (polled for at most 10 s), not threaded
   through the callers. Every Quest stored before the migration counts as sent and never sends one. One sent from a
-  deletion inside a request carries that request's `context_id`.
+  deletion inside a request carries that request's `context_id` only when it is told to the User who made the request.
+- `context_id` goes only on the request's own User's events (review, 2026-12-04): the applicant's `party_join_completed`
+  and any `party_closed` told to another Holder carry none.
+- `party_closed` leaves out `joined_directly`, `joined_by_request` and `joined_by_invitation` when any Holder's
+  `joined_by` is null (a Holder added by a pod older than the column, during the rollout), rather than counting them
+  as 0.
+- `party_closed` tells a Quest taken alone by the rule of what it is now (`aloneByCount`), not the stored `takenAlone`:
+  a Plan whose invitations were all declined sends none, and so does a Closed 파티 left with its last Holder.
+- The minute's check of `party_closed` runs only while the setting `PARTY_CLOSED_CHECK` is `on` (the default); the
+  tests set it `off` and call `PartyClosings.check()` themselves, so that another file's clock cannot close their 파티.
 - `assistant_action_pressed` takes the kind of the latest answer that came, not of the bubble the button is under; in a
   conversation they differ only when the User presses a button of an earlier answer.
 - The guide's 퀘스트에 넣기 sends `solo_plan_creation_*`; the dock's events answer 여기로 sends `save`.

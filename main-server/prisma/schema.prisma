@@ -37,6 +37,7 @@
 // 2026-11-30  Opus 5.5   prompted by fyoon46
 // 2026-12-02  Opus 5.5   prompted by fyoon46
 // 2026-12-03  Opus 5.5   prompted by fyoon46
+// 2026-12-04  Opus 5.5   prompted by AhnJinYoung
 // *****************************************************************************
 
 // The main database's schema. Change it, then record the change as a migration (see README.md).
