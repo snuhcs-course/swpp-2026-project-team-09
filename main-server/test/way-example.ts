@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PlacePoint } from '../src/assistant/dto/answer.dto.js';
@@ -102,7 +103,7 @@ export const stopPosition = (name: string): Position => {
 };
 
 // The seed's shuttle route, with these shuttles reported, each at the stop it passed last.
-export const reporting = (reported: { stop: string; at: Date }[]): WayArgs['shuttle'] => ({ stops, reported });
+export const reporting = (reported: WayArgs['shuttle']['reported']): WayArgs['shuttle'] => ({ stops, reported });
 
 export const stopPoint = (name: string): PlacePoint => ({
   placeId: stop(name).id,

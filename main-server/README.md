@@ -180,8 +180,8 @@ A User reads and edits their own profile. The routes name no User, so they never
 
 The account keeps the consent the User gave on the app's consent screen, so that a new phone, or a sign-in again,
 does not ask again, and a changed text does. `CONSENT_VERSION` in `src/users/consent.ts` is the version of the legal
-documents the app shows, 1 for now. The app holds the same number, and the two are raised together, in one pull
-request.
+documents the app shows, 2 since the beta test's usage data. The app holds the same number, and the two are raised
+together, in one pull request.
 
 - Four columns of `users` hold it, all empty for an account that has agreed to nothing: `consent_version`, the version
   agreed to; `usage_consent`, the usage data choice given with it; `consented_at`, when the version was agreed to; and
@@ -2167,14 +2167,20 @@ How a vehicle is stored:
   Vehicles are told apart by the operator's `carid`.
 - The vehicles are in Redis, not in a table: they are the present state of something outside, replaced every 15
   seconds, of which no history is kept. The latest set is the one key `shuttle:vehicles`, in the form
-  `GET /shuttle/vehicles` answers, and the key expires a minute after the set was stored, which is how a position is no
-  longer served. Redis counts the minute, so it does not depend on the worker's clock. The Collection status of `shuttle_vehicles` is recorded in the database, as every Source's is.
+  `GET /shuttle/vehicles` answers plus each car's `arrivedAt`, and the key expires a minute after the set was stored,
+  which is how a position is no longer served. Redis counts the minute, so it does not depend on the worker's clock. The Collection status of `shuttle_vehicles` is recorded in the database, as every Source's is.
 - Each set stored goes to the socket server as the event `shuttle-vehicles-updated`, in the form `GET /shuttle/vehicles`
   answers, and the socket server sends it to every connected app (see the
   [socket server](../socket-server/README.md#shuttle-vehicles)). The event does not wait for an answer: an app that
   missed one gets the next set 15 seconds later.
+- `arrivedAt` is when the car was first reported at the stop it is at (P04 ticket 101), carried from the set stored
+  before: kept while the car stays at its stop, the set's time when it moved or is new. With no set stored before, as
+  after a gap of a minute in the reports, a Redis restart or each morning (the worker collects nothing outside service
+  hours), it is null, and it stays null for a car until it moves; a
+  set stored before the field existed counts as a set without it. The app and the socket server are not sent it.
 - A message from the worker reaches one main server, however many run, so each set is stored and sent once. Every
-  main server reads the vehicles from the same key.
+  main server reads the vehicles, and so the `arrivedAt` times, from the same key. The worker sends a set every 15
+  seconds, so two sets are not stored at once.
 
 The worker's two routes, which follow [Requests from the worker server](#requests-from-the-worker-server):
 
@@ -2210,6 +2216,10 @@ the fallback in that module covers. The 75% of R11 decides only what the score c
 `arrivalRides`, each pair and band's ride at the 25th percentile under the same two-day rule, which the arrival
 estimate counts from the stop a car is at, so that a car seldom comes before the time said (P04 ticket 100). The
 arrival at the destination, and so the choice of the shuttle over walking, still counts the median rides (ticket 102).
+It also holds `dwells`, per stop the median time a car stands there in service (ticket 101). For a car whose
+`arrivedAt` is known, `shuttleTrip` counts the median ride from then, no earlier than now + the ride − the stop's
+dwell, and leaves out a car standing 10 minutes or more at 정문, 38동 or 신소재공동연구소. A car whose `arrivedAt` is not
+known, as right after a deploy, is counted as by ticket 100. `eval/shuttle-arrival/` runs the same `shuttleTrip`.
 
 `pnpm eval:shuttle-arrival` scores the arrival estimate itself, "when does the next car reach this stop", by
 replaying one logged day through `shuttleTrip`; `eval/shuttle-arrival/README.md` says how.

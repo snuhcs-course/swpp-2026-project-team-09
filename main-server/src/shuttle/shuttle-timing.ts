@@ -3,6 +3,7 @@
  *
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -27,6 +28,9 @@ export const shuttleTimingSchema = z.strictObject({
   // The same at the 25th percentile, which the arrival estimate counts from the stop a car is at, so that a car seldom
   // comes before the time said (P04 ticket 100). A pair it lacks takes the median ride.
   arrivalRides: z.record(z.string(), z.record(z.string(), bandSeconds)).optional(),
+  // Per stop, the median time a car stands there in service, from its first report there to its last (P04 ticket 101).
+  // Without it, the estimate counts every car's ride from now.
+  dwells: z.record(z.string(), z.number().nonnegative()).optional(),
 });
 
 export type ShuttleTiming = z.output<typeof shuttleTimingSchema>;
@@ -37,6 +41,11 @@ export const SEGMENT_METRES = [333, 274, 357, 253, 161, 1096, 290, 346, 230, 590
 export const SHUTTLE_STOP_COUNT = SEGMENT_METRES.length;
 
 const BASELINE_SPEED = 4.15;
+
+// 정문, 38동 and 신소재공동연구소, where cars stand between rounds: a car standing at one of them this long is taken
+// as out of service (P04 ticket 101).
+export const PARKING_STOPS: ReadonlySet<number> = new Set([0, 4, 5]);
+export const PARKED_AFTER_SECONDS = 10 * 60;
 
 // The band of an hour of the day in Korea, or null outside the service hours.
 export function bandAt(hour: number): ShuttleBand | null {

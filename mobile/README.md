@@ -502,14 +502,12 @@ User agreed to and the choice on usage data (the main server's README, "Consent"
 `consent: { version, usage }` in `src/storage/kept.ts`, written through `keepConsent` (`src/consent/kept-consent.ts`)
 from the sign-in's answer, each Lobby, the consent's answer and the switch "사용 기록 보내기", and emptied at a
 sign-out and at a Session's end. A missing field in an answer reads as null. The screen shows after a sign-in, or
-after the loading screen with a kept Session, when the copy's version is null or lower than `CONSENT_VERSION` (1,
+after the loading screen with a kept Session, when the copy's version is null or lower than `CONSENT_VERSION` (2,
 raised together with the main server's); the start decides from the copy, without the network. The Session remembers
 where the User goes next.
 
-A User who agreed on this phone before the account kept a consent (the old `consented: true`, which nothing writes
-true any more) and whose account holds no version is not asked again: at the sign-in or the start the app sends the
-current version with usage data off, quietly (`consentScreenAsks` in `src/consent/choices.ts`), and goes on. A failed
-send asks nothing and is tried again at the next start; until then the copy holds no version, which counts as off.
+The phone's old `consented: true` stood for version 1 only, so it no longer carries over: a phone with it is asked
+like any other.
 
 The screen lists the three documents and the sentence on error reports, and below them, in a soft box, the optional
 item (선택) on usage data: its title "사용 기록을 앱 개선에 이용해요", one sentence, a link to the privacy policy's part
