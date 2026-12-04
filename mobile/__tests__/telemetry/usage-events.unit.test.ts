@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { ServerCode } from '@/telemetry/events';
@@ -15,6 +16,7 @@ jest.mock('expo-updates', () => ({ updateId: '0193A5C1-UPDATE', runtimeVersion: 
 jest.mock('expo-constants', () => ({ __esModule: true, default: { expoConfig: { version: '1.0.4' } } }));
 
 const mockAppState = fakeAppState();
+const CONTEXT_ID = '3f2b8c1e-5d4a-4b6f-9e21-7c0d8a9b1f34';
 jest.mock('react-native/Libraries/AppState/AppState', () => ({ __esModule: true, default: mockAppState }));
 
 function loadLayer(token?: string): ReturnType<typeof load> {
@@ -82,6 +84,8 @@ describe('every event', () => {
     loaded.usage.noteScreen('/room/[questId]');
     loaded.usage.track('party_join_failed', {
       how: 'joined_directly',
+      origin: 'none',
+      context_id: CONTEXT_ID,
       reason: 'refused',
       code: questFull(loaded.events.serverCode('QUEST_FULL')),
     });
@@ -98,7 +102,14 @@ describe('every event', () => {
     expect(captured.map(({ properties }) => properties)).toEqual([
       common,
       { route: '/room/:id', ...common },
-      { how: 'joined_directly', reason: 'refused', code: 'QUEST_FULL', ...common },
+      {
+        how: 'joined_directly',
+        origin: 'none',
+        context_id: CONTEXT_ID,
+        reason: 'refused',
+        code: 'QUEST_FULL',
+        ...common,
+      },
     ]);
   });
 });

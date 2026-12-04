@@ -10,6 +10,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -31,6 +32,7 @@ import { lookupTakesTheMap } from '@/features/assistant/step-choice';
 import { lookupReplyOf, onScreenOf, planShown } from './reply-words';
 import type { StepBack } from '../library/act-stage';
 import { toldActionOf, type Which } from './told-action';
+import { pressedAs } from './pressed-as';
 
 // The main button of the Plan on screen, beside the input: it says what it does.
 export interface PlanAction {
@@ -94,13 +96,11 @@ export function planActionOf(control: ChatSheetControl): PlanAction | null {
     return { ...main, secondary: keep };
   }
   if (people > 1) {
-    return {
-      words: invitation.sending ? '보내는 중이에요' : '만들고 초대 보내기',
-      onPress: invitation.invite,
-      disabled,
-    };
+    const words = invitation.sending ? '보내는 중이에요' : '만들고 초대 보내기';
+    return { words, onPress: pressedAs('create', invitation.invite), disabled };
   }
-  return schedulesAlone(answer.input, plan) ? { words: '퀘스트에 넣기', onPress: invitation.invite, disabled } : null;
+  const save = { words: '퀘스트에 넣기', onPress: pressedAs('save', invitation.invite), disabled };
+  return schedulesAlone(answer.input, plan) ? save : null;
 }
 
 // No Plan beside a Quest the User holds, such as one asked with a Friend added who cannot come in it (P05 ticket 85): its
@@ -210,9 +210,9 @@ export function proposalActionOf(control: ChatSheetControl): PlanAction | null {
   const ready = proposal.invitees.length > 0 ? '만들고 초대 보내기' : '만들기';
   return {
     words: making === 'ready' ? ready : PROPOSAL_MAKING_WORDS[making],
-    onPress: () => {
+    onPress: pressedAs('create', () => {
       leaving.proposals.make(bubbleId, proposal);
-    },
+    }),
     disabled: making !== 'ready' || chat.waiting,
     secondary,
   };

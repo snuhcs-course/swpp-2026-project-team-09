@@ -17,6 +17,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
@@ -149,7 +150,9 @@ async function attend(
   }
   const from = Date.now();
   try {
-    return { attended: await making(form, () => apiClient.attendGlobalEvent(eventId, attendingTitleOf(form), alone)) };
+    return {
+      attended: await making(form, alone, () => apiClient.attendGlobalEvent(eventId, attendingTitleOf(form), alone)),
+    };
   } catch (error) {
     if (answerLost(error)) {
       lost.set(eventId, { from: lost.get(eventId)?.from ?? from, to: Date.now() });
@@ -164,9 +167,13 @@ function refetchAfter(queryClient: QueryClient): void {
   }
 }
 
-// A 파티 made, for the usage data: by attending a Global Event too, whether or not it made a new Quest.
-function making<Answer>(form: PartyForm, request: () => Promise<Answer>): Promise<Answer> {
-  return trackAction({ action: 'party_creation', visibility: form.visibility }, request);
+// A 파티 made, for the usage data: by attending a Global Event too, whether or not it made a new Quest. One made 혼자
+// is a solo plan (P08 ticket 18).
+function making<Answer>(form: PartyForm, alone: boolean, request: () => Promise<Answer>): Promise<Answer> {
+  return trackAction(
+    alone ? { action: 'solo_plan_creation' } : { action: 'party_creation', visibility: form.visibility },
+    request,
+  );
 }
 
 // What sending did: `taken`, `refused` with the form kept, `room` when a step after attending the event failed and
@@ -223,7 +230,7 @@ export function useSendParty(
         questId = quest.id;
       } else if (form.event === null) {
         const made = makingOf(form, alone);
-        questId = (await making(form, () => apiClient.makeQuest(made, retry.keyFor(made)))).id;
+        questId = (await making(form, alone, () => apiClient.makeQuest(made, retry.keyFor(made)))).id;
       } else {
         const answer = await attend(queryClient, form, { eventId: form.event.id, alone }, retry.lost);
         if ('held' in answer) {

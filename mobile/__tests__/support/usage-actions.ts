@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { allowUsage, identifyUser } from '@/telemetry';
@@ -42,24 +43,60 @@ const REASON = oneOf(...REASONS);
 const SERVER_FAILURE = { reason: REASON, code: shaped(SERVER_CODE) };
 const LIBRARY_FAILURE = { reason: REASON, code: oneOf(...LIBRARY_CODES) };
 
+const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/u;
+const COUNT: Check = (value) => typeof value === 'number' && Number.isInteger(value) && value >= 0;
+const FLAG: Check = (value) => typeof value === 'boolean';
+const ANSWER_KIND = oneOf('plan', 'party', 'event', 'lookup', 'study', 'library', 'fresh_guide', 'text');
+// A conversation's turn (P08 ticket 18), and the flow an action carries.
+const TURN = { context_id: shaped(UUID), turn: COUNT };
+const FLOW = {
+  origin: oneOf('none', 'plan', 'party', 'event', 'lookup', 'study', 'library', 'fresh_guide', 'text'),
+  context_id: shaped(UUID),
+  turns: COUNT,
+};
+const TOOK = { duration_ms: COUNT };
+
 const REGISTRY: Readonly<Record<string, Readonly<Record<string, Check>>>> = {
   app_opened: {},
   screen_viewed: { route: shaped(ROUTE) },
-  assistant_reply_requested: {},
-  assistant_reply_completed: {},
-  assistant_reply_failed: SERVER_FAILURE,
-  party_creation_requested: { visibility: VISIBILITY },
-  party_creation_completed: { visibility: VISIBILITY },
-  party_creation_failed: { visibility: VISIBILITY, ...SERVER_FAILURE },
-  party_join_requested: { how: JOIN_HOW },
-  party_join_completed: { how: JOIN_HOW },
-  party_join_failed: { how: JOIN_HOW, ...SERVER_FAILURE },
+  assistant_reply_requested: TURN,
+  assistant_reply_completed: { ...TURN, ...TOOK, answer_kind: ANSWER_KIND, has_action: FLAG, steps: COUNT },
+  assistant_reply_failed: { ...TURN, ...TOOK, ...SERVER_FAILURE },
+  assistant_reply_cancelled: { ...TURN, how: oneOf('stopped', 'new_conversation', 'sent_again') },
+  assistant_action_pressed: {
+    ...TURN,
+    button: oneOf('create', 'save', 'join', 'book', 'route'),
+    answer_kind: ANSWER_KIND,
+  },
+  party_creation_requested: { visibility: VISIBILITY, ...FLOW },
+  party_creation_completed: { visibility: VISIBILITY, ...FLOW },
+  party_creation_failed: { visibility: VISIBILITY, ...FLOW, ...SERVER_FAILURE },
+  party_join_requested: { how: JOIN_HOW, ...FLOW },
+  party_join_completed: { how: JOIN_HOW, ...FLOW },
+  party_join_failed: { how: JOIN_HOW, ...FLOW, ...SERVER_FAILURE },
+  solo_plan_creation_requested: FLOW,
+  solo_plan_creation_completed: FLOW,
+  solo_plan_creation_failed: { ...FLOW, ...SERVER_FAILURE },
   friendship_creation_requested: { how: FRIENDSHIP_HOW },
   friendship_creation_completed: { how: FRIENDSHIP_HOW },
   friendship_creation_failed: { how: FRIENDSHIP_HOW, ...SERVER_FAILURE },
-  seat_booking_requested: {},
-  seat_booking_completed: {},
-  seat_booking_failed: LIBRARY_FAILURE,
+  seat_booking_requested: FLOW,
+  seat_booking_completed: FLOW,
+  seat_booking_failed: { ...FLOW, ...LIBRARY_FAILURE },
+  friend_panel_opened: {},
+  timetable_import_requested: {},
+  timetable_import_completed: {
+    ...TOOK,
+    classes_added: COUNT,
+    left_out_unsure: COUNT,
+    left_out_rule: COUNT,
+    left_out_over_limit: COUNT,
+  },
+  timetable_import_failed: { ...TOOK, ...SERVER_FAILURE },
+  timetable_class_added: { from_last_import: FLAG },
+  timetable_class_changed: { from_last_import: FLAG },
+  timetable_class_deleted: { from_last_import: FLAG },
+  push_opened: { kind: oneOf('invitation', 'join_request', 'holder_note', 'party_news', 'other') },
   api_request_failed: {
     route: shaped(ROUTE),
     method: oneOf('GET', 'POST', 'PUT', 'PATCH', 'DELETE'),
@@ -113,13 +150,30 @@ export function lastClient(): FakeClient {
   return client;
 }
 
-// The events of the five actions and api_request_failed, each with its own properties only, in order.
+// What ties a flow's events together (P08 ticket 18), left out by `actionEvents`: `flowEvents` reads it.
+const FLOW_NAMES = new Set(['origin', 'context_id', 'turn', 'turns', 'duration_ms']);
+
+// The events of the five actions and api_request_failed, each with its own properties only, in order, without what
+// ties a flow together.
 export function actionEvents(client: FakeClient): [string, Record<string, unknown>][] {
   return recorded(client)
     .filter(({ event }) => event !== '$identify' && event !== 'app_opened' && event !== 'screen_viewed')
     .map(({ event, properties }) => [
       event,
-      Object.fromEntries(Object.entries(properties).filter(([name]) => !COMMON.has(name))),
+      Object.fromEntries(Object.entries(properties).filter(([name]) => !COMMON.has(name) && !FLOW_NAMES.has(name))),
+    ]);
+}
+
+// The events with what ties their flow together only: `origin`, `context_id`, `turn`, `turns`.
+export function flowEvents(client: FakeClient | null): [string, Record<string, unknown>][] {
+  if (client === null) {
+    return [];
+  }
+  return recorded(client)
+    .filter(({ event }) => event !== '$identify' && event !== 'app_opened' && event !== 'screen_viewed')
+    .map(({ event, properties }) => [
+      event,
+      Object.fromEntries(Object.entries(properties).filter(([name]) => FLOW_NAMES.has(name) && name !== 'duration_ms')),
     ]);
 }
 

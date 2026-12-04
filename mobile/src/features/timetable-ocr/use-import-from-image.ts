@@ -7,6 +7,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -15,7 +16,7 @@ import { launchImageLibraryAsync } from 'expo-image-picker';
 import { useCallback, useRef, useState } from 'react';
 import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
-import { placesQuery } from '@/api/queries';
+import { classesQuery, placesQuery } from '@/api/queries';
 import type { Place } from '@/api/types';
 import { type NoticeOptions, useToast } from '@/design-system';
 import type { TimetableVersions } from '@/features/timetable/use-versions';
@@ -24,6 +25,7 @@ import { agreeToReading, readingAgreed } from '@/storage/reading-notice';
 import { type ImportPlan, importPlan, MOST_IMPORTED } from './import-plan';
 import { printReading, type ReadingTiming } from './reading-timing';
 import { type Reading, readingFromServer } from './server-reading';
+import { type ImportSent, importSent, keepImported } from './import-usage';
 
 // `이미지로 불러오기` (P13 spec, "Importing"; P15-52): a screenshot of a timetable picked from the album is read and
 // becomes a new version, which is switched to without leaving the screen (P15 ticket 03). The main server's AI reads it,
@@ -88,6 +90,8 @@ interface Steps {
   show: (message: string, options?: NoticeOptions) => void;
   // The image was picked: the sheet `시간표를 읽고 있어요` shows until the import is done.
   picked: () => void;
+  // The import made its version: the classes it added are read, for the usage data's `from_last_import`.
+  imported: () => void;
   // Whether the User agrees to send the picture: asked once, and remembered on a yes.
   agreesToSend: () => Promise<boolean>;
 }
@@ -115,7 +119,7 @@ function failureWords(error: unknown): string {
   return CANNOT_READ;
 }
 
-type Outcome = { kind: 'read'; reading: Reading } | { kind: 'failed'; words: string };
+type Outcome = { kind: 'read'; reading: Reading } | { kind: 'failed'; words: string; error?: unknown };
 type Timed = Outcome & Pick<ReadingTiming, 'usedGrid' | 'server'>;
 
 // The picked picture read by the main server, which finds the class blocks on it (P06 ticket 213).
@@ -133,35 +137,41 @@ async function readPicked(
     const reading = readingFromServer(answer, await places());
     return { kind: 'read', reading, usedGrid, server: answer.times ?? null };
   } catch (error) {
-    return { kind: 'failed', words: failureWords(error), usedGrid: null, server: null };
+    return { kind: 'failed', words: failureWords(error), error, usedGrid: null, server: null };
   }
 }
 
 // The result shown: what was made from the reading, or why nothing was; how it ended, for the timing log.
+// The usage data's import (P08 ticket 18) is told each end: `sent`, and `imported` once its version is made.
 async function shownOutcome(
   outcome: Outcome,
-  versions: TimetableVersions,
-  show: Steps['show'],
+  { versions, show, imported }: Pick<Steps, 'versions' | 'show' | 'imported'>,
+  sent: ImportSent,
 ): Promise<ReadingTiming['ended']> {
   if (outcome.kind === 'failed') {
+    sent.failed(outcome.error);
     show(outcome.words, { icon: 'failure' });
     return 'failed';
   }
   const plan = importPlan(outcome.reading, await versionNames(versions));
   if (plan === null) {
+    sent.read(outcome.reading, null, null);
     show(NOTHING_READ, { icon: 'failure' });
     return 'no class';
   }
   const made = await versions.make(plan.name, plan.classes);
+  sent.read(outcome.reading, plan, made);
   // Null: the versions' own toast said why.
   if (made === null) {
     return 'not made';
   }
+  imported();
   show(madeWords(plan, plan.leftOut + made.dropped.classes + made.dropped.times + made.refused));
   return 'made';
 }
 
-async function importImage({ versions, places, show, picked, agreesToSend }: Steps): Promise<void> {
+async function importImage(steps: Steps): Promise<void> {
+  const { versions, places, show, picked, agreesToSend } = steps;
   if ((await versionNames(versions)).length >= MOST_VERSIONS) {
     show(TOO_MANY, { icon: 'failure' });
     return;
@@ -181,8 +191,9 @@ async function importImage({ versions, places, show, picked, agreesToSend }: Ste
   }
   picked();
   const pickedAt = Date.now();
+  const sent = importSent(pickedAt);
   const outcome = await readPicked(asset, places);
-  const ended = await shownOutcome(outcome, versions, show);
+  const ended = await shownOutcome(outcome, steps, sent);
   printReading({ shownMs: Date.now() - pickedAt, ended, usedGrid: outcome.usedGrid, server: outcome.server });
 }
 
@@ -230,6 +241,14 @@ export function useImportFromImage(versions: TimetableVersions): ImportFromImage
       show,
       picked: () => {
         setReading(true);
+      },
+      imported: () => {
+        void queryClient
+          .query({ ...classesQuery, staleTime: 0 })
+          .then((classes) => {
+            keepImported(classes.map(({ id }) => id));
+          })
+          .catch(() => null);
       },
       agreesToSend,
     })
