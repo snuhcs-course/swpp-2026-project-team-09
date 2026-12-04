@@ -7,6 +7,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ItemKind, itemKind } from '../free-time/item-words.js';
@@ -74,18 +75,58 @@ function minutesOfDay(date: string, at: Date): number {
   return Math.ceil((at.getTime() - startOfDay(date).getTime()) / MINUTE_MS);
 }
 
-function arrivalOf(
-  { date, now, items, locationPlaceId, kwanjeongPlaceId, walkingMinutes }: SeatFacts,
+function arrivalIn(
+  { date, now, locationPlaceId, kwanjeongPlaceId, walkingMinutes }: SeatFacts,
+  interval: FreeInterval,
   opensAt: string,
 ): Arrival {
-  const first: FreeInterval = freeTimeOf(items, date, now)[0] ?? { start: now, end: now, previous: null, next: null };
-  const ready = minutesOfDay(date, first.start);
-  const origin = originOf({ locationPlaceId, ownQuests: true }, first, now);
+  const ready = minutesOfDay(date, interval.start);
+  const origin = originOf({ locationPlaceId, ownQuests: true }, interval, now);
   if (origin === null || kwanjeongPlaceId === null) {
     return { at: clockOfMinutes(ready), opensAt, fromPlaceId: null, walkMinutes: null };
   }
   const walk = origin.placeId === kwanjeongPlaceId ? 0 : walkingMinutes(origin.placeId, kwanjeongPlaceId);
   return { at: clockOfMinutes(ready + walk), opensAt, fromPlaceId: origin.placeId, walkMinutes: walk };
+}
+
+// The seat's start for an arrival: the arrival on the space's step, not before it opens.
+function startFor(arrival: Arrival, { hours, stepMinutes }: SeatSpace): number {
+  return Math.max(minutesOfClock(hours.open), Math.ceil(minutesOfClock(arrival.at) / stepMinutes) * stepMinutes);
+}
+
+// Whether a seat starting then fits the space's hours and can be sat in before the User leaves 관정관 for the item that
+// ends the free time.
+function usableIn(
+  { date, kwanjeongPlaceId, walkingMinutes }: SeatFacts,
+  interval: FreeInterval,
+  start: number,
+  { hours, minMinutes }: SeatSpace,
+): boolean {
+  const { next } = interval;
+  if (start + minMinutes > minutesOfClock(hours.close)) {
+    return false;
+  }
+  if (next === null) {
+    return true;
+  }
+  const walk =
+    next.placeId === null || kwanjeongPlaceId === null || next.placeId === kwanjeongPlaceId
+      ? 0
+      : walkingMinutes(kwanjeongPlaceId, next.placeId);
+  return start < minutesOfDay(date, interval.end) - walk;
+}
+
+// The arrival in the first free time in which the seat can be used: a gap too short to sit down before the next item,
+// such as 15 minutes between two Classes, is passed over, as the leave time (leaveByOf) would come before the start.
+// With none usable, the first free time, or now.
+function arrivalOf(facts: SeatFacts, space: SeatSpace): Arrival {
+  const opensAt = space.hours.open;
+  const free = freeTimeOf(facts.items, facts.date, facts.now);
+  const usable = free.find((interval) =>
+    usableIn(facts, interval, startFor(arrivalIn(facts, interval, opensAt), space), space),
+  );
+  const first: FreeInterval = usable ?? free[0] ?? { start: facts.now, end: facts.now, previous: null, next: null };
+  return arrivalIn(facts, first, opensAt);
 }
 
 function beforeOpening({ at, opensAt }: Arrival): boolean {
@@ -111,10 +152,9 @@ function noteOf(arrival: Arrival, named: boolean, nowMinutes: number, start: str
 }
 
 export function fillSeat(facts: SeatFacts, space: SeatSpace, { minutes, end }: NamedLength): SeatFill {
-  const arrival = arrivalOf(facts, space.hours.open);
+  const arrival = arrivalOf(facts, space);
   const { stepMinutes } = space;
-  const open = minutesOfClock(space.hours.open);
-  const start = Math.max(open, Math.ceil(minutesOfClock(arrival.at) / stepMinutes) * stepMinutes);
+  const start = startFor(arrival, space);
   const named = minutes !== undefined || end !== undefined;
   const note = noteOf(arrival, named, minutesOfDay(facts.date, facts.now), clockOfMinutes(start));
   if (named) {

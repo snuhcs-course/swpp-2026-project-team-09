@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { checkBooking } from '../src/assistant/library/booking-rules.js';
@@ -36,6 +37,7 @@ const FAR = 'place-far';
 const WALKS: Record<string, number> = {
   [`${BUILDING_24}>${KWANJEONG}`]: 4,
   [`${KWANJEONG}>${DOOSAN}`]: 4,
+  [`${DOOSAN}>${KWANJEONG}`]: 4,
   [`${KWANJEONG}>${FAR}`]: 10,
 };
 
@@ -159,6 +161,23 @@ describe('The arrival', () => {
     const filled = fillSeat(facts('13:50', { kwanjeongPlaceId: null }), seat, { minutes: 60 });
 
     expect(filled).toMatchObject({ arrival: { at: '13:50', walkMinutes: null }, note: '지금부터 채웠어요' });
+  });
+});
+
+describe('A gap too short to sit down in', () => {
+  // The suite's run at 10:45 on Wednesday: 15 minutes to the 11:00 Class, the seat filled 11:00–17:00 over it.
+  const gap = [item('09:30', '10:45', BUILDING_24), item('11:00', '11:45', DOOSAN), item('13:00', '13:50', FAR)];
+
+  it('is passed over: the seat fills from after the next Class, not over it', () => {
+    const filled = fillSeat(facts('10:45', { items: gap }), seat, {});
+
+    expect(filled).toMatchObject({ arrival: { at: '11:49', fromPlaceId: DOOSAN }, start: '12:00' });
+  });
+
+  it('is kept when nothing later can be used either', () => {
+    const late = [item('09:30', '10:45', BUILDING_24), item('11:00', '23:00', DOOSAN)];
+
+    expect(fillSeat(facts('10:45', { items: late }), seat, {})).toMatchObject({ start: '11:00' });
   });
 });
 

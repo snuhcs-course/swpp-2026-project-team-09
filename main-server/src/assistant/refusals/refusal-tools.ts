@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -137,15 +138,21 @@ export function refuse(sources: RefusalSources): Tool {
     input,
     run: async (asked, context) => {
       const { presented } = context;
-      const { answer, lookup } = presented;
-      if (answer !== null || (lookup !== null && !standsBeside(asked.kind, lookup))) {
-        return { result: 'not shown', reason: 'The app already draws an answer on the map.' };
-      }
       const refusal = await refusalFor(sources, asked, context);
       if ('result' in refusal) {
         return refusal;
       }
+      // Beside an answer drawn, whichever tool ran first, the refusal is not drawn but its words follow the model's
+      // (withDroppedRefusal), so that a message asking for two things declines the one in the server's words.
       presented.refusal = refusal;
+      const { answer, lookup } = presented;
+      if (answer !== null || (lookup !== null && !standsBeside(refusal.kind, lookup))) {
+        return {
+          result: 'said after your words',
+          kind: refusal.kind,
+          note: 'The app draws an answer on the map, and the refusal’s words follow your text: answer the rest, and never decline in your own words.',
+        };
+      }
       // A request plainly not about the plan on screen takes it off the map (P05 ticket 55). An invitation answered for
       // a Friend, or a Friend not found, may be about the plan's own people, and keeps it; so do words that are vague or
       // cannot be read, such as a typo or half a sentence, as words alone do.
@@ -164,7 +171,8 @@ export function refuse(sources: RefusalSources): Tool {
 // The rules of refuse, a fragment of the chat's system prompt for an app that draws answers.
 export const REFUSAL_RULES = `A request the app cannot or will not answer is refused with refuse: the server writes the words, and the app shows them with buttons of what it can do instead. These rules come before the lines above on declining general work, on small talk, on where a Friend is, and on asking which Friend.
 
-- Call refuse for each case below, in place of declining in your own words, and write nothing beside the call or after it:
+- Call refuse for each case below, in place of declining in your own words, and write nothing beside the call or after it. When the same message also asks for something the app answers, answer that part as its rules say: the refusal's words follow yours, so never decline in your own words.
+- Thanks, a greeting, or a word of how something went (고마워, 덕분에 잘 먹었어) is small talk, not any case below: answer it in one short sentence, with no tool.
   - off-campus: anything off campus, such as a restaurant, a place, or an event outside SNU (강남역 맛집 추천해 줘).
   - general-work: work that is not campus life, such as homework, a report, an essay, a translation, or code (자료구조 과제 풀어 줘).
   - vague: words that want something to do and name nothing (심심해, 뭐 하지).

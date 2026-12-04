@@ -9,6 +9,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { NotFoundException } from '@nestjs/common';
@@ -64,7 +65,12 @@ const input = z.object({
     .max(20)
     .optional()
     .describe('The companions, by the ids resolveFriend returned in this message.'),
-  questId: z.uuid().optional().describe('A 파티 the User holds, whose Holders are the companions.'),
+  questId: z
+    .uuid()
+    .optional()
+    .describe(
+      "A 파티 the User holds, whose Holders are the companions: when the User names a 파티 or a 모임 for the companions (그 모임 사람들이랑), its id, never its people's friendIds.",
+    ),
 });
 
 // The input of an app that draws answers.
