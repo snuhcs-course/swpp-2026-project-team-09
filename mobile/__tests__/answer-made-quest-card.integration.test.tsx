@@ -5,6 +5,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as projection from '@/map/projection';
@@ -174,6 +175,8 @@ describe("the map under a made Quest's card", () => {
     const user = await openMain(KEPT_MADE);
     const fit = jest.spyOn(projection, 'fit');
     await pressMarker(user, FLAG);
+    // The card's opening move waits for its height or 120 ms (P06 ticket 179): it is counted before the signal.
+    await pass(500);
     const fits = fit.mock.calls.length;
     answerMadeQuest(server, MADE_ACCEPTED);
 
