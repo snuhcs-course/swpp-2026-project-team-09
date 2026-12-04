@@ -41,5 +41,6 @@ adoption: >-
 shipped: >-
   Recorded on 2026-12-04: P04 ticket 101 is the adopted method, shipped as the product's shuttleTrip with each car's
   first report at its stop kept in Redis. The thresholds are unchanged. On 2026-11-03, 5 minutes ahead, it gives 85.1%
-  within ±2 minutes and 6.2% early, meeting both. The first method's score above was measured first; the cause was
+  within ±2 minutes and 6.2% early, meeting both on a day used in choosing the method, so not a held-out test. The
+  first method's score above was measured first; the cause was
   found, the method changed, and the same day measured again. Both logged days were used in choosing the method.

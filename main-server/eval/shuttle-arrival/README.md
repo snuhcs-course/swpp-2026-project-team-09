@@ -11,7 +11,7 @@ first report known, and the two runs below score both.
 ```sh
 pnpm eval:shuttle-arrival                                # the development day, 2026-11-02
 SHUTTLE_ARRIVAL_DAY=2026-11-03 pnpm eval:shuttle-arrival # the held-out day, refused until thresholds.yaml is declared
-pnpm eval:shuttle-held-out                               # the declared measure on 2026-11-03, three methods
+pnpm eval:shuttle-held-out                               # the declared measure on 2026-11-03, four methods
 ```
 
 It calls nothing and reads only the named day's two files in `../shuttle-days/`. Each run writes
@@ -86,11 +86,14 @@ The first method, ticket 100, scored 71.5% within ±2 minutes and 7.6% early on 
 (`results/held-out-2026-11-03-ade10983a.md`), missing the ±2-minute bar. The cause, found on the development day
 (ticket 98), was cars standing at their stop. So the method was changed to count from each car's first report at its
 stop and to leave parked cars out, and the same day was measured again: 85.1% (95% CI 82.5–87.7%) and 6.2% early
-(4.6–8.0%), meeting both bars (`results/held-out-2026-11-03-786c62190.md`). Both logged days were used in
-choosing the method. Both scorers run the product's own `shuttleTrip`, whose estimates equal the reference rebuild's at
+(4.6–8.0%), meeting both bars on a day used in choosing the method, so not a held-out test
+(`results/held-out-2026-11-03-786c62190.md`). Both logged days were used in choosing the method; a new test needs a day
+no method was chosen on (`## More days`). Both scorers run the product's own `shuttleTrip`, whose estimates equal the reference rebuild's at
 every sample of both days.
 
 The replay knows each car's first sight at its stop from the start of the log. The server knows it only from the first
-set after a deploy or a gap of a minute in the reports. Until a car moves to another stop, it is counted as by
+set after a deploy, a gap of a minute in the reports, or the start of each day: the worker collects nothing outside
+service hours, so the key expires every night. Until a car moves to another stop, it is counted as by
 ticket 100, so right after a deploy the estimate is ticket 100's, and it reaches ticket 101's once each car has moved.
-A car parked since before the deploy is not left out until then.
+A car standing at its stop since before then, such as a spare car parked at 38동 from the morning, is not left out until
+it moves.

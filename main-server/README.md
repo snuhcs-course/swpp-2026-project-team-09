@@ -2153,7 +2153,8 @@ How a vehicle is stored:
   missed one gets the next set 15 seconds later.
 - `arrivedAt` is when the car was first reported at the stop it is at (P04 ticket 101), carried from the set stored
   before: kept while the car stays at its stop, the set's time when it moved or is new. With no set stored before, as
-  after a gap of a minute in the reports or a Redis restart, it is null, and it stays null for a car until it moves; a
+  after a gap of a minute in the reports, a Redis restart or each morning (the worker collects nothing outside service
+  hours), it is null, and it stays null for a car until it moves; a
   set stored before the field existed counts as a set without it. The app and the socket server are not sent it.
 - A message from the worker reaches one main server, however many run, so each set is stored and sent once. Every
   main server reads the vehicles, and so the `arrivedAt` times, from the same key. The worker sends a set every 15

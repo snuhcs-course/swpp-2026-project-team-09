@@ -18,7 +18,9 @@ export type StoredVehicle = z.infer<typeof storedVehicleSchema>;
 
 // The set to store, each car with its first report at its stop, carried from the set stored before. A car at another
 // stop, or not in that set, was first reported there now. With no set stored before, as after a gap in the reports, no
-// car's time is known; nor is the time of a car still at the stop of a set stored without times.
+// car's time is known; nor is the time of a car still at the stop of a set stored without times. The key expires
+// outside service hours, so this holds each morning too. A car missing from one set is new in the next, on purpose: a
+// parked car that flickers in the operator's feed is kept, as before ticket 101.
 export function arrivalsOf(
   previous: readonly StoredVehicle[] | null,
   sent: readonly ShuttleVehicleDto[],
