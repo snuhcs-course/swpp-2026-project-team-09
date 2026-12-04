@@ -7,6 +7,7 @@
 # 2026-11-20  Opus 5.5   prompted by Jaehyun0320
 # 2026-11-21  Opus 5.5   prompted by fyoon46
 # 2026-11-30  Opus 5.5   prompted by fyoon46
+# 2026-12-04  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 # Says whether a CI job (.github/workflows/ci.yml) does its work on this run (run=true or run=false) and with which
@@ -59,6 +60,8 @@ reach() {
     socket-server/*) reached='socket-server flow-tests' ;;
     worker-server/*) reached='worker-server flow-tests' ;;
     admin/*) reached='admin' ;;
+    # main-server's tests read the app's timetable screenshots and saved grids.
+    mobile/__tests__/fixtures/timetable-ocr/*) reached='main-server mobile mobile-tests app-fingerprint' ;;
     mobile/*) reached='mobile mobile-tests app-fingerprint' ;;
     flow-tests/* | compose.yaml | compose.deploy.yaml | infra/proxy/*) reached=flow-tests ;;
     # main-server's tests build the database's image.

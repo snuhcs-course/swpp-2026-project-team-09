@@ -4,12 +4,12 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-22  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { endIsUncertain, findBlocks, splitAtSeparators } from '@/features/timetable-ocr/blocks';
-import { columnsFromGridLines } from '@/features/timetable-ocr/grid';
-
-import { COLUMN, gridCanvas, HEIGHT, HOUR, LEFT, rowOf } from './support/timetable-ocr-synthetic';
+import { endIsUncertain, findBlocks, splitAtSeparators } from '../src/timetable-reading/grid-finding/blocks.js';
+import { columnsFromGridLines } from '../src/timetable-reading/grid-finding/grid.js';
+import { COLUMN, gridCanvas, HEIGHT, HOUR, LEFT, rowOf } from './timetable-grid-synthetic.js';
 
 // The pixel steps on drawn timetables: the columns from the grid lines, the blocks and their ends.
 

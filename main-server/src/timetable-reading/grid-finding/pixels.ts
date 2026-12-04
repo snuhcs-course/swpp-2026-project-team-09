@@ -4,11 +4,10 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-22  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { OcrPixels } from './native-ocr';
-
-// The native module's small copy of the screenshot, decoded once, with what each pixel is. Nothing assumes a white or
+// The small copy of the screenshot (`small-copy.ts`), decoded once, with what each pixel is. Nothing assumes a white or
 // a dark picture: the background is measured (the most common colour), and every pixel is judged against it, so a
 // light and a dark theme are read alike. A pixel (x, y) is at `x + y × width`.
 
@@ -43,37 +42,6 @@ const NOISE = 5;
 // A grey pixel up to this far from the background is faint, as a grid line is; text is drawn further from it. A third
 // of the RGB cube's diagonal: lines are drawn low in contrast so as not to compete with text, in either theme.
 export const FAINT_DISTANCE = 147;
-
-const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-const DECODE = new Int16Array(128).fill(-1);
-for (let index = 0; index < BASE64.length; index += 1) {
-  DECODE[BASE64.codePointAt(index) ?? 0] = index;
-}
-
-// Base64 to bytes without a string of the whole image in between, which Hermes would copy.
-export function decodeBase64(text: string): Uint8Array {
-  let length = text.length;
-  while (length > 0 && text[length - 1] === '=') {
-    length -= 1;
-  }
-  const bytes = new Uint8Array(Math.floor((length * 3) / 4));
-  let buffer = 0;
-  let bits = 0;
-  let out = 0;
-  for (let index = 0; index < length; index += 1) {
-    const sextet = DECODE[text.codePointAt(index) ?? 0] ?? -1;
-    if (sextet >= 0) {
-      buffer = ((buffer << 6) | sextet) & 0xffffff;
-      bits += 6;
-      if (bits >= 8) {
-        bits -= 8;
-        bytes[out] = (buffer >> bits) & 0xff;
-        out += 1;
-      }
-    }
-  }
-  return out === bytes.length ? bytes : bytes.slice(0, out);
-}
 
 // The background: the most common grey colour, counted in bins of 8 levels per channel, as the mean of its bin's
 // pixels. Grey, since a week full of one block colour can cover more of the picture than the background does; the
@@ -142,8 +110,18 @@ export function pixelImage(width: number, height: number, rgba: Uint8Array): Pix
   return { width, height, rgba, chroma, kind, background, backgroundChroma };
 }
 
-export function decodePixels(pixels: OcrPixels): PixelImage {
-  return pixelImage(pixels.width, pixels.height, decodeBase64(pixels.rgba));
+// A copy of the picture about 330 pixels wide, the aspect kept: RGBA bytes row by row from the top, or those bytes in
+// base64, as the saved fixtures hold them. A pixel (x, y) of the copy is (x × scale, y × scale) in the original.
+export interface SmallCopy {
+  width: number;
+  height: number;
+  scale: number;
+  rgba: Uint8Array | string;
+}
+
+export function decodePixels(copy: SmallCopy): PixelImage {
+  const rgba = typeof copy.rgba === 'string' ? new Uint8Array(Buffer.from(copy.rgba, 'base64')) : copy.rgba;
+  return pixelImage(copy.width, copy.height, rgba);
 }
 
 // The mean colour of the pixels of a row between x0 and x1 (exclusive) that pass `keep`, or null when none does.

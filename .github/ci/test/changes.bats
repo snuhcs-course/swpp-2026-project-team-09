@@ -7,6 +7,7 @@
 # 2026-11-20  Opus 5.5   prompted by Jaehyun0320
 # 2026-11-21  Opus 5.5   prompted by fyoon46
 # 2026-11-30  Opus 5.5   prompted by fyoon46
+# 2026-12-04  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 # Each test runs in a subshell of its own, so that its exports reach no other test, as meant.
@@ -276,6 +277,13 @@ EOF
   source "$CHANGES"
   expect_reached 'main-server mobile flow-tests mobile-tests' main-server/seed/department-colleges.json \
     main-server/seed/README.md
+}
+
+@test "the app's timetable fixtures also reach main-server, whose tests read them" {
+  # shellcheck source=../changes.sh
+  source "$CHANGES"
+  expect_reached 'main-server mobile mobile-tests app-fingerprint' \
+    mobile/__tests__/fixtures/timetable-ocr/snutt-1.png
 }
 
 @test "main-server's .env.example also reaches deploy-scripts, whose bootstrap tests read it" {

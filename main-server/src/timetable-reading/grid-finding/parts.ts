@@ -2,10 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-10-22  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { Column } from './grid';
-import { BLOCK, type Colour, colourDistance, type PixelImage } from './pixels';
+import type { Column } from './grid.js';
+import { BLOCK, type Colour, colourDistance, type PixelImage } from './pixels.js';
 
 // ② The parts of the blocks' components that each column holds: the cut at the column edges, and the classes drawn
 // side by side at less than a column's width. `blocks.ts` turns parts into blocks.

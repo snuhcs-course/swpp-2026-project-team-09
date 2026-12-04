@@ -6,12 +6,13 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { Column } from './grid';
-import { blockMask, closeMask, components } from './mask';
-import { columnCoverages, cutAtColumns, narrowRuns, type Part, sideBySide } from './parts';
-import { BLOCK, colourDistance, FAINT, PLAIN, type PixelImage, rowColour, rowMedian } from './pixels';
+import type { Column } from './grid.js';
+import { blockMask, closeMask, components } from './mask.js';
+import { columnCoverages, cutAtColumns, narrowRuns, type Part, sideBySide } from './parts.js';
+import { BLOCK, colourDistance, FAINT, PLAIN, type PixelImage, rowColour, rowMedian } from './pixels.js';
 
 // ② The coloured blocks, in the small copy's pixels: x1 and y1 are exclusive.
 

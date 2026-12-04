@@ -2098,20 +2098,10 @@ app does not show it. The native modules are checked on it.
 ## Text recognition (OCR)
 
 `modules/snu-now-ocr` is a local Expo module around Google ML Kit Text Recognition v2 with the Korean recogniser, made
-for reading a timetable screenshot on the phone (P13). The phone no longer reads one itself (P06 ticket 212): the module
-is kept for the small copy of the pixels it gives, and its text is not used. Android uses `com.google.mlkit:text-recognition-korean`, whose
+for reading a timetable screenshot on the phone (P13). No JavaScript calls it any more: the phone no longer reads a
+picture itself (P06 ticket 212), and the main server finds the class blocks on the picture (P06 ticket 213). It stays
+installed until a native Release removes it. Android uses `com.google.mlkit:text-recognition-korean`, whose
 model is bundled in the app, so no download is needed at first use; iOS uses the pod `GoogleMLKit/TextRecognitionKorean`.
-
-`src/features/timetable-ocr/native-ocr.ts` is the one file that touches it. `readImageText(uri)` takes a `file://` or
-`content://` URI, such as the image picker gives, and answers one of:
-
-- `read`, with the image's `width` and `height`, its `lines` (each with its `text`, its `box` `{x, y, w, h}` in the
-  image's pixels, its `confidence` and its `elements`, the words, alike) and `pixels`: a copy about 330 pixels wide, the
-  aspect kept, as RGBA bytes in base64, with the `scale` back to the original (original = copy × scale);
-- `unavailable` where the build has no module: Expo Go, the web and the tests;
-- `failed`, with a message, when the image could not be opened or ML Kit failed.
-
-ML Kit gives a confidence on Android only; on iOS every `confidence` is null. Nothing reads the text or the confidence.
 
 ### Reading a timetable screenshot (`이미지로 불러오기`)
 
@@ -2122,15 +2112,14 @@ send the app asks once, in a confirm sheet: "시간표 사진을 AI로 읽어요
 yes is remembered on the phone until a
 sign-out or the end of the Session (`src/storage/reading-notice.ts`). Then `use-import-from-image.ts`:
 
-1. runs the native module on the picture for its small copy of the pixels (`readImageText`; the copy comes with ML
-   Kit's answer, which is not used);
-2. finds the grid from those pixels alone (`grid-geometry.ts`): how many day columns, and each class block's column,
-   top and bottom, colour, and whether its bottom fades out. No OCR'd label is used, so a label ML Kit misreads cannot
-   misplace a block;
-3. sends the picture in base64 with that grid to `POST /timetable/readings` (`apiClient.readTimetableImage`); the
-   server's AI reads the labels and the text, and the server places the blocks. The answer's rooms are linked to
-   buildings on the phone (`server-reading.ts`);
-4. when the server gives no reading, tells the User in a toast, with the way on: "오늘은 사진으로 더 읽을 수 없어요.
+1. sends the picture alone in base64 to `POST /timetable/readings` (`apiClient.readTimetableImage`); the server finds
+   the class blocks on it, its AI reads the labels and the text, and the server places the blocks (P06 ticket 213). The
+   answer's rooms are linked to buildings on the phone (`server-reading.ts`);
+2. in a development build, the phone-preview build among them, prints one line per reading for Metro:
+   `[timetable reading] made · picked to shown N ms · grid true · server finding … ms · model … ms · checks … ms`, from the
+   picture picked to the result shown, with the server's own `times` (`reading-timing.ts`). A released app prints
+   nothing;
+3. when the server gives no reading, tells the User in a toast, with the way on: "오늘은 사진으로 더 읽을 수 없어요.
    내일 다시 시도하거나 직접 입력해 주세요" for the daily limit (429), "이 사진은 읽을 수 없어요. 다른 사진으로 시도하거나 직접
    입력해 주세요" for a picture the model cannot take (422), and "지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접
    입력해 주세요" for no answer within 25 s, any other refusal, a server without the route (404) and the mock build;
