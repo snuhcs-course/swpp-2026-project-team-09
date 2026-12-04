@@ -1,0 +1,122 @@
+Run test-2026-12-2026-12-04-21ed4b02 at 21ed4b0298d3b4ab9fdf18b8fac42b07c7301599, prompt version 8d49a9bd2ea5 (BLOCK_INSTRUCTIONS, END_INSTRUCTIONS, GRID_INSTRUCTIONS, ID_TEXT_INSTRUCTIONS, WHOLE_INSTRUCTIONS)
+everytime-r01-save-dark-ios-기본.1 10153 ms, 2 calls, 7642/2336 tokens, mapped true
+everytime-r01-save-dark-ios-기본.2 7470 ms, 2 calls, 7642/2188 tokens, mapped true
+everytime-r01-save-dark-ios-기본.3 5589 ms, 2 calls, 7642/2255 tokens, mapped true
+everytime-r04-shot-light-ios-기본.1 9062 ms, 2 calls, 10482/3145 tokens, mapped true
+everytime-r04-shot-light-ios-기본.2 6458 ms, 2 calls, 10482/2799 tokens, mapped true
+everytime-r04-shot-light-ios-기본.3 10917 ms, 2 calls, 10482/3318 tokens, mapped true
+everytime-r07-save-light-ios-기본.1 6741 ms, 2 calls, 7222/2747 tokens, mapped true
+everytime-r07-save-light-ios-기본.2 6253 ms, 2 calls, 7222/2679 tokens, mapped true
+everytime-r07-save-light-ios-기본.3 8564 ms, 2 calls, 7222/2725 tokens, mapped true
+everytime-r10-shot-dark-ios-기본.1 10055 ms, 2 calls, 10482/3159 tokens, mapped true
+everytime-r10-shot-dark-ios-기본.2 10121 ms, 2 calls, 10482/3522 tokens, mapped true
+everytime-r10-shot-dark-ios-기본.3 8413 ms, 2 calls, 10482/3469 tokens, mapped true
+everytime-r13-save-dark-android-기본.1 12107 ms, 2 calls, 6270/4287 tokens, mapped true
+everytime-r13-save-dark-android-기본.2 11533 ms, 2 calls, 6270/4288 tokens, mapped true
+everytime-r13-save-dark-android-기본.3 17529 ms, 2 calls, 6270/4549 tokens, mapped true
+everytime-r16-shot-light-android-기본.1 6804 ms, 2 calls, 9024/2527 tokens, mapped true
+everytime-r16-shot-light-android-기본.2 9922 ms, 2 calls, 9024/2588 tokens, mapped true
+everytime-r16-shot-light-android-기본.3 11261 ms, 2 calls, 9024/2931 tokens, mapped true
+everytime-s01-save-dark-android-기본.1 12245 ms, 2 calls, 6700/3644 tokens, mapped true
+everytime-s01-save-dark-android-기본.2 7857 ms, 2 calls, 6700/2955 tokens, mapped true
+everytime-s01-save-dark-android-기본.3 7563 ms, 2 calls, 6700/3013 tokens, mapped true
+everytime-s04-shot-light-android-기본.1 6901 ms, 2 calls, 8964/1675 tokens, mapped true
+everytime-s04-shot-light-android-기본.2 6080 ms, 2 calls, 8964/1911 tokens, mapped true
+everytime-s04-shot-light-android-기본.3 5226 ms, 2 calls, 8964/1733 tokens, mapped true
+everytime-s07-save-light-android-기본.1 10240 ms, 2 calls, 7420/3601 tokens, mapped true
+everytime-s07-save-light-android-기본.2 10768 ms, 2 calls, 7420/3893 tokens, mapped true
+everytime-s07-save-light-android-기본.3 11711 ms, 2 calls, 7420/3296 tokens, mapped true
+everytime-s10-shot-dark-android-기본.1 20755 ms, 3 calls, 13701/5278 tokens, mapped false
+everytime-s10-shot-dark-android-기본.2 21035 ms, 3 calls, 13701/5137 tokens, mapped false
+everytime-s10-shot-dark-android-기본.3 24013 ms, 3 calls, 8984/3407 tokens, failed: TimeoutError: the time per message ran out
+snutt-r01-shot-light-android-기본.1 7386 ms, 2 calls, 8964/2460 tokens, mapped true
+snutt-r01-shot-light-android-기본.2 7637 ms, 2 calls, 8964/2506 tokens, mapped true
+snutt-r01-shot-light-android-기본.3 5201 ms, 2 calls, 8964/1848 tokens, mapped true
+snutt-r02-save-dark-ios-기본.1 11690 ms, 2 calls, 9406/3528 tokens, mapped true
+snutt-r02-save-dark-ios-기본.2 11096 ms, 2 calls, 9406/2832 tokens, mapped true
+snutt-r02-save-dark-ios-기본.3 7411 ms, 2 calls, 9406/2154 tokens, mapped true
+snutt-r03-shot-dark-ios-기본.1 8301 ms, 2 calls, 10442/2354 tokens, mapped true
+snutt-r03-shot-dark-ios-기본.2 8518 ms, 2 calls, 10442/2269 tokens, mapped true
+snutt-r03-shot-dark-ios-기본.3 6825 ms, 2 calls, 10442/2715 tokens, mapped true
+snutt-r04-save-light-android-기본.1 8451 ms, 2 calls, 9044/2675 tokens, mapped true
+snutt-r04-save-light-android-기본.2 8167 ms, 2 calls, 9044/2645 tokens, mapped true
+snutt-r04-save-light-android-기본.3 6977 ms, 2 calls, 9044/2636 tokens, mapped true
+snutt-r05-shot-light-ios-기본.1 9501 ms, 2 calls, 10522/2742 tokens, mapped true
+snutt-r05-shot-light-ios-기본.2 10417 ms, 2 calls, 10522/3309 tokens, mapped true
+snutt-r05-shot-light-ios-기본.3 8950 ms, 2 calls, 10522/2774 tokens, mapped true
+snutt-r06-save-dark-android-기본.1 10430 ms, 2 calls, 8944/2495 tokens, mapped true
+snutt-r06-save-dark-android-기본.2 6409 ms, 2 calls, 8944/1766 tokens, mapped true
+snutt-r06-save-dark-android-기본.3 6561 ms, 2 calls, 8944/2300 tokens, mapped true
+snutt-r07-shot-dark-android-기본.1 14124 ms, 2 calls, 9004/4088 tokens, mapped true
+snutt-r07-shot-dark-android-기본.2 9776 ms, 2 calls, 9004/2887 tokens, mapped true
+snutt-r07-shot-dark-android-기본.3 8827 ms, 2 calls, 9004/2763 tokens, mapped true
+snutt-r08-save-light-ios-기본.1 6885 ms, 2 calls, 9386/3027 tokens, mapped true
+snutt-r08-save-light-ios-기본.2 10026 ms, 2 calls, 9386/3360 tokens, mapped true
+snutt-r08-save-light-ios-기본.3 10411 ms, 2 calls, 9386/3174 tokens, mapped true
+snutt-r09-shot-light-android-기본.1 6353 ms, 2 calls, 9064/2240 tokens, mapped true
+snutt-r09-shot-light-android-기본.2 8776 ms, 2 calls, 9064/2811 tokens, mapped true
+snutt-r09-shot-light-android-기본.3 6684 ms, 2 calls, 9064/2714 tokens, mapped true
+snutt-r10-save-dark-ios-기본.1 9665 ms, 2 calls, 9366/3254 tokens, mapped true
+snutt-r10-save-dark-ios-기본.2 15551 ms, 2 calls, 9366/5712 tokens, mapped true
+snutt-r10-save-dark-ios-기본.3 11625 ms, 2 calls, 9366/4249 tokens, mapped true
+snutt-r11-shot-dark-ios-기본.1 9275 ms, 2 calls, 10502/2887 tokens, mapped true
+snutt-r11-shot-dark-ios-기본.2 8328 ms, 2 calls, 10502/3048 tokens, mapped true
+snutt-r11-shot-dark-ios-기본.3 7083 ms, 2 calls, 10502/2790 tokens, mapped true
+snutt-r12-save-light-android-기본.1 11371 ms, 2 calls, 9044/3109 tokens, mapped true
+snutt-r12-save-light-android-기본.2 7009 ms, 2 calls, 9044/2739 tokens, mapped true
+snutt-r12-save-light-android-기본.3 9030 ms, 2 calls, 9044/2838 tokens, mapped true
+snutt-r13-shot-light-ios-기본.1 15781 ms, 2 calls, 10482/5236 tokens, mapped true
+snutt-r13-shot-light-ios-기본.2 9049 ms, 2 calls, 10482/3207 tokens, mapped true
+snutt-r13-shot-light-ios-기본.3 10613 ms, 2 calls, 10482/4340 tokens, mapped true
+snutt-r14-save-dark-android-기본.1 7791 ms, 2 calls, 9064/3061 tokens, mapped true
+snutt-r14-save-dark-android-기본.2 13709 ms, 2 calls, 9064/4433 tokens, mapped true
+snutt-r14-save-dark-android-기본.3 14310 ms, 2 calls, 9064/4103 tokens, mapped true
+snutt-r15-shot-dark-android-기본.1 8130 ms, 2 calls, 9004/2315 tokens, mapped true
+snutt-r15-shot-dark-android-기본.2 5846 ms, 2 calls, 9004/2347 tokens, mapped true
+snutt-r15-shot-dark-android-기본.3 10016 ms, 2 calls, 9004/2560 tokens, mapped true
+snutt-r16-save-light-ios-기본.1 9486 ms, 2 calls, 9366/2746 tokens, mapped true
+snutt-r16-save-light-ios-기본.2 9123 ms, 2 calls, 9366/3121 tokens, mapped true
+snutt-r16-save-light-ios-기본.3 11590 ms, 2 calls, 9366/3110 tokens, mapped true
+snutt-r17-shot-light-android-기본.1 17913 ms, 3 calls, 13709/3632 tokens, mapped true
+snutt-r17-shot-light-android-기본.2 12601 ms, 3 calls, 13709/3140 tokens, mapped true
+snutt-r17-shot-light-android-기본.3 6891 ms, 2 calls, 9044/2886 tokens, mapped true
+snutt-r18-save-dark-ios-기본.1 14171 ms, 2 calls, 9426/4095 tokens, mapped true
+snutt-r18-save-dark-ios-기본.2 16622 ms, 2 calls, 9426/4271 tokens, mapped true
+snutt-r18-save-dark-ios-기본.3 9556 ms, 2 calls, 9426/4087 tokens, mapped true
+snutt-s01-shot-light-ios-기본.1 9252 ms, 2 calls, 10542/2935 tokens, mapped true
+snutt-s01-shot-light-ios-기본.2 9652 ms, 2 calls, 10542/3331 tokens, mapped true
+snutt-s01-shot-light-ios-기본.3 10529 ms, 2 calls, 10542/3214 tokens, mapped true
+snutt-s02-save-dark-android-기본.1 7869 ms, 2 calls, 9024/1999 tokens, mapped true
+snutt-s02-save-dark-android-기본.2 6911 ms, 2 calls, 9024/2119 tokens, mapped true
+snutt-s02-save-dark-android-기본.3 7574 ms, 2 calls, 9024/1781 tokens, mapped true
+snutt-s03-shot-dark-android-기본.1 20533 ms, 3 calls, 13681/4555 tokens, mapped false
+snutt-s03-shot-dark-android-기본.2 22000 ms, 3 calls, 13681/4993 tokens, mapped false
+snutt-s03-shot-dark-android-기본.3 20311 ms, 3 calls, 13681/4826 tokens, mapped false
+snutt-s04-save-light-ios-기본.1 5618 ms, 2 calls, 9306/1333 tokens, mapped true
+snutt-s04-save-light-ios-기본.2 5176 ms, 2 calls, 9306/1388 tokens, mapped true
+snutt-s04-save-light-ios-기본.3 4367 ms, 2 calls, 9306/1481 tokens, mapped true
+snutt-s05-shot-light-android-기본.1 11125 ms, 2 calls, 9124/3689 tokens, mapped true
+snutt-s05-shot-light-android-기본.2 13301 ms, 3 calls, 13776/4022 tokens, mapped true
+snutt-s05-shot-light-android-기본.3 16980 ms, 2 calls, 9124/5422 tokens, mapped true
+snutt-s06-save-dark-ios-기본.1 6373 ms, 2 calls, 9426/2585 tokens, mapped true
+snutt-s06-save-dark-ios-기본.2 9841 ms, 2 calls, 9426/3194 tokens, mapped true
+snutt-s06-save-dark-ios-기본.3 8480 ms, 2 calls, 9426/3104 tokens, mapped true
+snutt-s07-shot-dark-ios-기본.1 14468 ms, 2 calls, 10502/4725 tokens, mapped true
+snutt-s07-shot-dark-ios-기본.2 12680 ms, 2 calls, 10502/4205 tokens, mapped true
+snutt-s07-shot-dark-ios-기본.3 13617 ms, 2 calls, 10502/4098 tokens, mapped true
+snutt-s08-save-light-android-기본.1 6954 ms, 2 calls, 8984/2146 tokens, mapped true
+snutt-s08-save-light-android-기본.2 5864 ms, 2 calls, 8984/1803 tokens, mapped true
+snutt-s08-save-light-android-기본.3 7818 ms, 2 calls, 8984/2161 tokens, mapped true
+snutt-s09-shot-light-ios-기본.1 18192 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
+snutt-s09-shot-light-ios-기본.2 10150 ms, 2 calls, 10482/2866 tokens, mapped true
+snutt-s09-shot-light-ios-기본.3 11371 ms, 2 calls, 10482/2814 tokens, mapped true
+snutt-s10-save-dark-android-기본.1 13745 ms, 2 calls, 8984/2751 tokens, mapped true
+snutt-s10-save-dark-android-기본.2 47566 ms, 2 calls, 4588/1161 tokens, failed: TimeoutError: the time per message ran out
+snutt-s10-save-dark-android-기본.3 1021 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
+snutt-s11-shot-dark-android-기본.1 698 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
+snutt-s11-shot-dark-android-기본.2 483 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
+snutt-s11-shot-dark-android-기본.3 321 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
+snutt-s12-save-light-ios-기본.1 198 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
+snutt-s12-save-light-ios-기본.2 139 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
+snutt-s12-save-light-ios-기본.3 136 ms, 2 calls, 0/0 tokens, failed: APICallError: HTTP none from OpenRouter
+Wrote /Users/fyoon/Developments/IdeaProjects/swpp-2026-project-team-09/.claude/worktrees/agent-a138cd169f28e4a03/main-server/eval/timetable-reading/results/2026-12-04-21ed4b02.md

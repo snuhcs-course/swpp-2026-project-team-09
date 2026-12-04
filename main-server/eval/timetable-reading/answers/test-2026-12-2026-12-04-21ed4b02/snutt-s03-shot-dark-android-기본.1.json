@@ -1,0 +1,139 @@
+{
+  "screenshot": "snutt-s03-shot-dark-android-기본",
+  "model": "anthropic/claude-haiku-5.5",
+  "modelIds": ["anthropic/claude-haiku-5.5"],
+  "systemPrompts": ["4f4fa3f09d45", "164650027269", "62c688df3c17"],
+  "promptVersion": "8d49a9bd2ea5",
+  "commit": "21ed4b0298d3b4ab9fdf18b8fac42b07c7301599",
+  "ms": 20533,
+  "inputTokens": 13681,
+  "outputTokens": 4555,
+  "calls": 3,
+  "mode": "picture",
+  "mapped": false,
+  "sides": [],
+  "findingMs": 84,
+  "modelMs": 20448,
+  "answer": {
+    "title": "ddd",
+    "axis": ["10", "11", "12", "13", "14", "15", "16", "17", "18", "19"],
+    "blocks": [
+      {
+        "day": "",
+        "start": "12:00",
+        "end": "14:50",
+        "nameLines": ["러시아명작의", "이해"],
+        "name": "러시아명작의 이해",
+        "room": "3-102",
+        "cut": false
+      },
+      {
+        "day": "",
+        "start": "12:00",
+        "end": "14:50",
+        "nameLines": ["러시아명작의", "이해"],
+        "name": "러시아명작의 이해",
+        "room": "3-102",
+        "cut": false
+      },
+      {
+        "day": "",
+        "start": "12:00",
+        "end": "14:50",
+        "nameLines": ["러시아명작의", "이해"],
+        "name": "러시아명작의 이해",
+        "room": "3-102",
+        "cut": false
+      },
+      {
+        "day": "",
+        "start": "18:00",
+        "end": "19:50",
+        "nameLines": ["(공유)학부생", "연구 인턴"],
+        "name": "(공유)학부생 연구 인턴",
+        "room": null,
+        "cut": false
+      },
+      {
+        "day": "",
+        "start": "18:00",
+        "end": "19:50",
+        "nameLines": ["(공유)학부생", "연구 인턴"],
+        "name": "(공유)학부생 연구 인턴",
+        "room": null,
+        "cut": false
+      },
+      {
+        "day": "",
+        "start": "18:00",
+        "end": "19:50",
+        "nameLines": ["(공유)학부생", "연구 인턴"],
+        "name": "(공유)학부생 연구 인턴",
+        "room": null,
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "whole": {
+      "title": "ddd",
+      "axis": ["10", "11", "12", "13", "14", "15", "16", "17", "18", "19"],
+      "blocks": [
+        {
+          "day": "",
+          "start": "12:00",
+          "end": "14:50",
+          "nameLines": ["러시아명작의", "이해"],
+          "name": "러시아명작의 이해",
+          "room": "3-102",
+          "cut": false
+        },
+        {
+          "day": "",
+          "start": "12:00",
+          "end": "14:50",
+          "nameLines": ["러시아명작의", "이해"],
+          "name": "러시아명작의 이해",
+          "room": "3-102",
+          "cut": false
+        },
+        {
+          "day": "",
+          "start": "12:00",
+          "end": "14:50",
+          "nameLines": ["러시아명작의", "이해"],
+          "name": "러시아명작의 이해",
+          "room": "3-102",
+          "cut": false
+        },
+        {
+          "day": "",
+          "start": "18:00",
+          "end": "19:50",
+          "nameLines": ["(공유)학부생", "연구 인턴"],
+          "name": "(공유)학부생 연구 인턴",
+          "room": null,
+          "cut": false
+        },
+        {
+          "day": "",
+          "start": "18:00",
+          "end": "19:50",
+          "nameLines": ["(공유)학부생", "연구 인턴"],
+          "name": "(공유)학부생 연구 인턴",
+          "room": null,
+          "cut": false
+        },
+        {
+          "day": "",
+          "start": "18:00",
+          "end": "19:50",
+          "nameLines": ["(공유)학부생", "연구 인턴"],
+          "name": "(공유)학부생 연구 인턴",
+          "room": null,
+          "cut": false
+        }
+      ]
+    }
+  }
+}
