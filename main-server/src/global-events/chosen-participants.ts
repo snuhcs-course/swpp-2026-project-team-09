@@ -31,15 +31,16 @@ const SIGNS: RegExp[] = [
   /\b(?:participants|applicants|members)\b[^.\n]{0,40}\bselected\b|\bselected\s+(?:participants|applicants)\b/iu,
 ];
 
-// A draw or first come that a review, an interview or a screening follows on its line still picks: "선발방법: 추첨 후 면접",
-// "선발 방법: 선착순 및 면접", "selected by lottery after an interview".
-const THEN_PICKED = new RegExp(
-  String.raw`(?:${FIRST_COME.source})[^\n]{0,20}?(?:면접|면담|심사|서류\s*(?:심사|검토|평가|전형)|interview|screen)`,
-  'iu',
-);
+// A draw or first come that a review of papers, an interview or a screening call follows on its line, or that follows
+// an interview, still picks: "선발방법: 추첨 후 면접", "선발 방법: 선착순 및 면접", "selected by lottery after an interview",
+// "After a short interview, participants will be selected by lottery". A contest's judging (본선 심사) or a film
+// screening after a draw picks nobody.
+const PICKING = String.raw`면접|면담|서류\s*(?:심사|검토|평가|전형)|interview|pre-?screening|phone\s+screening|screening\s+(?:call|interview)`;
+const THEN_PICKED = new RegExp(String.raw`(?:${FIRST_COME.source})[^\n]{0,20}?(?:${PICKING})`, 'iu');
+const PICKED_THEN = new RegExp(String.raw`\binterview\b[^\n]{0,40}?(?:${FIRST_COME.source})`, 'iu');
 
 export function choosesParticipants(text: string): boolean {
-  if (THEN_PICKED.test(text)) return true;
+  if (THEN_PICKED.test(text) || PICKED_THEN.test(text)) return true;
   const withoutFirstCome = text.replaceAll(FIRST_COME, ' ');
   return SIGNS.some((sign) => sign.test(withoutFirstCome));
 }
