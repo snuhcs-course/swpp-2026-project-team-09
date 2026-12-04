@@ -31,7 +31,15 @@ const SIGNS: RegExp[] = [
   /\b(?:participants|applicants|members)\b[^.\n]{0,40}\bselected\b|\bselected\s+(?:participants|applicants)\b/iu,
 ];
 
+// A draw or first come that a review, an interview or a screening follows on its line still picks: "선발방법: 추첨 후 면접",
+// "선발 방법: 선착순 및 면접", "selected by lottery after an interview".
+const THEN_PICKED = new RegExp(
+  String.raw`(?:${FIRST_COME.source})[^\n]{0,20}?(?:면접|면담|심사|서류\s*(?:심사|검토|평가|전형)|interview|screen)`,
+  'iu',
+);
+
 export function choosesParticipants(text: string): boolean {
+  if (THEN_PICKED.test(text)) return true;
   const withoutFirstCome = text.replaceAll(FIRST_COME, ' ');
   return SIGNS.some((sign) => sign.test(withoutFirstCome));
 }
