@@ -197,6 +197,10 @@ export interface CaseRun {
   expect: unknown;
   turnExpects: unknown[];
   turns: TurnTrace[];
+  // How many attempts the run took when an error of the harness or the provider made it run again (eval/retry.ts).
+  attempts?: number;
+  // What each retry was for: a provider's error or the database's (eval/retry.ts).
+  retried?: ('provider' | 'database')[];
 }
 
 export interface CaseRunControls {
@@ -286,6 +290,20 @@ export class RunLog {
     this.cases.push(caseRun);
   }
 
+  // An attempt run again after an error of the harness or the provider (eval/retry.ts): not kept, its usage counted
+  // apart, inside the totals.
+  private discarded = { runs: 0, turns: 0, tokens: NO_TOKENS };
+
+  discard(caseRun: CaseRun): void {
+    const tokens = caseRun.turns.reduce<Tokens>((total, turn) => addTokens(total, usageOf(turn.steps)), NO_TOKENS);
+    const { runs, turns } = this.discarded;
+    this.discarded = {
+      runs: runs + 1,
+      turns: turns + caseRun.turns.length,
+      tokens: addTokens(this.discarded.tokens, tokens),
+    };
+  }
+
   costUsd(): number {
     return costOf(this.tokens, this.options.prices);
   }
@@ -313,6 +331,8 @@ export class RunLog {
         tokens: this.tokens,
         costUsd: this.costUsd(),
       },
+      // Inside the totals' tokens and cost: the attempts run again and not kept.
+      discarded: { ...this.discarded, costUsd: costOf(this.discarded.tokens, this.options.prices) },
       cases: this.cases,
     };
   }

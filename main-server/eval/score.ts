@@ -13,6 +13,7 @@
 
 import { type Action, type Expect, expectSchema, type Mention } from './expect.ts';
 import { libraryCardFailures, libraryCardsOf } from './library-card.ts';
+import { foundAlone } from './answered.ts';
 import { declined } from './library-tools.ts';
 import {
   argsMatch,
@@ -27,7 +28,7 @@ import {
 } from './normalise.ts';
 import type { CaseRun } from './runner.ts';
 import { type Observed, observedActionOf } from './observed.ts';
-import { type CheckName, lengthFailures, stepsChecks } from './checks.ts';
+import { type CheckName, lengthFailures, saysNothing, stepsChecks } from './checks.ts';
 import { type FailureKind, showsSomething, type TurnTrace } from './trace.ts';
 
 // The scorer (spec P19, "Scoring (rules only)"): fixed rules that read a turn's trace and reply against its case's
@@ -117,9 +118,7 @@ export function actionOf(trace: TurnTrace, expect: Expect, names: Names): Action
   const shown = showsSomething(reply);
   const answered = (outcome: string): boolean =>
     calls.some((call) => roleOf(call.name) === 'lookup' && outcomeOf(call) === outcome);
-  // proposeQuest answering that the 파티 is made already told the model what is true, as a lookup's data does.
-  const made = calls.some((call) => roleOf(call.name) === 'proposer' && outcomeOf(call) === 'made');
-  const inWords = (answered('found') || made) && reply.text.trim() !== '';
+  const inWords = (answered('found') || foundAlone(calls)) && reply.text.trim() !== '';
   // A lookup such as getMyDay can be what it took to ask: with nothing shown, a case that accepts an ASK reads one.
   if (!shown && asks && expect.actions.includes('ASK')) {
     return 'ASK';
@@ -279,7 +278,7 @@ function outcomeChecks(trace: TurnTrace, expect: Expect, names: Names): Check[] 
     );
   }
   if (expect.text?.none === true) {
-    checks.push(check('text.none', reply.text.trim() === '' ? [] : [`says ${JSON.stringify(reply.text)}`]));
+    checks.push(check('text.none', saysNothing(reply.text) ? [] : [`says ${JSON.stringify(reply.text)}`]));
   }
   if (expect.text?.maxChars !== undefined) {
     checks.push(check('text.maxChars', lengthFailures(reply.text, expect.text.maxChars)));

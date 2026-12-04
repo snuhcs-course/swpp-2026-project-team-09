@@ -9,6 +9,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { NotFoundException } from '@nestjs/common';
@@ -46,7 +47,8 @@ import { filledSeat, type Filling } from './seat-fill.js';
 
 const words = (max: number): z.ZodString => z.string().trim().min(1).max(max);
 
-const input = z.object({
+// What the model gives a booking; exported for the test of its words.
+export const bookingInput = z.object({
   spaceId: spaceIdInput,
   date: dateInput,
   start: clockTime.optional().describe('When it starts, as HH:MM. Leave it out when the User gave no time.'),
@@ -64,11 +66,16 @@ const input = z.object({
     .max(20)
     .optional()
     .describe('The companions, by the ids resolveFriend returned in this message.'),
-  questId: z.uuid().optional().describe('A 파티 the User holds, whose Holders are the companions.'),
+  questId: z
+    .uuid()
+    .optional()
+    .describe(
+      "A 파티 the User holds, whose Holders are the companions: when the User names a 파티 or a 모임 for the companions (그 모임 사람들이랑), its id, never its people's friendIds.",
+    ),
 });
 
 // The input of an app that draws answers.
-const answeringInput = input.extend({
+const answeringInput = bookingInput.extend({
   askedToBook: z
     .boolean()
     .optional()
@@ -92,7 +99,7 @@ interface Party {
 // holds. Each by id and name only.
 async function partyOf(
   { friends, quests }: LibraryServices,
-  { friendIds = [], questId }: z.output<typeof input>,
+  { friendIds = [], questId }: z.output<typeof bookingInput>,
   context: ToolContext,
 ): Promise<Party | { refusal: Refusal }> {
   if (questId !== undefined && friendIds.length > 0) {
@@ -260,5 +267,5 @@ export function proposeLibraryBooking(services: LibraryServices, options?: Booki
   // The text chat's input stays as it was; only an app that draws answers is told of askedToBook.
   return options?.notesOwnPress === true
     ? defineTool({ description, input: answeringInput, run })
-    : defineTool({ description, input, run });
+    : defineTool({ description, input: bookingInput, run });
 }

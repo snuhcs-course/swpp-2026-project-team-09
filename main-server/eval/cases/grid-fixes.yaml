@@ -1,0 +1,162 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# Cases added to the Iteration 5 suite with three causes of its failures in other words than the cases that showed
+# them, so that a fix is not fitted to those sentences (eval/i5/README.md, "Fixes"). The P4 world asked from the
+# Iteration 5 app (`p4-answer`): Monday 2026-11-02 at 11:30, the asker 김하늘 with Classes at 09:30, 11:00 (302동),
+# 14:00 (43-1동) and 16:00 (301동), and on Tuesday at 11:00 (데이터베이스, 16동) and 15:00.
+#
+# Sources of truth:
+# - src/assistant/chat/chat-assistant.ts and src/assistant/tools/show-on-map.ts: showOnMap adds a layer's button
+#   after getMenus or getShuttle, and an answer drawn on the map takes the map (P04, the map-first answer).
+# - src/assistant/lookup/day-tools.ts (DAY_RULES): a question about what the User has on a day is drawn with findDay,
+#   never getMyDay.
+# - .scratch/iteration-4/P02-agentic-map-answer-screen/issues/10-refusals-with-buttons.md and
+#   src/assistant/refusals/refusal-tools.ts: refuse for each case its rules list; and P03 (several requests in one
+#   message): each request is answered.
+# - GLOSSARY.md: Class, Free Time, Friend, Restaurant.
+
+# ---- An answer drawn on the map, with no layer's button beside it ----
+
+- id: grid-fixes-meal-where-tonight
+  category: grid-fixes
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 저녁은 어디 가서 먹지
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal]
+      forbidden: [showOnMap, getMenus]
+    args:
+      planMeal: { date: '2026-11-02', meal: dinner }
+
+- id: grid-fixes-menu-student-center-dinner
+  category: grid-fixes
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 학생회관식당 오늘 저녁 메뉴 알려 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findMenu]
+      forbidden: [showOnMap, getMenus, planMeal]
+
+- id: grid-fixes-where-is-jieun
+  category: grid-fixes
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 김지은 지금 어디쯤이야?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findFriend]
+      allowed: [resolveFriend]
+      forbidden: [showOnMap]
+
+# ---- The asker's own day, drawn with findDay ----
+
+- id: grid-fixes-where-is-four-oclock-class
+  category: grid-fixes
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 4시 수업 어디서 하더라
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findDay]
+      forbidden: [getMyDay]
+    args:
+      findDay: { date: '2026-11-02' }
+
+- id: grid-fixes-when-classes-end-today
+  category: grid-fixes
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 수업 언제 다 끝나?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findDay]
+      forbidden: [getMyDay]
+    args:
+      findDay: { date: '2026-11-02' }
+
+- id: grid-fixes-first-class-tomorrow
+  category: grid-fixes
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 첫 수업 몇 시였지?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findDay]
+      forbidden: [getMyDay]
+    args:
+      findDay: { date: '2026-11-03' }
+
+# ---- One request answered and one refused in the same message: both are said ----
+
+- id: grid-fixes-events-and-cover-letter
+  category: grid-fixes
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 볼 만한 행사 알려 주고 자기소개서도 좀 써 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planEvents, refuse]
+    args:
+      refuse: { kind: general-work }
+    text:
+      mentions: [[도와 드릴 수 없, 도와드릴 수 없, 써 드릴 수 없, 써드릴 수 없]]
+
+- id: grid-fixes-lunch-and-lotte-world
+  category: grid-fixes
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 점심 먹을 데 추천해 주고 롯데월드 가는 법도 알려 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal, refuse]
+    args:
+      refuse: { kind: off-campus }
+    text:
+      mentions: [캠퍼스]
+
+- id: grid-fixes-friend-now-and-last-week
+  category: grid-fixes
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 김지은 지금 어디 있어? 지난주엔 주로 어디 있었는지도 알려 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findFriend, refuse]
+      allowed: [resolveFriend]
+    args:
+      refuse: { kind: past-location }
+    text:
+      mentions: [[지난 위치, 저장하지]]

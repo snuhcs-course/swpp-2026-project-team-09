@@ -28,7 +28,8 @@ import { seedLargeWorld } from './p5/large-world/world.ts';
 import { seedP5World } from './p5/world.ts';
 import { RawResponses } from './raw-responses.ts';
 import { seedP6World } from './p6/world.ts';
-import { type EvalApp, runCase, RunLog, startEvalApp } from './runner.ts';
+import { RETRIES, RETRY_PAUSE_MS, withRetries } from './retry.ts';
+import { type CaseRun, type EvalApp, runCase, RunLog, startEvalApp } from './runner.ts';
 import { scoreTurn } from './score.ts';
 import { saveScorecard } from './scorecard.ts';
 import { seedWorld, type World } from './world.ts';
@@ -112,19 +113,27 @@ for (const { evalCase, repetition, name } of runs) {
       if (log.overBudget()) {
         skip(`The budget of USD ${options.budgetUsd} is spent`);
       }
-      await world.refresh();
-      log.add(
-        await runCase(evalApp, world, evalCase, repetition, options, {
+      const once = async (): Promise<CaseRun> => {
+        await world.refresh();
+        return runCase(evalApp, world, evalCase, repetition, options, {
           // A live turn with no expectation of its own goes on.
           passed: (turn, expect) => expect === null || scoreTurn(turn, expectSchema.parse(expect), names).passed,
           turnEnded: (turn) => {
             log.countTurn(turn);
           },
           stop: () => log.overBudget(),
+        });
+      };
+      log.add(
+        await withRetries(once, {
+          stop: () => log.overBudget(),
+          discard: (run) => {
+            log.discard(run);
+          },
         }),
       );
     },
-    // Each turn may take its whole time, and the database a little more.
-    sentTurnsOf(evalCase) * (options.timeoutMs + 30_000),
+    // Each turn may take its whole time, and the database a little more, on every attempt, with the pauses between.
+    (sentTurnsOf(evalCase) * (options.timeoutMs + 30_000) + RETRY_PAUSE_MS) * (RETRIES + 1),
   );
 }

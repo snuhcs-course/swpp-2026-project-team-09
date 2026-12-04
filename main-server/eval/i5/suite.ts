@@ -26,6 +26,8 @@ export const FEATURES = [
   'restaurant',
   'refusal',
   'way',
+  // The 새내기 가이드, added with the cases of the review of round one.
+  'guide',
 ] as const;
 
 export const SITUATIONS = ['one', 'friends', 'card', 'several', 'long'] as const;

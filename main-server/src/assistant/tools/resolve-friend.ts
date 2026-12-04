@@ -7,6 +7,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -96,7 +97,7 @@ function tappedAmong<Friend extends { id: string }>(matched: Friend[], { tapped,
 // department only tells several apart, so a 'one' leaves it out.
 export function resolveFriend(friends: Pick<FriendViewService, 'list'>): Tool {
   return defineTool({
-    description: `Finds the User's Friends a name the User wrote refers to, to invite to a 파티. Answers result 'one' with the Friend's id and full name, 'several' with the candidates, each with full name and department to tell them apart, or 'none' with the reason. No tool takes a Friend of a 'several' until a later 'one' names them. On 'several', ask the User which one ${WHICH_FRIEND}; on 'none', say there is no Friend of that name.`,
+    description: `Finds the User's Friends a name the User wrote refers to, to invite to a 파티. Answers result 'one' with the Friend's id and full name, 'several' with the candidates, each with full name and department to tell them apart, or 'none' with the reason. No tool takes a Friend of a 'several' until a later 'one' names them. On 'several', ask the User which one ${WHICH_FRIEND}; on 'none', say there is no Friend of that name, unless the request was where they are or their Timetable and refuse is given: then refuse with not-a-friend, in place of saying it.`,
     input,
     run: async ({ name, department, forTool }, toolContext) => {
       const { userId, found, presented, context } = toolContext;

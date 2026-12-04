@@ -1,0 +1,116 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# Cases added to the Iteration 5 suite from the review of the round-one fixes (eval/i5/README.md, "Fixes, round
+# two"): the 새내기 가이드 asked when the User can go, which the day rule and the tutorial rule now answer alike, and a
+# refusal beside an answer whose words only make sense whole. The P4 world asked from the Iteration 5 app
+# (`p4-answer`, Monday 2026-11-02 at 11:30, the asker 김하늘 with Classes until 17:15), and the P6 world (`p6-answer`,
+# Wednesday 2026-11-04 at 10:05) for another library.
+#
+# Sources of truth:
+# - src/assistant/tutorial/tutorial-rules.ts: a question from a quest's card is about that quest, read with
+#   getTutorial by its key; when the User can go comes from their day, findDay where it is given; and
+#   src/assistant/lookup/day-tools.ts (DAY_RULES): never getMyDay to tell the User their day.
+# - content/tutorial.yaml: the quests thousand-won-meals (천원의 식사 이용하기) and s-card.
+# - .scratch/iteration-4/P02-agentic-map-answer-screen/issues/10-refusals-with-buttons.md (board n20): another
+#   library's booking is refused with other-library, both lines; src/assistant/refusals/refusals.ts: a refusal beside an
+#   answer is said in the reply's words.
+# - GLOSSARY.md: Class, Free Time, 새내기 가이드.
+
+- id: grid-review-guide-card-when-can-i-go
+  category: grid-review
+  world: p4-answer
+  capabilities: released-app
+  context: { card: { kind: guide, key: thousand-won-meals } }
+  repeat: 3
+  turns:
+    - user: '「천원의 식사 이용하기」(가이드)에 대해: 오늘 언제 갈 수 있어?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getTutorial]
+      forbidden: [getMyDay]
+    args:
+      getTutorial: { key: thousand-won-meals }
+
+- id: grid-review-guide-when-free-for-it
+  category: grid-review
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 천원의 식사 오늘 수업 사이에 갈 수 있을까?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getTutorial]
+      forbidden: [getMyDay]
+
+- id: grid-review-guide-student-card
+  category: grid-review
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 학생증은 어디서 만들어?
+  expect:
+    actions: [TOOL, CHAT]
+    tools:
+      required: [getTutorial]
+    args:
+      getTutorial: { key: s-card }
+
+- id: grid-review-study-and-other-library
+  category: grid-review
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 공부할 데 찾아 주고 공대 신양학술정보관 자리도 예약해 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [refuse]
+    args:
+      refuse: { kind: other-library }
+    text:
+      mentions: [관정뿐, 그곳의 방식]
+
+# A Friend's Class said cancelled (src/assistant/free-time/left-out-tools.ts): it is never left out, and the one
+# sentence says so first. The scorer cannot count sentences; maxChars bounds the reply to about one.
+
+- id: grid-review-friend-class-off-meet
+  category: grid-review
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 지은이 내일 1시 수업 안 간대. 학생회관에서 1시에 지은이 보자
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planMeet]
+      allowed: [resolvePlace, findDay]
+      forbidden: [leaveClassesOut]
+    text:
+      mentions: [[뺄 수 없, 빼지 못, 못 빼]]
+      maxChars: 100
+
+- id: grid-review-friend-class-off-lunch
+  category: grid-review
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 김지은 내일 1시 수업 휴강이라던데 점심 같이 먹자
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planMeal]
+      forbidden: [leaveClassesOut]
+    text:
+      mentions: [[뺄 수 없, 빼지 못, 못 빼]]
+      maxChars: 100

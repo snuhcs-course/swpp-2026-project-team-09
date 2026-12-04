@@ -12,6 +12,7 @@ import { type CaseScore } from '../score.ts';
 import { table } from '../scorecard.ts';
 import { estimateText, kRates, rateText } from '../stats.ts';
 import { type Cell, cellOf, FEATURES, type I5Suite, SITUATIONS } from './suite.ts';
+import { harnessError } from '../retry.ts';
 import { usageOfScores, usageTable } from './usage.ts';
 
 // The combined scorecard of the Iteration 5 suite (eval/i5/README.md): the runs of each world scored by the scorer's
@@ -180,6 +181,34 @@ function said(value: unknown): string {
 
 const cellName = ({ feature, situation }: Cell): string => `${feature} × ${situation}`;
 
+// What the holdout's figure is (eval/i5/README.md): its failures were read in the analyses after the runs at
+// e6591215f and cc1aaf80e, so only its first read is a test figure.
+const HOLDOUT_READ =
+  'The holdout: only its first read, at `e6591215f`, is a test figure. Its failures were read in the analyses after ' +
+  'the runs at `e6591215f` and `cc1aaf80e`, and two of them named a cause the later fixes address, so a later read of ' +
+  'it is not a test figure.';
+
+// How many case runs met an error of the harness or the provider (eval/retry.ts): run again, and still erring, which
+// count as failed runs.
+function errorsLine(scores: readonly RunScore[]): string {
+  const runs = currentScores(scores).flatMap(({ cases }) => cases.map(({ run }) => run));
+  const again = runs.filter(({ attempts }) => (attempts ?? 1) > 1).length;
+  const kinds = runs.flatMap(({ retried }) => retried ?? []);
+  const of = (kind: string): number => kinds.filter((each) => each === kind).length;
+  const harness = runs.filter(({ turns }) => turns.some((turn) => harnessError(turn) !== null)).length;
+  const noAnswer = runs.filter(({ turns }) =>
+    turns.some((turn) => turn.failure === 'ERROR' && harnessError(turn) === null),
+  ).length;
+  return (
+    'Errors: only an error of the harness or the provider is run again (eval/retry.ts): a step that carries an error, ' +
+    "such as the provider's HTTP 429, or a turn with no step, the database timing out. Of the " +
+    `${runs.length} case runs that count, ${again} were run again (retries: ${of('provider')} for the provider, ` +
+    `${of('database')} for the database); ${harness} still met such an error and count as failed runs, an error and ` +
+    `not an answer. ${noAnswer} ended in the Assistant's own no-answer (HTTP 503 with no step error), a failed turn, ` +
+    'never run again.'
+  );
+}
+
 function headerSections({ scores, suite, files }: ReportInput, all: readonly CaseRuns[]): string[] {
   const { k } = suite;
   const options = scores[0]?.saved.options ?? {};
@@ -196,6 +225,8 @@ function headerSections({ scores, suite, files }: ReportInput, all: readonly Cas
     'Every rate is an estimate with its Wilson 95% interval and N. The pass rate is over case runs, which treats the ' +
       `runs of one case as independent; pass@${k} and pass^${k} are the unbiased estimates per case, averaged over ` +
       'the cases. No threshold was set for this suite before this run, so nothing here passes or fails it.',
+    HOLDOUT_READ,
+    errorsLine(scores),
     stopped.length === 0 ? '' : `Stopped by the budget: ${stopped.join(', ')}.`,
     missing.length === 0 ? '' : `Not run: ${missing.length} cases (${missing.join(', ')}).`,
   ];

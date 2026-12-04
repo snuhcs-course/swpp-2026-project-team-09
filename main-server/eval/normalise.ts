@@ -84,6 +84,12 @@ const TOOLS: Record<string, ToolRule> = {
   readGlobalEvent: { role: 'lookup', fields: { id: ID } },
   // Chooses a plan of the answer on screen by its number or name (P05 ticket 51): its answer is the plan chosen.
   choosePlan: { role: 'lookup', fields: { number: value, restaurant: value } },
+  // The lookups of an app that draws answers, whose none is said in words (P04, P05 tickets 36 and 38).
+  restaurantHours: { role: 'lookup', fields: { date: day, meal: value, restaurant: words } },
+  findMenu: { role: 'lookup', fields: { date: day, meal: value, restaurant: words } },
+  planMeal: { role: 'lookup', fields: { date: day, meal: value } },
+  // Leaves the asker's Classes out of the conversation (P05 ticket 70): its answer is the Classes left out.
+  leaveClassesOut: { role: 'lookup', fields: { date: day, skipClasses: value } },
   proposeQuest: {
     role: 'proposer',
     fields: {
@@ -171,11 +177,21 @@ function same(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+// A number the model wrote as a string ("5000", "5,000", "5000원"), which the server reads as that number on a field
+// that takes one (src/assistant/tool-input-repair.ts, P05 tickets 82 and 84).
+const NUMBER_WORDS = /^\s*(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*원?\s*$/u;
+
+function asTheServerReads(expected: unknown, actual: unknown): unknown {
+  return typeof expected === 'number' && typeof actual === 'string' && NUMBER_WORDS.test(actual)
+    ? Number(actual.replaceAll(/[\s,원]/gu, ''))
+    : actual;
+}
+
 function fieldMatches(field: Field, expected: unknown, actual: unknown): boolean {
   if (field === 'words[]' && Array.isArray(expected)) {
     return Array.isArray(actual) && expected.every((word) => actual.includes(word));
   }
-  return same(expected, actual);
+  return same(expected, asTheServerReads(expected, actual));
 }
 
 // Whether a call's normalised arguments hold the expected ones, written by seed name and in any form of date; fields
@@ -202,6 +218,8 @@ const OUTCOME_SET = new Set<unknown>(OUTCOMES);
 // and a plan not listed there is none.
 const OWN_OUTCOMES: Readonly<Record<string, Readonly<Record<string, Outcome>>>> = {
   choosePlan: { chosen: 'found', notListed: 'none' },
+  // leaveClassesOut (P05 ticket 70) leaving the Classes out of the conversation is its answer.
+  leaveClassesOut: { leftOut: 'found' },
 };
 
 function isOutcome(answered: unknown): answered is Outcome {
