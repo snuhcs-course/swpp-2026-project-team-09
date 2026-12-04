@@ -9,6 +9,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -180,7 +181,9 @@ describe("a press on a Friend's row before the map's cards came", () => {
     expect(lookOf(FRIEND)).toBe('person:full:on:f1:selected');
   });
 
-  it('opens nothing when the card was closed or another was asked for before the cards came', async () => {
+  // A class row opens the class card at once, as its mark does (P06 ticket 177): the Friend's card, asked for first,
+  // does not open over it once the cards come.
+  it("opens the one asked for last, not the Friend's, when another was asked for before the cards came", async () => {
     process.env.EXPO_PUBLIC_MOCK_SLOW = 'listGlobalEvents';
     const user = await openMain();
 
@@ -188,7 +191,9 @@ describe("a press on a Friend's row before the map's cards came", () => {
     await press(user, CLASS_ROW);
     await pass(3000);
 
-    expect(screen.queryByTestId('map-card')).toBeNull();
+    expect(screen.getAllByTestId('map-card')).toHaveLength(1);
+    expect(within(screen.getByTestId('map-card')).getByRole('header', { name: '자료구조' })).toBeVisible();
+    expect(screen.queryByRole('header', { name: '김민준' })).toBeNull();
   });
 });
 

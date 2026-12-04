@@ -7,6 +7,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -169,15 +170,18 @@ describe('what gives way to the frame', () => {
     expect(screen.getByTestId('map-card')).toBeVisible();
   });
 
-  it('opens no card on a press on a marker', async () => {
+  // While a question is open the everyday map's marks are not drawn (P06 ticket 112), so none can be pressed for a
+  // card; they come back with ✕.
+  it('draws no marker to press for a card, and brings it back with no card after ✕', async () => {
     const user = await openMain();
     await ask(user);
 
-    await press(user, DINNER);
-
+    expect(screen.queryByRole('button', { name: DINNER })).toBeNull();
     expect(screen.queryByTestId('map-card')).toBeNull();
     await user.press(screen.getByRole('button', { name: CLOSE }));
+    await pass(500);
     expect(screen.queryByTestId('map-card')).toBeNull();
+    expect(screen.getByRole('button', { name: DINNER })).toBeOnTheScreen();
   });
 });
 

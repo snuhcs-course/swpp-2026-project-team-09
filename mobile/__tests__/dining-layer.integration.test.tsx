@@ -9,6 +9,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -160,6 +161,7 @@ describe('the 식당 layer without an answer, and turned off', () => {
 
 // P06 ticket 77: a 식당's card stands at the bottom, above the AI input, as every card on the map (the user,
 // 2026-11-29: "아래로 내려"); until then it sat at the top.
+// "길찾기 ›" ends the place line on every card that has one (P06 ticket 177).
 describe("a 식당's card", () => {
   it('names one restaurant, its Place and the meals it serves today, at the bottom of the map as every card', async () => {
     const user = await openMain();
@@ -168,7 +170,7 @@ describe("a 식당's card", () => {
     await press(user, STUDENT_CENTRE);
 
     const card = screen.getByTestId('map-card');
-    expect(card).toHaveTextContent('식당 · 학식학생회관식당63동 학생회관오늘 점심 · 저녁메뉴 보기');
+    expect(card).toHaveTextContent('식당 · 학식학생회관식당63동 학생회관길찾기 ›오늘 점심 · 저녁메뉴 보기');
     expect(card).toHaveStyle({ bottom: 72 });
     expect(screen.getByText('식당 · 학식')).toHaveStyle({ color: '#C4452C' });
     expect(findButton('가까이 보기')).toBeNull();
@@ -181,7 +183,7 @@ describe("a 식당's card", () => {
     await press(user, JAHAYEON);
 
     expect(screen.getByTestId('map-card')).toHaveTextContent(
-      '식당 · 학식자하연식당109동 자하연식당자하연식당 2층 · 오늘 점심자하연식당 3층 · 오늘 저녁메뉴 보기',
+      '식당 · 학식자하연식당109동 자하연식당길찾기 ›자하연식당 2층 · 오늘 점심자하연식당 3층 · 오늘 저녁메뉴 보기',
     );
   });
 

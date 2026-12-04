@@ -6,6 +6,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -78,11 +79,8 @@ describe('a library card in the frame', () => {
 });
 
 describe("관정관's 좌석 현황", () => {
-  it('asks the Assistant and shows the frame, not the chat sheet', async () => {
-    server.on('POST /assistant/messages', {
-      status: 200,
-      body: { text: '좌석 현황이에요.', mapButtons: [], cards: [], proposal: null },
-    });
+  // The press is the app's own turn, and nothing goes to the Assistant (P06 ticket 135).
+  it("shows the seats in the app's own turn in the frame, not the chat sheet, and asks the Assistant nothing", async () => {
     const user = await openMain();
     await press(user, LAYERS);
     await user.press(screen.getByRole('togglebutton', { name: /^공부공간/u }));
@@ -95,8 +93,9 @@ describe("관정관's 좌석 현황", () => {
     await user.press(within(screen.getByTestId('map-card')).getByRole('button', { name: '좌석 현황' }));
     await pass(500);
 
-    expect(within(screen.getByTestId('answer-caption')).getByText('관정도서관 좌석 현황 보여줘')).toBeVisible();
-    expect(card().getByText('좌석 현황이에요.')).toBeVisible();
+    expect(server.received('POST /assistant/messages')).toEqual([]);
+    expect(within(screen.getByTestId('answer-caption')).getByText('관정관 좌석 현황')).toBeVisible();
+    expect(card().getByText('관정관 7층 7A 열람실 2 구역 좌석 현황이에요.')).toBeVisible();
     expect(screen.queryByTestId('chat-sheet')).toBeNull();
   });
 });

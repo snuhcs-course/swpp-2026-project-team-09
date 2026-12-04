@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -67,10 +68,12 @@ function useEntryPost(): (quest: PostEntry) => PostView {
 
 const NONE_JOINED: ReadonlySet<string> = new Set();
 
-export function useJoinFlow(): JoinFlow {
+// `readsAgain: false` where the screen already holds the Quests' read, so that mounting it asks the main server nothing
+// (a map card).
+export function useJoinFlow({ readsAgain = true }: { readsAgain?: boolean } = {}): JoinFlow {
   const actions = usePartyActions();
   const postOf = useEntryPost();
-  const quests = useQuery(questsQuery).data;
+  const quests = useQuery({ ...questsQuery, refetchOnMount: readsAgain }).data;
   const requests = useQuery(myJoinRequestsQuery).data;
   const [asking, setAsking] = useState<PostView | null>(null);
   const [joined, setJoined] = useState<ReadonlySet<string>>(NONE_JOINED);
