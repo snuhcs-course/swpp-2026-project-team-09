@@ -32,7 +32,9 @@ const setC = readCollectionFile('set-c.yaml', setCSchema);
 // The first 200 posts, and the 130 added on 2026-12-04: a fresh held-out part (c-201–c-300) and development posts
 // that say something on selection (c-301–c-330).
 const first200 = setC.slice(0, 200);
-const added = setC.slice(200);
+const added = setC.slice(200, 330);
+// The third held-out sample (c-331–c-400), drawn after the first two held-out parts had been analysed.
+const third = setC.slice(330);
 const isExtra = (post: string): boolean => post.startsWith('extra-');
 const ids = (items: { id: string }[]): string[] => items.map(({ id }) => id);
 const rowsOf = (items: { id: string; sessions: { n: number }[]; periods: { n: number }[] }[]): string[] =>
@@ -50,6 +52,9 @@ describe('The parts of set C', () => {
     const fresh = setC.filter(({ part }) => part === 'held-out-fresh');
     expect(fresh.filter(({ post }) => isExtra(post))).toHaveLength(50);
     expect(fresh.filter(({ post }) => !isExtra(post))).toHaveLength(50);
+    expect(third.every(({ part }) => part === 'held-out-3')).toBe(true);
+    expect(third.filter(({ post }) => isExtra(post))).toHaveLength(35);
+    expect(third.filter(({ post }) => !isExtra(post))).toHaveLength(35);
   });
 });
 
@@ -62,7 +67,7 @@ describe('The saved posts of set C', () => {
 
 describe('Set C', () => {
   it('holds 100 posts of SNU Now and then 100 of extra.snu, then the added ones, numbered in order', () => {
-    expect(setC).toHaveLength(330);
+    expect(setC).toHaveLength(400);
     expect(first200.slice(0, 100).filter(({ post }) => isExtra(post))).toEqual([]);
     expect(first200.slice(100).filter(({ post }) => !isExtra(post))).toEqual([]);
     expect(ids(setC)).toEqual(setC.map((_, index) => `c-${String(index + 1).padStart(3, '0')}`));
@@ -93,12 +98,17 @@ describe('The labels of set C', () => {
     readCollectionFile(LABEL_FILES.cFirstFresh, labelsCSchema),
     readCollectionFile(LABEL_FILES.cSecondFresh, labelsCSchema),
   ];
-  const files = [...firstPasses, ...addedPasses, gold];
+  const thirdPasses = [
+    readCollectionFile(LABEL_FILES.cFirstThird, labelsCSchema),
+    readCollectionFile(LABEL_FILES.cSecondThird, labelsCSchema),
+  ];
+  const files = [...firstPasses, ...addedPasses, ...thirdPasses, gold];
   const places = placeLabels();
 
-  it('the first passes cover c-001 to c-200, the added passes c-201 to c-330, the gold file all, in order', () => {
+  it('the first passes cover c-001 to c-200, the added c-201 to c-330, the third c-331 to c-400, the gold file all', () => {
     for (const { items } of firstPasses) expect(ids(items)).toEqual(ids(first200));
     for (const { items } of addedPasses) expect(ids(items)).toEqual(ids(added));
+    for (const { items } of thirdPasses) expect(ids(items)).toEqual(ids(third));
     expect(ids(gold.items)).toEqual(ids(setC));
   });
 
@@ -118,19 +128,22 @@ describe('The labels of set C', () => {
     }
   });
 
+  it('the gold file says why a person must decide an item', () => {
+    expect(gold.items.filter(({ needsHuman, reason }) => needsHuman !== (reason !== null))).toEqual([]);
+  });
+});
+
+describe('The poster readings of set C', () => {
   it.each([
     [LABEL_FILES.cFirstPosters, LABEL_FILES.cSecondPosters],
     [LABEL_FILES.cFirstFreshPosters, LABEL_FILES.cSecondFreshPosters],
+    [LABEL_FILES.cFirstThirdPosters, LABEL_FILES.cSecondThirdPosters],
   ])('the poster readings %s and %s each cover the same posts of set C', (one, two) => {
     const first = readCollectionFile(one, labelsCSchema);
     const second = readCollectionFile(two, labelsCSchema);
     expect(ids(second.items)).toEqual(ids(first.items));
     const known = new Set(ids(setC));
     expect(ids(first.items).filter((id) => !known.has(id))).toEqual([]);
-  });
-
-  it('the gold file says why a person must decide an item', () => {
-    expect(gold.items.filter(({ needsHuman, reason }) => needsHuman !== (reason !== null))).toEqual([]);
   });
 });
 

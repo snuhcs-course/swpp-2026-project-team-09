@@ -1,0 +1,1731 @@
+{
+ "name": "held-out-3-k2",
+ "model": "anthropic/claude-haiku-5.5",
+ "posts": [
+  {
+   "id": "c-331",
+   "title": "2026년 〈선화학술기금 세미나〉 개최 안내 (26.11.13. 14:00)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-13T05:00:00.000Z",
+     "end": null,
+     "placeId": "44b64312-1122-5bb0-8cfc-25f5b185a11c",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026년 〈선화학술기금 세미나〉 개최 안내 (26.11.13. 14:00)"
+    }
+   ]
+  },
+  {
+   "id": "c-332",
+   "title": "현대한국종합연구단 미래팀 콜로키움 “20세기 상례와 영혼론” (10/16, 이수유 교수)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-16T07:00:00.000Z",
+     "end": "2026-10-16T09:00:00.000Z",
+     "placeId": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12",
+     "overPeriod": false,
+     "published": true,
+     "title": "현대한국종합연구단 미래팀 콜로키움 “20세기 상례와 영혼론” (10/16, 이수유 교수)"
+    }
+   ]
+  },
+  {
+   "id": "c-333",
+   "title": "[간호과학연구소]11/18(수) 겸무연구원 연구동향세미나 안내: 환자안전역량, 무엇을 측정하는가",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-18T03:00:00.000Z",
+     "end": "2026-11-18T04:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[간호과학연구소]11/18(수) 겸무연구원 연구동향세미나 안내: 환자안전역량, 무엇을 측정하는가"
+    }
+   ]
+  },
+  {
+   "id": "c-334",
+   "title": "[제119차 통일학포럼]〈최근 북중관계 동향과 시사점〉 - 김규범 국가안보전략연구원 부연구위원",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-16T07:00:00.000Z",
+     "end": "2026-10-16T08:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[제119차 통일학포럼]〈최근 북중관계 동향과 시사점〉 - 김규범 국가안보전략연구원 부연구위원"
+    }
+   ]
+  },
+  {
+   "id": "c-335",
+   "title": "대학원 공통 「SHINE AI: 통찰과 성찰」 7회차 특강 (11/6 이승근 교수)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-06T01:30:00.000Z",
+     "end": "2026-11-06T02:45:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": true,
+     "title": "대학원 공통 「SHINE AI: 통찰과 성찰」 7회차 특강 (11/6 이승근 교수)"
+    }
+   ]
+  },
+  {
+   "id": "c-336",
+   "title": "라운지 서울: 인공지능 시대의 인간성에 관한 전시와 워크숍",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-06T08:00:00.000Z",
+     "end": null,
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173",
+     "overPeriod": false,
+     "published": false,
+     "title": "라운지 서울: 인공지능 시대의 인간성에 관한 전시와 워크숍 (1회차)"
+    },
+    {
+     "start": "2026-11-06T09:00:00.000Z",
+     "end": "2026-11-06T12:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173",
+     "overPeriod": false,
+     "published": false,
+     "title": "라운지 서울: 인공지능 시대의 인간성에 관한 전시와 워크숍 · 글쓰기 워크샵 — 이예지 〈에세이즘: 생애사와 고유성〉"
+    },
+    {
+     "start": "2026-11-07T03:00:00.000Z",
+     "end": "2026-11-07T04:30:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173",
+     "overPeriod": false,
+     "published": false,
+     "title": "라운지 서울: 인공지능 시대의 인간성에 관한 전시와 워크숍 · 워크샵 — 벗밭 〈즉흥과일클럽: 과일과 프롬프트, 감각과 문장〉"
+    },
+    {
+     "start": "2026-11-07T08:00:00.000Z",
+     "end": "2026-11-07T10:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173",
+     "overPeriod": false,
+     "published": false,
+     "title": "라운지 서울: 인공지능 시대의 인간성에 관한 전시와 워크숍 · 독서 모임 — 서상교 〈인간다움에 관하여: AI, 자유, 그리고 창조〉"
+    },
+    {
+     "start": "2026-11-08T04:00:00.000Z",
+     "end": "2026-11-08T05:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173",
+     "overPeriod": false,
+     "published": false,
+     "title": "라운지 서울: 인공지능 시대의 인간성에 관한 전시와 워크숍 · 토크 — 강이룬 〈광주비엔날레와 아무렇게나 쓰는 도구〉"
+    },
+    {
+     "start": "2026-11-08T06:00:00.000Z",
+     "end": "2026-11-08T08:00:00.000Z",
+     "placeId": "7af605cb-1cc1-5647-be70-ab054fa12173",
+     "overPeriod": false,
+     "published": false,
+     "title": "라운지 서울: 인공지능 시대의 인간성에 관한 전시와 워크숍 · 워크샵 퍼포먼스 — KAIST 시각도구연구실 〈시계방 (Clock Room)〉"
+    }
+   ]
+  },
+  {
+   "id": "c-337",
+   "title": "AI 콜로퀴움 \"뇌로 소통할 수 있을까? 뇌-컴퓨터 인터페이스의 하드웨어적 도전\" 이현주 교수",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-12T08:00:00.000Z",
+     "end": null,
+     "placeId": "fba342e9-4edb-560d-9ac4-2a4d2454f9d3",
+     "overPeriod": false,
+     "published": true,
+     "title": "AI 콜로퀴움 \"뇌로 소통할 수 있을까? 뇌-컴퓨터 인터페이스의 하드웨어적 도전\" 이현주 교수"
+    }
+   ]
+  },
+  {
+   "id": "c-338",
+   "title": "[서울대학교 창업 동아리 SNAAC]🍕 NAAC-TIE in 피자파티 참가자 모집!!",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-26T09:30:00.000Z",
+     "end": null,
+     "placeId": "1b59c079-5c53-5912-87d3-69fbc8eff977",
+     "overPeriod": false,
+     "published": true,
+     "title": "[서울대학교 창업 동아리 SNAAC]🍕 NAAC-TIE in 피자파티 참가자 모집!!"
+    }
+   ]
+  },
+  {
+   "id": "c-339",
+   "title": "〈 164회 예술문화연구소 콜로키움 〉",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-05T07:00:00.000Z",
+     "end": null,
+     "placeId": "0a7cf2eb-3a16-5fa9-8b09-d1f1ab2ce1ea",
+     "overPeriod": false,
+     "published": true,
+     "title": "〈 164회 예술문화연구소 콜로키움 〉"
+    }
+   ]
+  },
+  {
+   "id": "c-340",
+   "title": "환경대학원 제268차 콜로키움 Who Holds the Keys? AI Power and Blind Spots in Property Mar",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-27T06:00:00.000Z",
+     "end": "2026-11-27T08:00:00.000Z",
+     "placeId": "63185fa4-2b2f-573c-956c-d6e9c1766283",
+     "overPeriod": false,
+     "published": true,
+     "title": "환경대학원 제268차 콜로키움 Who Holds the Keys? AI Power and Blind Spots in Property Mar"
+    }
+   ]
+  },
+  {
+   "id": "c-341",
+   "title": "[서울대학교기술지주X스타트업얼라이언스]실리콘밸리의 한국인 2026",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-31T02:00:00.000Z",
+     "end": "2026-10-31T06:30:00.000Z",
+     "placeId": "6c8a4291-b1d2-5fc2-a2e8-9252798ca2d2",
+     "overPeriod": false,
+     "published": true,
+     "title": "[서울대학교기술지주X스타트업얼라이언스]실리콘밸리의 한국인 2026"
+    }
+   ]
+  },
+  {
+   "id": "c-342",
+   "title": "2026년도 소프트로봇 전문인력양성 교육과정 수강생 모집 안내 (~10/23, 금)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-28T00:30:00.000Z",
+     "end": "2026-10-28T08:30:00.000Z",
+     "placeId": "1b59c079-5c53-5912-87d3-69fbc8eff977",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026년도 소프트로봇 전문인력양성 교육과정 수강생 모집 안내 (~10/23, 금)"
+    }
+   ]
+  },
+  {
+   "id": "c-343",
+   "title": "12/18(금), 〈2026년 폭염 전후 경험의 추적과 정책적 시사점〉 서울대학교 보건대학원 BK21 교육연구단 학술 집담회 개최",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-18T05:00:00.000Z",
+     "end": "2026-12-18T07:00:00.000Z",
+     "placeId": "8a012d82-bf78-597d-8c24-e0c39a363407",
+     "overPeriod": false,
+     "published": true,
+     "title": "12/18(금), 〈2026년 폭염 전후 경험의 추적과 정책적 시사점〉 서울대학교 보건대학원 BK21 교육연구단 학술 집담회 개최"
+    }
+   ]
+  },
+  {
+   "id": "c-344",
+   "title": "2026년도 제7회 학습과학 세미나(Merve Adiguzel Ulutas 박사) 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-12T03:00:00.000Z",
+     "end": "2026-11-12T04:00:00.000Z",
+     "placeId": "0dc352e8-09dd-54fe-95ee-ad0799e39f50",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026년도 제7회 학습과학 세미나(Merve Adiguzel Ulutas 박사) 안내"
+    }
+   ]
+  },
+  {
+   "id": "c-345",
+   "title": "국제디자인문화컨퍼런스 IDCC 2026 〈움직이는 언어, 연결짓는 조형〉 | 10.30(금)–31(토) 서울대학교 조형연구소, BK21",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-30T01:00:00.000Z",
+     "end": "2026-10-30T09:00:00.000Z",
+     "placeId": "3f7005d2-7891-5b3c-b88e-ff898d3a134b",
+     "overPeriod": false,
+     "published": true,
+     "title": "국제디자인문화컨퍼런스 IDCC 2026 〈움직이는 언어, 연결짓는 조형〉 | 10.30(금)–31(토) 서울대학교 조형연구소, BK21 (1회차)"
+    },
+    {
+     "start": "2026-10-31T01:00:00.000Z",
+     "end": "2026-10-31T09:00:00.000Z",
+     "placeId": "3f7005d2-7891-5b3c-b88e-ff898d3a134b",
+     "overPeriod": false,
+     "published": true,
+     "title": "국제디자인문화컨퍼런스 IDCC 2026 〈움직이는 언어, 연결짓는 조형〉 | 10.30(금)–31(토) 서울대학교 조형연구소, BK21 (2회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-346",
+   "title": "2026학년도「서울대학교 학술연구교육상(교육부문)」수상자 김현섭 교수 특별강연",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-10T05:00:00.000Z",
+     "end": "2026-12-10T06:00:00.000Z",
+     "placeId": "365e548c-8c98-583c-b1cb-9882f4b8019f",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026학년도「서울대학교 학술연구교육상(교육부문)」수상자 김현섭 교수 특별강연"
+    }
+   ]
+  },
+  {
+   "id": "c-347",
+   "title": "〈AI와 젠더〉 집중짐담회 2강 개최 안내 (10/13(화)14시)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-13T05:00:00.000Z",
+     "end": null,
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "〈AI와 젠더〉 집중짐담회 2강 개최 안내 (10/13(화)14시)"
+    }
+   ]
+  },
+  {
+   "id": "c-348",
+   "title": "제33회 저자와 함께 하는 중앙도서관 북 콘서트 - 다양성위원회 추천 편 개최",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-22T06:00:00.000Z",
+     "end": "2026-10-22T07:30:00.000Z",
+     "placeId": "1025e082-9f37-5dd5-be61-1895973d0ce9",
+     "overPeriod": false,
+     "published": true,
+     "title": "제33회 저자와 함께 하는 중앙도서관 북 콘서트 - 다양성위원회 추천 편 개최"
+    }
+   ]
+  },
+  {
+   "id": "c-349",
+   "title": "[경력개발센터] 퓨리오사AI 채용 상담 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-27T05:30:00.000Z",
+     "end": "2026-10-27T07:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+     "overPeriod": false,
+     "published": true,
+     "title": "[경력개발센터] 퓨리오사AI 채용 상담 안내 · INFO SESSION"
+    },
+    {
+     "start": "2026-10-27T03:30:00.000Z",
+     "end": "2026-10-27T05:30:00.000Z",
+     "placeId": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+     "overPeriod": false,
+     "published": true,
+     "title": "[경력개발센터] 퓨리오사AI 채용 상담 안내 · CONSULTATION BOOTH"
+    }
+   ]
+  },
+  {
+   "id": "c-350",
+   "title": "역사기록관 세미나 개최 안내 - 대학 기록물 관리의 과제와 방향",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-12T07:00:00.000Z",
+     "end": null,
+     "placeId": "7d269465-b1ff-57f9-9282-7165c812ffec",
+     "overPeriod": false,
+     "published": true,
+     "title": "역사기록관 세미나 개최 안내 - 대학 기록물 관리의 과제와 방향"
+    }
+   ]
+  },
+  {
+   "id": "c-351",
+   "title": "한국사회복지연구회 제266회 월례세미나 개최 안내 (11/20)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-20T07:00:00.000Z",
+     "end": "2026-11-20T09:00:00.000Z",
+     "placeId": "44b64312-1122-5bb0-8cfc-25f5b185a11c",
+     "overPeriod": false,
+     "published": true,
+     "title": "한국사회복지연구회 제266회 월례세미나 개최 안내 (11/20)"
+    }
+   ]
+  },
+  {
+   "id": "c-352",
+   "title": "2026 서울대학교 경영대학X삼정KPMG 경영사례분석대회 참관자 모집",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-06T05:00:00.000Z",
+     "end": "2026-11-06T08:30:00.000Z",
+     "placeId": "fcd8804e-16f9-5766-b8bc-8c2750b486e2",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026 서울대학교 경영대학X삼정KPMG 경영사례분석대회 참관자 모집"
+    }
+   ]
+  },
+  {
+   "id": "c-353",
+   "title": "2026년 서울저널 특별 워크숍: 고등교육 시리즈 제2강 개최",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-09T07:00:00.000Z",
+     "end": "2026-12-09T09:00:00.000Z",
+     "placeId": "72892da0-c7d5-5f6f-b474-bd1bef70e4d9",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026년 서울저널 특별 워크숍: 고등교육 시리즈 제2강 개최"
+    }
+   ]
+  },
+  {
+   "id": "c-354",
+   "title": "Contextualizing Disability Studies in/through Tokyo Suburbs",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-03T09:30:00.000Z",
+     "end": "2026-11-03T11:30:00.000Z",
+     "placeId": "25a808d1-23d1-5192-8a9a-2a54da89bea6",
+     "overPeriod": false,
+     "published": true,
+     "title": "Contextualizing Disability Studies in/through Tokyo Suburbs"
+    }
+   ]
+  },
+  {
+   "id": "c-355",
+   "title": "“작동하는 신경 아비투스: fMRI와 전체 사회연결망 자료의 결합을 통해 모색하는 사회연결망 신경과학” 방법론 세미나",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-09T03:00:00.000Z",
+     "end": "2026-12-09T04:30:00.000Z",
+     "placeId": "25a808d1-23d1-5192-8a9a-2a54da89bea6",
+     "overPeriod": false,
+     "published": true,
+     "title": "“작동하는 신경 아비투스: fMRI와 전체 사회연결망 자료의 결합을 통해 모색하는 사회연결망 신경과학” 방법론 세미나"
+    }
+   ]
+  },
+  {
+   "id": "c-356",
+   "title": "📢「SNU AI Capstone Challenge」 참가자 모집",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-357",
+   "title": "🎵 [2026년 11월 화요음악회 안내]🎹 Piano Aviram Reichert × Ensemble HWADAM 🎻",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-03T10:00:00.000Z",
+     "end": null,
+     "placeId": "6ae9c113-9757-5fbc-ac22-bae6ea585e3d",
+     "overPeriod": false,
+     "published": false,
+     "title": "🎵 [2026년 11월 화요음악회 안내]🎹 Piano Aviram Reichert × Ensemble HWADAM 🎻"
+    }
+   ]
+  },
+  {
+   "id": "c-358",
+   "title": "제3회 무주·쎈 석학 초청 강연 (오희 교수)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-14T01:00:00.000Z",
+     "end": "2026-12-14T03:00:00.000Z",
+     "placeId": "0d7ea674-c702-5bab-b4de-bf4dc81137bb",
+     "overPeriod": false,
+     "published": true,
+     "title": "제3회 무주·쎈 석학 초청 강연 (오희 교수)"
+    }
+   ]
+  },
+  {
+   "id": "c-359",
+   "title": "백세범 교수 초청 강연",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-23T04:00:00.000Z",
+     "end": null,
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "백세범 교수 초청 강연"
+    }
+   ]
+  },
+  {
+   "id": "c-360",
+   "title": "언어연구소 제2차 언어학 전공 교수-학문후속세대 우수연구논문 발표 및 브레인 스토밍",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-30T07:00:00.000Z",
+     "end": "2026-11-30T09:00:00.000Z",
+     "placeId": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12",
+     "overPeriod": false,
+     "published": true,
+     "title": "언어연구소 제2차 언어학 전공 교수-학문후속세대 우수연구논문 발표 및 브레인 스토밍"
+    }
+   ]
+  },
+  {
+   "id": "c-361",
+   "title": "치의학대학원 상아콜로키엄 개최 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-11T03:30:00.000Z",
+     "end": null,
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "치의학대학원 상아콜로키엄 개최 안내"
+    }
+   ]
+  },
+  {
+   "id": "c-362",
+   "title": "[제80차 지속가능 교통물류 콜로키움]교통인프라 지하화, 도시공간 혁신의 기회",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-20T07:00:00.000Z",
+     "end": "2026-11-20T09:00:00.000Z",
+     "placeId": "63185fa4-2b2f-573c-956c-d6e9c1766283",
+     "overPeriod": false,
+     "published": false,
+     "title": "[제80차 지속가능 교통물류 콜로키움]교통인프라 지하화, 도시공간 혁신의 기회"
+    }
+   ]
+  },
+  {
+   "id": "c-363",
+   "title": "역사교육과 진행 특강 “영어권 한국학에서의 한자 및 한문 교육” 안내",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-29T04:30:00.000Z",
+     "end": null,
+     "placeId": "0dc352e8-09dd-54fe-95ee-ad0799e39f50",
+     "overPeriod": false,
+     "published": true,
+     "title": "역사교육과 진행 특강 “영어권 한국학에서의 한자 및 한문 교육” 안내"
+    }
+   ]
+  },
+  {
+   "id": "c-364",
+   "title": "2026년 11월 서울대학교 천문학전공 공개행사",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-15T05:00:00.000Z",
+     "end": "2026-11-15T07:00:00.000Z",
+     "placeId": "e83dac03-44cc-532f-b91c-995784d2fc13",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026년 11월 서울대학교 천문학전공 공개행사"
+    }
+   ]
+  },
+  {
+   "id": "c-365",
+   "title": "〈중앙도서관〉 개교 80주년 기념 총동창회와 함께하는 중앙도서관 특별전 「세대를 잇는 서가」 전시",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-13T15:00:00.000Z",
+     "end": "2026-12-11T14:59:00.000Z",
+     "placeId": "fb701d23-697e-506b-b4cb-148b05348461",
+     "overPeriod": true,
+     "published": false,
+     "title": "〈중앙도서관〉 개교 80주년 기념 총동창회와 함께하는 중앙도서관 특별전 「세대를 잇는 서가」 전시"
+    }
+   ]
+  },
+  {
+   "id": "c-366",
+   "title": "위바이옴 이형진 대표님과 함께하는 SNU 진로콘서트",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-24T04:00:00.000Z",
+     "end": "2026-11-24T06:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "위바이옴 이형진 대표님과 함께하는 SNU 진로콘서트"
+    }
+   ]
+  },
+  {
+   "id": "c-367",
+   "title": "LnL 동화책 프로젝트",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-368",
+   "title": "[LnL 학생만 신청 가능] 묘한 인연",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-369",
+   "title": "대학원 공통 특강 시리즈 <SHINE AI: 통찰과 성찰> 리걸 AI의 거버넌스(대면 강의)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-30T01:30:00.000Z",
+     "end": "2026-10-30T02:45:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": true,
+     "title": "대학원 공통 특강 시리즈 <SHINE AI: 통찰과 성찰> 리걸 AI의 거버넌스(대면 강의)"
+    }
+   ]
+  },
+  {
+   "id": "c-370",
+   "title": "[ SNU AI.MED Talks 26 ] 2026 의료 인공지능 융합인재 양성 사업단 세미나 시리즈 23rd",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-18T08:00:00.000Z",
+     "end": "2026-11-18T09:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[ SNU AI.MED Talks 26 ] 2026 의료 인공지능 융합인재 양성 사업단 세미나 시리즈 23rd"
+    }
+   ]
+  },
+  {
+   "id": "c-371",
+   "title": "School-life Mentoring Program (SMP) (2026-2) Mentee",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-04T09:00:00.000Z",
+     "end": "2026-09-04T12:00:00.000Z",
+     "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+     "overPeriod": false,
+     "published": true,
+     "title": "School-life Mentoring Program (SMP) (2026-2) Mentee · 오리엔테이션(Orientation)"
+    },
+    {
+     "start": "2026-12-04T09:00:00.000Z",
+     "end": "2026-12-04T11:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "School-life Mentoring Program (SMP) (2026-2) Mentee · 수료식(Completion ceremony)"
+    }
+   ]
+  },
+  {
+   "id": "c-372",
+   "title": "제11회 공감을 얻는 글쓰기 특강: 김민경(민음사 편집자)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-30T08:00:00.000Z",
+     "end": "2026-10-30T10:00:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": true,
+     "title": "제11회 공감을 얻는 글쓰기 특강: 김민경(민음사 편집자)"
+    }
+   ]
+  },
+  {
+   "id": "c-373",
+   "title": "제45회 우수리포트공모대회",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-374",
+   "title": "[1시간, 9/22] 19시 요가 OpenLnL 26년 2학기",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-22T10:00:00.000Z",
+     "end": "2026-09-22T11:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[1시간, 9/22] 19시 요가 OpenLnL 26년 2학기"
+    }
+   ]
+  },
+  {
+   "id": "c-375",
+   "title": "AI가 대신 일해주는 시대, 나는 무엇을 배우고 판단해야 하는가?",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-21T06:00:00.000Z",
+     "end": "2026-10-21T07:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "AI가 대신 일해주는 시대, 나는 무엇을 배우고 판단해야 하는가?"
+    }
+   ]
+  },
+  {
+   "id": "c-376",
+   "title": "[LnL 학생만 신청 가능] 바이브 타고 코딩 정복",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-377",
+   "title": "불안조절 집단상담 프로그램 (화요일 집단)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-22T09:30:00.000Z",
+     "end": "2026-12-22T12:30:00.000Z",
+     "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+     "overPeriod": false,
+     "published": true,
+     "title": "불안조절 집단상담 프로그램 (화요일 집단) (1회차)"
+    },
+    {
+     "start": "2026-12-29T09:30:00.000Z",
+     "end": "2026-12-29T12:30:00.000Z",
+     "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+     "overPeriod": false,
+     "published": true,
+     "title": "불안조절 집단상담 프로그램 (화요일 집단) (2회차)"
+    },
+    {
+     "start": "2027-01-05T09:30:00.000Z",
+     "end": "2027-01-05T12:30:00.000Z",
+     "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+     "overPeriod": false,
+     "published": true,
+     "title": "불안조절 집단상담 프로그램 (화요일 집단) (3회차)"
+    },
+    {
+     "start": "2027-01-12T09:30:00.000Z",
+     "end": "2027-01-12T12:30:00.000Z",
+     "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+     "overPeriod": false,
+     "published": true,
+     "title": "불안조절 집단상담 프로그램 (화요일 집단) (4회차)"
+    },
+    {
+     "start": "2027-01-19T09:30:00.000Z",
+     "end": "2027-01-19T12:30:00.000Z",
+     "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+     "overPeriod": false,
+     "published": true,
+     "title": "불안조절 집단상담 프로그램 (화요일 집단) (5회차)"
+    },
+    {
+     "start": "2027-01-26T09:30:00.000Z",
+     "end": "2027-01-26T12:30:00.000Z",
+     "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+     "overPeriod": false,
+     "published": true,
+     "title": "불안조절 집단상담 프로그램 (화요일 집단) (6회차)"
+    }
+   ]
+  },
+  {
+   "id": "c-378",
+   "title": "[26학년도 겨울 나눔교실] 신청서",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-379",
+   "title": "2026 예술주간 공연 참가자 모집",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-28T02:00:00.000Z",
+     "end": "2026-10-02T08:30:00.000Z",
+     "placeId": null,
+     "overPeriod": true,
+     "published": false,
+     "title": "2026 예술주간 공연 참가자 모집"
+    }
+   ]
+  },
+  {
+   "id": "c-380",
+   "title": "2026학년도 2학기 힐링요가 프로그램(3회차 10/23 금요일)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-18T02:40:00.000Z",
+     "end": "2026-09-18T03:40:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 2학기 힐링요가 프로그램(3회차 10/23 금요일)"
+    },
+    {
+     "start": "2026-10-02T02:40:00.000Z",
+     "end": "2026-10-02T03:40:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 2학기 힐링요가 프로그램(3회차 10/23 금요일)"
+    },
+    {
+     "start": "2026-10-23T02:40:00.000Z",
+     "end": "2026-10-23T03:40:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 2학기 힐링요가 프로그램(3회차 10/23 금요일)"
+    },
+    {
+     "start": "2026-10-30T02:40:00.000Z",
+     "end": "2026-10-30T03:40:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 2학기 힐링요가 프로그램(3회차 10/23 금요일)"
+    },
+    {
+     "start": "2026-11-13T02:40:00.000Z",
+     "end": "2026-11-13T03:40:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 2학기 힐링요가 프로그램(3회차 10/23 금요일)"
+    },
+    {
+     "start": "2026-11-20T02:40:00.000Z",
+     "end": "2026-11-20T03:40:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 2학기 힐링요가 프로그램(3회차 10/23 금요일)"
+    },
+    {
+     "start": "2026-12-11T02:40:00.000Z",
+     "end": "2026-12-11T03:40:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 2학기 힐링요가 프로그램(3회차 10/23 금요일)"
+    }
+   ]
+  },
+  {
+   "id": "c-381",
+   "title": "[1시간, 9/22] 20시 요가 OpenLnL 26년 2학기",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-22T11:00:00.000Z",
+     "end": "2026-09-22T12:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": true,
+     "title": "[1시간, 9/22] 20시 요가 OpenLnL 26년 2학기"
+    }
+   ]
+  },
+  {
+   "id": "c-382",
+   "title": "대학원 공통 특강 시리즈 <SHINE AI: 통찰과 성찰> 인문학 연구를 위해 AI를 Agentic하게 쓰는 법(비대면 강의)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-16T01:30:00.000Z",
+     "end": "2026-10-16T02:45:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "대학원 공통 특강 시리즈 <SHINE AI: 통찰과 성찰> 인문학 연구를 위해 AI를 Agentic하게 쓰는 법(비대면 강의)"
+    }
+   ]
+  },
+  {
+   "id": "c-383",
+   "title": "LnL FOL(Fist of LnL)",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-384",
+   "title": "2026학년도 2학기 비교과프로그램 영문학술논문 프레젠테이션 스킬업",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-12-01T04:00:00.000Z",
+     "end": "2026-12-01T06:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 2학기 비교과프로그램 영문학술논문 프레젠테이션 스킬업"
+    },
+    {
+     "start": "2026-12-08T04:00:00.000Z",
+     "end": "2026-12-08T07:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 2학기 비교과프로그램 영문학술논문 프레젠테이션 스킬업"
+    }
+   ]
+  },
+  {
+   "id": "c-385",
+   "title": "2026학년도 2학기 비교과프로그램 질적연구방법론 시리즈 특강 [1회차: 현상학적 연구와 내러티브 탐구]",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-20T04:30:00.000Z",
+     "end": "2026-10-20T07:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "2026학년도 2학기 비교과프로그램 질적연구방법론 시리즈 특강 [1회차: 현상학적 연구와 내러티브 탐구]"
+    }
+   ]
+  },
+  {
+   "id": "c-386",
+   "title": "번아웃프리 프로그램(2026학년도 2학기)",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-387",
+   "title": "[2026 AI Native Campus Journey] AI 기업 초청 세미나(8차)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": null,
+     "end": "2026-09-22T05:00:00.000Z",
+     "placeId": "5d1bdcbd-ce49-59ea-99cb-2ae525f371a8",
+     "overPeriod": false,
+     "published": false,
+     "title": "[2026 AI Native Campus Journey] AI 기업 초청 세미나(8차)"
+    }
+   ]
+  },
+  {
+   "id": "c-388",
+   "title": "[LnL 학생만 신청가능] 9/11, 9/18, 10/2, 10/16 연기를 통한 커뮤니케이션",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-11T10:00:00.000Z",
+     "end": "2026-10-16T12:00:00.000Z",
+     "placeId": "446f923c-50e6-55fc-a771-008eaf0af550",
+     "overPeriod": false,
+     "published": false,
+     "title": "[LnL 학생만 신청가능] 9/11, 9/18, 10/2, 10/16 연기를 통한 커뮤니케이션"
+    }
+   ]
+  },
+  {
+   "id": "c-389",
+   "title": "[5시간, 11/14] 무궁화 가꾸기 봉사 OpenLnL 26년 2학기",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-13T23:45:00.000Z",
+     "end": "2026-11-14T04:30:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[5시간, 11/14] 무궁화 가꾸기 봉사 OpenLnL 26년 2학기"
+    }
+   ]
+  },
+  {
+   "id": "c-390",
+   "title": "[2시간, 9/22] 베이킹 OpenLnL 2학기",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-22T10:00:00.000Z",
+     "end": "2026-09-22T12:00:00.000Z",
+     "placeId": "1733f7bd-b30b-5b38-8ced-25d4d5dde2a9",
+     "overPeriod": false,
+     "published": true,
+     "title": "[2시간, 9/22] 베이킹 OpenLnL 2학기"
+    }
+   ]
+  },
+  {
+   "id": "c-391",
+   "title": "LnL 관모강 후 경도하실 분?",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-392",
+   "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기",
+   "takenAsEvent": false,
+   "sittings": [
+    {
+     "start": "2026-10-27T10:00:00.000Z",
+     "end": "2026-10-27T13:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 1차 정기기획회의"
+    },
+    {
+     "start": "2026-11-03T10:00:00.000Z",
+     "end": "2026-11-03T13:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 2차 정기기획회의"
+    },
+    {
+     "start": "2026-11-10T10:00:00.000Z",
+     "end": "2026-11-10T13:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 3차 정기기획회의"
+    },
+    {
+     "start": "2026-11-17T10:00:00.000Z",
+     "end": "2026-11-17T13:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 4차 정기기획회의"
+    },
+    {
+     "start": "2026-11-24T10:00:00.000Z",
+     "end": "2026-11-24T13:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 5차 정기기획회의"
+    },
+    {
+     "start": "2026-12-01T10:00:00.000Z",
+     "end": "2026-12-01T13:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 6차 정기기획회의"
+    },
+    {
+     "start": "2026-12-17T04:00:00.000Z",
+     "end": "2026-12-17T07:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 2차 공통교육 및 발대식"
+    },
+    {
+     "start": "2026-12-17T10:00:00.000Z",
+     "end": "2026-12-17T13:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 7차 정기기획회의"
+    },
+    {
+     "start": "2026-12-22T05:00:00.000Z",
+     "end": "2026-12-22T08:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 8차 정기기획회의"
+    },
+    {
+     "start": "2026-12-28T05:00:00.000Z",
+     "end": "2026-12-28T08:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 9차 정기기획회의"
+    },
+    {
+     "start": "2026-12-29T05:00:00.000Z",
+     "end": "2026-12-29T08:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 10차 정기기획회의"
+    },
+    {
+     "start": "2027-01-05T05:00:00.000Z",
+     "end": "2027-01-05T08:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 11차 정기기획회의"
+    },
+    {
+     "start": "2027-01-07T05:00:00.000Z",
+     "end": "2027-01-07T08:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 12차 정기기획회의"
+    },
+    {
+     "start": "2027-01-12T05:00:00.000Z",
+     "end": "2027-01-12T08:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 13차 정기기획회의"
+    },
+    {
+     "start": "2027-01-14T05:00:00.000Z",
+     "end": "2027-01-14T08:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 14차 정기기획회의"
+    },
+    {
+     "start": "2027-01-15T05:00:00.000Z",
+     "end": "2027-01-15T08:00:00.000Z",
+     "placeId": "b09945e3-d53f-5e1b-8f0a-a6ea39829f81",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 동계 인도네시아 SNU공헌단 with (주)삼익악기 · 15차 정기기획회의"
+    }
+   ]
+  },
+  {
+   "id": "c-393",
+   "title": "AI·바이브코딩 활용 워크숍: 환경 문제해결 대시보드 구현",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-04T04:00:00.000Z",
+     "end": "2026-09-04T08:00:00.000Z",
+     "placeId": "594a5403-3109-50fe-8ded-d4efaa9461a1",
+     "overPeriod": false,
+     "published": true,
+     "title": "AI·바이브코딩 활용 워크숍: 환경 문제해결 대시보드 구현"
+    }
+   ]
+  },
+  {
+   "id": "c-394",
+   "title": "[LnL 학생만 신청 가능] 서울대 왔는데, 관악산은 한번 가봐야지",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-395",
+   "title": "2026학년도 겨울방학 비교과프로그램 파이썬을 활용한 기초 통계분석",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2027-01-07T04:30:00.000Z",
+     "end": "2027-01-07T07:30:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026학년도 겨울방학 비교과프로그램 파이썬을 활용한 기초 통계분석 · 1회차: 파이썬 기초와 기술통계"
+    },
+    {
+     "start": "2027-01-08T04:30:00.000Z",
+     "end": "2027-01-08T07:30:00.000Z",
+     "placeId": "c92fdc59-fdb7-55a6-be60-3b17a370b2a7",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026학년도 겨울방학 비교과프로그램 파이썬을 활용한 기초 통계분석 · 2회차: 데이터 처리와 기초통계 분석 실습"
+    }
+   ]
+  },
+  {
+   "id": "c-396",
+   "title": "2026-2 서울대학교 공식 학생기자단 'S-NOW' 신입 기자 모집(국문/영상)",
+   "takenAsEvent": false,
+   "sittings": []
+  },
+  {
+   "id": "c-397",
+   "title": "대학원 공통 특강 시리즈 <SHINE AI: 통찰과 성찰> 리걸 AI의 거버넌스(비대면 강의)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-10-30T01:30:00.000Z",
+     "end": "2026-10-30T02:45:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "대학원 공통 특강 시리즈 <SHINE AI: 통찰과 성찰> 리걸 AI의 거버넌스(비대면 강의)"
+    }
+   ]
+  },
+  {
+   "id": "c-398",
+   "title": "2026 사회공헌PLUS+ 열린마당 \"공헌, 길을 열다\"",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-09-29T04:30:00.000Z",
+     "end": "2026-09-29T06:10:00.000Z",
+     "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+     "overPeriod": false,
+     "published": false,
+     "title": "2026 사회공헌PLUS+ 열린마당 \"공헌, 길을 열다\" (2회차)"
+    },
+    {
+     "start": "2026-09-28T15:00:00.000Z",
+     "end": "2026-09-30T14:59:00.000Z",
+     "placeId": null,
+     "overPeriod": true,
+     "published": false,
+     "title": "2026 사회공헌PLUS+ 열린마당 \"공헌, 길을 열다\""
+    }
+   ]
+  },
+  {
+   "id": "c-399",
+   "title": "2026학년도 2학기 싱잉볼 명상 프로그램(6회차 11/23 월요일)",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-23T02:40:00.000Z",
+     "end": "2026-11-23T03:40:00.000Z",
+     "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+     "overPeriod": false,
+     "published": true,
+     "title": "2026학년도 2학기 싱잉볼 명상 프로그램(6회차 11/23 월요일)"
+    }
+   ]
+  },
+  {
+   "id": "c-400",
+   "title": "[LnL 학생만 신청가능-특강] 11/11 노션 기초",
+   "takenAsEvent": true,
+   "sittings": [
+    {
+     "start": "2026-11-11T10:00:00.000Z",
+     "end": "2026-11-24T12:00:00.000Z",
+     "placeId": null,
+     "overPeriod": false,
+     "published": false,
+     "title": "[LnL 학생만 신청가능-특강] 11/11 노션 기초"
+    }
+   ]
+  }
+ ],
+ "costs": [
+  0.0006386,
+  0.0006067,
+  0.0006619,
+  0.0020419,
+  0.0005043,
+  0.0006253999999999999,
+  0.0005853,
+  0.0004944,
+  0.0009706999999999999,
+  0.0006858,
+  0.0008061,
+  0.0009046999999999999,
+  0.0005652,
+  0.000677,
+  0.0003185,
+  0.000597,
+  0.0009131999999999999,
+  0.000548,
+  0.0005452,
+  0.0005005,
+  0.0004301,
+  0.0009284999999999999,
+  0.0006799,
+  0.0002965,
+  0.00042270000000000003,
+  0.0012263,
+  0.0007294999999999999,
+  0.0011067,
+  0.0005612,
+  0.0007419,
+  0.0005074,
+  0.00036359999999999995,
+  0.0012258,
+  0.0017587,
+  0.0016438,
+  0.00033089999999999997,
+  0.0011453,
+  0.0008875,
+  0.00046869999999999995,
+  0.0006364999999999999,
+  0.0010263,
+  0.0007436999999999999,
+  0.0003336,
+  0.0008343,
+  0.00045259999999999994,
+  0.0004119,
+  0.0014396,
+  0.0011296,
+  0.0009249
+ ],
+ "times": [
+  4370,
+  3947,
+  3668,
+  12509,
+  2669,
+  3259,
+  13194,
+  2792,
+  6449,
+  4570,
+  4618,
+  5701,
+  3286,
+  2719,
+  1913,
+  3063,
+  6486,
+  2995,
+  3077,
+  3513,
+  2005,
+  6449,
+  3234,
+  1285,
+  2736,
+  5971,
+  5557,
+  6147,
+  1861,
+  5743,
+  3309,
+  1241,
+  10377,
+  10244,
+  9660,
+  1701,
+  7172,
+  5458,
+  1476,
+  5180,
+  7494,
+  4143,
+  1417,
+  4670,
+  3043,
+  1533,
+  7658,
+  6991,
+  6266
+ ],
+ "failures": 0,
+ "scores": [
+  {
+   "policy": "time-and-place",
+   "groups": [
+    {
+     "group": "SNU Now",
+     "steps": {
+      "events": {
+       "found": 34,
+       "missed": 0,
+       "wronglyTaken": 0,
+       "rightlyLeft": 1,
+       "recall": {
+        "k": 34,
+        "n": 34
+       },
+       "precision": {
+        "k": 34,
+        "n": 34
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 99,
+        "n": 101
+       },
+       "start": {
+        "k": 98,
+        "n": 99
+       },
+       "end": {
+        "k": 38,
+        "n": 99
+       },
+       "place": {
+        "k": 99,
+        "n": 99
+       },
+       "title": {
+        "k": 37,
+        "n": 99
+       },
+       "invented": 0,
+       "everyRight": {
+        "k": 29,
+        "n": 34
+       }
+      },
+      "published": {
+       "right": {
+        "k": 27,
+        "n": 27
+       },
+       "found": {
+        "k": 27,
+        "n": 34
+       },
+       "missed": 7,
+       "wronglyPublished": 0,
+       "offCampus": []
+      }
+     }
+    },
+    {
+     "group": "extra.snu",
+     "steps": {
+      "events": {
+       "found": 21,
+       "missed": 2,
+       "wronglyTaken": 3,
+       "rightlyLeft": 9,
+       "recall": {
+        "k": 21,
+        "n": 23
+       },
+       "precision": {
+        "k": 21,
+        "n": 24
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 25,
+        "n": 40
+       },
+       "start": {
+        "k": 23,
+        "n": 25
+       },
+       "end": {
+        "k": 21,
+        "n": 25
+       },
+       "place": {
+        "k": 22,
+        "n": 25
+       },
+       "title": {
+        "k": 17,
+        "n": 25
+       },
+       "invented": 34,
+       "everyRight": {
+        "k": 13,
+        "n": 23
+       }
+      },
+      "published": {
+       "right": {
+        "k": 9,
+        "n": 16
+       },
+       "found": {
+        "k": 9,
+        "n": 19
+       },
+       "missed": 10,
+       "wronglyPublished": 7,
+       "offCampus": []
+      }
+     }
+    },
+    {
+     "group": "Both",
+     "steps": {
+      "events": {
+       "found": 55,
+       "missed": 2,
+       "wronglyTaken": 3,
+       "rightlyLeft": 10,
+       "recall": {
+        "k": 55,
+        "n": 57
+       },
+       "precision": {
+        "k": 55,
+        "n": 58
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 124,
+        "n": 141
+       },
+       "start": {
+        "k": 121,
+        "n": 124
+       },
+       "end": {
+        "k": 59,
+        "n": 124
+       },
+       "place": {
+        "k": 121,
+        "n": 124
+       },
+       "title": {
+        "k": 54,
+        "n": 124
+       },
+       "invented": 34,
+       "everyRight": {
+        "k": 42,
+        "n": 57
+       }
+      },
+      "published": {
+       "right": {
+        "k": 36,
+        "n": 43
+       },
+       "found": {
+        "k": 36,
+        "n": 53
+       },
+       "missed": 17,
+       "wronglyPublished": 7,
+       "offCampus": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "policy": "day-alone",
+   "groups": [
+    {
+     "group": "SNU Now",
+     "steps": {
+      "events": {
+       "found": 34,
+       "missed": 0,
+       "wronglyTaken": 0,
+       "rightlyLeft": 1,
+       "recall": {
+        "k": 34,
+        "n": 34
+       },
+       "precision": {
+        "k": 34,
+        "n": 34
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 99,
+        "n": 101
+       },
+       "start": {
+        "k": 98,
+        "n": 99
+       },
+       "end": {
+        "k": 38,
+        "n": 99
+       },
+       "place": {
+        "k": 99,
+        "n": 99
+       },
+       "title": {
+        "k": 37,
+        "n": 99
+       },
+       "invented": 0,
+       "everyRight": {
+        "k": 29,
+        "n": 34
+       }
+      },
+      "published": {
+       "right": {
+        "k": 27,
+        "n": 27
+       },
+       "found": {
+        "k": 27,
+        "n": 96
+       },
+       "missed": 69,
+       "wronglyPublished": 0,
+       "offCampus": []
+      }
+     }
+    },
+    {
+     "group": "extra.snu",
+     "steps": {
+      "events": {
+       "found": 21,
+       "missed": 2,
+       "wronglyTaken": 3,
+       "rightlyLeft": 9,
+       "recall": {
+        "k": 21,
+        "n": 23
+       },
+       "precision": {
+        "k": 21,
+        "n": 24
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 25,
+        "n": 40
+       },
+       "start": {
+        "k": 23,
+        "n": 25
+       },
+       "end": {
+        "k": 21,
+        "n": 25
+       },
+       "place": {
+        "k": 22,
+        "n": 25
+       },
+       "title": {
+        "k": 17,
+        "n": 25
+       },
+       "invented": 34,
+       "everyRight": {
+        "k": 13,
+        "n": 23
+       }
+      },
+      "published": {
+       "right": {
+        "k": 9,
+        "n": 16
+       },
+       "found": {
+        "k": 9,
+        "n": 19
+       },
+       "missed": 10,
+       "wronglyPublished": 7,
+       "offCampus": []
+      }
+     }
+    },
+    {
+     "group": "Both",
+     "steps": {
+      "events": {
+       "found": 55,
+       "missed": 2,
+       "wronglyTaken": 3,
+       "rightlyLeft": 10,
+       "recall": {
+        "k": 55,
+        "n": 57
+       },
+       "precision": {
+        "k": 55,
+        "n": 58
+       }
+      },
+      "sittings": {
+       "found": {
+        "k": 124,
+        "n": 141
+       },
+       "start": {
+        "k": 121,
+        "n": 124
+       },
+       "end": {
+        "k": 59,
+        "n": 124
+       },
+       "place": {
+        "k": 121,
+        "n": 124
+       },
+       "title": {
+        "k": 54,
+        "n": 124
+       },
+       "invented": 34,
+       "everyRight": {
+        "k": 42,
+        "n": 57
+       }
+      },
+      "published": {
+       "right": {
+        "k": 36,
+        "n": 43
+       },
+       "found": {
+        "k": 36,
+        "n": 115
+       },
+       "missed": 79,
+       "wronglyPublished": 7,
+       "offCampus": []
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "wrong": [
+  "c-377 2026-12-22T18:30: no event",
+  "c-377 2026-12-29T18:30: no event",
+  "c-377 2027-01-05T18:30: no event",
+  "c-377 2027-01-12T18:30: no event",
+  "c-377 2027-01-19T18:30: no event",
+  "c-377 2027-01-26T18:30: no event",
+  "c-393 2026-09-04T13:00: no event"
+ ]
+}

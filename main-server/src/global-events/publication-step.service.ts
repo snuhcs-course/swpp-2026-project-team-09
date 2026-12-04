@@ -25,6 +25,7 @@ import { type UnsettledPostDto } from './dto/unsettled-post.dto.js';
 import { GlobalEventsService } from './global-events.service.js';
 import { type JudgedSession, storedSessions } from './judgement-answer.js';
 import {
+  holdsRulesReading,
   isChangedByAdministrator,
   judgedDrafts,
   JudgementsService,
@@ -145,8 +146,12 @@ export class PublicationStepService {
         return false;
       }
       const since = new Date();
-      const stored = await tx.sourcePost.findUniqueOrThrow({ where: { id: sourcePostId }, include: WITH_OWN_SESSIONS });
-      const byRules = await settleReadByRules(tx, stored, switches);
+      const stored = await tx.sourcePost.findUniqueOrThrow({
+        where: { id: sourcePostId },
+        include: { judgement: true, ...WITH_OWN_SESSIONS },
+      });
+      const held = judges && holdsRulesReading(stored, stored.judgement);
+      const byRules = !held && (await settleReadByRules(tx, stored, switches));
       const judged = await this.settleJudged(tx, sourcePostId, switches);
       // A Judgement may have added sittings, which changes the others' titles.
       await retitleOwnEvents(tx, sourcePostId, since);
@@ -154,9 +159,10 @@ export class PublicationStepService {
         where: { id: sourcePostId },
         include: { judgement: true, ...WITH_OWN_SESSIONS },
       });
-      // With Judgements turned off meanwhile, no try will come.
+      // With Judgements turned off meanwhile, no try will come. A post the Judgement holds keeps its days alone too.
       if (!judges || post.judgement === null || !waitsForAJudgement(post, post.judgement)) {
-        const alone = daysAlone && (await settleDaysAlone(tx, post, switches));
+        const holds = judges && holdsRulesReading(post, post.judgement);
+        const alone = daysAlone && !holds && (await settleDaysAlone(tx, post, switches));
         await this.finish(tx, sourcePostId);
         return byRules || judged || alone;
       }

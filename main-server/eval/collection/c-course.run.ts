@@ -22,7 +22,7 @@ import { goldCSchema, setCSchema } from './sets-c.ts';
 // development posts before c-301). COURSE_PART=held-out or held-out-fresh prints that part instead, into
 // eval/results/collection-c-<part>-course.md, or COURSE_OUT when given.
 
-const PARTS = ['development', 'held-out', 'held-out-fresh'] as const;
+const PARTS = ['development', 'held-out', 'held-out-fresh', 'held-out-3'] as const;
 const PART = PARTS.find((part) => part === process.env.COURSE_PART) ?? 'development';
 const FOLDER = folderOf({ part: PART });
 const placeIds = new Map(labelledPlaces().map(({ label, id }) => [label, id]));
@@ -95,7 +95,7 @@ function runRows(runs: Run[]): string[] {
       if (got === null) return `${id} —`;
       const share = got.k / Math.max(got.n, 1);
       const passes = comparator === '>=' ? share >= value : share <= value;
-      return `${id} ${passes ? 'pass' : 'FAIL'} (${share.toFixed(2)} vs ${value})`;
+      return `${id} ${passes ? 'pass' : 'FAIL'} (${share.toFixed(3)} vs ${value})`;
     });
     return `| ${name} | ${rate(steps.published.found.k, steps.published.found.n)} | ${rate(steps.published.right.k, steps.published.right.n)} | ${verdicts.join('; ')} |`;
   });
@@ -174,6 +174,7 @@ const DEFAULT_SETS = {
     'before=before-k1,before-k2,before-k3;fixed=after3-k1,after3-k2,after3-k3;after review=final-k1,final-k2,final-k3',
   'held-out': 'A=held-out-A-k1,held-out-A-k2,held-out-A-k3',
   'held-out-fresh': 'fixed=held-out-fresh-k1,held-out-fresh-k2,held-out-fresh-k3',
+  'held-out-3': 'fixed=held-out-3-k1,held-out-3-k2,held-out-3-k3',
 }[PART];
 
 function partItems(): GoldItemC[] {

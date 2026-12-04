@@ -5,6 +5,7 @@
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
@@ -83,6 +84,13 @@ function isJudgeable(post: Pick<PostWithOwnSessions, 'sessions'>): boolean {
   );
   const text = post.sessions[0]?.globalEvent.description ?? '';
   return judgedDrafts(post).length > 0 || namesOtherDays(text, readStarts);
+}
+
+// Whether what the rules read of a post waits for its Judgement: a post the model reads is published by the rules only
+// once the model took it for an event. A post it called no event, or whose answer could not be had, keeps the rules'
+// sessions as Drafts (set C: a team's training table the rules read, which the model called no event).
+export function holdsRulesReading(post: Pick<PostWithOwnSessions, 'sessions'>, judgement: Judgement | null): boolean {
+  return judgement !== null && judgement.outcome !== JudgementOutcome.judged && isJudgeable(post);
 }
 
 // Whether the step should come back to a post for its Judgement: a try is running or was left by a server that stopped,

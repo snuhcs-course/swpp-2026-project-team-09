@@ -5,6 +5,7 @@
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -125,8 +126,9 @@ describe('A session a Judgement could not read yet', () => {
   });
 });
 
-describe('A session the rules read, attached at the first try', () => {
-  it('is no new session at the retry when the rules read it and it went to an event at the first try', async () => {
+// Since set C's fix 4 the rules' session waits while the post's Judgement has no answer: it is attached at the retry.
+describe('A session the rules read, held while the first try failed', () => {
+  it('is attached at the retry, and is no new session', async () => {
     const title = world.uniqueTitle();
     const event = await world.publishedThrough('extra_snu', world.programme(title, { start: JUDGED_START }));
     world.scripted.script({ error: new Error('The model went away') });
@@ -140,18 +142,15 @@ describe('A session the rules read, attached at the first try', () => {
       ],
     });
 
-    await send(world.judging, eventsMessage([post]));
-    // The try's failure is stored before the step goes on to the session the rules read.
-    await vi.waitFor(
-      async () => {
-        expect((await world.sourcePostOf('snu_events', post)).sessions[0].globalEventId).toBe(event.id);
-      },
-      { timeout: 5000, interval: 20 },
-    );
+    await world.sent(world.judging, eventsMessage([post]));
+    expect((await world.judgementOf(postNumber))?.outcome).toBe('failed');
+    expect((await world.sourcePostOf('snu_events', post)).sessions[0].globalEventId).not.toBe(event.id);
 
     world.scripted.script(answer([answeredSession()]));
     await world.nextCollection();
     await world.finished(postNumber);
+
+    expect((await world.sourcePostOf('snu_events', post)).sessions[0].globalEventId).toBe(event.id);
 
     expect((await world.judgementOf(postNumber))?.sessions).toMatchObject([{ globalEventId: null, passed: false }]);
     const { sessions } = await world.sourcePostOf('snu_events', post);

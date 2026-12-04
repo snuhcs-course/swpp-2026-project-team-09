@@ -941,8 +941,9 @@ with a day alone, or at the 00:00 extra.snu writes, is false, one with a time tr
 Such a sitting fails `hasTimeOfDay` and stays a Draft unless `DAY_ONLY_PUBLICATION=on` (default `off`), which
 publishes it as "시간 미정" with no Administrator step, as long as its place names a Place: a Judgement then publishes a
 day alone and the days of a period without hours; and a day alone the worker read from the post's own time line is
-published as the rules' own session once no Judgement will settle the post (Judgements off, or none could be made;
-`day-only-sittings.ts`). The rules do not take such a session before a Judgement, since the post may give its time
+published as the rules' own session once no Judgement will settle the post, that is with Judgements off
+(`day-only-sittings.ts`). With them on, a post the Judgement called no event, or could not answer in two tries, keeps
+its days alone as Drafts, as it keeps what the rules read (`holdsRulesReading`). The rules do not take such a session before a Judgement, since the post may give its time
 elsewhere, which a Judgement reads. The setting is to be turned on when the app that lets a 파티 set the time of such an
 event (P06 ticket 214) is released (P05-130).
 
@@ -1001,7 +1002,9 @@ posts of one event on two pods the second sees the first.
   with candidates the refusing rules left, whether the rules read them or a Judgement's session is compared, it makes one call,
   outside any transaction and lock, with no retry. No model is called for a session with no candidate, one the rules
   decided, or a post the link rule decided. An answer is stored in `same_event_answers`, one row per session named by
-  its start, made before the call: of two servers one calls, and a session is never asked about twice.
+  its start, made before the call: of two servers one calls, and a session is never asked about twice. The call has
+  the Judgement's limits, `JUDGEMENT_TIMEOUT_MS` and `JUDGEMENT_MAX_OUTPUT_TOKENS` (120,000 and 12,000 unless set), and
+  an answer claimed longer ago than twice the time limit (240 s by default) was left by a server that stopped.
 - **What leaves the server for it:** the Source's name, the post's title and text, each session's start and place,
   and each candidate's title, start, place and text, masked as for a Judgement. Candidates are numbers, never ids; one that a refusing rule refused is not sent.
 - **An answer is applied under the step's lock**, once checked. `same` attaches with `attachedBy` `ai` and the AI's sentence as the `reason`. Another time flags the event and changes nothing else, nor its version. `different` lets the session go on to publication. Attaching still happens with `AUTOMATIC_PUBLICATION=off`; nothing is published and no app is told.
@@ -1041,8 +1044,8 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
   prompt variant `period-and-names`, P05-128). A stored Judgement of before keeps `overPeriod` and has no name or period.
   A name is checked by `nameInLines` (in its quoted line, not the post's title, not a round's number alone such as
   `[1회차]`), a period by `periodInLines` (each weekday, hour and day left out written on its lines; held every day only
-  when no line leaves a weekday out, `names-and-periods.ts`). The call is limited by `JUDGEMENT_TIMEOUT_MS` (60,000)
-  and `JUDGEMENT_MAX_OUTPUT_TOKENS` (4,000), is not sent again, and runs outside any transaction, after the Collection's
+  when no line leaves a weekday out, `names-and-periods.ts`). The call is limited by `JUDGEMENT_TIMEOUT_MS` (120,000)
+  and `JUDGEMENT_MAX_OUTPUT_TOKENS` (12,000; a notice of twenty sittings needs about 9,000), is not sent again, and runs outside any transaction, after the Collection's
   answer. It uses the key `llm.key` names, as the Assistant does, so it spends the same credit. `judgement-model.ts` calls the
   model library itself, because the Assistant's adapter runs a User's tools and stays as the chat's evaluations measured it.
 - **What the server checks** (`judgement-checks.ts`), each on its own: the post is called an event, each quoted line is
@@ -1100,7 +1103,7 @@ its start ([Assistant](#assistant)); the AI's choice reads it for each call.
   `AUTOMATIC_PUBLICATION=off` the Judgement and what it attaches are stored and nothing is published.
 - **Failing closed and tries:** an error, a timeout or a malformed answer publishes nothing. A post has at most two tries,
   counted when claimed in `judgements.attempts`, so a server that dies during a call has used its try, and of two servers
-  one calls. A claim older than twice the time limit was left by such a server. `source_posts.step_finished_at` has no
+  one calls. A claim older than twice the time limit (240 s by default) was left by such a server. `source_posts.step_finished_at` has no
   limit: the step comes back to an unfinished post at each Collection of its Source, and asks the model only while a try
   is left. It finishes a post once its Judgement has an answer or no try left. A stored answer whose publication failed is
   published by the next Collection without another call.
@@ -1140,6 +1143,9 @@ A collected event is published, with no person involved, when the rules read bot
 - it ends within 24 hours of its start: a span over several days is left to the Judgement, which reads on which days
   it is held;
 - its place names exactly one Place of the [list](#places). Its position is that Place's coordinates;
+- with automatic Judgement on, a post the Judgement reads (`isJudgeable`) is published by the rules only once its
+  Judgement took it for an event (`holdsRulesReading` in `judgements.service.ts`): a post called no event, or whose
+  Judgement could not be made, keeps what the rules read as Drafts;
 - its post does not say its participants are picked from those who apply (`choosesParticipants` in
   `src/global-events/chosen-participants.ts`): a review of applications (`서류 심사`), an interview (`면접`, `면담 후`), a
   screening call, those who passed (`합격자`), or a number to select (`30명 선발`, `선발 방법`). Such a programme's sittings

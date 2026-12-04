@@ -1,0 +1,131 @@
+[
+ {
+  "id": "c-371",
+  "fields": [
+   "session place"
+  ],
+  "first": {
+   "id": "c-371",
+   "title": "School-life Mentoring Program (SMP) (2026-2) Mentee",
+   "url": "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012001988",
+   "file": "posts/extra-PGM012001988.html",
+   "isEvent": true,
+   "sessions": [
+    {
+     "n": 1,
+     "start": "2026-09-04T18:00",
+     "end": "2026-09-04T21:00",
+     "place": "63 학생회관",
+     "online": false,
+     "placeText": null,
+     "name": "오리엔테이션(Orientation)"
+    },
+    {
+     "n": 2,
+     "start": "2026-12-04T18:00",
+     "end": "2026-12-04T20:00",
+     "place": "63 학생회관",
+     "online": false,
+     "placeText": null,
+     "name": "수료식(Completion ceremony)"
+    }
+   ],
+   "periods": [],
+   "irregular": false,
+   "evidence": [
+    "[1회차] 기간: 2026.09.04. 18:00 ~ 2026.09.04. 21:00 / 장소: 학생회관 2층 201호 (Student Center)",
+    "[2회차] 기간: 2026.12.04. 18:00 ~ 2026.12.04. 20:00 / 장소: 대학생활문화원"
+   ],
+   "note": "Judgement call: a mentee sign-up open to every eligible international freshman; the body says nothing about picking mentees, so the sittings count. 대학생활문화원 is on the 5th floor of 63 학생회관."
+  },
+  "second": {
+   "id": "c-371",
+   "title": "School-life Mentoring Program (SMP) (2026-2) Mentee",
+   "url": "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012001988",
+   "file": "posts/extra-PGM012001988.html",
+   "isEvent": true,
+   "sessions": [
+    {
+     "n": 1,
+     "start": "2026-09-04T18:00",
+     "end": "2026-09-04T21:00",
+     "place": "63 학생회관",
+     "online": false,
+     "placeText": null,
+     "name": "오리엔테이션(Orientation)"
+    },
+    {
+     "n": 2,
+     "start": "2026-12-04T18:00",
+     "end": "2026-12-04T20:00",
+     "place": "none",
+     "online": false,
+     "placeText": "대학생활문화원",
+     "name": "수료식(Completion ceremony)"
+    }
+   ],
+   "periods": [],
+   "irregular": false,
+   "evidence": [
+    "[1회차] 기간: 2026.09.04. 18:00 ~ 2026.09.04. 21:00 / 장소: 학생회관 2층 201호 (Student Center)",
+    "[2회차] 기간: 2026.12.04. 18:00 ~ 2026.12.04. 20:00 / 장소: 대학생활문화원"
+   ],
+   "note": "Mentoring program for eligible international freshmen; the body names no selection, so read as an open sign-up. Judgement call: the gatherings are for enrolled mentees."
+  }
+ },
+ {
+  "id": "c-380",
+  "fields": [
+   "session place"
+  ],
+  "first": {
+   "id": "c-380",
+   "title": "2026학년도 2학기 힐링요가 프로그램(3회차 10/23 금요일)",
+   "url": "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002159",
+   "file": "posts/extra-PGM012002159.html",
+   "isEvent": true,
+   "sessions": [
+    {
+     "n": 1,
+     "start": "2026-10-23T11:40",
+     "end": "2026-10-23T12:40",
+     "place": "60 행정관",
+     "online": false,
+     "placeText": null,
+     "name": null
+    }
+   ],
+   "periods": [],
+   "irregular": false,
+   "evidence": [
+    "❍ 3회차: 2026. 10. 23.(금) 11:40 ~ 12:40 힐링요가",
+    "❑ 장소: 행정관 앞 잔디광장"
+   ],
+   "note": "This page is the 3회차 sign-up page (\"본 페이지는  3회차(2026.10.23. 금요일) 신청페이지입니다.\"); other sittings have their own pages (rule 4). The lawn in front of 행정관 mapped to 60 행정관 as the nearest listed Place."
+  },
+  "second": {
+   "id": "c-380",
+   "title": "2026학년도 2학기 힐링요가 프로그램(3회차 10/23 금요일)",
+   "url": "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002159",
+   "file": "posts/extra-PGM012002159.html",
+   "isEvent": true,
+   "sessions": [
+    {
+     "n": 1,
+     "start": "2026-10-23T11:40",
+     "end": "2026-10-23T12:40",
+     "place": "none",
+     "online": false,
+     "placeText": "행정관 앞 잔디광장",
+     "name": null
+    }
+   ],
+   "periods": [],
+   "irregular": false,
+   "evidence": [
+    "[1회차] 기간: 2026.10.23. 11:40 ~ 2026.10.23. 12:40 / 장소: 행정관 앞 잔디광장"
+   ],
+   "note": "Outdoor lawn in front of 행정관; no Place row for it, so place none with placeText (60 행정관 is the nearest). Other sittings have their own pages (rule 4)."
+  }
+ }
+]

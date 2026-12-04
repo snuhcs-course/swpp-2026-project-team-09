@@ -5,6 +5,7 @@
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type JudgedSession } from '../../src/global-events/judgement-answer.js';
@@ -56,7 +57,8 @@ export function isJudged({ sessions, description }: ReadPost): boolean {
   return sessions.some(({ readByRules }) => !readByRules) || namesOtherDays(description, readStarts);
 }
 
-function ofRules({ number, title, startsAt, endsAt, place, placeId }: ReadSession): OutputSession {
+// `held`: kept from publication until the Judgement takes the post for an event (`readingOf`).
+function ofRules({ number, title, startsAt, endsAt, place, placeId }: ReadSession, held = false): OutputSession {
   return {
     number,
     title,
@@ -66,10 +68,10 @@ function ofRules({ number, title, startsAt, endsAt, place, placeId }: ReadSessio
     placeId,
     name: null,
     overPeriod: false,
-    passed: true,
+    passed: !held,
     comparable: true,
     via: 'rules',
-    failedChecks: [],
+    failedChecks: held ? ['heldForJudgement'] : [],
   };
 }
 
@@ -157,12 +159,25 @@ function retitled(post: ReadPost, outputs: OutputSession[]): OutputSession[] {
   return outputs.map((output) => ({ ...output, title: titles.get(output.number ?? Number.NaN) ?? output.title }));
 }
 
-export function readingOf(post: ReadPost, judgement: StoredJudgement | null, places: PlaceDto[]): PostReading {
+// As the step does with automatic Judgement on (`holdsRulesReading`): what the rules read of a judged post is published
+// only when the model took the post for an event; an answer that says no event, or none, keeps it from publication.
+function rulesPublish(judgement: StoredJudgement | null): boolean {
+  return judgement === null || judgement.answer?.isEvent === true;
+}
+
+// `holdsRules` reads as the step does since set C's fix 4; without it, as before, the rules publish whatever the model says.
+export function readingOf(
+  post: ReadPost,
+  judgement: StoredJudgement | null,
+  places: PlaceDto[],
+  holdsRules = false,
+): PostReading {
+  const held = holdsRules && !rulesPublish(judgement);
   return {
     post,
     judgement,
     outputs: retitled(post, [
-      ...post.sessions.filter(({ readByRules }) => readByRules).map((session) => ofRules(session)),
+      ...post.sessions.filter(({ readByRules }) => readByRules).map((session) => ofRules(session, held)),
       ...(judgement === null ? [] : ofJudgement(judgement, post, places)),
     ]),
   };
