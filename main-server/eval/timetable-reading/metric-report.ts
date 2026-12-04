@@ -138,7 +138,19 @@ function pictureRows(scores: readonly ReadingScore[], pictures: ReadonlyMap<stri
     pictureRow(name, list, pictures.get(name)?.tuned === true),
   );
   return table(
-    ['Picture', 'Blocks', 'All right', 'Found', 'Times', 'Names', 'Rooms', 'Invented', 'Weekend set aside', 'Whole readings', 'How read'],
+    [
+      'Picture',
+      'Blocks',
+      'All right',
+      'Found',
+      'Times',
+      'Names',
+      'Rooms',
+      'Invented',
+      'Weekend set aside',
+      'Whole readings',
+      'How read',
+    ],
     rows,
   );
 }

@@ -1,9 +1,9 @@
 # 217: The timetable reading's metric on the frozen test set, declared before it is run
 
 Parent: [P06 spec](../spec.md)
-Status: in-progress (rules declared and built; the metric run waits for PRs 1005 and 1006 to merge)
+Status: in-progress (rules declared and built; PR 1006 is merged; the metric run waits for PR 1005 to merge)
 
-Blocked by: PR 1005 ([213](213-server-finds-blocks.md), the server finds the blocks) and PR 1006 ([215](215-timetable-test-set.md), the test set). This branch has both merged in locally; the run is made at the commit where both are merged into `5.0/Main`.
+Blocked by: PR 1005 ([213](213-server-finds-blocks.md), the server finds the blocks). PR 1006 ([215](215-timetable-test-set.md), the test set) is merged into `5.0/Main`. This branch has `5.0/Main` and PR 1005's branch merged in; the run is made at the commit where PR 1005 is merged into `5.0/Main`.
 
 Native files: none. Releases: none. Evaluation code, tests and records only.
 
@@ -33,7 +33,7 @@ Why the name drops the cut mark: the truth keeps the "…" printed on a cut name
 
 **Missed:** a truth block paired with no served block, including every block of a reading that failed (the route's 503, a timeout) or served nothing. **Invented:** a served block paired with no truth block.
 
-**Saturday.** The set covers Monday to Friday; snutt-s09's picture shows one Saturday block, which its truth leaves out (the README). The truth file is not edited. The scorer sets aside a block served on Saturday on snutt-s09, up to one per reading: it is neither right nor invented, and the count set aside is reported. On every other picture, and for a second Saturday block on snutt-s09, a block served on Saturday or Sunday is invented. (`SATURDAYS_LEFT_OUT` in `test-set.ts`.)
+**Saturday and Sunday.** The set covers Monday to Friday, and its truth leaves weekend blocks out (snutt-s09's picture shows one Saturday block). The set's README says the scorer drops a block read on Saturday or Sunday before it compares. The scorer does so on every picture: a block served on Saturday or Sunday is set aside, never counted right and never invented, and the results count the blocks set aside on a line of their own, by picture, with each one listed under its reading. No truth file is edited; the README got one sentence saying such a block is never counted right either. What this rule cannot see: a weekend block served on a picture that has no weekend column, which would be an invention. It shows on the set-aside line and in the list by reading, not in the invented count. A weekday class served on Saturday is still caught, since its true weekday block is then missed (cause: served at another day or time).
 
 ## The measures
 
@@ -76,15 +76,15 @@ Blocks found, times right, invented blocks and the readings that lost their grid
 
 ## What this ticket builds
 
-- `eval/timetable-reading/test-set.ts`: the set's 40 pictures (PNG or JPEG), truth, each picture's app, timetable, capture, mode and device from its name, the tuned list and the Saturday rule.
+- `eval/timetable-reading/test-set.ts`: the set's 40 pictures (PNG or JPEG), truth, each picture's app, timetable, capture, mode and device from its name, and the tuned list.
 - `metric.ts` and `compared.ts`: the pairing and the field-by-field judgement above, with each fault's cause. `measures.ts` and `intervals.ts`: the measures, the picture bootstrap and the Wilson interval. `metric-report.ts`: the results file, with the measures, slices, a table by picture and the failure analysis (faults grouped by kind and cause, then every fault by reading).
 - `metric-run.ts`: a saved answer served again as the route serves it (a run saves the grid's sides; for an older run the grid is found again from the picture), the prompt hash, and Prettier-formatted writing so the saved answers and results pass `format:check`.
 - `metric.experiment.ts` (`pnpm eval:timetable-metric`) and `metric-score.run.ts` (`pnpm eval:timetable-metric:score`). `pnpm eval:timetable` now names `read.experiment.ts`, so it does not start the metric run as well.
-- `test/timetable-metric.unit.test.ts` and `test/timetable-metric-measures.unit.test.ts`: tolerances, name and room normalisation, pairing, missed and invented, Saturday, failed readings, pass@3 and pass^3, the intervals, the set, and a saved answer served with `placed`. The tests of the rules that fix a fault of `score.ts` (the cut mark, the pairing order, Saturday twice, `placed`, the cause of a cut name differing in spaces) failed first against the code without the fix.
+- `test/timetable-metric.unit.test.ts` and `test/timetable-metric-measures.unit.test.ts`: tolerances, name and room normalisation, pairing, missed and invented, weekend blocks, failed readings, pass@3 and pass^3, the intervals, the set, and a saved answer served with `placed`. The tests of the rules that fix a fault of `score.ts` (the cut mark, the pairing order, a Saturday block counted invented, `placed`, the cause of a cut name differing in spaces) failed first against the code without the fix.
 
 ## The dry check (not the metric run)
 
-The check run's 120 saved answers (`answers/test-2026-12-t1/`, PR 1006) scored by the new scorer at `39bb88c9`, with no model call: `results/2026-12-04-39bb88c9-rescore-test-2026-12-t1.md`. These answers came from PR 1005's earlier head with the experiment's options (`parallel: false`, see below), and the set was looked at through them, so they are not the metric.
+The check run's 120 saved answers (`answers/test-2026-12-t1/`, PR 1006) scored by the new scorer on the tree with `5.0/Main` (PR 1006 merged, its answers formatted) and PR 1005's latest head merged in, at `141a9edf`, with no model call: `results/2026-12-04-141a9edf-rescore-test-2026-12-t1.md`. These answers came from PR 1005's earlier head with other settings than the server's (see "The check run is a different method"), and the set was looked at through them, so they are not the metric. The figures are the same as before the merge: neither the formatting of the answers nor PR 1005's new commits changed a served block.
 
 |                               | `report.md` (after) | New scorer         |
 | ----------------------------- | ------------------- | ------------------ |
@@ -104,30 +104,32 @@ Every difference is explained:
 
 - **Names +8 blocks, blocks all right +8:** the cut-mark rule. snutt-s05's two blocks of "대학 글쓰기 2: 과학기술글쓰…" in three readings (6) and snutt-s12's two blocks of "시스템소프트웨어특강 (기계학습에 쓰인 확률적 방법론…" in one reading (2), served without the mark as the app stores them. All 8 are SNUTT blocks, hence SNUTT +0.9 points.
 - **Whole timetables +7:** snutt-s05's three readings and snutt-s12's first reading (the cut mark), and snutt-s09's three readings, whose Saturday block is now set aside instead of invented.
-- **Invented 3 → 0, set aside 3:** the Saturday rule; the three are snutt-s09's one Saturday block in each reading.
+- **Invented 3 → 0, set aside 3:** the weekend rule; the three are snutt-s09's one Saturday block in each reading. No other reading served a weekend block.
 - Nothing else changed: the pairing by largest overlap and the route's `placed` and sides gave the same pairs and the same served blocks on these answers.
 
 The failure analysis of the dry check: 39 blocks missed in the 6 readings of snutt-s03 and everytime-s10, both "grid scrolled (no day header)", where the grid's mapping was refused and the whole picture's reading had no day labels, so every block was left out (`no-day`); 35 names that differ only in spaces (a space added where a line broke inside a word, or the one before "(" left out), in 18 readings of 7 pictures; 3 rooms of snutt-r02 printed `3-105/3-106`, which `checkedRoom` cannot store.
 
-## What PRs 1005 and 1006 leave to know before the run
+## The check run is a different method
 
-- **PR 1005's experiment is not the route.** `read.experiment.ts` reads with `PARALLEL` off by default (`parallel: false`), a 120 s timeout and 6,000 output tokens, the cache off, and scores with `checkedReading` without `placed` or sides. The server uses `DEFAULT_GRID_OPTIONS` (`parallel: true`), 24 s over the whole reading and 16,000 tokens. So the check run measured the text read after the layout, not in parallel as the server reads. The metric runner does not use those defaults and reads as the server does; the check run's figures, and anything else measured with `read.experiment.ts`'s defaults, are of the other method. This does not make the metric run wrong; it makes the check run a different method.
-- **PR 1006's saved answers fail `format:check`** (the 120 JSON files, the open review thread on `answers/test-2026-12-t1/`). Until they are formatted, CI fails on this branch too; the new runner writes its answers through Prettier.
-- **PR 1006's README** says the set covers Monday to Friday; the scorer follows it without editing s09's truth. Its README does not name the ten tuned pictures; this ticket and the results do.
+The check run of 2026-12-03 (`answers/test-2026-12-t1/`) was made with `read.experiment.ts`, whose defaults are not the route's: the text read after the layout, not in parallel (`PARALLEL` off, `parallel: false`; the server's `DEFAULT_GRID_OPTIONS` has `parallel: true`), a 120 s timeout instead of one 24 s deadline over the whole reading, 6,000 output tokens a call instead of 16,000, the cache off, and its scores taken with `checkedReading` without the `placed` flag or the grid's sides. Its figures (`report.md`, and the dry check here) are therefore a different method's, not the reading Users get. The metric runner does not use those defaults: it reads as `TimetableReadingService.read` does. PR 1005's latest head keeps those defaults in `read.experiment.ts`; anything measured with them is the sequential method.
+
+## What else to know before the run
+
+- **PR 1005's latest commits** refuse a picture of more than 16 million pixels or more than five times taller than wide before decoding. No picture of the set comes near either (checked from their headers), so the run reads all 40 on the grid path as before.
 - **Any change to the prompts** in PR 1005 before it merges changes the prompt hash from `8d49a9bd2ea5`; the run prints the hash it ran with.
 - **Limits of the run:** it sends each picture as the phone saved it; the app sends what the image picker gives at quality 1, which may be re-encoded on a phone. It measures the Anthropic API route only. Times are from this computer's network.
 
 ## Acceptance
 
-- [x] The assertion per block, the Saturday rule, the measures with intervals, the model, settings, route, prompt version, k and the command are written here before the metric run.
+- [x] The assertion per block, the weekend rule, the measures with intervals, the model, settings, route, prompt version, k and the command are written here before the metric run.
 - [x] One command reads the frozen set 3 times per picture as the server does, saves every answer and writes the results file with both reports and a failure analysis; a second command scores saved answers without the model.
 - [x] Unit tests of the scorer's rules; those fixing a fault failed first.
 - [x] The dry check on the check run's answers, compared with its `report.md`, every difference explained.
-- [ ] The metric run at the commit where PRs 1005 and 1006 are merged into `5.0/Main`, its answers and results committed, in a follow-up PR.
+- [ ] The metric run at the commit where PR 1005 is merged into `5.0/Main` (PR 1006 is merged), its answers and results committed, in a follow-up PR.
 
 ## Comments
 
 ### Agent usage (2026-12-04)
 
-- Agent time: about 1 h 45 min (an estimate), this session alone: reading the two PRs and their reviews, the scorer and runner, the tests, the dry check and this ticket.
-- Tokens: the app does not report the split for this session. Estimate: about 9M input in total, nearly all of it cache reads, about 0.4M cache writes, and about 90,000 output; no subagents.
+- Agent time: about 2 h 10 min (an estimate), this session alone: reading the two PRs and their reviews, the scorer and runner, the tests, the dry check and this ticket; then merging `5.0/Main` and PR 1005's latest head, the weekend rule and the dry check again.
+- Tokens: the app does not report the split for this session. Estimate: about 12M input in total, nearly all of it cache reads, about 0.5M cache writes, and about 110,000 output; no subagents.
