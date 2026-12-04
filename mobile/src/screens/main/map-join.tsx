@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -22,7 +23,8 @@ export interface MapJoin {
 // The map's card of a recruiting 파티 the User does not hold: its 참여하기 asks with the join confirmation and joins in
 // place, as every join button does. The card comes from the recruiting list, which holds its Quest.
 export function useMapJoin(): MapJoin {
-  const flow = useJoinFlow();
+  // The map holds the Quests' read: a card that opens asks it not again (A05 tickets 01–04).
+  const flow = useJoinFlow({ readsAgain: false });
   const recruiting = useQuery(recruitingQuestsQuery).data;
   const postOf = (questId: string): PostView | null => {
     const quest = recruiting?.find(({ id }) => id === questId);

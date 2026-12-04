@@ -15,6 +15,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -171,7 +172,8 @@ describe('the Quest list of a User in no Party', () => {
 });
 
 describe('the cards of the map', () => {
-  it('has a card for the Global Event, the Party, the Shared Quest, each Friend on the map and the other member of the Party, in that order', async () => {
+  // The class stands on the map with a card of its own (P06 ticket 177), after the Quests as toCards lists them.
+  it('has a card for the Global Event, the Party, the Shared Quest, the class, each Friend on the map and the other member of the Party, in that order', async () => {
     const { result } = await renderHook(useMapCards, { wrapper });
 
     await settle();
@@ -181,6 +183,7 @@ describe('the cards of the map', () => {
       'global-event',
       'party',
       'shared-quest',
+      'class',
       ...Array.from({ length: 10 }, () => 'friend'),
       'party-member',
     ]);
@@ -201,6 +204,8 @@ describe('the cards of the map', () => {
       secondary: null,
       position: { latitude: 37.45016, longitude: 126.95259 },
       event: { id: 'e1', favorite: true },
+      // Its 자세히 보기 opens the event's detail sheet (P06 ticket 106).
+      detail: { action: 'event', eventId: 'e1' },
     });
   });
 });

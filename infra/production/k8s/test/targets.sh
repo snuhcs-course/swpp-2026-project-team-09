@@ -8,6 +8,7 @@
 # 2026-11-23  Opus 5.5   prompted by TaeHyun79
 # 2026-11-24  Opus 5.5   prompted by AhnJinYoung
 # 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+# 2026-12-04  Opus 5.5   prompted by fyoon46
 ################################################################################
 
 # Renders each target with stand-in secrets, as a Release would, and checks the objects that the cluster would receive.
@@ -169,7 +170,9 @@ passes_the_posthog_token() {
 # The same with a token stored: the parameter present, in a copy of its own.
 renders_with_a_posthog_token() {
   copy_manifests "$work/posthog"
-  sed -i 's/^POSTHOG_PROJECT_TOKEN=$/POSTHOG_PROJECT_TOKEN=phc_standIn/' "$work/posthog/parts/shared/secrets/secrets.env"
+  # Written through a copy, as BSD sed on macOS takes no -i without a suffix.
+  local secrets="$work/posthog/parts/shared/secrets/secrets.env"
+  sed 's/^POSTHOG_PROJECT_TOKEN=$/POSTHOG_PROJECT_TOKEN=phc_standIn/' "$secrets" >"$secrets.new" && mv "$secrets.new" "$secrets"
   render "$work/posthog/targets/main-server" >"$work/posthog.json" && passes_the_posthog_token posthog phc_standIn
 }
 
