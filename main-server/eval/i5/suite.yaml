@@ -954,6 +954,42 @@ cases:
     feature: way
     situation: one
     hash: c4594e86cd43afec
+  grid-fixes-meal-where-tonight:
+    feature: meal
+    situation: one
+    hash: 79b1cbdb86eb5240
+  grid-fixes-menu-student-center-dinner:
+    feature: restaurant
+    situation: one
+    hash: 3c762182e4f8b3a4
+  grid-fixes-where-is-jieun:
+    feature: friends
+    situation: one
+    hash: 4adb8cac255ff059
+  grid-fixes-where-is-four-oclock-class:
+    feature: schedule
+    situation: one
+    hash: 4315c78455685851
+  grid-fixes-when-classes-end-today:
+    feature: schedule
+    situation: one
+    hash: 1c5fb4dfe41054e6
+  grid-fixes-first-class-tomorrow:
+    feature: schedule
+    situation: one
+    hash: 13919b9d69cee9b0
+  grid-fixes-events-and-cover-letter:
+    feature: refusal
+    situation: several
+    hash: 4b21123432b9b5be
+  grid-fixes-lunch-and-lotte-world:
+    feature: refusal
+    situation: several
+    hash: 74486778535ed2ad
+  grid-fixes-friend-now-and-last-week:
+    feature: refusal
+    situation: several
+    hash: 0e8ce5a54f0750aa
 holdout:
   i5h-meal-dinner-today:
     feature: meal
