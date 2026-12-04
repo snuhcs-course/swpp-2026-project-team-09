@@ -246,7 +246,40 @@ The beta test runs from 2026-12-07 to 2026-12-11; its results will be in the Tes
 
 ## Demo video
 
-The Iteration 5 demo video: _(to be added)_.
+The Iteration 5 demo is three sets of videos in
+[this Google Drive folder](https://drive.google.com/drive/folders/1p2scDbODimdms7PVqRtX1_25s-P3nvya): a main video, "a
+student's day", which follows one student from a timetable screenshot in the morning to an active party in the evening;
+a video of what changed in Iteration 5; and short videos by feature. All were recorded on two Android phones against
+Production with the Release `snunow/all/26.12.04-4`.
+
+The raw screen recordings the videos were cut from are in
+[the `raw` folder](https://drive.google.com/drive/folders/1BZxetSOKePKFs0b4ME2_BllSqiBXaWdy), unedited, takes that were
+shot again included. "A" and "B" are the two phones:
+
+| Recording | What it shows                                                 |
+| --------- | ------------------------------------------------------------- |
+| A-01      | The tab tour, and the five tabs                               |
+| A-02      | A timetable screenshot read into classes                      |
+| A-03      | Interest topics chosen, and matching events marked on the map |
+| A-04      | A Friend Request sent by Friend ID                            |
+| A-05      | A meal planned with a Friend, and its invitation sent         |
+| A-06      | A meal plan changed by words: a cancelled class, a price      |
+| A-07      | Places to study, and a 관정도서관 seat booked                 |
+| A-08      | Two requests in one message, answered as two steps            |
+| A-10      | A party recruited from an event                               |
+| A-11      | A party joined from an event, and a 한마디 left in its room   |
+| A-12      | A party found by asking SNU Now AI, and joined                |
+| A-13      | 오늘 and 내 정보                                              |
+| A-16      | An activation notice, and joining the active party            |
+| B-01      | Consent asked again after the policies changed                |
+| B-02      | A Friend Request accepted                                     |
+| B-03      | An invitation arriving as a push notification, and accepted   |
+| B-05      | A party activated                                             |
+
+The earlier demos: Iteration 4 in
+[this Google Drive folder](https://drive.google.com/drive/folders/1wo-oUcbG4fUZ31gISO1c6KoxfBKiGgty), Iteration 3 as
+[Team09 iteration3 demo](https://www.youtube.com/watch?v=PB54HriEl-8) on YouTube, and Iterations 1 and 2 in
+[this Google Drive folder](https://drive.google.com/drive/folders/1LnGPIOsQbjt4Or9v-cogjmvhMoUhx7y6).
 
 ## Data sources and attribution
 
