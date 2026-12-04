@@ -3,6 +3,7 @@
  *
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
  * 2026-11-14  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -111,7 +112,7 @@ export class PushService {
             to: token,
             title: message.title,
             body: message.body,
-            data: { url: message.url },
+            data: { url: message.url, kind: message.kind },
             channelId: 'default',
             priority: 'high',
           })),

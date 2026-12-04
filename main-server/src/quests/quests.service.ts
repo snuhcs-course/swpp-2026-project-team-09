@@ -22,13 +22,21 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { busySteps } from '../assistant/events/event-times.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
 import { SignalsService } from '../common/signals.service.js';
-import { GlobalEvent, GlobalEventState, Prisma, QuestHolder, SubQuest } from '../generated/prisma/client.js';
+import {
+  GlobalEvent,
+  GlobalEventState,
+  HolderJoin,
+  Prisma,
+  QuestHolder,
+  SubQuest,
+} from '../generated/prisma/client.js';
 import { RoomRequestSync } from '../library/room-request-sync.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { partyMade, UsageService } from '../usage/usage.service.js';
@@ -45,6 +53,7 @@ import {
   subQuestContentsOf,
   toQuestDto,
 } from './dto/quest.dto.js';
+import { PartyClosings } from './party-closings.js';
 import { questRoomsOf } from './quest-room-requests.js';
 import { notFound, questNotFound } from './refusals.js';
 import { columnsInOrder } from './sub-quest-columns.js';
@@ -75,6 +84,7 @@ export class QuestsService {
     private readonly roomRequests: RoomRequestSync,
     private readonly notifications: NotificationsService,
     private readonly usage: UsageService,
+    private readonly closings: PartyClosings,
   ) {}
 
   // The User's Quest for the Global Event, made the first time, with the title given or else the event's. The User's
@@ -104,7 +114,7 @@ export class QuestsService {
     }
     // A 파티 made: a new Quest not taken alone, or one the User took alone that gathers others from now on.
     const read = await this.read(userId, questId);
-    return created && !takenAlone ? partyMade(this.usage, userId, read) : read;
+    return created && !takenAlone ? partyMade(this.usage, userId, read, { invitedCount: 0, globalEvent: true }) : read;
   }
 
   // A Quest of the User's own, without a Global Event. Taken alone (P05 ticket 87), it is for one and no 파티, so it
@@ -118,7 +128,7 @@ export class QuestsService {
     );
     this.signals.send([userId], 'quests-changed');
     const made = await this.read(userId, questId);
-    return takenAlone === true ? made : partyMade(this.usage, userId, made);
+    return takenAlone === true ? made : partyMade(this.usage, userId, made, { invitedCount: 0, globalEvent: false });
   }
 
   // The stored Quests, then today's Class Quests. Leaves out the Quests whose Sub Quests are all cancelled or past
@@ -231,6 +241,11 @@ export class QuestsService {
   // When the Leader goes, the Holder who entered earliest leads. Lock the Quest first.
   // Answers the Holder who leads now when the Leader went, else null.
   async removeHolder(questId: string, userId: string, tx: Prisma.TransactionClient): Promise<string | null> {
+    // The last Holder's leaving deletes the 파티: its usage event is read before the row goes (P08 ticket 18).
+    const before = await this.holderIds(questId, tx);
+    if (before.length === 1 && before[0] === userId) {
+      await this.closings.deleting(questId, tx);
+    }
     await tx.questHolder.delete({ where: { questId_userId: { questId, userId } } });
     const [earliest] = await this.holderIds(questId, tx);
     if (earliest === undefined) {
@@ -313,7 +328,7 @@ export class QuestsService {
         globalEventId,
         leaderId,
         ...settings,
-        holders: { create: holderIds.map((userId) => ({ userId, globalEventId })) },
+        holders: { create: holderIds.map((userId) => ({ userId, globalEventId, joinedBy: HolderJoin.created })) },
         subQuests: { create: subQuest },
       },
     });

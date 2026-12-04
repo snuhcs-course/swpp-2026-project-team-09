@@ -2,15 +2,23 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PostHog, type PostHogOptions } from 'posthog-node';
+import { currentContextId } from '../common/request-context.js';
 import { Settings } from '../common/settings.js';
 import { UsersService } from '../users/users.service.js';
 import { type JoinPolicy } from '../generated/prisma/client.js';
-import { type FriendshipHow, type UsageEvent, type UsageEvents, visibilityOf } from './usage-events.js';
+import {
+  type FriendshipHow,
+  type UsageEvent,
+  type UsageEvents,
+  type UsageValue,
+  visibilityOf,
+} from './usage-events.js';
 
 // PostHog Cloud US, a constant rather than a setting (P08 spec: Settings).
 export const POSTHOG_HOST = 'https://us.i.posthog.com';
@@ -23,7 +31,7 @@ export const SHUTDOWN_TIMEOUT_MS = 3000;
 export interface UsageMessage {
   distinctId: string;
   event: UsageEvent;
-  properties: Record<string, string>;
+  properties: Record<string, UsageValue>;
 }
 
 // What the service needs of PostHog's client. The tests give a stand-in in its place (test/usage.ts).
@@ -98,8 +106,16 @@ export class UsageService implements OnApplicationShutdown {
   // Call once the work is committed, outside any transaction. It returns at once: the consent's read and the send
   // happen after, and the caller's answer waits for neither.
   sent<E extends UsageEvent>(userId: string, event: E, properties: UsageEvents[E]): void {
+    this.sentReading(userId, event, () => Promise.resolve(properties));
+  }
+
+  // As `sent`, with properties read from the database only once the account is known to allow the event, as the counts
+  // of a 파티's members. A failed read drops the event with a warning.
+  // An event sent while a request is handled carries the app's `context_id` of it, if the app named one (P08 ticket
+  // 18); one of the minute's check carries none.
+  sentReading<E extends UsageEvent>(userId: string, event: E, read: () => Promise<UsageEvents[E]>): void {
     if (this.client !== null) {
-      void this.send(this.client, { distinctId: userId, event, properties: { ...properties, source: 'server' } });
+      void this.send(this.client, userId, event, read, currentContextId());
     }
   }
 
@@ -112,21 +128,40 @@ export class UsageService implements OnApplicationShutdown {
   }
 
   // The account is read for each event, with no copy kept, so that the switch in 내 정보 holds from the next one.
-  private async send(client: UsageClient, message: UsageMessage): Promise<void> {
+  private async send<E extends UsageEvent>(
+    client: UsageClient,
+    userId: string,
+    event: E,
+    read: () => Promise<UsageEvents[E]>,
+    contextId: string | undefined,
+  ): Promise<void> {
     let chosen: boolean;
     try {
-      chosen = await this.users.usageMayBeSent(message.distinctId);
+      chosen = await this.users.usageMayBeSent(userId);
     } catch (error) {
       this.logger.warn(
-        `The usage event ${message.event} of User ${message.distinctId} was dropped: its consent could not be read (${typeOf(error)})`,
+        `The usage event ${event} of User ${userId} was dropped: its consent could not be read (${typeOf(error)})`,
       );
       return;
     }
     if (!chosen) {
       return;
     }
+    let properties: UsageEvents[E];
     try {
-      await client.capture(message);
+      properties = await read();
+    } catch (error) {
+      this.logger.warn(
+        `The usage event ${event} of User ${userId} was dropped: its properties could not be read (${typeOf(error)})`,
+      );
+      return;
+    }
+    try {
+      const sentProperties: Record<string, UsageValue> = { ...properties, source: 'server' };
+      if (contextId !== undefined) {
+        sentProperties.context_id = contextId;
+      }
+      await client.capture({ distinctId: userId, event, properties: sentProperties });
     } catch (error) {
       this.failed(error);
     }
@@ -137,22 +172,43 @@ export class UsageService implements OnApplicationShutdown {
   }
 }
 
+// What a 파티 made was made with: the Friends the same request invited, and whether it is a Global Event's.
+export interface PartyMaking {
+  invitedCount: number;
+  globalEvent: boolean;
+}
+
 // A 파티 made, with the stored Quest's visibility, for a Quest as its maker reads it or a Plan's answer holding one.
 // Answers what it was given, so that a caller returns it as it is.
 export function partyMade<T extends { joinPolicy: JoinPolicy } | { quest: { joinPolicy: JoinPolicy } }>(
   usage: UsageService,
   userId: string,
   made: T,
+  { invitedCount, globalEvent }: PartyMaking,
 ): T {
   const { joinPolicy } = 'quest' in made ? made.quest : made;
-  usage.sent(userId, 'party_creation_completed', { visibility: visibilityOf(joinPolicy) });
+  usage.sent(userId, 'party_creation_completed', {
+    visibility: visibilityOf(joinPolicy),
+    invited_count: invitedCount,
+    global_event: globalEvent,
+  });
   return made;
 }
 
-// A friendship stored: one event for each of the two Users.
-export function friendsMade(usage: UsageService, { userAId, userBId }: FriendPair, how: FriendshipHow): void {
-  usage.sent(userAId, 'friendship_creation_completed', { how });
-  usage.sent(userBId, 'friendship_creation_completed', { how });
+// A friendship stored: one event for each of the two Users, with whether the two hold one Quest, read once for both.
+export function friendsMade(
+  usage: UsageService,
+  { userAId, userBId }: FriendPair,
+  how: FriendshipHow,
+  samePartyOf: () => Promise<boolean>,
+): void {
+  let read: Promise<boolean> | null = null;
+  const sameParty = async (): Promise<UsageEvents['friendship_creation_completed']> => {
+    read ??= samePartyOf();
+    return { how, same_party: await read };
+  };
+  usage.sentReading(userAId, 'friendship_creation_completed', sameParty);
+  usage.sentReading(userBId, 'friendship_creation_completed', sameParty);
 }
 
 export interface FriendPair {

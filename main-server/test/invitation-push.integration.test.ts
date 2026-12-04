@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { INestApplication, Logger } from '@nestjs/common';
@@ -127,7 +128,7 @@ describe('Inviting a Friend', () => {
             to: friend.token,
             title: '김리더님의 파티 초대',
             body: '저녁 같이',
-            data: { url: `/main?card=invitation:${invitation?.id}` },
+            data: { url: `/main?card=invitation:${invitation?.id}`, kind: 'invitation' },
             channelId: 'default',
             priority: 'high',
           },

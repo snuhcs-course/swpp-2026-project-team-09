@@ -14,6 +14,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
@@ -30,6 +31,7 @@ import { CLOCK, type Clock } from './clock.js';
 import { fitsJoinPolicy, type UpdateQuestDto } from './dto/quest-requests.dto.js';
 import { QuestDto } from './dto/quest.dto.js';
 import { newLeaderTold, tellNewLeader } from './new-leader.js';
+import { PartyClosings } from './party-closings.js';
 import { QuestParty } from './quest-party.js';
 import { ALONE_CAPACITY, QuestsService } from './quests.service.js';
 import { forgetLeaveBy } from './taken-alone.js';
@@ -54,6 +56,7 @@ export class LeaderService {
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly questParty: QuestParty,
     private readonly visibility: VisibilityService,
+    private readonly closings: PartyClosings,
   ) {}
 
   // Refuses unless the User holds and leads the Quest. Read without a lock, so that the Leader's actions are refused in
@@ -122,6 +125,8 @@ export class LeaderService {
         await this.questParty.lockMembers(memberIds, tx);
         await this.lockLed(questId, userId, tx);
         const closed = await this.questParty.close(questId, tx);
+        // Its usage event, read before the rows go (P08 ticket 18).
+        await this.closings.deleting(questId, tx);
         const { title, leader, holders, joinRequests, invitations } = await tx.quest.delete({
           where: { id: questId },
           select: {
