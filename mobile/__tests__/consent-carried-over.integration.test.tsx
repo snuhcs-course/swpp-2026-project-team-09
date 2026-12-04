@@ -3,13 +3,14 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { userEvent } from '@testing-library/react-native';
 import { pass, screen, startApp } from './support/app';
-import type { FakeServer, Reply } from './support/fake-server';
+import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { idTokenOf } from './support/id-token';
 import { SIGN_IN } from './support/live';
@@ -17,12 +18,12 @@ import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, LOBBY, PHONE_NOW, TOKENS } from './support/server';
 import { askGoogle } from '@/auth/google';
-import { dropHeldTokens } from '@/auth/tokens';
+import { USAGE_ITEM } from '@/screens/consent-screen';
 import { keep, readKept } from '@/storage/kept';
 
-// A User who agreed on this phone before the account kept a consent (`consented: true`) is not asked again (P08
-// ticket 11, the owner's decision of 2026-11-26): the app sends the current version with usage data off, quietly,
-// and goes on; a failed send is tried again at the next start.
+// A User who agreed on this phone before the account kept a consent (`consented: true`) was carried over quietly to
+// version 1 (P08 ticket 11). Since version 2 (ticket 18) the flag no longer stands for an agreement: the consent screen
+// asks, and nothing is sent for the User before the answer.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -55,16 +56,13 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-// A start of the app with a kept Session, on a phone that kept the earlier consent, the main server answering the
-// consent with `reply`.
-async function startOldPhone(reply: Reply): Promise<void> {
-  await keep({ signedIn: true, consented: true, onboardingCompleted: true });
+// A start of the app with a kept Session, on a phone that kept the earlier consent and the account's `consent`.
+async function startOldPhone(consent: { version: number | null; usage: boolean | null }): Promise<void> {
+  await keep({ signedIn: true, consented: true, consent, onboardingCompleted: true });
   server = await askMainServer({ signedIn: true });
   answerMainScreen(server);
-  server.on('PUT /users/me/consent', reply);
-  // The account as it holds the consent after the send: none when it failed.
-  const held = reply === 'no-answer' || reply.status >= 400 ? NO_CONSENT : { version: 1, usage: false };
-  server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: held } });
+  server.on('PUT /users/me/consent', { status: 204 });
+  server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent } });
   await startApp();
   await pass(1000);
   await pass(1000);
@@ -74,34 +72,33 @@ function consentSent(): unknown[] {
   return server.received('PUT /users/me/consent').map(({ body }) => body);
 }
 
-it('opens the main screen without the consent screen, and the account holds version 1 with usage data off', async () => {
-  await startOldPhone({ status: 204 });
+it.each([
+  ['no version', NO_CONSENT],
+  ['version 1', { version: 1, usage: false }],
+])(
+  'is asked at a start with a kept Session when the account holds %s, and nothing is sent for it',
+  async (_case, consent) => {
+    await startOldPhone(consent);
 
-  expect(screen.queryByRole('header', { name: TITLE })).toBeNull();
-  expect(screen.getByRole('tab', { name: '지도' })).toBeVisible();
-  expect(consentSent()).toEqual([{ version: 1, usage: false }]);
-  expect(await readKept()).toMatchObject({ consented: false, consent: { version: 1, usage: false } });
-});
+    expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
+    expect(screen.queryByRole('tab', { name: '지도' })).toBeNull();
+    expect(consentSent()).toEqual([]);
+    expect(await readKept()).toMatchObject({ consented: true, consent });
+  },
+);
 
-it('opens the main screen after a failed send too, keeps usage data off, and sends again at the next start', async () => {
-  await startOldPhone('no-answer');
+it('sets the kept flag false once the User agrees to version 2', async () => {
+  await startOldPhone({ version: 1, usage: false });
+  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+  // The account as it holds the consent from then on.
+  server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 2, usage: false } } });
 
-  expect(screen.queryByRole('header', { name: TITLE })).toBeNull();
-  expect(screen.getByRole('tab', { name: '지도' })).toBeVisible();
-  expect(await readKept()).toMatchObject({ consented: true, consent: NO_CONSENT });
-
-  await screen.unmount();
-  dropHeldTokens();
-  server.on('PUT /users/me/consent', { status: 204 });
-  server.on('POST /lobby', { status: 200, body: LOBBY });
-  await startApp();
+  await user.press(screen.getByRole('radio', { name: USAGE_ITEM.noLabel }));
+  await user.press(screen.getByRole('button', { name: '동의하고 시작' }));
   await pass(1000);
-  await pass(1000);
-  expect(consentSent()).toEqual([
-    { version: 1, usage: false },
-    { version: 1, usage: false },
-  ]);
-  expect(await readKept()).toMatchObject({ consented: false, consent: { version: 1, usage: false } });
+
+  expect(consentSent()).toEqual([{ version: 2, usage: false }]);
+  expect(await readKept()).toMatchObject({ consented: false, consent: { version: 2, usage: false } });
 });
 
 it("is asked after a sign-in into an account that holds no version: the kept flag may be another User's", async () => {

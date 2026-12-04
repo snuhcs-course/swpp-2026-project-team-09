@@ -4,6 +4,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { fireEvent, userEvent } from '@testing-library/react-native';
@@ -83,7 +84,7 @@ describe('the item on usage data', () => {
 });
 
 describe('when the screen asks', () => {
-  it('is not asked of a User who agreed on this phone before, whose consent is kept with usage data off', async () => {
+  it('is asked of a User who agreed on this phone before: the earlier consent stood for version 1 only', async () => {
     await keep({
       signedIn: true,
       consented: true,
@@ -93,21 +94,29 @@ describe('when the screen asks', () => {
     await startApp();
     await pass(1000);
 
-    expect(screen.queryByRole('header', { name: TITLE })).toBeNull();
-    expect(screen.getByRole('tab', { name: '지도' })).toBeVisible();
-    expect(await readKept()).toMatchObject({
-      consented: false,
-      consent: { version: 1, usage: false },
-      mockAccountConsent: { version: 1, usage: false },
-    });
+    expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
+    expect(await readKept()).toMatchObject({ consented: true, consent: { version: null, usage: null } });
   });
 
-  it('is not asked at a start when the copy holds version 1', async () => {
+  it('is asked at a start when the copy holds version 1', async () => {
     await keep({
       signedIn: true,
       onboardingCompleted: true,
       answers: { name: '홍길동', department: '컴퓨터공학부', admissionYear: 2022, hashtags: [], gender: null },
-      consent: { version: 1, usage: false },
+      consent: { version: 1, usage: true },
+    });
+    await startApp();
+    await pass(1000);
+
+    expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
+  });
+
+  it('is not asked at a start when the copy holds version 2', async () => {
+    await keep({
+      signedIn: true,
+      onboardingCompleted: true,
+      answers: { name: '홍길동', department: '컴퓨터공학부', admissionYear: 2022, hashtags: [], gender: null },
+      consent: { version: 2, usage: false },
     });
     await startApp();
     await pass(1000);
@@ -124,8 +133,8 @@ describe('the mock build', () => {
     await press(user, AGREE);
 
     expect(await readKept()).toMatchObject({
-      consent: { version: 1, usage: true },
-      mockAccountConsent: { version: 1, usage: true },
+      consent: { version: 2, usage: true },
+      mockAccountConsent: { version: 2, usage: true },
     });
   });
 
@@ -159,8 +168,8 @@ describe("the mock build's switch in 내 정보", () => {
     await pass(400);
     expect(screen.getByRole('switch', { name: SWITCH })).not.toBeChecked();
     expect(await readKept()).toMatchObject({
-      consent: { version: 1, usage: false },
-      mockAccountConsent: { version: 1, usage: false },
+      consent: { version: 2, usage: false },
+      mockAccountConsent: { version: 2, usage: false },
     });
 
     await signOutOnMe(user);

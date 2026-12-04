@@ -5,12 +5,12 @@
  * 2026-11-27  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
-import { fireEvent, userEvent } from '@testing-library/react-native';
-import { ScrollView } from 'react-native';
+import { userEvent } from '@testing-library/react-native';
 import { pass, screen, startApp } from './support/app';
 import { type FakeServer, refusal, type Reply } from './support/fake-server';
 import { sockets } from './support/fake-socket';
@@ -43,7 +43,7 @@ jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>(
 
 const TITLE = '약관에 동의해 주세요';
 const AGREE = '동의하고 시작';
-const AGREED = { version: 1, usage: false };
+const AGREED = { version: 2, usage: false };
 const NO_CONSENT = { version: null, usage: null };
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -114,13 +114,13 @@ describe('whether the consent screen asks, after a sign-in on a phone that kept 
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
   });
 
-  it('does not ask for an account with version 1, and the phone keeps its copy', async () => {
-    server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 1, usage: true } } });
-    await signInWith({ version: 1, usage: true });
+  it('does not ask for an account with version 2, as on a phone after it agreed on another, and keeps its copy', async () => {
+    server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 2, usage: true } } });
+    await signInWith({ version: 2, usage: true });
 
     expect(screen.queryByRole('header', { name: TITLE })).toBeNull();
     expect(screen.getByRole('tab', { name: '지도' })).toBeVisible();
-    expect((await readKept()).consent).toEqual({ version: 1, usage: true });
+    expect((await readKept()).consent).toEqual({ version: 2, usage: true });
   });
 });
 
@@ -133,7 +133,7 @@ describe('whether the consent screen asks, at a start with a kept Session', () =
     expect(server.received('POST /lobby')).toHaveLength(0);
   });
 
-  it('does not ask when the copy holds version 1', async () => {
+  it('does not ask when the copy holds version 2', async () => {
     await keep({ signedIn: true, consented: true, consent: AGREED, onboardingCompleted: true });
     await startSignedIn();
 
@@ -141,7 +141,7 @@ describe('whether the consent screen asks, at a start with a kept Session', () =
     expect(screen.getByRole('tab', { name: '지도' })).toBeVisible();
   });
 
-  it('does not ask when the copy holds version 1 and no network answers', async () => {
+  it('does not ask when the copy holds version 2 and no network answers', async () => {
     await keep({ signedIn: true, consent: AGREED, onboardingCompleted: true });
     server = await askMainServer({ signedIn: true });
     server.on('POST /lobby', 'no-answer');
@@ -156,12 +156,12 @@ describe('whether the consent screen asks, at a start with a kept Session', () =
     await keep({ signedIn: true, consent: AGREED, onboardingCompleted: true });
     server = await askMainServer({ signedIn: true });
     answerMainScreen(server);
-    server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 1, usage: true } } });
+    server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 2, usage: true } } });
     await startApp();
     await pass(1000);
     await pass(1000);
 
-    expect((await readKept()).consent).toEqual({ version: 1, usage: true });
+    expect((await readKept()).consent).toEqual({ version: 2, usage: true });
   });
 });
 
@@ -196,9 +196,9 @@ describe("the usage item's answers", () => {
     expect(screen.queryByText(USAGE_ITEM.hint)).toBeNull();
     await press(user, AGREE);
 
-    expect(consentSent()).toEqual([{ version: 1, usage: false }]);
+    expect(consentSent()).toEqual([{ version: 2, usage: false }]);
     expect(screen.getByRole('tab', { name: '지도' })).toBeVisible();
-    expect((await readKept()).consent).toEqual({ version: 1, usage: false });
+    expect((await readKept()).consent).toEqual({ version: 2, usage: false });
   });
 
   it('sends the answer last chosen, after a change of mind', async () => {
@@ -214,7 +214,7 @@ describe("the usage item's answers", () => {
     expect(answer(false)).not.toBeChecked();
     await press(user, AGREE);
 
-    expect(consentSent()).toEqual([{ version: 1, usage: true }]);
+    expect(consentSent()).toEqual([{ version: 2, usage: true }]);
   });
 });
 
@@ -224,13 +224,13 @@ describe('확인', () => {
     const user = await startSignedIn();
     server.on('PUT /users/me/consent', { status: 204 });
     // The account as it holds the consent from then on.
-    server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 1, usage: true } } });
+    server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 2, usage: true } } });
 
     await user.press(answer(true));
     expect(answer(true)).toBeChecked();
     await press(user, AGREE);
-    expect(consentSent()).toEqual([{ version: 1, usage: true }]);
-    expect((await readKept()).consent).toEqual({ version: 1, usage: true });
+    expect(consentSent()).toEqual([{ version: 2, usage: true }]);
+    expect((await readKept()).consent).toEqual({ version: 2, usage: true });
 
     await screen.unmount();
     dropHeldTokens();
@@ -271,42 +271,5 @@ describe('a failed "동의하고 시작"', () => {
     expect(screen.getByRole('button', { name: SIGN_IN })).toBeVisible();
     expect(consentSent()).toHaveLength(0);
     expect((await readKept()).consent).toEqual(NO_CONSENT);
-  });
-});
-
-describe("the privacy policy's part on usage data", () => {
-  it('has its heading and seven paragraphs, after the part on error reports', async () => {
-    await startApp('/legal/privacy');
-
-    const headings = screen.getAllByRole('header').map((heading) => heading.props.children as unknown);
-    expect(headings.slice(-2)).toEqual(['오류 보고', '사용 기록']);
-    for (const words of [
-      /^SNU Now를 어떻게 쓰는지 알고 고치기 위해, '사용 기록 보내기'를 켠 경우에만 사용 기록을 보내요\.$/u,
-      /^사용 기록에는 앱을 연 때, 연 화면의 이름\(주소에서 id를 지운 것\).*실패 이유도 담겨요\.$/u,
-      /^SNU Now 서버도 AI 어시스턴트의 답, 파티 만들기, 파티 참여, 친구 맺기를 마치면 그 사실을 같은 방식으로 보내요\.$/u,
-      /^함께 담기는 것은 계정의 내부 id, 앱의 이름·버전·빌드 번호, 휴대폰의 제조사·기종·OS 버전·화면 크기, 그리고 앱을 한 번 쓰는 동안의 무작위 세션 번호예요\./u,
-      /^이름, 이메일, 학번, 위치, 친구 목록, 파티 제목, 장소, .* IP 주소도 남기지 않아요\.$/u,
-      /^사용 기록은 PostHog, Inc\.가 받아 미국\(버지니아\)에 있는 서버에 보관해요\(개인정보의 국외 이전\)\..*보관 기간은 1년이고/u,
-      /^사용 기록 보내기는 선택이에요\..*PostHog에 남고, 그 뒤에 지워져요\.$/u,
-    ]) {
-      expect(screen.getByText(words)).toBeVisible();
-    }
-  });
-
-  it("opens from the consent screen's item at the part", async () => {
-    const user = await signInWith(NO_CONSENT);
-    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
-
-    await user.press(screen.getByRole('link', { name: USAGE_ITEM.link }));
-    await pass(500);
-    expect(screen.getByRole('header', { name: '개인정보 처리방침' })).toBeVisible();
-    await fireEvent(screen.getByTestId('legal-part-usage'), 'layout', {
-      nativeEvent: { layout: { x: 0, y: 900, width: 390, height: 400 } },
-    });
-    expect(scrollTo).toHaveBeenLastCalledWith({ y: 900, animated: false });
-    scrollTo.mockRestore();
-
-    await press(user, '닫기');
-    expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
   });
 });

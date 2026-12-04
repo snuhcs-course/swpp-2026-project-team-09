@@ -5,6 +5,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { userEvent } from '@testing-library/react-native';
@@ -32,7 +33,7 @@ const ANSWERS = {
 async function keepSignedIn(onboardingCompleted: boolean): Promise<void> {
   await keep({
     signedIn: true,
-    consent: { version: 1, usage: false },
+    consent: { version: 2, usage: false },
     onboardingCompleted,
     suggestion: onboardingCompleted ? null : { name: '홍길동', department: null },
     answers: onboardingCompleted ? { ...ANSWERS, hashtags: [] } : null,

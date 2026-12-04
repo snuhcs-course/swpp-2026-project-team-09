@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -23,7 +24,7 @@ export async function openWithUsage(
   usage = true,
 ): Promise<{ user: Awaited<ReturnType<typeof openMain>>; client: FakeClient | null }> {
   process.env.EXPO_PUBLIC_POSTHOG_TOKEN = USAGE_TOKEN;
-  const consent = { version: 1, usage };
+  const consent = { version: 2, usage };
   server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent } });
   const user = await openMain({ consent, mockAccountConsent: consent });
   if (address !== null) {

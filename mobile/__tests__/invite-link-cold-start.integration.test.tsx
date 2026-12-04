@@ -6,6 +6,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { userEvent } from '@testing-library/react-native';
@@ -88,7 +89,7 @@ async function startBy(link: string | null, { late = false }: { late?: boolean }
 function signedIn(): Promise<unknown> {
   return keep({
     signedIn: true,
-    consent: { version: 1, usage: false },
+    consent: { version: 2, usage: false },
     onboardingCompleted: true,
     answers: {
       name: '홍길동',

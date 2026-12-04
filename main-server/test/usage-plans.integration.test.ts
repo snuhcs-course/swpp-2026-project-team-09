@@ -2,8 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
+import { CONSENT_VERSION } from '../src/users/consent.js';
 import { putConsent } from './consent.js';
 import { MealPlanStage } from './meal-plan.js';
 import * as planQuests from './plan-quests.js';
@@ -29,7 +31,7 @@ afterAll(async () => {
 // The worked example for an asker who chose usage data, with nothing of PostHog's sent yet.
 async function chosenExample(date: string): Promise<void> {
   await planQuests.workedExample(stage, date);
-  await putConsent(stage.app, stage.asker.accessToken, { version: 1, usage: true }).expect(204);
+  await putConsent(stage.app, stage.asker.accessToken, { version: CONSENT_VERSION, usage: true }).expect(204);
 }
 
 const creations = (): object[] =>

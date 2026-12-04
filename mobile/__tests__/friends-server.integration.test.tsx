@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -98,7 +99,7 @@ describe('opening an Invite Link', () => {
   });
 
   it('shows the accept screen after the loading screen, at a start of the app', async () => {
-    await keep({ signedIn: true, consent: { version: 1, usage: false }, onboardingCompleted: true });
+    await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
     await startApp(`/invite/${TOKEN}`);
     await pass(1000);
     await pass(1000);
@@ -113,7 +114,7 @@ describe('opening an Invite Link', () => {
     server.on(`GET /invite-links/${TOKEN}`, { status: 200, body: { sender: SENDER, status: 'usable' } });
     server.on('POST /auth/google', {
       status: 200,
-      body: { ...TOKENS, onboarding: { completed: true }, consent: { version: 1, usage: false } },
+      body: { ...TOKENS, onboarding: { completed: true }, consent: { version: 2, usage: false } },
     });
     jest.mocked(askGoogle).mockResolvedValue({
       kind: 'token',

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -9,6 +10,7 @@ import { Server } from 'node:http';
 import { inject } from 'vitest';
 import { type PrismaClient } from '../src/generated/prisma/client.js';
 import { CLOCK, type Clock } from '../src/quests/clock.js';
+import { CONSENT_VERSION } from '../src/users/consent.js';
 import { postFriendship } from './admin-users.js';
 import { ask, postAssistantMessages } from './assistant.js';
 import { putConsent, putUsageConsent } from './consent.js';
@@ -62,7 +64,7 @@ beforeEach(() => {
 // A new User whose account agreed to the documents with usage data chosen.
 async function chooser(): Promise<TestUser> {
   const user = await signInUser(app);
-  await putConsent(app, user.accessToken, { version: 1, usage: true }).expect(204);
+  await putConsent(app, user.accessToken, { version: CONSENT_VERSION, usage: true }).expect(204);
   return user;
 }
 
@@ -174,7 +176,7 @@ describe('party_join_completed of a booking party', () => {
       const users = await stage.party(['사용부커', '사용친구', '사용둘', '사용셋'] as const, '20267');
       const [booker, friend, ...others] = users;
       await Promise.all(
-        users.map((user) => putConsent(app, user.accessToken, { version: 1, usage: true }).expect(204)),
+        users.map((user) => putConsent(app, user.accessToken, { version: CONSENT_VERSION, usage: true }).expect(204)),
       );
       const { id, questId } = await stage.made(booker, [friend, ...others]);
       await settle();
@@ -283,7 +285,7 @@ describe("The account's consent", () => {
 
   it('a User who chose no sends nothing', async () => {
     const user = await signInUser(app);
-    await putConsent(app, user.accessToken, { version: 1, usage: false }).expect(204);
+    await putConsent(app, user.accessToken, { version: CONSENT_VERSION, usage: false }).expect(204);
 
     await ownQuest(app, user);
 

@@ -180,8 +180,8 @@ A User reads and edits their own profile. The routes name no User, so they never
 
 The account keeps the consent the User gave on the app's consent screen, so that a new phone, or a sign-in again,
 does not ask again, and a changed text does. `CONSENT_VERSION` in `src/users/consent.ts` is the version of the legal
-documents the app shows, 1 for now. The app holds the same number, and the two are raised together, in one pull
-request.
+documents the app shows, 2 since the beta test's usage data. The app holds the same number, and the two are raised
+together, in one pull request.
 
 - Four columns of `users` hold it, all empty for an account that has agreed to nothing: `consent_version`, the version
   agreed to; `usage_consent`, the usage data choice given with it; `consented_at`, when the version was agreed to; and

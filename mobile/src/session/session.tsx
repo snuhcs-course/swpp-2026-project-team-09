@@ -4,6 +4,7 @@
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-06  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -38,7 +39,7 @@ interface Session extends Omit<Opened, 'status' | 'next'> {
   status: SessionStatus;
   // The loading screen is over: the app goes where the User belongs.
   open: (opened: Opened) => void;
-  // A sign-in succeeded. `asks` is whether the consent screen asks first (`consentScreenAsks`).
+  // A sign-in succeeded. `asks` is whether the consent screen asks first (`consentAsked`).
   enter: (onboarding: Onboarding, asks: boolean) => void;
   // The User agreed to the legal documents.
   agree: () => void;
@@ -65,7 +66,7 @@ export function openedBy(onboarding: Onboarding): Opened {
 }
 
 // A signed-in User whose account has not agreed to the current version of the legal documents is asked first, and goes
-// on from there (`consentScreenAsks`).
+// on from there (`consentAsked`).
 export function behindConsent(opened: Opened, asks: boolean): Opened {
   return !asks || opened.status === 'signed-out' ? opened : { status: 'consent', suggestion: null, next: opened };
 }
