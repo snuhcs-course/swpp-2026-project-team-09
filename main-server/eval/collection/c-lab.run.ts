@@ -67,6 +67,47 @@ export const VARIANTS: Variant[] = [
   { name: 'held-out-merged-k1', model: HAIKU, prompt: 'base', part: 'held-out' },
   { name: 'held-out-merged-k2', model: HAIKU, prompt: 'base', part: 'held-out' },
   { name: 'held-out-merged-k3', model: HAIKU, prompt: 'base', part: 'held-out' },
+  // The fixes of SET-C.md, "Fixes by cause", each on the development part, k = 3, with the product as it is at that fix.
+  { name: 'fix1-k1', model: HAIKU, prompt: 'base' },
+  { name: 'fix1-k2', model: HAIKU, prompt: 'base' },
+  { name: 'fix1-k3', model: HAIKU, prompt: 'base' },
+  { name: 'fix2-k1', model: HAIKU, prompt: 'base' },
+  { name: 'fix2-k2', model: HAIKU, prompt: 'base' },
+  { name: 'fix2-k3', model: HAIKU, prompt: 'base' },
+  // Before and after the fixes on the development posts added for them (c-301–c-330), and the whole development part.
+  { name: 'before-k1', model: HAIKU, prompt: 'merged', rulesBefore: true },
+  { name: 'before-k2', model: HAIKU, prompt: 'merged', rulesBefore: true },
+  { name: 'before-k3', model: HAIKU, prompt: 'merged', rulesBefore: true },
+  { name: 'after-k1', model: HAIKU, prompt: 'base' },
+  { name: 'after-k2', model: HAIKU, prompt: 'base' },
+  { name: 'after-k3', model: HAIKU, prompt: 'base' },
+  // After fix 2b, which narrows fix 2's definition (SET-C.md, "Fixes by cause").
+  { name: 'after2-k1', model: HAIKU, prompt: 'base' },
+  { name: 'after2-k2', model: HAIKU, prompt: 'base' },
+  { name: 'after2-k3', model: HAIKU, prompt: 'base' },
+  // After fix 3 as well: a building's name alone names its 본관.
+  { name: 'after3-k1', model: HAIKU, prompt: 'base' },
+  { name: 'after3-k2', model: HAIKU, prompt: 'base' },
+  { name: 'after3-k3', model: HAIKU, prompt: 'base' },
+  // The product with the fixes: once on the fresh held-out part, frozen before this read, and again on the first held-out
+  // part, which was analysed before the fixes and so gives no test figure.
+  { name: 'held-out-fresh-k1', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-fresh-k2', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-fresh-k3', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-rerun-k1', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-rerun-k2', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-rerun-k3', model: HAIKU, prompt: 'base', part: 'held-out' },
+  // The same answers scored again after review narrowed fix 3 and the selection signs (SET-C.md, "After review"): each
+  // starts as a copy of the run above it, so only a post that now needs a Judgement it had no answer for is asked.
+  { name: 'final-k1', model: HAIKU, prompt: 'base' },
+  { name: 'final-k2', model: HAIKU, prompt: 'base' },
+  { name: 'final-k3', model: HAIKU, prompt: 'base' },
+  { name: 'held-out-fresh-final-k1', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-fresh-final-k2', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-fresh-final-k3', model: HAIKU, prompt: 'base', part: 'held-out-fresh' },
+  { name: 'held-out-rerun-final-k1', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-rerun-final-k2', model: HAIKU, prompt: 'base', part: 'held-out' },
+  { name: 'held-out-rerun-final-k3', model: HAIKU, prompt: 'base', part: 'held-out' },
 ];
 
 function thresholdsRuled(): boolean {
@@ -121,13 +162,13 @@ async function runVariant(variant: Variant, lab: Lab): Promise<VariantResult> {
   const times: number[] = [];
   let failures = 0;
   const wanted = variant.part ?? 'development';
-  if (wanted === 'held-out' && !thresholdsRuled()) {
+  if (wanted !== 'development' && !thresholdsRuled()) {
     throw new Error('The held-out part is read only once the user has ruled thresholds-c.yaml');
   }
   for (const { id, post } of readCollectionFile('set-c.yaml', setCSchema).filter(({ part }) => part === wanted)) {
     const record = saved.get(post);
     if (record === undefined) throw new Error(`${post} has no saved page`);
-    const read = readPost(record, savedPage(post), parsers, labels);
+    const read = readPost(record, savedPage(post), parsers, labels, variant.rulesBefore === true);
     let outputs: OutputSession[];
     let announces: boolean | null = null;
     if (isJudged(read)) {
@@ -188,7 +229,7 @@ function agreed(first: VariantResult, second: VariantResult): VariantResult {
   };
 }
 
-it("runs set C's lab on the development part, or the one held-out read", async () => {
+it("runs set C's lab on the development part, or a held-out read", async () => {
   const lab = new Lab(Number(process.env.LAB_BUDGET_USD ?? '1'));
   const byName = new Map(VARIANTS.map((variant) => [variant.name, variant]));
   const gold = readCollectionFile(LABEL_FILES.cGold, goldCSchema).items;
@@ -202,7 +243,11 @@ it("runs set C's lab on the development part, or the one held-out read", async (
     // oxlint-disable-next-line no-await-in-loop -- the variants one after another, within one budget
     const results = await Promise.all(parts.map((part) => runVariant(part, lab)));
     const result = results.length === 2 ? agreed(results[0], results[1]) : results[0];
-    const sources = new Map(result.posts.map(({ id }) => [id, id <= 'c-100' ? 'snu_events' : 'extra_snu']));
+    // By the post's key: the posts added after c-200 hold both Sources again.
+    const keys = new Map(readCollectionFile('set-c.yaml', setCSchema).map(({ id, post }) => [id, post]));
+    const sources = new Map(
+      result.posts.map(({ id }) => [id, keys.get(id)?.startsWith('extra-') === true ? 'extra_snu' : 'snu_events']),
+    );
     const items = gold.filter(({ id }) => sources.has(id));
     const groups: [string, GoldItemC[]][] = [
       ['SNU Now', items.filter(({ id }) => sources.get(id) === 'snu_events')],

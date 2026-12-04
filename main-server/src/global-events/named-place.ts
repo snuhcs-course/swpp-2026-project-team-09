@@ -7,6 +7,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { PlaceDto } from '../places/dto/place.dto.js';
@@ -134,13 +135,34 @@ function seriesOf(place: PlaceDto, places: PlaceDto[]): PlaceDto[] {
   return [place, ...places.filter(({ name }) => series.test(name))];
 }
 
+const MAIN_BUILDING = /^(.+)\s+본관$/u;
+
+// What a floor or a room writes beside a building's name: "1층", "B1", "301호", "지하", "로비".
+const FLOOR_OR_ROOM = /지하|\d+\s*층|[bf]\d+|\d+(?:-\d+)?\s*호|로비/giu;
+
+// A building's main hall goes by the building's name alone: "중앙도서관" is 중앙도서관 본관. Only where the rest of the
+// text is the campus, a floor or a room, since a hall's room may be written by its own name ("중앙도서관 양두석홀" is in
+// 관정관); not where a Place holds that name itself.
+function mainHallNames(text: string, places: PlaceDto[]): { name: string; place: PlaceDto }[] {
+  return places.flatMap((place) => {
+    const head = MAIN_BUILDING.exec(place.name)?.[1];
+    if (head === undefined || places.some(({ name }) => name === head)) return [];
+    const rest = text
+      .replaceAll(wordPattern(head), ' ')
+      .replaceAll(CAMPUS, ' ')
+      .replaceAll(ROOM_NAME, ' ')
+      .replaceAll(FLOOR_OR_ROOM, ' ');
+    return /\p{L}/u.test(rest) ? [] : [{ name: head, place }];
+  });
+}
+
 // Each name of a Place the text holds. A name inside a longer one there does not count, so that 유전공학연구소 신관 is
 // not also 유전공학연구소. A name without a letter, such as OpenStreetMap's 901, would be found in a room number.
 function nameMentions(text: string, places: PlaceDto[]): NameMention[] {
-  const found = places
+  const found = [...places.map((place) => ({ name: place.name, place })), ...mainHallNames(text, places)]
     .filter(({ name }) => /\p{L}/u.test(name))
-    .flatMap((place) =>
-      [...text.matchAll(wordPattern(place.name))].map(({ index, 0: name }) => ({
+    .flatMap(({ name: written, place }) =>
+      [...text.matchAll(wordPattern(written))].map(({ index, 0: name }) => ({
         start: index,
         end: index + name.length,
         place,

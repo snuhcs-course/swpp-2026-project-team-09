@@ -481,6 +481,98 @@ Met: events recall in every run of both reads; nothing else, in either read.
 
 So 31, 31 and 26 of the wrong sittings come from programmes only for those chosen (26 of 29 in each run of the first read). The missed sittings are as in the first read (the found counts differ by at most two sittings per run).
 
+## Fixes by cause and a fresh held-out part (2026-12-04)
+
+**Which figures are test figures, and what was seen before them.** Only the fresh held-out part (c-201–c-300) was drawn for a test: it was drawn, labelled, audited and committed (ff4523a58, 16:25) before any product run read it, and read once, three runs. But fixes 2b and 3 (3b6016a82 and e34e4f87d, 17:42) were written after the freeze, by the same agent session that had built the fresh labels. That session had seen fresh-part material while writing them: the labellers' closing notes (which named c-211's "선정" beside 선착순, c-213's 양두석홀, and c-267, c-288 and c-294's "서울대학교 중앙도서관" read as 본관), the audit differences with the posts' selection lines (c-211 "신청 순서와 참여 대상 적합성을 고려해 선정", c-302, c-317, c-322, c-325, c-327), and the gold. 2b's "or their fit" was written with c-211's line in view; fix 3's commit cites "the new posts' labellers". **So the fresh figures are not a clean test of fixes 2b and 3**: they test fix 1 and the rest of the product, and 2b and 3 were shaped partly on what the fresh part holds. Fix 3 adds 4 found sittings on the fresh part (c-222, c-267, c-288, c-294, all 본관 in the gold) and none on the development part (c-193 is found without it too); without fix 3, found on the fresh part would be 45/66 = 0.682 and 44/66 = 0.667, **under the 0.70 floor**. A clean figure needs a third sample, drawn and frozen before it is seen. The first held-out part (the 140 posts of part `held-out`) has been read and analysed; the fixes were chosen knowing that its wrong sittings were mostly programmes for those chosen. Its figures with the fixed product are a **rerun on analysed posts, not a test**. The development figures are not test figures either.
+
+### Causes, by size
+
+|                 | First held-out read (A), per run                                                                                                  | Development part (merged prompt, 90 posts), per run                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wrong sittings  | 29: 26 from programmes only for those chosen (25 published by the rules' reading), 3 others                                       | 24–33: c-157, c-160, c-180, c-305, c-306, c-307 (all chosen), c-329                                                                           |
+| Missed sittings | 51: AI said no event 14, held by a check 12, day without its time 11, no Place named 8, period hours 3, not read 2, other Place 1 | 10–12: held by a check (c-137, a post whose weekday contradicts its date), no Place named (c-004, c-193, c-330), day without its time (c-011) |
+
+### Fixes, each with a test that fails before it
+
+1. **Fix 1, the rules leave a post whose participants are chosen to the Judgement** (06402bff2). `choosesParticipants` reads the labelling guide's definition in the post's text (a review of applications or fit, an interview, a screening, those who passed, a number to select; first come, a capacity, priority or a draw do not count); `ruleReading` then reads none of its sessions. `test/chosen-participants.unit.test.ts`, `test/rule-reading.unit.test.ts`.
+2. **Fix 2, the Judgement's instructions define such a programme** (06402bff2), then **2b narrowed it** (prompt hash `00a1ec921f6f`): chosen only when the notice says how applicants are picked or who passed; a link sent to "대상자 선정 후", priority when too many apply, or first come leave it open. 2b was made because the development posts added below showed fix 2 turning such open sign-ups into no events. `test/judgement-instructions.unit.test.ts`.
+3. **Fix 3, a building's name alone names its 본관** (the commit after 2b): "서울대학교 중앙도서관" names 62 중앙도서관 본관 when the Places hold only its halls, unless the text writes another hall (관정관); narrowed after review to texts whose rest is the campus, a floor or a room ("After review", below). `test/named-place.unit.test.ts`.
+
+The miss causes on the first held-out part (checks, a day without its time, the AI's no-event on LnL-only posts) had no general fault on the development part to develop a fix on; they are left as they are. None of the fixes reads stored rows again: they apply to posts stored from now on, so nothing published is unpublished.
+
+**Development part, before and after each fix** (k = 3, Haiku 5.5, the same route; `eval/results/collection-c-lab/`). The first 60 posts first, then all 90 with the 30 added below. Per run; Wilson 95% intervals on pass^3:
+
+| Posts | Variant                                                  | Wrong sittings | ③ Found          | ③ Published right               | ① Events recall  | ① Events precision  | pass^3             |
+| ----- | -------------------------------------------------------- | -------------- | ---------------- | ------------------------------- | ---------------- | ------------------- | ------------------ |
+| 60    | before (A2, `240535135647`)                              | 12, 14, 12     | 39, 41, 40 of 50 | 0.765, 0.745, 0.769             | 47, 46, 46 of 47 | 47/50, 46/49, 46/49 | 0.850 [0.74, 0.92] |
+| 60    | fix 1                                                    | 8, 12, 14      | 38, 41, 40       | 0.826, 0.774, 0.741             | 47, 46, 47       | 47/50, 46/49, 47/50 | 0.833 [0.72, 0.91] |
+| 60    | fix 1 + 2                                                | 0, 0, 0        | 41, 40, 40       | 1.000                           | 44, 46, 46       | all right           | 0.900 [0.80, 0.95] |
+| 90    | before (`before-k*`: merged prompt, rules without fix 1) | 33, 24, 31     | 50, 51, 52 of 62 | 50/83, 51/75, 52/83 (0.60–0.68) | 62, 63, 62 of 63 | 62/71, 63/71, 62/70 | 0.833 [0.74, 0.90] |
+| 90    | fix 1 + 2 (`after-k*`)                                   | 0, 2, 0        | 49, 48, 48       | 49/49, 48/50, 48/48             | 55, 55, 55       | 55/56, 55/55, 55/55 | 0.900 [0.82, 0.95] |
+| 90    | fix 1 + 2b (`after2-k*`)                                 | 5, 2, 0        | 52, 58, 51       | 52/57, 58/60, 51/51             | 62, 61, 62       | 62/64, 61/62, 62/62 | 0.900 [0.82, 0.95] |
+| 90    | fix 1 + 2b + 3 (`after3-k*`), kept                       | 5, 0, 5        | 53, 53, 57       | 53/58, 53/53, 57/62             | 62, 61, 62       | 62/64, 61/62, 62/63 | 0.922 [0.85, 0.96] |
+
+Kept: fixes 1, 2b and 3; fix 2's first wording is replaced by 2b. With all three, no measure is worse than before beyond one event in one run (recall 61 against 62–63), and wrong sittings fall from 24–33 to 0–5 per run. The 5 left are c-306, a programme whose participants are "선발" for balance, which the AI still takes as an event in two runs. Timed-out calls were asked again (`LAB_RETRY_FAILED=1`, or by hand for before-k1 and after2-k3, rescored with the code of their own step); fix2-k1 keeps its one timeout. Development spend: USD 0.76 in the saved answers, and about 0.03 more in calls discarded (fix2-k1's accidental re-asks with a later prompt, put back as first committed).
+
+### The added posts (c-201–c-330)
+
+Listed and drawn on 2026-12-04 by set C's rule, every key already in `posts.yaml` left out (the tools and their record: `.scratch/iteration-3/P05-join-or-recruit/collection-set-tools/set-c-fresh/README.md`). Seed 20261204, the same draw. **c-201–c-300, part `held-out-fresh`:** the first 50 SNU Now and 50 extra.snu pages of the draw (one extra.snu page redirected and was skipped). **c-301–c-330, part `development`:** later pages of the same orders whose text has a selection word (선발, 선정, 심사, 면접, 면담, 합격, screening, selected, interview), 15 per Source, so that the fixes could be developed on more than set C's four chosen-only development posts. Labelled by set C's process, the guide unchanged: two blind Opus 5.5 passes (`labels/c.first.fresh.yaml`, `labels/c.second.fresh.yaml`; isEvent 0.992, κ 0.983; session start 1.000, place 0.983, name 0.958), a third reading of the 9 items they differ on, two poster readings of the 4 items only a poster completes (`labels/c.*.fresh.posters.yaml`; they agree), and a blind audit by two Sonnet 5.5 agents: of 16 differences, 5 were borne out by the page and corrected (`audit-2026-12-04`: c-302, c-322, c-325, c-327 are open sign-ups as c-190 is; c-290 is the series' online page), and 11 were not (the audit did not read the posters of c-217, c-249, c-256; c-211 picks by fit; c-317's priority is only when full; c-206, c-213, c-269, c-285, c-309, c-329 by the guide's rules on ends, rooms and sub-times). No person has checked these labels.
+
+### The fresh held-out read: the test figure
+
+One read, three runs, with the product at the fixes (prompt `00a1ec921f6f`), after the freeze (ff4523a58), thresholds unchanged. `LAB_RETRY_FAILED=1 LAB_VARIANTS=held-out-fresh-k1,held-out-fresh-k2,held-out-fresh-k3 pnpm eval:collection:c-lab`, then `COURSE_PART=held-out-fresh pnpm eval:collection:c-course` (`eval/results/collection-c-held-out-fresh-course.md`). Spent USD 0.154; no call was asked again (`LAB_RETRY_FAILED=1` only re-asks a saved failure, and every call was answered on the first try); one post (extra PGM012002236) got an answer the product could not parse in every run, counted as no answer.
+
+**Balance:** 100 posts; 55 should publish at least one sitting, 45 none (24 not events, 9 of them programmes for those chosen; 21 events with nothing publishable).
+
+| Measure (Wilson 95%) | k1                           | k2            | k3                         | Threshold               | Met                                                       |
+| -------------------- | ---------------------------- | ------------- | -------------------------- | ----------------------- | --------------------------------------------------------- |
+| ③ Published right    | 49/63 = 0.778 [0.66, 0.86]   | 49/63 = 0.778 | 48/64 = 0.750 [0.63, 0.84] | floor 0.95              | no                                                        |
+| ③ Found              | 49/66 = 0.742 [0.63, 0.83]   | 49/66 = 0.742 | 48/66 = 0.727 [0.61, 0.82] | floor 0.70, target 0.85 | floor only with fix 3 (0.667–0.682 without it); target no |
+| ① Events recall      | 74/76 = 0.974 [0.91, 0.99]   | 74/76         | 74/76                      | target 0.60             | yes                                                       |
+| ① Events precision   | 74/76 = 0.974 [0.91, 0.99]   | 74/76         | 74/76                      | floor 0.95              | yes                                                       |
+| pass^3               | 0.850 [0.77, 0.91] (p 0.863) |               |                            | —                       | —                                                         |
+
+Per Source: SNU Now published right 0.94 [0.80, 0.98], found 0.77–0.80 [0.62, 0.89]; extra.snu published right 0.56–0.60 [0.39, 0.75], found 0.667 [0.48, 0.81].
+
+**What still fails on the fresh part.** Wrong sittings 14, 14, 16: c-300 gives 12, an overseas volunteer team's training and dispatch read by the rules from its table, sittings only for those who join, with no selection word the fix reads; c-211 1 (picked "by order and fit", which the AI still takes as an event); c-213 1 (another Place); c-267 2 in one run. Missed sittings (run 1, 17 of 66): no Place named 6 (c-208, c-213, c-247, c-274, c-282), held by a check 4 and not read 4 (c-234, c-237, c-254, c-261), another time or Place 1, a day without its time 1 (c-249), the AI's no event 1 (c-256, whose day and place are only in the poster).
+
+### The first held-out part again with the fixes: a rerun on analysed posts, not a test
+
+`LAB_RETRY_FAILED=1 LAB_VARIANTS=held-out-rerun-k1,held-out-rerun-k2,held-out-rerun-k3`, scored beside the two earlier reads in `eval/results/collection-c-held-out-rerun-course.md`. Spent USD 0.186; one post (extra PGM012002215) unparseable in every run.
+
+| Measure (Wilson 95%)     | First read, A            | Second read, merged | Rerun with the fixes                       |
+| ------------------------ | ------------------------ | ------------------- | ------------------------------------------ |
+| ③ Published right        | 0.746–0.748 [0.66, 0.82] | 0.712–0.746         | 85/105, 85/105, 86/106 = 0.81 [0.72, 0.87] |
+| ③ Found (of 136)         | 85, 86, 85               | 84, 84, 85          | 85, 85, 86 (0.63 [0.54, 0.71])             |
+| ① Events recall (of 117) | 111, 113, 112            | 113 ×3              | 112 ×3 (0.957 [0.90, 0.98])                |
+| ① Events precision       | 0.933–0.9496             | 113/121             | 112/115 = 0.974 [0.93, 0.99]               |
+| Wrong sittings           | 29 ×3                    | 34, 34, 29          | 20 ×3                                      |
+| pass^3                   | 0.757 [0.68, 0.82]       | 0.743 [0.66, 0.81]  | 0.786 [0.71, 0.85]                         |
+
+Per Source in the rerun: SNU Now published right 0.957 [0.86, 0.99], extra.snu 0.690 [0.56, 0.79]. The 20 wrong sittings left: c-167 16 (the volunteer team of the same kind as c-300: rules read its table, no selection word), c-070, c-082, c-146, c-199 one each. Missed (run 1): held by a check 16, the AI's no event 15 (c-105, c-108, c-192, c-197), a day without its time 10, no Place named 7, not read 2, another Place 1.
+
+**Limits.** Every label is an agent's; no person has checked them (the human check of 30 is still to be done). The fresh part is 100 posts, so its intervals are wide (published right ±0.10). The development additions were chosen for their selection words, so they over-represent that cause. The two posts like c-167 and c-300, teams whose sittings are only for members, are not caught by any fix here.
+
+**Spend for this section:** about USD 0.79 development, 0.154 fresh read, 0.186 rerun; about USD 1.13 in all (the second held-out read above, 0.200, apart).
+
+### After review: fix 3 and the selection signs narrowed (2026-12-04)
+
+Review of PR 1023 found two faults, each confirmed by a test that failed before the change:
+
+- **Fix 3 placed a room of 관정관 at 본관.** c-213's place "서울대 중앙도서관 양두석홀+YouTube" named 62 중앙도서관 본관, though 양두석홀 is in 관정관 (62-1; the gold, c-050 and c-310 agree). The bare name now stands for the 본관 only when the rest of the place is the campus, a floor or a room; anything else leaves it no Place, a Draft. On the fresh part that wrong sitting (c-213, one per run) is gone.
+- **The selection signs read draws and numbered first come as a choice** ("추첨으로 30명 선발", "선착순 30명 선발", "선발방법: 추첨", "selected based on application order"). They are now taken out before the signs are looked for, unless a review of papers, an interview or a screening call follows them on the line, or an interview comes before them ("선발방법: 추첨 후 면접", "선발 방법: 선착순 및 면접", "selected by lottery after an interview", "After a short interview, participants will be selected by lottery" are still chosen; a contest's judging or a film screening after a draw is not; tests for each). This only moves posts between the rules and the Judgement; it publishes nothing by itself, and it reads none of set C's 330 posts differently from before (checked over `set-c.yaml`'s c-001–c-330), so no figure moves.
+- **The per-Source rows of the course reports** now come from each run's published sittings, grouped by the post's key, so every run is grouped by one rule. Runs scored before 7bc5cda8f had grouped by id (`id <= 'c-100'`), which put c-301–c-330 under extra.snu; the regenerated `collection-c-course.md` shows `after3-k*` and `final-k*`, which are the same answers, with the same rows.
+
+The figures above that depend on these were recomputed from the saved answers with the product as it now stands (variants `final-k*`, `held-out-fresh-final-k*`, `held-out-rerun-final-k*`, each a copy of the run it rescores). A post that now needs a Judgement it had no answer for was asked: one post per run on the first held-out part, none elsewhere.
+
+| Part (k = 3)                                                        | Published right                                  | Found                                                 | Events recall / precision             | Wrong sittings                                     | pass^3                        |
+| ------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------- | ------------------------------------- | -------------------------------------------------- | ----------------------------- |
+| Development, 90 (`final-k*`)                                        | 53/58, 53/53, 57/62                              | 53, 53, 57 of 62                                      | 62, 61, 62 of 63; 62/64, 61/62, 62/63 | 5, 0, 5 (c-306)                                    | 0.922 [0.85, 0.96], unchanged |
+| Fresh held-out, 100 (`held-out-fresh-final-k*`)                     | 49/62 = 0.790 [0.67, 0.87], 49/62, 48/63 = 0.762 | 49, 49, 48 of 66 (0.727–0.742, with fix 3: see above) | 74/76 each                            | 13, 13, 15 (c-300 12, c-211 1, c-267 2 in one run) | 0.850 [0.77, 0.91], unchanged |
+| First held-out, rerun on analysed posts (`held-out-rerun-final-k*`) | 84/104 = 0.808 [0.72, 0.87], 84/104, 85/105      | 84, 84, 85 of 136 (one fewer than before review)      | 112/117; 112/115                      | 20 each (c-167 16)                                 | 0.779 [0.70, 0.84], was 0.786 |
+
+Per Source on the fresh part after review: SNU Now published right 0.969 [0.84, 0.99], found 0.77–0.80; extra.snu published right 0.56–0.60, found 0.667. Thresholds as before: published right misses its floor everywhere; found meets its floor on the fresh part only with fix 3, which was not a clean test (above).
+
 ## Set D: same-event pairs from set C
 
 (`set-d.yaml`, 2026-12-03): 115 pairs of posts that announce an event, drawn from fixed pools with the seed 20261203 (`set-c/pairs.mjs`): every pair linked by a body link (2), every pair with a sitting on the same day at the same Place (35), every same-day pair with similar titles (title-bigram Dice ≥ 0.3; 3 more), then series rounds that look alike on other days (35), same-day pairs across Sources (25) and within one Source (15). Labelled as set C is, by agents: `labels/d.first.yaml`, `labels/d.second.yaml` (each pass three agents over about 38 pairs, quoting the evidence), and `labels/d.gold.yaml`. The passes agree on all 115 (κ 1.000), so no third reading was needed. **Only 6 pairs are the same event** (5%): the two body links (178760 → `PGM012002417`, 178520 → `PGM012002409`), two LnL student-only ↔ OpenLnL classes at the same time and room, the 9/18 corner within the Major Universe week, and an OpenLnL 9/14 talk posted twice. Set C, a random draw of 200 posts from two Sources over three months, holds too few true pairs to measure the same-event step on its own. More can come from production's stored `snu_events` posts against the extra.snu programmes of the same weeks (the body links and the shared titles of a week), and set B's 43 true pairs remain; nothing was fetched for this yet.

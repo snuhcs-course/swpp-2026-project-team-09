@@ -3,10 +3,11 @@
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { eventsCollectedSchema } from '../../src/global-events/dto/events-collected.dto.js';
-import { ruleReading } from '../../src/global-events/collected-posts.service.js';
+import { postChoosesParticipants, ruleReading } from '../../src/global-events/collected-posts.service.js';
 import { sittingTitles } from '../../src/global-events/sitting-titles.js';
 import { type PlaceDto } from '../../src/places/dto/place.dto.js';
 import { type SavedPost } from './gold.ts';
@@ -94,7 +95,14 @@ export async function workerParsers(): Promise<PostParsers> {
   };
 }
 
-export function readPost(saved: SavedPost, html: string, parsers: PostParsers, places: PlaceDto[]): ReadPost {
+// `rulesBefore` reads as the rules did before a post that says its participants are chosen was left to the Judgement.
+export function readPost(
+  saved: SavedPost,
+  html: string,
+  parsers: PostParsers,
+  places: PlaceDto[],
+  rulesBefore = false,
+): ReadPost {
   const collected =
     saved.source === 'snu_events' ? parsers.snuEvents(html, saved.key) : parsers.extraSnu(html, saved.key);
   const [post] = eventsCollectedSchema.parse({
@@ -110,8 +118,9 @@ export function readPost(saved: SavedPost, html: string, parsers: PostParsers, p
     post.title,
     post.sessions.map(({ name, start }) => ({ name: name ?? null, start: start?.at ?? null })),
   );
+  const chosen = !rulesBefore && postChoosesParticipants(post);
   const sessions = post.sessions.map((session, index) => {
-    const { named, readByRules } = ruleReading(saved.source, session, places);
+    const { named, readByRules } = ruleReading(saved.source, session, places, chosen);
     return {
       number: session.number,
       name: session.name ?? null,

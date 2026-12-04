@@ -12,16 +12,18 @@ import { folderOf, type LabAnswer } from './c-lab.ts';
 import { wilson } from './c-tables.ts';
 import { bootstrapInterval, passFigures, percentile, postIsRight } from './c-course.ts';
 import { labelledPlaces } from './gold.ts';
-import { type Steps, type SystemPost } from './score-c.ts';
+import { scoreSteps, type Steps, type SystemPost } from './score-c.ts';
 import { LABEL_FILES, readCollectionFile } from './sets.ts';
 import { goldCSchema, setCSchema } from './sets-c.ts';
 
 // The course's figures for set C's development part (SET-C.md, "How this follows the course"), from runs already saved
 // by the lab: no model is called. `pnpm eval:collection:c-course` prints them into eval/results/collection-c-course.md.
-// COURSE_SETS names each variant's k runs: `A=A-k1,A-k2,A-k3;B1=B1-k1,B1-k2,B1-k3`. COURSE_PART=held-out prints the
-// held-out part instead, into eval/results/collection-c-held-out-course.md, or into COURSE_OUT when given.
+// COURSE_SETS names each variant's k runs, as `A=A-k1,A-k2,A-k3;B1=B1-k1,B1-k2,B1-k3` (those two read the 60
+// development posts before c-301). COURSE_PART=held-out or held-out-fresh prints that part instead, into
+// eval/results/collection-c-<part>-course.md, or COURSE_OUT when given.
 
-const PART = process.env.COURSE_PART === 'held-out' ? 'held-out' : 'development';
+const PARTS = ['development', 'held-out', 'held-out-fresh'] as const;
+const PART = PARTS.find((part) => part === process.env.COURSE_PART) ?? 'development';
 const FOLDER = folderOf({ part: PART });
 const placeIds = new Map(labelledPlaces().map(({ label, id }) => [label, id]));
 
@@ -99,25 +101,29 @@ function runRows(runs: Run[]): string[] {
   });
 }
 
-// Each Source apart: reported, not judged (c.per-source.diagnostic).
-function sourceRows(runs: Run[]): string[] {
-  return runs.flatMap(({ name, scores }) =>
-    (scores[0]?.groups ?? [])
-      .filter(({ group }) => group !== 'Both')
-      .map(
-        ({ group, steps }) =>
-          `| ${name} | ${group} | ${rate(steps.published.found.k, steps.published.found.n)} | ${rate(steps.published.right.k, steps.published.right.n)} | ${rate(steps.events.recall.k, steps.events.recall.n)} | ${rate(steps.events.precision.k, steps.events.precision.n)} |`,
-      ),
+// Each Source apart: reported, not judged (c.per-source.diagnostic). Computed here from each run's published sittings,
+// by the post's key, so that every run is grouped by one rule (runs saved before 7bc5cda8f grouped by id).
+function sourceRows(runs: Run[], items: GoldItemC[]): string[] {
+  const keys = new Map(readCollectionFile('set-c.yaml', setCSchema).map(({ id, post }) => [id, post]));
+  const sources: [string, GoldItemC[]][] = [
+    ['SNU Now', items.filter(({ id }) => keys.get(id)?.startsWith('snu-') === true)],
+    ['extra.snu', items.filter(({ id }) => keys.get(id)?.startsWith('extra-') === true)],
+  ];
+  return runs.flatMap(({ name, posts }) =>
+    sources.map(([group, members]) => {
+      const steps = scoreSteps(members, posts, 'time-and-place', placeIds);
+      return `| ${name} | ${group} | ${rate(steps.published.found.k, steps.published.found.n)} | ${rate(steps.published.right.k, steps.published.right.n)} | ${rate(steps.events.recall.k, steps.events.recall.n)} | ${rate(steps.events.precision.k, steps.events.precision.n)} |`;
+    }),
   );
 }
 
-function sourceTable(runs: Run[]): string[] {
+function sourceTable(runs: Run[], items: GoldItemC[]): string[] {
   return [
     '## Each Source (diagnostic, not judged)',
     '',
     '| Run | Source | ③ Found | ③ Published right | ① Events recall | ① Events precision |',
     '| --- | --- | --- | --- | --- | --- |',
-    ...sourceRows(runs),
+    ...sourceRows(runs, items),
     '',
   ];
 }
@@ -162,24 +168,34 @@ function passRow(label: string, runs: { run: Run }[], items: GoldItemC[]): strin
   return `| ${label} | ${f.posts} | ${f.runs} | ${f.p.toFixed(3)} | ${f.passAtK.toFixed(3)} (${f.passAtKFromP.toFixed(3)}) | ${f.passHatK.toFixed(3)} ${interval} (${f.passHatKFromP.toFixed(3)}) |`;
 }
 
-const DEFAULT_SETS =
-  PART === 'held-out' ? 'A=held-out-A-k1,held-out-A-k2,held-out-A-k3' : 'A=A-k1,A-k2,A-k3;B1=B1-k1,B1-k2,B1-k3';
+const DEFAULT_SETS = {
+  // The 90 development posts since c-301–c-330 were added: before the fixes and with them (SET-C.md, "Fixes by cause").
+  development:
+    'before=before-k1,before-k2,before-k3;fixed=after3-k1,after3-k2,after3-k3;after review=final-k1,final-k2,final-k3',
+  'held-out': 'A=held-out-A-k1,held-out-A-k2,held-out-A-k3',
+  'held-out-fresh': 'fixed=held-out-fresh-k1,held-out-fresh-k2,held-out-fresh-k3',
+}[PART];
+
+function partItems(): GoldItemC[] {
+  const inPart = new Set(
+    readCollectionFile('set-c.yaml', setCSchema)
+      .filter(({ part }) => part === PART)
+      .map(({ id }) => id),
+  );
+  return readCollectionFile(LABEL_FILES.cGold, goldCSchema).items.filter(({ id }) => inPart.has(id));
+}
 
 it("prints the course's figures for set C's development part or its held-out read", () => {
   const sets = (process.env.COURSE_SETS ?? DEFAULT_SETS).split(';').map((entry) => {
     const [label, names] = entry.split('=');
     return { label, runs: names.split(',').map((name) => readRun(name)) };
   });
-  const inPart = new Set(
-    readCollectionFile('set-c.yaml', setCSchema)
-      .filter(({ part }) => part === PART)
-      .map(({ id }) => id),
-  );
-  const items = readCollectionFile(LABEL_FILES.cGold, goldCSchema).items.filter(({ id }) => inPart.has(id));
+  const items = partItems();
   const file = thresholdFile();
   const ruled = file.status === 'ruled' ? `ruled on ${file.ruledOn ?? '?'}` : 'the draft, all `proposed`';
   const judged = sets[0]?.runs[0]?.answers === undefined ? 0 : Object.keys(sets[0].runs[0].answers).length;
   const pass = sets.map(({ label, runs }) => passRow(label, runs, items));
+  const allRuns = sets.flatMap(({ runs }) => runs.map(({ run }) => run));
   const markdown = [
     `# Set C, ${PART} part: the course's figures`,
     '',
@@ -195,9 +211,9 @@ it("prints the course's figures for set C's development part or its held-out rea
     '',
     '| Run | ③ Found | ③ Published right | Thresholds |',
     '| --- | --- | --- | --- |',
-    ...sets.flatMap(({ runs }) => runRows(runs.map(({ run }) => run))),
+    ...runRows(allRuns),
     '',
-    ...sourceTable(sets.flatMap(({ runs }) => runs.map(({ run }) => run))),
+    ...sourceTable(allRuns, items),
     `## Efficiency per call (calls of the Judgement: the ${judged} posts the rules do not fully read, per run)`,
     '',
     '| Variant | Calls | API calls | Input tokens (mean) | Output tokens (mean) | Latency p50 [95% CI] | p95 [95% CI] | Cost | Prompt hash |',
@@ -211,7 +227,7 @@ it("prints the course's figures for set C's development part or its held-out rea
     '',
   ];
   const out =
-    process.env.COURSE_OUT ?? (PART === 'held-out' ? 'collection-c-held-out-course.md' : 'collection-c-course.md');
+    process.env.COURSE_OUT ?? (PART === 'development' ? 'collection-c-course.md' : `collection-c-${PART}-course.md`);
   writeFileSync(new URL(`../results/${out}`, import.meta.url), markdown.join('\n'));
   expect(pass).toHaveLength(sets.length);
 });

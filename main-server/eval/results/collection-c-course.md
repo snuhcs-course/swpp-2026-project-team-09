@@ -1,45 +1,56 @@
 # Set C, development part: the course's figures
 
-Balance: 60 posts: 34 should publish at least one sitting; 26 should publish none (13 not events, 2 of them programmes for those chosen; 13 events with no sitting that may be published: online, no Place, or a day alone).
+Balance: 90 posts: 41 should publish at least one sitting; 49 should publish none (27 not events, 4 of them programmes for those chosen; 22 events with no sitting that may be published: online, no Place, or a day alone).
 
 ## Repeated runs (a post is right when all it may publish is published right and nothing wrong)
 
 | Variant | Posts | k | p | pass@k measured (from p) | pass^k measured [95% CI] (from p) |
 | --- | --- | --- | --- | --- | --- |
-| A | 60 | 3 | 0.839 | 0.850 (0.996) | 0.833 [0.72, 0.91] (0.590) |
-| B1 | 60 | 3 | 0.867 | 0.867 (0.998) | 0.867 [0.76, 0.93] (0.651) |
+| before | 90 | 3 | 0.863 | 0.889 (0.997) | 0.833 [0.74, 0.90] (0.643) |
+| fixed | 90 | 3 | 0.937 | 0.956 (1.000) | 0.922 [0.85, 0.96] (0.823) |
+| after review | 90 | 3 | 0.937 | 0.956 (1.000) | 0.922 [0.85, 0.96] (0.823) |
 
 ## Each run against the thresholds (thresholds-c.yaml, ruled on 2026-12-04)
 
 | Run | ③ Found | ③ Published right | Thresholds |
 | --- | --- | --- | --- |
-| A-k1 | 37/50 = 0.740 [0.60, 0.84] | 37/51 = 0.725 [0.59, 0.83] | c.published-right.floor FAIL (0.73 vs 0.95); c.published-right.target FAIL (0.73 vs 0.98); c.found.floor pass (0.74 vs 0.7); c.found.target FAIL (0.74 vs 0.85); c.events-recall.target pass (0.98 vs 0.6); c.events-precision.floor FAIL (0.94 vs 0.95) |
-| A-k2 | 37/50 = 0.740 [0.60, 0.84] | 37/51 = 0.725 [0.59, 0.83] | c.published-right.floor FAIL (0.73 vs 0.95); c.published-right.target FAIL (0.73 vs 0.98); c.found.floor pass (0.74 vs 0.7); c.found.target FAIL (0.74 vs 0.85); c.events-recall.target pass (1.00 vs 0.6); c.events-precision.floor FAIL (0.94 vs 0.95) |
-| A-k3 | 40/50 = 0.800 [0.67, 0.89] | 40/54 = 0.741 [0.61, 0.84] | c.published-right.floor FAIL (0.74 vs 0.95); c.published-right.target FAIL (0.74 vs 0.98); c.found.floor pass (0.80 vs 0.7); c.found.target FAIL (0.80 vs 0.85); c.events-recall.target pass (0.98 vs 0.6); c.events-precision.floor FAIL (0.94 vs 0.95) |
-| B1-k1 | 40/50 = 0.800 [0.67, 0.89] | 40/52 = 0.769 [0.64, 0.86] | c.published-right.floor FAIL (0.77 vs 0.95); c.published-right.target FAIL (0.77 vs 0.98); c.found.floor pass (0.80 vs 0.7); c.found.target FAIL (0.80 vs 0.85); c.events-recall.target pass (0.96 vs 0.6); c.events-precision.floor pass (0.96 vs 0.95) |
-| B1-k2 | 40/50 = 0.800 [0.67, 0.89] | 40/52 = 0.769 [0.64, 0.86] | c.published-right.floor FAIL (0.77 vs 0.95); c.published-right.target FAIL (0.77 vs 0.98); c.found.floor pass (0.80 vs 0.7); c.found.target FAIL (0.80 vs 0.85); c.events-recall.target pass (0.96 vs 0.6); c.events-precision.floor pass (0.96 vs 0.95) |
-| B1-k3 | 40/50 = 0.800 [0.67, 0.89] | 40/52 = 0.769 [0.64, 0.86] | c.published-right.floor FAIL (0.77 vs 0.95); c.published-right.target FAIL (0.77 vs 0.98); c.found.floor pass (0.80 vs 0.7); c.found.target FAIL (0.80 vs 0.85); c.events-recall.target pass (0.98 vs 0.6); c.events-precision.floor pass (0.96 vs 0.95) |
+| before-k1 | 50/62 = 0.806 [0.69, 0.89] | 50/83 = 0.602 [0.49, 0.70] | c.published-right.floor FAIL (0.60 vs 0.95); c.published-right.target FAIL (0.60 vs 0.98); c.found.floor pass (0.81 vs 0.7); c.found.target FAIL (0.81 vs 0.85); c.events-recall.target pass (0.98 vs 0.6); c.events-precision.floor FAIL (0.87 vs 0.95) |
+| before-k2 | 51/62 = 0.823 [0.71, 0.90] | 51/75 = 0.680 [0.57, 0.77] | c.published-right.floor FAIL (0.68 vs 0.95); c.published-right.target FAIL (0.68 vs 0.98); c.found.floor pass (0.82 vs 0.7); c.found.target FAIL (0.82 vs 0.85); c.events-recall.target pass (1.00 vs 0.6); c.events-precision.floor FAIL (0.89 vs 0.95) |
+| before-k3 | 52/62 = 0.839 [0.73, 0.91] | 52/83 = 0.627 [0.52, 0.72] | c.published-right.floor FAIL (0.63 vs 0.95); c.published-right.target FAIL (0.63 vs 0.98); c.found.floor pass (0.84 vs 0.7); c.found.target FAIL (0.84 vs 0.85); c.events-recall.target pass (0.98 vs 0.6); c.events-precision.floor FAIL (0.89 vs 0.95) |
+| after3-k1 | 53/62 = 0.855 [0.75, 0.92] | 53/58 = 0.914 [0.81, 0.96] | c.published-right.floor FAIL (0.91 vs 0.95); c.published-right.target FAIL (0.91 vs 0.98); c.found.floor pass (0.85 vs 0.7); c.found.target pass (0.85 vs 0.85); c.events-recall.target pass (0.98 vs 0.6); c.events-precision.floor pass (0.97 vs 0.95) |
+| after3-k2 | 53/62 = 0.855 [0.75, 0.92] | 53/53 = 1.000 [0.93, 1.00] | c.published-right.floor pass (1.00 vs 0.95); c.published-right.target pass (1.00 vs 0.98); c.found.floor pass (0.85 vs 0.7); c.found.target pass (0.85 vs 0.85); c.events-recall.target pass (0.97 vs 0.6); c.events-precision.floor pass (0.98 vs 0.95) |
+| after3-k3 | 57/62 = 0.919 [0.82, 0.97] | 57/62 = 0.919 [0.82, 0.97] | c.published-right.floor FAIL (0.92 vs 0.95); c.published-right.target FAIL (0.92 vs 0.98); c.found.floor pass (0.92 vs 0.7); c.found.target pass (0.92 vs 0.85); c.events-recall.target pass (0.98 vs 0.6); c.events-precision.floor pass (0.98 vs 0.95) |
+| final-k1 | 53/62 = 0.855 [0.75, 0.92] | 53/58 = 0.914 [0.81, 0.96] | c.published-right.floor FAIL (0.91 vs 0.95); c.published-right.target FAIL (0.91 vs 0.98); c.found.floor pass (0.85 vs 0.7); c.found.target pass (0.85 vs 0.85); c.events-recall.target pass (0.98 vs 0.6); c.events-precision.floor pass (0.97 vs 0.95) |
+| final-k2 | 53/62 = 0.855 [0.75, 0.92] | 53/53 = 1.000 [0.93, 1.00] | c.published-right.floor pass (1.00 vs 0.95); c.published-right.target pass (1.00 vs 0.98); c.found.floor pass (0.85 vs 0.7); c.found.target pass (0.85 vs 0.85); c.events-recall.target pass (0.97 vs 0.6); c.events-precision.floor pass (0.98 vs 0.95) |
+| final-k3 | 57/62 = 0.919 [0.82, 0.97] | 57/62 = 0.919 [0.82, 0.97] | c.published-right.floor FAIL (0.92 vs 0.95); c.published-right.target FAIL (0.92 vs 0.98); c.found.floor pass (0.92 vs 0.7); c.found.target pass (0.92 vs 0.85); c.events-recall.target pass (0.98 vs 0.6); c.events-precision.floor pass (0.98 vs 0.95) |
 
 ## Each Source (diagnostic, not judged)
 
 | Run | Source | ③ Found | ③ Published right | ① Events recall | ① Events precision |
 | --- | --- | --- | --- | --- | --- |
-| A-k1 | SNU Now | 21/27 = 0.778 [0.59, 0.89] | 21/21 = 1.000 [0.85, 1.00] | 28/29 = 0.966 [0.83, 0.99] | 28/28 = 1.000 [0.88, 1.00] |
-| A-k1 | extra.snu | 16/23 = 0.696 [0.49, 0.84] | 16/30 = 0.533 [0.36, 0.70] | 18/18 = 1.000 [0.82, 1.00] | 18/21 = 0.857 [0.65, 0.95] |
-| A-k2 | SNU Now | 21/27 = 0.778 [0.59, 0.89] | 21/21 = 1.000 [0.85, 1.00] | 29/29 = 1.000 [0.88, 1.00] | 29/29 = 1.000 [0.88, 1.00] |
-| A-k2 | extra.snu | 16/23 = 0.696 [0.49, 0.84] | 16/30 = 0.533 [0.36, 0.70] | 18/18 = 1.000 [0.82, 1.00] | 18/21 = 0.857 [0.65, 0.95] |
-| A-k3 | SNU Now | 24/27 = 0.889 [0.72, 0.96] | 24/24 = 1.000 [0.86, 1.00] | 28/29 = 0.966 [0.83, 0.99] | 28/28 = 1.000 [0.88, 1.00] |
-| A-k3 | extra.snu | 16/23 = 0.696 [0.49, 0.84] | 16/30 = 0.533 [0.36, 0.70] | 18/18 = 1.000 [0.82, 1.00] | 18/21 = 0.857 [0.65, 0.95] |
-| B1-k1 | SNU Now | 24/27 = 0.889 [0.72, 0.96] | 24/24 = 1.000 [0.86, 1.00] | 28/29 = 0.966 [0.83, 0.99] | 28/28 = 1.000 [0.88, 1.00] |
-| B1-k1 | extra.snu | 16/23 = 0.696 [0.49, 0.84] | 16/28 = 0.571 [0.39, 0.73] | 17/18 = 0.944 [0.74, 0.99] | 17/19 = 0.895 [0.69, 0.97] |
-| B1-k2 | SNU Now | 24/27 = 0.889 [0.72, 0.96] | 24/24 = 1.000 [0.86, 1.00] | 28/29 = 0.966 [0.83, 0.99] | 28/28 = 1.000 [0.88, 1.00] |
-| B1-k2 | extra.snu | 16/23 = 0.696 [0.49, 0.84] | 16/28 = 0.571 [0.39, 0.73] | 17/18 = 0.944 [0.74, 0.99] | 17/19 = 0.895 [0.69, 0.97] |
-| B1-k3 | SNU Now | 24/27 = 0.889 [0.72, 0.96] | 24/24 = 1.000 [0.86, 1.00] | 28/29 = 0.966 [0.83, 0.99] | 28/28 = 1.000 [0.88, 1.00] |
-| B1-k3 | extra.snu | 16/23 = 0.696 [0.49, 0.84] | 16/28 = 0.571 [0.39, 0.73] | 18/18 = 1.000 [0.82, 1.00] | 18/20 = 0.900 [0.70, 0.97] |
+| before-k1 | SNU Now | 25/30 = 0.833 [0.66, 0.93] | 25/42 = 0.595 [0.44, 0.73] | 35/36 = 0.972 [0.86, 1.00] | 35/39 = 0.897 [0.76, 0.96] |
+| before-k1 | extra.snu | 25/32 = 0.781 [0.61, 0.89] | 25/41 = 0.610 [0.46, 0.74] | 27/27 = 1.000 [0.88, 1.00] | 27/32 = 0.844 [0.68, 0.93] |
+| before-k2 | SNU Now | 27/30 = 0.900 [0.74, 0.97] | 27/39 = 0.692 [0.54, 0.81] | 36/36 = 1.000 [0.90, 1.00] | 36/39 = 0.923 [0.80, 0.97] |
+| before-k2 | extra.snu | 24/32 = 0.750 [0.58, 0.87] | 24/36 = 0.667 [0.50, 0.80] | 27/27 = 1.000 [0.88, 1.00] | 27/32 = 0.844 [0.68, 0.93] |
+| before-k3 | SNU Now | 27/30 = 0.900 [0.74, 0.97] | 27/44 = 0.614 [0.47, 0.74] | 35/36 = 0.972 [0.86, 1.00] | 35/38 = 0.921 [0.79, 0.97] |
+| before-k3 | extra.snu | 25/32 = 0.781 [0.61, 0.89] | 25/39 = 0.641 [0.48, 0.77] | 27/27 = 1.000 [0.88, 1.00] | 27/32 = 0.844 [0.68, 0.93] |
+| after3-k1 | SNU Now | 27/30 = 0.900 [0.74, 0.97] | 27/32 = 0.844 [0.68, 0.93] | 36/36 = 1.000 [0.90, 1.00] | 36/37 = 0.973 [0.86, 1.00] |
+| after3-k1 | extra.snu | 26/32 = 0.813 [0.65, 0.91] | 26/26 = 1.000 [0.87, 1.00] | 26/27 = 0.963 [0.82, 0.99] | 26/27 = 0.963 [0.82, 0.99] |
+| after3-k2 | SNU Now | 27/30 = 0.900 [0.74, 0.97] | 27/27 = 1.000 [0.88, 1.00] | 35/36 = 0.972 [0.86, 1.00] | 35/35 = 1.000 [0.90, 1.00] |
+| after3-k2 | extra.snu | 26/32 = 0.813 [0.65, 0.91] | 26/26 = 1.000 [0.87, 1.00] | 26/27 = 0.963 [0.82, 0.99] | 26/27 = 0.963 [0.82, 0.99] |
+| after3-k3 | SNU Now | 27/30 = 0.900 [0.74, 0.97] | 27/32 = 0.844 [0.68, 0.93] | 36/36 = 1.000 [0.90, 1.00] | 36/37 = 0.973 [0.86, 1.00] |
+| after3-k3 | extra.snu | 30/32 = 0.938 [0.80, 0.98] | 30/30 = 1.000 [0.89, 1.00] | 26/27 = 0.963 [0.82, 0.99] | 26/26 = 1.000 [0.87, 1.00] |
+| final-k1 | SNU Now | 27/30 = 0.900 [0.74, 0.97] | 27/32 = 0.844 [0.68, 0.93] | 36/36 = 1.000 [0.90, 1.00] | 36/37 = 0.973 [0.86, 1.00] |
+| final-k1 | extra.snu | 26/32 = 0.813 [0.65, 0.91] | 26/26 = 1.000 [0.87, 1.00] | 26/27 = 0.963 [0.82, 0.99] | 26/27 = 0.963 [0.82, 0.99] |
+| final-k2 | SNU Now | 27/30 = 0.900 [0.74, 0.97] | 27/27 = 1.000 [0.88, 1.00] | 35/36 = 0.972 [0.86, 1.00] | 35/35 = 1.000 [0.90, 1.00] |
+| final-k2 | extra.snu | 26/32 = 0.813 [0.65, 0.91] | 26/26 = 1.000 [0.87, 1.00] | 26/27 = 0.963 [0.82, 0.99] | 26/27 = 0.963 [0.82, 0.99] |
+| final-k3 | SNU Now | 27/30 = 0.900 [0.74, 0.97] | 27/32 = 0.844 [0.68, 0.93] | 36/36 = 1.000 [0.90, 1.00] | 36/37 = 0.973 [0.86, 1.00] |
+| final-k3 | extra.snu | 30/32 = 0.938 [0.80, 0.98] | 30/30 = 1.000 [0.89, 1.00] | 26/27 = 0.963 [0.82, 0.99] | 26/26 = 1.000 [0.87, 1.00] |
 
-## Efficiency per call (calls of the Judgement: the 43 posts the rules do not fully read, per run)
+## Efficiency per call (calls of the Judgement: the 69 posts the rules do not fully read, per run)
 
 | Variant | Calls | API calls | Input tokens (mean) | Output tokens (mean) | Latency p50 [95% CI] | p95 [95% CI] | Cost | Prompt hash |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | 129 | 129 | 2716 | 880 | 4.4 s [3.9, 5.1] | 12.5 s [10.5, 14.0] | $0.092 | e9c9256a9637 |
-| B1 | 129 | 129 | 3149 | 843 | 3.8 s [3.4, 4.1] | 11.9 s [8.6, 13.7] | $0.095 | 951e38d915e6 |
+| before | 207 | 207 | 2851 | 855 | 4.3 s [3.8, 4.8] | 11.4 s [9.7, 12.5] | $0.148 | 240535135647 |
+| fixed | 213 | 213 | 3067 | 716 | 3.5 s [3.2, 3.9] | 9.4 s [8.6, 13.0] | $0.142 | 00a1ec921f6f |
+| after review | 213 | 213 | 3067 | 716 | 3.5 s [3.2, 3.9] | 9.4 s [8.6, 13.0] | $0.142 | 00a1ec921f6f |

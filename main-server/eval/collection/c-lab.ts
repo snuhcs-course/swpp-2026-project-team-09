@@ -25,10 +25,12 @@ import { type ReadPost } from './read-post.ts';
 
 export const LAB = new URL('../results/collection-c-lab/', import.meta.url);
 export const HELD_OUT = new URL('../results/collection-c-held-out/', import.meta.url);
+export const HELD_OUT_FRESH = new URL('../results/collection-c-held-out-fresh/', import.meta.url);
 
 // Where a variant's answers and results are kept: the held-out read apart from the lab's development runs.
 export function folderOf(variant: Pick<Variant, 'part'>): URL {
-  return variant.part === 'held-out' ? HELD_OUT : LAB;
+  if (variant.part === 'held-out') return HELD_OUT;
+  return variant.part === 'held-out-fresh' ? HELD_OUT_FRESH : LAB;
 }
 export const HAIKU = 'anthropic/claude-haiku-5.5';
 export const SONNET = 'anthropic/claude-sonnet-5.5';
@@ -37,7 +39,9 @@ export const OPUS = 'anthropic/claude-opus-5.5';
 export interface Variant {
   name: string;
   model: string;
-  prompt: 'base' | 'criterion' | 'examples' | 'screening';
+  prompt: 'base' | 'merged' | 'criterion' | 'examples' | 'screening';
+  // The rules as they read before the fixes: a post that says its participants are chosen is still read by them.
+  rulesBefore?: boolean;
   // The model names the campus Place from the whole list (C1) or by a tool (C2).
   place?: 'list' | 'tool';
   effort?: 'low' | 'medium' | 'high';
@@ -47,7 +51,8 @@ export interface Variant {
   // G: the rules' reading as hints.
   hints?: boolean;
   // The part of set C it reads; the held-out part only once the thresholds are ruled (SET-C.md, "The held-out read").
-  part?: 'development' | 'held-out';
+  // `held-out-fresh` is the sample drawn after the first held-out part was analysed (SET-C.md, "A fresh held-out part").
+  part?: 'development' | 'held-out' | 'held-out-fresh';
 }
 
 export interface LabAnswer {
@@ -196,6 +201,7 @@ export class Lab {
   constructor(private readonly budgetUsd: number) {
     mkdirSync(LAB, { recursive: true });
     mkdirSync(HELD_OUT, { recursive: true });
+    mkdirSync(HELD_OUT_FRESH, { recursive: true });
   }
 
   spentUsd(): number {
@@ -207,7 +213,9 @@ export class Lab {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the lab's own file, written below
     const saved = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, LabAnswer>) : {};
     const before = saved[post.post];
-    if (before !== undefined) {
+    // LAB_RETRY_FAILED=1 asks again a call that failed to reach the model, as the product retries a failed Judgement.
+    const retry = process.env.LAB_RETRY_FAILED === '1' && before?.answer === null;
+    if (before !== undefined && !retry) {
       return { ...before, answer: renamed(before.answer) };
     }
     if (this.key === '' || this.spent >= this.budgetUsd) {

@@ -1,0 +1,2869 @@
+{
+ "snu-179822": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-24T12:30",
+     "end": "2026-11-24T14:30",
+     "place": null,
+     "name": "Nothing About Us Without Us: From Access to Leadership in Higher Education",
+     "period": null,
+     "lines": {
+      "start": [
+       "◎ 일시: 2026년 11월 24일(화) 12:30 - 14:30"
+      ],
+      "end": [
+       "◎ 일시: 2026년 11월 24일(화) 12:30 - 14:30"
+      ],
+      "place": [],
+      "name": [
+       "◎ 주제: Nothing About Us Without Us: From Access to Leadership in Higher Education"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0007305,
+  "ms": 4452,
+  "tokens": {
+   "input": 3290,
+   "output": 803,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-178514": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-09",
+     "end": "2026-11-13",
+     "place": null,
+     "name": null,
+     "period": {
+      "weekdays": null,
+      "hours": {
+       "start": null,
+       "end": null
+      },
+      "except": []
+     },
+     "lines": {
+      "start": [
+       "- 교육 기간: 2026. 11. 9.(월)~11. 13.(금) ※ 교육별 세부 일정은 아래 이미지 참고"
+      ],
+      "end": [
+       "- 교육 기간: 2026. 11. 9.(월)~11. 13.(금) ※ 교육별 세부 일정은 아래 이미지 참고"
+      ],
+      "place": [],
+      "name": [],
+      "period": [
+       "- 교육 기간: 2026. 11. 9.(월)~11. 13.(금) ※ 교육별 세부 일정은 아래 이미지 참고"
+      ]
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0010142,
+  "ms": 9404,
+  "tokens": {
+   "input": 2887,
+   "output": 1451,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-178856": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-09T12:00",
+     "end": "2026-11-09T13:00",
+     "place": null,
+     "name": "Digital healthcare for older adults: Evidence and applications in a super-aged society",
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일시: 2026. 11. 9.(월) 12시-13시"
+      ],
+      "end": [
+       "- 일시: 2026. 11. 9.(월) 12시-13시"
+      ],
+      "place": [],
+      "name": [
+       "- 강연 주제: Digital healthcare for older adults: Evidence and applications in a super-aged society"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0007174,
+  "ms": 5473,
+  "tokens": {
+   "input": 2939,
+   "output": 847,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-180209": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2027-01-07",
+     "end": "2027-01-07",
+     "place": "서울대학교 중앙도서관(62동)",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "* 본 심포지엄: 2027년 1월 7일(목)"
+      ],
+      "end": [
+       "* 본 심포지엄: 2027년 1월 7일(목)"
+      ],
+      "place": [
+       "* 장소: 서울대학교 중앙도서관(62동)"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0006871,
+  "ms": 5622,
+  "tokens": {
+   "input": 2991,
+   "output": 776,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179825": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-25T18:00",
+     "end": "2026-11-25T21:00",
+     "place": "서울대학교 25-1동 국제회의실",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일시: 2026년 11월 25일 (수) 18:00 ~ 21:00"
+      ],
+      "end": [
+       "- 일시: 2026년 11월 25일 (수) 18:00 ~ 21:00"
+      ],
+      "place": [
+       "- 장소: 서울대학교 25-1동 국제회의실"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0006459,
+  "ms": 4010,
+  "tokens": {
+   "input": 3159,
+   "output": 660,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-180218": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.00030389999999999996,
+  "ms": 1392,
+  "tokens": {
+   "input": 2754,
+   "output": 57,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-180512": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-12-10T12:30",
+     "end": "2026-12-10T13:30",
+     "place": "공학관 301동 118호",
+     "name": "런치설명회",
+     "period": null,
+     "lines": {
+      "start": [
+       "🗓️ 서울대 12월 10일 (목)",
+       "런치설명회 : 공학관 301동 118호 (12:30~13:30)"
+      ],
+      "end": [
+       "런치설명회 : 공학관 301동 118호 (12:30~13:30)"
+      ],
+      "place": [
+       "런치설명회 : 공학관 301동 118호 (12:30~13:30)"
+      ],
+      "name": [
+       "런치설명회 : 공학관 301동 118호 (12:30~13:30)"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-12-10T10:00",
+     "end": "2026-12-10T17:00",
+     "place": "공학관 301동 1층 로비",
+     "name": "채용상담회",
+     "period": null,
+     "lines": {
+      "start": [
+       "🗓️ 서울대 12월 10일 (목)",
+       "채용상담회 : 공학관 301동 1층 로비 (10:00~17:00)"
+      ],
+      "end": [
+       "채용상담회 : 공학관 301동 1층 로비 (10:00~17:00)"
+      ],
+      "place": [
+       "채용상담회 : 공학관 301동 1층 로비 (10:00~17:00)"
+      ],
+      "name": [
+       "채용상담회 : 공학관 301동 1층 로비 (10:00~17:00)"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0010249,
+  "ms": 8600,
+  "tokens": {
+   "input": 2749,
+   "output": 1500,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179549": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-23T13:00",
+     "end": null,
+     "place": "공학관 301동 118호",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "* 일시 : 11.23.(월) 13시 / 공학관 301동 118호"
+      ],
+      "end": [],
+      "place": [
+       "* 일시 : 11.23.(월) 13시 / 공학관 301동 118호"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0004850999999999999,
+  "ms": 2726,
+  "tokens": {
+   "input": 2461,
+   "output": 478,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179828": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-24T16:00",
+     "end": "2026-11-24T18:00",
+     "place": "서울대 철학사상연구소 6동 403호",
+     "name": "Principle of Optimism for Optimal Reinforcement Learning",
+     "period": null,
+     "lines": {
+      "start": [
+       "l 일   시: 2026. 11. 24.(화) 오후 4–6시"
+      ],
+      "end": [
+       "l 일   시: 2026. 11. 24.(화) 오후 4–6시"
+      ],
+      "place": [
+       "l 장   소: 서울대 철학사상연구소 6동 403호"
+      ],
+      "name": [
+       "l 제   목: Principle of Optimism for Optimal Reinforcement Learning"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0007792,
+  "ms": 4745,
+  "tokens": {
+   "input": 3152,
+   "output": 928,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179579": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-19T14:30",
+     "end": "2026-11-19T16:20",
+     "place": "국회의원회관 제3세미나실",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일시: 2026년 11월 19일(목) 14:30~16:20"
+      ],
+      "end": [
+       "- 일시: 2026년 11월 19일(목) 14:30~16:20"
+      ],
+      "place": [
+       "- 장소: 국회의원회관 제3세미나실"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0005908,
+  "ms": 4177,
+  "tokens": {
+   "input": 3073,
+   "output": 567,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-180059": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-12-01T11:50",
+     "end": "2026-12-01T13:00",
+     "place": "서울대학교 행정대학원 57동 203호",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "일시: 2026년 12월 1일(화)",
+       "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+      ],
+      "end": [
+       "일시: 2026년 12월 1일(화)",
+       "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+      ],
+      "place": [
+       "장소: 서울대학교 행정대학원 57동 203호(하이브리드 진행)"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0007398999999999999,
+  "ms": 5794,
+  "tokens": {
+   "input": 2714,
+   "output": 937,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179546": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-30T18:30",
+     "end": null,
+     "place": "서울대학교 해동학술문화관 해동홀 (32-1동 4층)",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "• 일시: 11월 30일(월) 18:30"
+      ],
+      "end": [],
+      "place": [
+       "• 장소: 서울대학교 해동학술문화관 해동홀 (32-1동 4층)"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0006314,
+  "ms": 3143,
+  "tokens": {
+   "input": 3774,
+   "output": 508,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-178520": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-19T09:00",
+     "end": "2026-11-19T13:30",
+     "place": "영등포공원",
+     "name": "봉사 활동",
+     "period": null,
+     "lines": {
+      "start": [
+       "* 일 시: 2026년 11월 19일(목) 9:00~13:30(봉사 활동), 13:30~14:30(나눔 교육 및 식사 제공)"
+      ],
+      "end": [
+       "* 일 시: 2026년 11월 19일(목) 9:00~13:30(봉사 활동), 13:30~14:30(나눔 교육 및 식사 제공)"
+      ],
+      "place": [
+       "* 장소: 영등포공원 (가까운 출구 : 영등포역 1번 출구 이용)"
+      ],
+      "name": [
+       "* 일 시: 2026년 11월 19일(목) 9:00~13:30(봉사 활동), 13:30~14:30(나눔 교육 및 식사 제공)"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-11-19T13:30",
+     "end": "2026-11-19T14:30",
+     "place": "영등포공원",
+     "name": "나눔 교육 및 식사 제공",
+     "period": null,
+     "lines": {
+      "start": [
+       "* 일 시: 2026년 11월 19일(목) 9:00~13:30(봉사 활동), 13:30~14:30(나눔 교육 및 식사 제공)"
+      ],
+      "end": [
+       "* 일 시: 2026년 11월 19일(목) 9:00~13:30(봉사 활동), 13:30~14:30(나눔 교육 및 식사 제공)"
+      ],
+      "place": [
+       "* 장소: 영등포공원 (가까운 출구 : 영등포역 1번 출구 이용)"
+      ],
+      "name": [
+       "* 일 시: 2026년 11월 19일(목) 9:00~13:30(봉사 활동), 13:30~14:30(나눔 교육 및 식사 제공)"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0010317,
+  "ms": 8330,
+  "tokens": {
+   "input": 3027,
+   "output": 1458,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-178814": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-12T12:30",
+     "end": "2026-11-12T14:00",
+     "place": "서울대학교 301동 118호",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일시: 11월 12일(목) 12:30~14:00"
+      ],
+      "end": [
+       "- 일시: 11월 12일(목) 12:30~14:00"
+      ],
+      "place": [
+       "- 장소: 서울대학교 301동 118호"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0005556000000000001,
+  "ms": 3130,
+  "tokens": {
+   "input": 2946,
+   "output": 522,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179012": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-11T09:00",
+     "end": "2026-11-11T10:30",
+     "place": null,
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "Time: 2026. 11. 11. (Wed) 09:00 ~ 10:30"
+      ],
+      "end": [
+       "Time: 2026. 11. 11. (Wed) 09:00 ~ 10:30"
+      ],
+      "place": [],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0005003,
+  "ms": 2804,
+  "tokens": {
+   "input": 2878,
+   "output": 425,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179897": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-12-02",
+     "end": "2026-12-03",
+     "place": "서울대학교 68동 제1파워플랜트",
+     "name": null,
+     "period": {
+      "weekdays": [
+       "수",
+       "목"
+      ],
+      "hours": {
+       "start": "10:00",
+       "end": "18:00"
+      },
+      "except": []
+     },
+     "lines": {
+      "start": [
+       "- 전시 기간: 2026년 12월 2일(수) – 12월 3일(목)"
+      ],
+      "end": [
+       "- 전시 기간: 2026년 12월 2일(수) – 12월 3일(목)"
+      ],
+      "place": [
+       "- 장소: 서울대학교 68동 제1파워플랜트"
+      ],
+      "name": [],
+      "period": [
+       "- 전시 기간: 2026년 12월 2일(수) – 12월 3일(목)",
+       "- 관람 시간: 오전 10시 – 오후 6시"
+      ]
+     }
+    },
+    {
+     "start": "2026-12-02T10:00",
+     "end": null,
+     "place": null,
+     "name": "오프닝 및 강연",
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일시: 2026년 12월 2일(수) 오전 10시"
+      ],
+      "end": [],
+      "place": [],
+      "name": [
+       "■ 오프닝 및 강연"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0010642,
+  "ms": 7159,
+  "tokens": {
+   "input": 3272,
+   "output": 1474,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-178820": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-10T14:00",
+     "end": null,
+     "place": "서울대 SNU Commons 중앙도서관 케이브 1 (중앙도서관 본관 1층)",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일시: 2026. 11. 10.(화) 14:00"
+      ],
+      "end": [],
+      "place": [
+       "- 장소: 서울대 SNU Commons 중앙도서관 케이브 1 (중앙도서관 본관 1층)"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0005698999999999999,
+  "ms": 3892,
+  "tokens": {
+   "input": 2959,
+   "output": 548,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-178949": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-27T13:30",
+     "end": "2026-11-27T17:40",
+     "place": "서울대학교 IBK커뮤니케이션센터 64동 201호",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "● 시간: 11월 27일(금) 13:30~17:40"
+      ],
+      "end": [
+       "● 시간: 11월 27일(금) 13:30~17:40"
+      ],
+      "place": [
+       "● 장소: 서울대학교 IBK커뮤니케이션센터 64동 201호"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0005899999999999999,
+  "ms": 3240,
+  "tokens": {
+   "input": 3645,
+   "output": 451,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-178862": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-10T11:50",
+     "end": "2026-11-10T13:00",
+     "place": "서울대학교 행정대학원 57동 203호(하이브리드 진행)",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "일시: 2026년 11월 10일(화)",
+       "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+      ],
+      "end": [
+       "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+      ],
+      "place": [
+       "장소: 서울대학교 행정대학원 57동 203호(하이브리드 진행)"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0007624999999999999,
+  "ms": 6078,
+  "tokens": {
+   "input": 2725,
+   "output": 980,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179564": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-12-01T15:00",
+     "end": "2026-12-01T17:00",
+     "place": "인문대학 6동 403호(철학사상연구소)",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "일   시: 12월 1일(화) 오후 3시-5시"
+      ],
+      "end": [
+       "일   시: 12월 1일(화) 오후 3시-5시"
+      ],
+      "place": [
+       "장   소: 인문대학 6동 403호(철학사상연구소)"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0006328999999999999,
+  "ms": 3192,
+  "tokens": {
+   "input": 3334,
+   "output": 599,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179765": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-24T11:50",
+     "end": "2026-11-24T13:00",
+     "place": "서울대학교 행정대학원 57동 203호",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+      ],
+      "end": [
+       "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+      ],
+      "place": [
+       "장소: 서울대학교 행정대학원 57동 203호(하이브리드 진행)"
+      ],
+      "name": [],
+      "period": [
+       "일시: 2026년 11월 24일(화)"
+      ]
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0006617999999999999,
+  "ms": 3901,
+  "tokens": {
+   "input": 2733,
+   "output": 777,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002289": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-07-06T19:00",
+     "end": "2026-07-06T22:00",
+     "place": null,
+     "name": "오리엔테이션 및 버터떡 만들기 (재료 계량·성형·굽기·포장, 함께 시식)",
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.07.06.(월)",
+       "19:00~22:00"
+      ],
+      "end": [
+       "2026.07.06.(월)",
+       "19:00~22:00"
+      ],
+      "place": [],
+      "name": [
+       "오리엔테이션 및 버터떡 만들기 (재료 계량·성형·굽기·포장, 함께 시식)"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-07-13T19:00",
+     "end": "2026-07-13T22:00",
+     "place": null,
+     "name": "휘낭시에 만들기 및 함께 시식·나눔",
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.07.13.(월)",
+       "19:00~22:00"
+      ],
+      "end": [
+       "2026.07.13.(월)",
+       "19:00~22:00"
+      ],
+      "place": [],
+      "name": [
+       "휘낭시에 만들기 및 함께 시식·나눔"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-07-20T19:00",
+     "end": "2026-07-20T22:00",
+     "place": null,
+     "name": "헬로키티 마들렌 만들기 및 함께 시식·나눔",
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.07.20.(월)",
+       "19:00~22:00"
+      ],
+      "end": [
+       "2026.07.20.(월)",
+       "19:00~22:00"
+      ],
+      "place": [],
+      "name": [
+       "헬로키티 마들렌 만들기 및 함께 시식·나눔"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-07-27T19:00",
+     "end": "2026-07-27T22:00",
+     "place": null,
+     "name": "레드벨벳 청크 쿠키 만들기 (초코칩·견과·플레인 등), 포장·선물",
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.07.27.(월)",
+       "19:00~22:00"
+      ],
+      "end": [
+       "2026.07.27.(월)",
+       "19:00~22:00"
+      ],
+      "place": [],
+      "name": [
+       "레드벨벳 청크 쿠키 만들기 (초코칩·견과·플레인 등), 포장·선물"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-08-03T19:00",
+     "end": "2026-08-03T22:00",
+     "place": null,
+     "name": "미니 파운드케이크 만들기, 포장·선물 및 만족도 조사",
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.08.03.(월)",
+       "19:00~22:00"
+      ],
+      "end": [
+       "2026.08.03.(월)",
+       "19:00~22:00"
+      ],
+      "place": [],
+      "name": [
+       "미니 파운드케이크 만들기, 포장·선물 및 만족도 조사"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0011417999999999999,
+  "ms": 7229,
+  "tokens": {
+   "input": 2708,
+   "output": 1742,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002212": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0005901,
+  "ms": 6276,
+  "tokens": {
+   "input": 3006,
+   "output": 579,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002232": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0003548,
+  "ms": 2006,
+  "tokens": {
+   "input": 3098,
+   "output": 90,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002350": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.00029879999999999994,
+  "ms": 1721,
+  "tokens": {
+   "input": 2618,
+   "output": 74,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002352": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0003286,
+  "ms": 2522,
+  "tokens": {
+   "input": 2681,
+   "output": 121,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002343": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0002978,
+  "ms": 1416,
+  "tokens": {
+   "input": 2508,
+   "output": 94,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002210": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-09-14T09:00",
+     "end": "2026-09-18T18:00",
+     "place": "SNU Commons 중앙도서관 본관 1층",
+     "name": null,
+     "period": {
+      "weekdays": null,
+      "hours": {
+       "start": "09:00",
+       "end": "18:00"
+      },
+      "except": []
+     },
+     "lines": {
+      "start": [
+       "* 전시 기간: 2026년 9월 14일(화) ~ 18일(금) 09:00~ 18:00"
+      ],
+      "end": [
+       "* 전시 기간: 2026년 9월 14일(화) ~ 18일(금) 09:00~ 18:00"
+      ],
+      "place": [
+       "* 장소: SNU Commons 중앙도서관 본관 1층"
+      ],
+      "name": [],
+      "period": [
+       "* 전시 기간: 2026년 9월 14일(화) ~ 18일(금) 09:00~ 18:00"
+      ]
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.000868,
+  "ms": 5469,
+  "tokens": {
+   "input": 3365,
+   "output": 1063,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002340": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.00029239999999999995,
+  "ms": 2507,
+  "tokens": {
+   "input": 2484,
+   "output": 88,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002281": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2027-05-11T18:00",
+     "end": "2027-05-11T21:00",
+     "place": null,
+     "name": "실험 실 안전교육, Fusion360설치, 메이커스 룸 내 공구사용법 교육",
+     "period": null,
+     "lines": {
+      "start": [
+       "5/11 월 18:00~21:00"
+      ],
+      "end": [
+       "5/11 월 18:00~21:00"
+      ],
+      "place": [],
+      "name": [
+       "실험 실 안전교육, Fusion360설치, 메이커스 룸 내 공구사용법 교육"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2027-05-18T18:00",
+     "end": "2027-05-18T21:00",
+     "place": null,
+     "name": "3D모델링 학습 및 3D프린터 활용 교육",
+     "period": null,
+     "lines": {
+      "start": [
+       "5/18 월",
+       "18:00~21:00"
+      ],
+      "end": [
+       "18:00~21:00"
+      ],
+      "place": [],
+      "name": [
+       "3D모델링 학습 및 3D프린터 활용 교육"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2027-06-01T18:00",
+     "end": "2027-06-01T21:00",
+     "place": null,
+     "name": "기초 회로 이론 및 피지컬 컴퓨팅 학습",
+     "period": null,
+     "lines": {
+      "start": [
+       "6/1 월",
+       "18:00~21:00"
+      ],
+      "end": [
+       "18:00~21:00"
+      ],
+      "place": [],
+      "name": [
+       "기초 회로 이론 및 피지컬 컴퓨팅 학습"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2027-06-15T18:00",
+     "end": "2027-06-15T21:00",
+     "place": null,
+     "name": "고카트 제작 활동 계획 및 추후 활동 계획",
+     "period": null,
+     "lines": {
+      "start": [
+       "6/15 월",
+       "18:00~21:00"
+      ],
+      "end": [
+       "18:00~21:00"
+      ],
+      "place": [],
+      "name": [
+       "고카트 제작 활동 계획 및 추후 활동 계획"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0012632,
+  "ms": 8626,
+  "tokens": {
+   "input": 2642,
+   "output": 1998,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002409": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-19T09:00",
+     "end": "2026-11-19T13:30",
+     "place": "영등포공원",
+     "name": "특별단기봉사활동",
+     "period": null,
+     "lines": {
+      "start": [
+       "[1회차] 기간: 2026.11.19. 09:00 ~ 2026.11.19. 13:30 / 장소: 영등포공원 / 강좌명: 특별단기봉사활동"
+      ],
+      "end": [
+       "[1회차] 기간: 2026.11.19. 09:00 ~ 2026.11.19. 13:30 / 장소: 영등포공원 / 강좌명: 특별단기봉사활동"
+      ],
+      "place": [
+       "[1회차] 기간: 2026.11.19. 09:00 ~ 2026.11.19. 13:30 / 장소: 영등포공원 / 강좌명: 특별단기봉사활동"
+      ],
+      "name": [
+       "[1회차] 기간: 2026.11.19. 09:00 ~ 2026.11.19. 13:30 / 장소: 영등포공원 / 강좌명: 특별단기봉사활동"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-11-19T13:30",
+     "end": "2026-11-19T14:30",
+     "place": "영등포공원",
+     "name": "나눔 교육",
+     "period": null,
+     "lines": {
+      "start": [
+       "[2회차] 기간: 2026.11.19. 13:30 ~ 2026.11.19. 14:30 / 장소: 영등포공원 / 강좌명: 나눔 교육"
+      ],
+      "end": [
+       "[2회차] 기간: 2026.11.19. 13:30 ~ 2026.11.19. 14:30 / 장소: 영등포공원 / 강좌명: 나눔 교육"
+      ],
+      "place": [
+       "[2회차] 기간: 2026.11.19. 13:30 ~ 2026.11.19. 14:30 / 장소: 영등포공원 / 강좌명: 나눔 교육"
+      ],
+      "name": [
+       "[2회차] 기간: 2026.11.19. 13:30 ~ 2026.11.19. 14:30 / 장소: 영등포공원 / 강좌명: 나눔 교육"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0009721,
+  "ms": 7096,
+  "tokens": {
+   "input": 3201,
+   "output": 1304,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002070": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0003515,
+  "ms": 1693,
+  "tokens": {
+   "input": 3040,
+   "output": 95,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002370": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.000336,
+  "ms": 1668,
+  "tokens": {
+   "input": 2990,
+   "output": 74,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002180": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0003354,
+  "ms": 1594,
+  "tokens": {
+   "input": 2919,
+   "output": 87,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002463": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0003302,
+  "ms": 1331,
+  "tokens": {
+   "input": 3037,
+   "output": 53,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002422": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-04T17:00",
+     "end": "2026-11-04T18:30",
+     "place": null,
+     "name": "의료 인공지능 최신 동향 및 국내 시장에 대한 시사점",
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일시 : 2026. 11. 4.(수) 17:00-18:30"
+      ],
+      "end": [
+       "- 일시 : 2026. 11. 4.(수) 17:00-18:30"
+      ],
+      "place": [],
+      "name": [
+       "이번 세미나에서는 삼정 KPMG, 최유진 상무의 「의료 인공지능 최신 동향 및 국내 시장에 대한 시사점」을 주제로 강연합니다."
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0007344,
+  "ms": 4619,
+  "tokens": {
+   "input": 2724,
+   "output": 924,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002121": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0005577,
+  "ms": 3680,
+  "tokens": {
+   "input": 3692,
+   "output": 377,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002285": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-06-24T19:00",
+     "end": "2026-06-24T21:00",
+     "place": null,
+     "name": "소리의 기본 원리와 성대구조 이해",
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.06.24.(수)",
+       "19:00~21:00"
+      ],
+      "end": [
+       "19:00~21:00"
+      ],
+      "place": [],
+      "name": [
+       "소리의 기본 원리와 성대구조 이해"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-07-01T19:00",
+     "end": "2026-07-01T21:00",
+     "place": null,
+     "name": "호흡의 중요성과 실전 적용",
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.07.01.(수)",
+       "19:00~21:00"
+      ],
+      "end": [
+       "19:00~21:00"
+      ],
+      "place": [],
+      "name": [
+       "호흡의 중요성과 실전 적용"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-07-08T19:00",
+     "end": "2026-07-08T21:00",
+     "place": null,
+     "name": "성대 접촉과 발성 균형 잡기",
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.07.08.(수)",
+       "19:00~21:00"
+      ],
+      "end": [
+       "19:00~21:00"
+      ],
+      "place": [],
+      "name": [
+       "성대 접촉과 발성 균형 잡기"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-07-15T19:00",
+     "end": "2026-07-15T21:00",
+     "place": null,
+     "name": "공명과 소리의 울림",
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.07.15.(수)",
+       "19:00~21:00"
+      ],
+      "end": [
+       "19:00~21:00"
+      ],
+      "place": [],
+      "name": [
+       "공명과 소리의 울림"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-07-22T19:00",
+     "end": "2026-07-22T21:00",
+     "place": null,
+     "name": "감정표현과 보컬 퍼포먼스",
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.07.22.(수)",
+       "19:00~21:00"
+      ],
+      "end": [
+       "19:00~21:00"
+      ],
+      "place": [],
+      "name": [
+       "감정표현과 보컬 퍼포먼스"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-07-29T19:00",
+     "end": "2026-07-29T21:00",
+     "place": null,
+     "name": "고음발성의 원리와 확장 방법",
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.07.29.(수)",
+       "19:00~21:00"
+      ],
+      "end": [
+       "19:00~21:00"
+      ],
+      "place": [],
+      "name": [
+       "고음발성의 원리와 확장 방법"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0011746,
+  "ms": 9759,
+  "tokens": {
+   "input": 2646,
+   "output": 1820,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002432": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-11T17:00",
+     "end": "2026-11-11T18:30",
+     "place": "서울대학교병원 융합의학기술원 15층 스마트교육센터",
+     "name": "디지털 헬스케어는 어떻게 비즈니스가 되는가",
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일시 : 2026. 11. 11.(수) 17:00-18:30"
+      ],
+      "end": [
+       "- 일시 : 2026. 11. 11.(수) 17:00-18:30"
+      ],
+      "place": [
+       "- 오프라인 : 서울대학교병원 융합의학기술원 15층 스마트교육센터"
+      ],
+      "name": [
+       "이번 세미나에서는 카카오벤처스, 김치원 부대표의 「디지털 헬스케어는 어떻게 비즈니스가 되는가」을 주제로 강연합니다."
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0008665,
+  "ms": 5580,
+  "tokens": {
+   "input": 3015,
+   "output": 1130,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002446": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2027-01-21T13:30",
+     "end": "2027-01-21T16:30",
+     "place": null,
+     "name": "[1회차]",
+     "period": null,
+     "lines": {
+      "start": [
+       "[1회차] 기간: 2027.01.21. 13:30 ~ 2027.01.21. 16:30 / 장소: ZOOM을 활용한 비대면"
+      ],
+      "end": [
+       "[1회차] 기간: 2027.01.21. 13:30 ~ 2027.01.21. 16:30 / 장소: ZOOM을 활용한 비대면"
+      ],
+      "place": [],
+      "name": [
+       "[1회차] 기간: 2027.01.21. 13:30 ~ 2027.01.21. 16:30 / 장소: ZOOM을 활용한 비대면"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0007978,
+  "ms": 5840,
+  "tokens": {
+   "input": 3353,
+   "output": 925,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002119": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-09-18T13:00",
+     "end": "2026-09-18T17:00",
+     "place": null,
+     "name": "숏폼영상 자동제작 AI  PD 만들기",
+     "period": null,
+     "lines": {
+      "start": [
+       "- 숏폼영상 자동제작 AI  PD 만들기 (9월 18일(금) 오후 1시~5시)"
+      ],
+      "end": [
+       "- 숏폼영상 자동제작 AI  PD 만들기 (9월 18일(금) 오후 1시~5시)"
+      ],
+      "place": [],
+      "name": [
+       "- 숏폼영상 자동제작 AI  PD 만들기 (9월 18일(금) 오후 1시~5시)"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-09-22T13:00",
+     "end": "2026-09-22T17:00",
+     "place": null,
+     "name": "AI를 활용한 로봇 코딩 클래스",
+     "period": null,
+     "lines": {
+      "start": [
+       "- AI를 활용한 로봇 코딩 클래스 (9월 22일(화) 오후 1시~5시)"
+      ],
+      "end": [
+       "- AI를 활용한 로봇 코딩 클래스 (9월 22일(화) 오후 1시~5시)"
+      ],
+      "place": [],
+      "name": [
+       "- AI를 활용한 로봇 코딩 클래스 (9월 22일(화) 오후 1시~5시)"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-09-28T13:00",
+     "end": "2026-09-28T17:00",
+     "place": "서울대학교 중앙도서관",
+     "name": "AI를 활용한 미디어아트 만들기",
+     "period": null,
+     "lines": {
+      "start": [
+       "[1회차] 기간: 2026.09.28. 13:00 ~ 2026.09.28. 17:00 / 장소: 서울대학교 중앙도서관"
+      ],
+      "end": [
+       "[1회차] 기간: 2026.09.28. 13:00 ~ 2026.09.28. 17:00 / 장소: 서울대학교 중앙도서관"
+      ],
+      "place": [
+       "[1회차] 기간: 2026.09.28. 13:00 ~ 2026.09.28. 17:00 / 장소: 서울대학교 중앙도서관"
+      ],
+      "name": [
+       "- AI를 활용한 미디어아트 만들기 (9월 28일(월) 오후 1시~5시)"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0013918,
+  "ms": 9189,
+  "tokens": {
+   "input": 2773,
+   "output": 2229,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002344": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.00029229999999999995,
+  "ms": 1533,
+  "tokens": {
+   "input": 2463,
+   "output": 92,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-177503": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.00040359999999999994,
+  "ms": 2884,
+  "tokens": {
+   "input": 2996,
+   "output": 208,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179213": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-17T13:30",
+     "end": "2026-11-17T15:00",
+     "place": null,
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일시: 2026. 11. 17.(화) 13:30~15:00"
+      ],
+      "end": [
+       "- 일시: 2026. 11. 17.(화) 13:30~15:00"
+      ],
+      "place": [],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0004935,
+  "ms": 3030,
+  "tokens": {
+   "input": 2920,
+   "output": 403,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179990": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0004558,
+  "ms": 2557,
+  "tokens": {
+   "input": 3368,
+   "output": 238,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-176792": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0003318,
+  "ms": 1492,
+  "tokens": {
+   "input": 2843,
+   "output": 95,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-176774": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0005311,
+  "ms": 3368,
+  "tokens": {
+   "input": 3256,
+   "output": 411,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179225": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0003588,
+  "ms": 1331,
+  "tokens": {
+   "input": 3213,
+   "output": 75,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-176795": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0003822,
+  "ms": 1351,
+  "tokens": {
+   "input": 3482,
+   "output": 68,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-178805": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-11-20T09:00",
+     "end": "2026-11-20T13:00",
+     "place": "서울보라매초등학교 2층 강당",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "* 일 시: 2026년 11월 20일(금) 9:00~12:00(봉사 활동), 12:00~13:00(나눔 교육 및 식사 제공)"
+      ],
+      "end": [
+       "* 일 시: 2026년 11월 20일(금) 9:00~12:00(봉사 활동), 12:00~13:00(나눔 교육 및 식사 제공)"
+      ],
+      "place": [
+       "* 장소: 서울보라매초등학교 2층 강당 (가까운 출구 : 보라매공원역 2번 출구 이용)"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.000708,
+  "ms": 5145,
+  "tokens": {
+   "input": 3025,
+   "output": 811,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179996": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-12-03T14:00",
+     "end": "2026-12-03T16:00",
+     "place": "서울대학교 중앙도서관 관정관 3층 양두석홀",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "- 행사 일자: 2026. 12. 3.(목) 14:00~16:00"
+      ],
+      "end": [
+       "- 행사 일자: 2026. 12. 3.(목) 14:00~16:00"
+      ],
+      "place": [
+       "- 행사장소: 서울대학교 중앙도서관 관정관 3층 양두석홀"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0005767999999999999,
+  "ms": 2988,
+  "tokens": {
+   "input": 3178,
+   "output": 518,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-176810": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0004123,
+  "ms": 1795,
+  "tokens": {
+   "input": 3693,
+   "output": 86,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-176633": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-10-12T14:00",
+     "end": "2026-10-12T15:00",
+     "place": null,
+     "name": "기후변화, 건강, 그리고 AI: 폭염과 복합위험 시대의 건강보호를 위한 데이터·예측·돌봄",
+     "period": null,
+     "lines": {
+      "start": [
+       "일시 : 2026년 10월 12일 (월) 14:00 ~ 15:00"
+      ],
+      "end": [
+       "일시 : 2026년 10월 12일 (월) 14:00 ~ 15:00"
+      ],
+      "place": [],
+      "name": [
+       "- 발표 제목 : 기후변화, 건강, 그리고 AI: 폭염과 복합위험 시대의 건강보호를 위한 데이터·예측·돌봄"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0007386000000000001,
+  "ms": 4772,
+  "tokens": {
+   "input": 3706,
+   "output": 736,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-180092": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-12-01T18:00",
+     "end": "2026-12-01T19:00",
+     "place": "서울대학교 의과대학 학생관 102호 강신호홀",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일정: 12월 1일(화)",
+       "o 18:00~19:00 강연, Q&A"
+      ],
+      "end": [
+       "o 18:00~19:00 강연, Q&A"
+      ],
+      "place": [
+       "- 장소: 서울대학교 의과대학 학생관 102호 강신호홀"
+      ],
+      "name": [],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-12-01T19:10",
+     "end": null,
+     "place": "서울대학교 의과대학 학생관 102호 강신호홀",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일정: 12월 1일(화)",
+       "o 19:10~ 저녁 식사 및 네트워킹"
+      ],
+      "end": [],
+      "place": [
+       "- 장소: 서울대학교 의과대학 학생관 102호 강신호홀"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.000861,
+  "ms": 5303,
+  "tokens": {
+   "input": 2810,
+   "output": 1160,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "snu-179615": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.000366,
+  "ms": 1147,
+  "tokens": {
+   "input": 3345,
+   "output": 63,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012001918": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0003182,
+  "ms": 1575,
+  "tokens": {
+   "input": 2712,
+   "output": 94,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012001954": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0005702,
+  "ms": 2950,
+  "tokens": {
+   "input": 3417,
+   "output": 457,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012001944": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-07-28T13:00",
+     "end": "2026-07-28T16:00",
+     "place": null,
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "[1회차] 기간: 2026.07.28. 13:00 ~ 2026.07.28. 16:00 / 장소: zoom을 활용한 비대면 강의"
+      ],
+      "end": [
+       "[1회차] 기간: 2026.07.28. 13:00 ~ 2026.07.28. 16:00 / 장소: zoom을 활용한 비대면 강의"
+      ],
+      "place": [],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.000642,
+  "ms": 5102,
+  "tokens": {
+   "input": 2860,
+   "output": 712,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012001943": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-07-30T13:00",
+     "end": "2026-07-30T16:00",
+     "place": null,
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "[1회차] 기간: 2026.07.30. 13:00 ~ 2026.07.30. 16:00 / 장소: zoom을 활용한 비대면 강의"
+      ],
+      "end": [
+       "[1회차] 기간: 2026.07.30. 13:00 ~ 2026.07.30. 16:00 / 장소: zoom을 활용한 비대면 강의"
+      ],
+      "place": [],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0008079,
+  "ms": 6568,
+  "tokens": {
+   "input": 3229,
+   "output": 970,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002460": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0005748,
+  "ms": 1398,
+  "tokens": {
+   "input": 5533,
+   "output": 43,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002010": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0003874,
+  "ms": 1843,
+  "tokens": {
+   "input": 2989,
+   "output": 177,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002273": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-10-28T10:00",
+     "end": "2026-10-28T12:00",
+     "place": null,
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "운영기간: 2026. 10. 28.(수) 10:00-12:00, 13:00-15:00"
+      ],
+      "end": [
+       "운영기간: 2026. 10. 28.(수) 10:00-12:00, 13:00-15:00"
+      ],
+      "place": [],
+      "name": [],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-10-28T13:00",
+     "end": "2026-10-28T15:00",
+     "place": null,
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "운영기간: 2026. 10. 28.(수) 10:00-12:00, 13:00-15:00"
+      ],
+      "end": [
+       "운영기간: 2026. 10. 28.(수) 10:00-12:00, 13:00-15:00"
+      ],
+      "place": [],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0007742000000000001,
+  "ms": 6461,
+  "tokens": {
+   "input": 2782,
+   "output": 992,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002435": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0003818,
+  "ms": 2504,
+  "tokens": {
+   "input": 2608,
+   "output": 242,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002275": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-10-21T13:30",
+     "end": "2026-10-21T16:30",
+     "place": null,
+     "name": "2일차(10. 21.): 근거이론 · 혼합연구",
+     "period": null,
+     "lines": {
+      "start": [
+       "- 일정: 2026. 10. 21.(수), 13:30~16:30"
+      ],
+      "end": [
+       "- 일정: 2026. 10. 21.(수), 13:30~16:30"
+      ],
+      "place": [],
+      "name": [
+       "· 2일차(10. 21.): 근거이론 · 혼합연구"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0008603,
+  "ms": 7014,
+  "tokens": {
+   "input": 2993,
+   "output": 1122,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002459": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.0004549,
+  "ms": 1448,
+  "tokens": {
+   "input": 4029,
+   "output": 104,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002419": {
+  "answer": {
+   "isEvent": false,
+   "sessions": []
+  },
+  "placeLabels": [],
+  "failure": null,
+  "costUsd": 0.00031130000000000003,
+  "ms": 1378,
+  "tokens": {
+   "input": 2703,
+   "output": 82,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002219": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-10-12T19:00",
+     "end": "2026-10-12T21:00",
+     "place": "906동 5층 시청각실",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.10.12.(월) 19:00~21:00"
+      ],
+      "end": [
+       "2026.10.12.(월) 19:00~21:00"
+      ],
+      "place": [
+       "□ 장소: 906동 5층 시청각실"
+      ],
+      "name": [],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-10-19T19:00",
+     "end": "2026-10-19T21:00",
+     "place": "906동 5층 시청각실",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.10.19.(월) 19:00~21:00"
+      ],
+      "end": [
+       "2026.10.19.(월) 19:00~21:00"
+      ],
+      "place": [
+       "□ 장소: 906동 5층 시청각실"
+      ],
+      "name": [],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-10-26T19:00",
+     "end": "2026-10-26T21:00",
+     "place": "906동 5층 시청각실",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.10.26.(월) 19:00~21:00"
+      ],
+      "end": [
+       "2026.10.26.(월) 19:00~21:00"
+      ],
+      "place": [
+       "□ 장소: 906동 5층 시청각실"
+      ],
+      "name": [],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-11-02T19:00",
+     "end": "2026-11-02T21:00",
+     "place": null,
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.11.2.(월) 19:00~21:00"
+      ],
+      "end": [
+       "2026.11.2.(월) 19:00~21:00"
+      ],
+      "place": [],
+      "name": [],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-11-09T19:00",
+     "end": "2026-11-09T21:00",
+     "place": "906동 5층 시청각실",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.11.9.(월) 19:00~21:00"
+      ],
+      "end": [
+       "2026.11.9.(월) 19:00~21:00"
+      ],
+      "place": [
+       "□ 장소: 906동 5층 시청각실"
+      ],
+      "name": [],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-11-16T19:00",
+     "end": "2026-11-16T21:00",
+     "place": "근처 경로당",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "2026.11.16.(월) 19:00~21:00"
+      ],
+      "end": [
+       "2026.11.16.(월) 19:00~21:00"
+      ],
+      "place": [
+       "근처 경로당을 방문하여 어르신들을 대상으로 마지막 공연을 진행한다. 합창을 통해 어르신들에게 문화 향유의 기회를 제공하고 세대 간 교류를 도모하며, 공연 후 소감 나눔을 통해 활동의 의미와 향후 개선점을 함께 돌아본다."
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0016952999999999998,
+  "ms": 11156,
+  "tokens": {
+   "input": 3498,
+   "output": 2691,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012001913": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-08-07T14:00",
+     "end": "2026-08-07T16:00",
+     "place": "경력개발센터 208호",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "[1회차] 기간: 2026.08.07. 14:00 ~ 2026.08.07. 16:00 / 장소: 경력개발센터 208호"
+      ],
+      "end": [
+       "[1회차] 기간: 2026.08.07. 14:00 ~ 2026.08.07. 16:00 / 장소: 경력개발센터 208호"
+      ],
+      "place": [
+       "[1회차] 기간: 2026.08.07. 14:00 ~ 2026.08.07. 16:00 / 장소: 경력개발센터 208호"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0007795,
+  "ms": 6030,
+  "tokens": {
+   "input": 3125,
+   "output": 934,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002420": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-12-22T14:00",
+     "end": "2026-12-22T16:00",
+     "place": "대면 · 61동 320호",
+     "name": "1강: 영어논문작성의 기초",
+     "period": null,
+     "lines": {
+      "start": [
+       "[1회차] 기간: 2026.12.22. 14:00 ~ 2026.12.31. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 1강: 영어논문작성의 기초"
+      ],
+      "end": [
+       "일정: 2026. 12. 22(화), 23(수), 29(화), 30(수) 14:00~16:00, 총 4회"
+      ],
+      "place": [
+       "[1회차] 기간: 2026.12.22. 14:00 ~ 2026.12.31. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 1강: 영어논문작성의 기초"
+      ],
+      "name": [
+       "[1회차] 기간: 2026.12.22. 14:00 ~ 2026.12.31. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 1강: 영어논문작성의 기초"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-12-23T14:00",
+     "end": "2026-12-23T16:00",
+     "place": "대면 · 61동 320호",
+     "name": "2강: Methodology + Results",
+     "period": null,
+     "lines": {
+      "start": [
+       "[2회차] 기간: 2026.12.23. 14:00 ~ 2026.12.23. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 2강: Methodology + Results"
+      ],
+      "end": [
+       "일정: 2026. 12. 22(화), 23(수), 29(화), 30(수) 14:00~16:00, 총 4회"
+      ],
+      "place": [
+       "[2회차] 기간: 2026.12.23. 14:00 ~ 2026.12.23. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 2강: Methodology + Results"
+      ],
+      "name": [
+       "[2회차] 기간: 2026.12.23. 14:00 ~ 2026.12.23. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 2강: Methodology + Results"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-12-29T14:00",
+     "end": "2026-12-29T16:00",
+     "place": "대면 · 61동 320호",
+     "name": "3강: Introduction + Discussion",
+     "period": null,
+     "lines": {
+      "start": [
+       "[3회차] 기간: 2026.12.29. 14:00 ~ 2026.12.29. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법 · 3강: Introduction + Discussion"
+      ],
+      "end": [
+       "일정: 2026. 12. 22(화), 23(수), 29(화), 30(수) 14:00~16:00, 총 4회"
+      ],
+      "place": [
+       "[3회차] 기간: 2026.12.29. 14:00 ~ 2026.12.29. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법 · 3강: Introduction + Discussion"
+      ],
+      "name": [
+       "[3회차] 기간: 2026.12.29. 14:00 ~ 2026.12.29. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법 · 3강: Introduction + Discussion"
+      ],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-12-30T14:00",
+     "end": "2026-12-30T16:00",
+     "place": "대면 · 61동 320호",
+     "name": "4강 : 투고 실무 (Cover letter, Response letter) + AI 활용",
+     "period": null,
+     "lines": {
+      "start": [
+       "[4회차] 기간: 2026.12.30. 14:00 ~ 2026.12.30. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 4강 : 투고 실무 (Cover letter, Response letter) + AI 활용"
+      ],
+      "end": [
+       "일정: 2026. 12. 22(화), 23(수), 29(화), 30(수) 14:00~16:00, 총 4회"
+      ],
+      "place": [
+       "[4회차] 기간: 2026.12.30. 14:00 ~ 2026.12.30. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 4강 : 투고 실무 (Cover letter, Response letter) + AI 활용"
+      ],
+      "name": [
+       "[4회차] 기간: 2026.12.30. 14:00 ~ 2026.12.30. 16:00 / 장소: 대면 · 61동 320호 / 강좌명: 이공계열 대학원생을 위한 영어논문작성법· 4강 : 투고 실무 (Cover letter, Response letter) + AI 활용"
+      ],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0018974,
+  "ms": 16267,
+  "tokens": {
+   "input": 3469,
+   "output": 3101,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002064": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-09-16",
+     "end": "2026-09-16",
+     "place": "906동 3층 세미나실",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+      ],
+      "end": [
+       "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+      ],
+      "place": [
+       "[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실"
+      ],
+      "name": [],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-09-23",
+     "end": "2026-09-23",
+     "place": "906동 3층 세미나실",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+      ],
+      "end": [
+       "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+      ],
+      "place": [
+       "[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실"
+      ],
+      "name": [],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-09-30",
+     "end": "2026-09-30",
+     "place": "906동 3층 세미나실",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+      ],
+      "end": [
+       "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+      ],
+      "place": [
+       "[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실"
+      ],
+      "name": [],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-10-14",
+     "end": "2026-10-14",
+     "place": "906동 3층 세미나실",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+      ],
+      "end": [
+       "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+      ],
+      "place": [
+       "[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실"
+      ],
+      "name": [],
+      "period": []
+     }
+    },
+    {
+     "start": "2026-10-28",
+     "end": "2026-10-28",
+     "place": "906동 3층 세미나실",
+     "name": null,
+     "period": null,
+     "lines": {
+      "start": [
+       "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+      ],
+      "end": [
+       "[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치"
+      ],
+      "place": [
+       "[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실"
+      ],
+      "name": [],
+      "period": []
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.0014702,
+  "ms": 13938,
+  "tokens": {
+   "input": 2447,
+   "output": 2451,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ },
+ "extra-PGM012002222": {
+  "answer": {
+   "isEvent": true,
+   "sessions": [
+    {
+     "start": "2026-10-08T19:00",
+     "end": "2026-11-19T22:00",
+     "place": "LnL 906동 2층 세미나실",
+     "name": null,
+     "period": {
+      "weekdays": [
+       "목"
+      ],
+      "hours": {
+       "start": "19:00",
+       "end": "22:00"
+      },
+      "except": []
+     },
+     "lines": {
+      "start": [
+       "[1회차] 기간: 2026.10.08. 19:00 ~ 2026.11.19. 22:00"
+      ],
+      "end": [
+       "[1회차] 기간: 2026.10.08. 19:00 ~ 2026.11.19. 22:00"
+      ],
+      "place": [
+       "□ 장소: LnL 906동 2층 세미나실"
+      ],
+      "name": [],
+      "period": [
+       "□ 운영 시간: 매주 목요일 19:00~22:00"
+      ]
+     }
+    }
+   ]
+  },
+  "placeLabels": [
+   null
+  ],
+  "failure": null,
+  "costUsd": 0.000927,
+  "ms": 7594,
+  "tokens": {
+   "input": 3095,
+   "output": 1235,
+   "calls": 1
+  },
+  "promptHash": "00a1ec921f6f"
+ }
+}
