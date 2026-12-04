@@ -1,0 +1,79 @@
+{
+  "screenshot": "snutt-r15-shot-dark-android-기본.jpg",
+  "app": "SNUTT",
+  "title": "r15",
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "16:00",
+      "end": "17:50",
+      "name": "약학개론",
+      "roomLine": "20-101",
+      "building": "20",
+      "room": "101"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "15:00",
+      "end": "18:50",
+      "name": "약학실습 4",
+      "roomLine": "21-424",
+      "building": "21",
+      "room": "424"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "10:00",
+      "end": "11:50",
+      "name": "병리학(심화)",
+      "roomLine": "143-102",
+      "building": "143",
+      "room": "102"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "13:00",
+      "end": "15:50",
+      "name": "의약화학 2 (심화)",
+      "roomLine": "143-101",
+      "building": "143",
+      "room": "101"
+    },
+    {
+      "weekday": "thursday",
+      "start": "09:00",
+      "end": "11:50",
+      "name": "제제학과 약물동태학의 기초",
+      "roomLine": "143-101",
+      "building": "143",
+      "room": "101"
+    },
+    {
+      "weekday": "thursday",
+      "start": "13:00",
+      "end": "15:50",
+      "name": "분자종양생물학",
+      "roomLine": "20-103",
+      "building": "20",
+      "room": "103"
+    },
+    {
+      "weekday": "thursday",
+      "start": "16:00",
+      "end": "17:50",
+      "name": "특수환자군 약료학",
+      "roomLine": "20-102",
+      "building": "20",
+      "room": "102"
+    },
+    {
+      "weekday": "friday",
+      "start": "15:00",
+      "end": "18:50",
+      "name": "약학실습 8",
+      "roomLine": "21-424",
+      "building": "21",
+      "room": "424"
+    }
+  ]
+}

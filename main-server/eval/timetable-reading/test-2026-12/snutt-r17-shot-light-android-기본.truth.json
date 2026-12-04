@@ -1,0 +1,97 @@
+{
+  "screenshot": "snutt-r17-shot-light-android-기본.jpg",
+  "app": "SNUTT",
+  "title": "r17",
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "13:00",
+      "end": "14:50",
+      "name": "영양평가 및 실습",
+      "roomLine": "222-635",
+      "building": "222",
+      "room": "635"
+    },
+    {
+      "weekday": "monday",
+      "start": "15:00",
+      "end": "16:50",
+      "name": "영양평가 및 실습",
+      "roomLine": "222-635",
+      "building": "222",
+      "room": "635"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "10:00",
+      "end": "11:50",
+      "name": "식품화학",
+      "roomLine": "222-505",
+      "building": "222",
+      "room": "505"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "15:30",
+      "end": "16:45",
+      "name": "식품재료학",
+      "roomLine": "222-112",
+      "building": "222",
+      "room": "112"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "09:00",
+      "end": "09:50",
+      "name": "조리원리및실습",
+      "roomLine": "222-635",
+      "building": "222",
+      "room": "635"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "10:00",
+      "end": "13:50",
+      "name": "조리원리및실습",
+      "roomLine": "222-637",
+      "building": "222",
+      "room": "637"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "14:00",
+      "end": "15:50",
+      "name": "식생활문화 및 실습",
+      "roomLine": "222-635",
+      "building": "222",
+      "room": "635"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "16:00",
+      "end": "17:50",
+      "name": "식생활문화 및 실습",
+      "roomLine": "222-637",
+      "building": "222",
+      "room": "637"
+    },
+    {
+      "weekday": "thursday",
+      "start": "10:00",
+      "end": "11:50",
+      "name": "식품화학",
+      "roomLine": "222-505",
+      "building": "222",
+      "room": "505"
+    },
+    {
+      "weekday": "thursday",
+      "start": "15:30",
+      "end": "16:45",
+      "name": "식품재료학",
+      "roomLine": "222-112",
+      "building": "222",
+      "room": "112"
+    }
+  ]
+}

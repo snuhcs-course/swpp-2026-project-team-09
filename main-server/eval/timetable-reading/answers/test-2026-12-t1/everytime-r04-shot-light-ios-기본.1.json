@@ -1,0 +1,280 @@
+{
+  "options": {
+    "layoutThinking": true,
+    "parallel": false,
+    "fadeReask": true
+  },
+  "screenshot": "everytime-r04-shot-light-ios-기본",
+  "model": "claude-haiku-5-5",
+  "mode": "picture",
+  "mapped": true,
+  "ms": 9565,
+  "times": {
+    "findingMs": 293,
+    "modelMs": 9270,
+    "checksMs": 2
+  },
+  "inputTokens": 10637,
+  "outputTokens": 1727,
+  "reasoningTokens": 871,
+  "callsThatThought": 1,
+  "calls": 2,
+  "answer": {
+    "title": "R4",
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["철학개론"],
+        "name": "철학개론",
+        "room": "9-119(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": ["현대사회와 윤리"],
+        "name": "현대사회와 윤리",
+        "room": "14-208(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": ["서양철학의 이해"],
+        "name": "서양철학의 이해",
+        "room": "8-101(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "17:00",
+        "end": "18:15",
+        "nameLines": ["인공지능과 철학"],
+        "name": "인공지능과 철학",
+        "room": "1-103(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": ["성의 철학과 성", "윤리"],
+        "name": "성의 철학과 성윤리",
+        "room": "43-1-201(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["철학개론"],
+        "name": "철학개론",
+        "room": "9-119(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": ["현대사회와 윤리"],
+        "name": "현대사회와 윤리",
+        "room": "14-208(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": ["서양철학의 이해"],
+        "name": "서양철학의 이해",
+        "room": "8-101(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "17:00",
+        "end": "18:15",
+        "nameLines": ["인공지능과 철학"],
+        "name": "인공지능과 철학",
+        "room": "1-103(무선랜제공)",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": ["성의 철학과 성", "윤리"],
+        "name": "성의 철학과 성윤리",
+        "room": "43-1-201(무선랜제공)",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": "R4",
+      "axis": ["9", "10", "11", "12", "1", "2", "3", "4", "5", "6"],
+      "blocks": [
+        {
+          "number": 1,
+          "day": "월",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 2,
+          "day": "월",
+          "start": "2:00",
+          "end": "3:15"
+        },
+        {
+          "number": 3,
+          "day": "월",
+          "start": "3:30",
+          "end": "4:45"
+        },
+        {
+          "number": 4,
+          "day": "월",
+          "start": "5:00",
+          "end": "6:15"
+        },
+        {
+          "number": 5,
+          "day": "화",
+          "start": "2:00",
+          "end": "3:15"
+        },
+        {
+          "number": 6,
+          "day": "수",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 7,
+          "day": "수",
+          "start": "2:00",
+          "end": "3:15"
+        },
+        {
+          "number": 8,
+          "day": "수",
+          "start": "3:30",
+          "end": "4:45"
+        },
+        {
+          "number": 9,
+          "day": "수",
+          "start": "5:00",
+          "end": "6:15"
+        },
+        {
+          "number": 10,
+          "day": "목",
+          "start": "2:00",
+          "end": "3:15"
+        }
+      ]
+    },
+    "text": {
+      "title": "R4",
+      "blocks": [
+        {
+          "number": 1,
+          "nameLines": ["철학개론"],
+          "name": "철학개론",
+          "room": "9-119(무선랜제공)"
+        },
+        {
+          "number": 2,
+          "nameLines": ["현대사회와 윤리"],
+          "name": "현대사회와 윤리",
+          "room": "14-208(무선랜제공)"
+        },
+        {
+          "number": 3,
+          "nameLines": ["서양철학의 이해"],
+          "name": "서양철학의 이해",
+          "room": "8-101(무선랜제공)"
+        },
+        {
+          "number": 4,
+          "nameLines": ["인공지능과 철학"],
+          "name": "인공지능과 철학",
+          "room": "1-103(무선랜제공)"
+        },
+        {
+          "number": 5,
+          "nameLines": ["성의 철학과 성", "윤리"],
+          "name": "성의 철학과 성윤리",
+          "room": "43-1-201(무선랜제공)"
+        },
+        {
+          "number": 6,
+          "nameLines": ["철학개론"],
+          "name": "철학개론",
+          "room": "9-119(무선랜제공)"
+        },
+        {
+          "number": 7,
+          "nameLines": ["현대사회와 윤리"],
+          "name": "현대사회와 윤리",
+          "room": "14-208(무선랜제공)"
+        },
+        {
+          "number": 8,
+          "nameLines": ["서양철학의 이해"],
+          "name": "서양철학의 이해",
+          "room": "8-101(무선랜제공)"
+        },
+        {
+          "number": 9,
+          "nameLines": ["인공지능과 철학"],
+          "name": "인공지능과 철학",
+          "room": "1-103(무선랜제공)"
+        },
+        {
+          "number": 10,
+          "nameLines": ["성의 철학과 성", "윤리"],
+          "name": "성의 철학과 성윤리",
+          "room": "43-1-201(무선랜제공)"
+        }
+      ]
+    },
+    "idText": null,
+    "reasked": {},
+    "again": 0
+  }
+}
