@@ -4,6 +4,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, ChatMessage, RequestContext } from '@/api/assistant-types';
@@ -36,7 +37,8 @@ export function takenAlone(input: AnswerReply['input']): boolean {
 export function sendPlan(input: AnswerReply['input'], making: MakePlanQuest, key: string): Promise<PlanQuest> {
   const send = (): Promise<PlanQuest> => apiClient.makePlanQuest(making, key);
   if (takenAlone(input)) {
-    return trackAction({ action: 'solo_plan_creation' }, send);
+    return trackAction({ action: 'solo_plan_creation', entry: 'assistant' }, send);
   }
-  return trackAction({ action: 'party_creation', visibility: input.kind === 'new-quest' ? 'public' : 'private' }, send);
+  const visibility = input.kind === 'new-quest' ? 'public' : 'private';
+  return trackAction({ action: 'party_creation', visibility, entry: 'assistant' }, send);
 }

@@ -4,6 +4,7 @@
  * 2026-11-23  Opus 5.5   prompted by TaeHyun79
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Fable 5.2  prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 // Partitions of LOG_FORMAT: json, text, not set, anything else. Of a line: in a request's context or outside one.
@@ -121,7 +122,40 @@ describe('A JSON line in a request', () => {
       expect.objectContaining({ level: 'error', stack: STACK, req_id: 'req-1', user_id: 'user-1' }),
     ]);
   });
+});
 
+describe("A JSON line in a request, with the app's flow and session (P08 ticket 19)", () => {
+  it('→ context_id and session_id beside req_id and user_id', () => {
+    const lines = linesWritten(createLogger({ LOG_FORMAT: 'json' }), (logger) => {
+      requestContext.run(
+        { reqId: 'req-3', userId: 'user-1', startedAt: 0, contextId: 'context-1', sessionId: 'session-1' },
+        () => {
+          logger.warn('A warning', 'SignalsService');
+        },
+      );
+    });
+
+    expect(parsed(lines[0])).toMatchObject({
+      req_id: 'req-3',
+      user_id: 'user-1',
+      context_id: 'context-1',
+      session_id: 'session-1',
+    });
+  });
+
+  it('of an app that named neither → no context_id and no session_id', () => {
+    const lines = linesWritten(createLogger({ LOG_FORMAT: 'json' }), (logger) => {
+      inRequest(() => {
+        logger.warn('A warning', 'SignalsService');
+      });
+    });
+
+    expect(parsed(lines[0])).not.toHaveProperty('context_id');
+    expect(parsed(lines[0])).not.toHaveProperty('session_id');
+  });
+});
+
+describe('A JSON line in a request, before and outside', () => {
   it('before a sign-in is known → req_id only', () => {
     const lines = linesWritten(createLogger({ LOG_FORMAT: 'json' }), (logger) => {
       requestContext.run({ reqId: 'req-2', startedAt: 0 }, () => {

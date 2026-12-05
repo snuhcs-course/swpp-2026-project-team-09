@@ -21,6 +21,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { createAnthropic } from '@ai-sdk/anthropic';
@@ -213,13 +214,12 @@ export class NoAnswerError extends Error {
   override readonly name = 'NoAnswerError';
 }
 
-// Injection token of the run observer, which only the benchmark (main-server/eval) binds. The server binds none.
+// Injection token of the run observer, which only the benchmark binds; each run has its own record (run-record.ts).
 export const RUN_OBSERVER = 'RUN_OBSERVER';
 
-// What a run tells its observer: each tool's call with what it returned or threw, the end of each step, which is one
-// model call, and the reply's text before the server added the Approval line. The benchmark records the tool results
-// here, where they are produced, so that a run stopped at the step cap still has its last step's. Production passes
-// none, and a run without one does as it did before.
+// What a run tells its observer: each tool's call with its result or error and its time (`ms`), the end of each step,
+// which is one model call, and the reply's text before the server added the Approval line. The benchmark records the
+// tool results here, where they are produced, so that a run stopped at the step cap still has its last step's.
 export interface RunObserver {
   toolEnded(call: ToolCallEnd): void;
   stepEnded(step: StepEnd): void;
@@ -233,7 +233,8 @@ export interface RepliedEnd {
   approvalLine: boolean;
 }
 
-export type ToolCallEnd = { callId: string; name: string; input: unknown } & ({ result: unknown } | { error: unknown });
+type ToolEnd = { result: unknown } | { error: unknown };
+export type ToolCallEnd = { callId: string; name: string; input: unknown; ms: number } & ToolEnd;
 
 export interface StepEnd {
   finishReason: string;
@@ -253,12 +254,13 @@ function observed(
   observer: RunObserver,
 ): (input: unknown, options: { toolCallId: string }) => Promise<unknown> {
   return async (input: unknown, { toolCallId }: { toolCallId: string }): Promise<unknown> => {
+    const started = performance.now();
     try {
       const result = await run(input);
-      observer.toolEnded({ callId: toolCallId, name, input, result });
+      observer.toolEnded({ callId: toolCallId, name, input, ms: performance.now() - started, result });
       return result;
     } catch (error) {
-      observer.toolEnded({ callId: toolCallId, name, input, error });
+      observer.toolEnded({ callId: toolCallId, name, input, ms: performance.now() - started, error });
       throw error;
     }
   };

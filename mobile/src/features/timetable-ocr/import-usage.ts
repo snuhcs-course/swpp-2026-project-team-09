@@ -2,18 +2,23 @@
  * AI-generated with Claude
  *
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { MadeVersion } from '@/features/timetable/versions';
-import { type ImportCounts, serverFailure, track } from '@/telemetry';
+import { ApiError } from '@/api/errors';
+import { type ImportCounts, POLICY, serverFailure, startFlow, track, uuidOrNull, withContextId } from '@/telemetry';
 import type { ImportPlan } from './import-plan';
 import type { Reading } from './server-reading';
 
 // An import's usage data (P08 ticket 18): `timetable_import_requested` as the picture is sent, then `_completed` with
 // how long it took and how many classes it added and left out, by why, or `_failed` with why the main server gave no
-// reading. Nothing of the picture or of a class: counts only.
+// reading. Nothing of the picture or of a class: counts only. Each carries the import's own `context_id` and where it
+// began, and the picture's request carries that `context_id` to the main server (P08 ticket 19).
 
 export interface ImportSent {
+  // Runs `start`, which sends the picture to the main server at once, as this import's request.
+  sending: <T>(start: () => T) => T;
   // The main server read the picture: what the import kept of it, `plan` null when it held no class, `made` null when
   // the version could not be made.
   read: (reading: Reading, plan: ImportPlan | null, made: MadeVersion | null) => void;
@@ -66,21 +71,40 @@ export function classChanged(change: 'added' | 'changed' | 'deleted', classId: s
   });
 }
 
+// The main server's id of the picture's request as an event carries it: nothing while the privacy policy does not
+// name it (`POLICY.requestId`).
+function answered(id: string | null): { request_id?: string } {
+  const sent = POLICY.requestId ? uuidOrNull(id) : null;
+  return sent === null ? {} : { request_id: sent };
+}
+
 export function importSent(started = Date.now()): ImportSent {
+  const flow = startFlow();
   safely(() => {
-    track('timetable_import_requested');
+    track('timetable_import_requested', flow);
   });
   const took = (): number => Math.max(0, Date.now() - started);
+  let requestId: string | null = null;
   return {
+    sending: (start) =>
+      withContextId(flow.context_id, start, (id) => {
+        requestId = id;
+      }),
     read: (reading, plan, made) => {
       safely(() => {
-        track('timetable_import_completed', { ...importCounts(reading, plan, made), duration_ms: took() });
+        track('timetable_import_completed', {
+          ...importCounts(reading, plan, made),
+          ...flow,
+          ...answered(requestId),
+          duration_ms: took(),
+        });
       });
     },
     failed: (error) => {
       const failure = serverFailure(error) ?? { reason: 'server_error' as const };
+      const id = error instanceof ApiError ? error.requestId : null;
       safely(() => {
-        track('timetable_import_failed', { ...failure, duration_ms: took() });
+        track('timetable_import_failed', { ...flow, ...answered(id ?? requestId), ...failure, duration_ms: took() });
       });
     },
   };

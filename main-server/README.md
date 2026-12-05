@@ -233,7 +233,7 @@ counts of Holders who joined each way (`QuestHolder.joinedBy`; left out if any H
 none, and every Quest stored before the migration counts as sent. `location_sharing_changed` (`what` `master`,
 `party` or `friend`, `on`, and a Friend's `level`) is sent only for a change. Properties are strings, numbers or
 booleans of closed lists, typed in `src/usage/usage-events.ts`; `test/usage-registry.unit.test.ts` refuses an open
-string or an id, name, title, text or place key. A push's data also carries its Notification's `kind`.
+string or an id, name, title, text or place key, and a list of anything but words this server registered. A push's data also carries its Notification's `kind`.
 The Party's spare events: `party_activated` for the opener (`holders`, the Quest's Holders with the opener, 0 for a
 Party without a Quest, and `strangers`, whether any two of them are not Friends), `party_entered` for each later
 member by any way in (`stranger_to_members`, from `PartiesService.entered`), and `holder_note_saved` for a 한마디
@@ -244,10 +244,49 @@ the note. Each is read after the commit (`src/usage/party-counts.ts`).
 is kept for the request, and every event sent while handling it for the signed-in User of that request carries it as
 `context_id`, so that one flow's app and server events can be joined. Another User's event sent during it (the
 applicant's `party_join_completed` when a Leader approves, a `party_closed` told to another Holder) carries none, so
-that no `context_id` links two people. Anything else in the header is ignored. The minute's checks send none. It is
-never logged.
+that no `context_id` links two people. Anything else in the header is ignored. The minute's checks send none.
 
-Every event also carries `source: "server"`, and nothing else: no text of a message or an answer, no title, Place,
+**The request's other ties (P08 ticket 19).** The middleware also keeps two more headers of the app's, each only in
+its shape, and `UsageService` puts them on the same events as `context_id`, by the same rule (`tiesFor` in
+`src/common/request-context.ts`): the request's own User only, never another User's event, never the minute's checks.
+
+| Header          | Taken when                                                                   | On the event as | On a JSON log line as |
+| --------------- | ---------------------------------------------------------------------------- | --------------- | --------------------- |
+| `X-Context-Id`  | a UUID                                                                       | `context_id`    | `context_id`          |
+| `X-Session-Id`  | a UUID: the app's PostHog session, sent only for a User who chose usage data | `session_id`    | `session_id`          |
+| `X-App-Release` | at most 64 characters of letters, digits, `.`, `_`, `/` and `-`              | `app_release`   | not logged            |
+
+An app that sends none of them (every app before ticket 19) is answered as before, and its events carry what they
+carried. The request's own id, `req_id`, is not on an event: the privacy policy's part "사용 기록" names no number for
+a request, so `POLICY.requestId` in `src/usage/usage-events.ts` is `false`, and `request_id` is sent only once it is
+turned on. Until then an event's `context_id` and `session_id` find the request's log lines, and those carry `req_id`.
+
+**`assistant_run_completed` (P08 ticket 19).** One for each run of the model for `POST /assistant/messages`, answered
+or not, sent as the run ends for the User who asked, with the request's ties. `POST /assistant/answers` and the taps
+run no model and send none; a request refused before the model (no key, the day's messages used up) sends none. It is
+a new event beside `assistant_reply_completed`, which still counts answers with 200 and nothing else.
+
+| Property                    | What it is                                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `model`, `via`              | the model's id as the provider is asked for it (`MODEL_IDS`), and the provider, `anthropic` or `openrouter`                                                         |
+| `steps`                     | the model calls that ended                                                                                                                                          |
+| `user_messages`             | how many messages of the User the request held, the new one among them: the app's `turn` for a conversation started in this run of the app                          |
+| `tools`                     | the names of the chat's own tools that were called, each once, in the alphabet's order; a name the model made up is left out                                        |
+| `tool_calls`, `tool_errors` | every call of a tool, and those that threw or that the tool's schema refused                                                                                        |
+| `total_ms`, `tool_ms`       | the whole run, and the time inside tools summed over the calls; the tools of one step run together, so `total_ms - tool_ms` is at least the time inside the model   |
+| `finish`                    | the last step's finish reason (`stop`, `length`, `content-filter`, `tool-calls`, `error`, `other`), `none` for a run that ended before its first step did           |
+| `outcome`                   | `answered`; `no_answer` (the steps ran out on tools, or nothing to say or show); `timeout`; `model_error` (the provider refused or failed); `error` (anything else) |
+
+Each run has a record of its own (`src/assistant/run-record.ts`), a `RunObserver` that `AssistantService` makes for
+the run and that also tells the benchmark's observer when one is bound: one shared observer could not tell two runs at
+once apart. It keeps counts, times and names of this server's own tools, never a tool's input or result, the question
+or the answer. The event is handed to `UsageService.sent` after the run, which returns at once, and a record that
+cannot be read is one warning: the answer waits for nothing and nothing reaches the request. The run's token counts
+(input, output, cache read, cache written) are summed in the record and written to the run's log line, `The
+Assistant's run ended: answered, 3 steps, 2 tool calls, 6210 ms (840 ms in tools), tokens …`; they are not on the
+event, since the policy names no size of a question or an answer, until `POLICY.tokens` is turned on.
+
+Every event also carries `source: "server"` and the request's ties above, and nothing else: no text of a message or an answer, no title, Place,
 coordinates, name, Student Number or Friend list, no person property, and GeoIP is off. Not counted: a Quest taken
 alone, a Class Quest, a Tutorial Quest, a booking party's Quest and its invitation accepted with the room's consent,
 the Party (활성 파티), the admin site's befriending and the demo seed. The event names and their properties are typed
@@ -4424,10 +4463,15 @@ line, whichever class logs it, carries it as `req_id`, and, once a guard has let
 their ID as `user_id`. Fluent Bit keeps `req_id` on a Slack post, so the request's other lines can be found with it
 (the infra README's "Server logs in Slack"). The text format prints neither.
 
+A request of the app's that names its flow or its session (`X-Context-Id`, `X-Session-Id`, each a UUID; "Usage data",
+above) also has them on every JSON line, as `context_id` and `session_id` (P08 ticket 19). They are the values the
+app's and the main server's usage events carry, so a usage event leads to its request's lines and their `req_id`, and
+a log line to the events of its flow. A request that names neither has neither field.
+
 - `src/common/request-context.ts` holds the request's context in Node's `AsyncLocalStorage`; the middleware opens it,
   and `AccessTokenGuard` and `AdministratorGuard` write the ID they let through. It depends on nothing else of the
   server's, so the socket and worker servers can take it over.
-- The logger of `src/common/logger.ts` adds `req_id` and `user_id` to a JSON line by overriding `ConsoleLogger`'s
+- The logger of `src/common/logger.ts` adds `req_id`, `user_id`, `context_id` and `session_id` to a JSON line by overriding `ConsoleLogger`'s
   `getJsonLogObject`, which NestJS does not document: check it when NestJS is upgraded. A plain object given after the
   message puts its fields on the JSON line (`flattenParams`), as the request line's bodies are:
   `this.logger.log(message, { req_body })`; the logger's own fields win over a field of the same name.

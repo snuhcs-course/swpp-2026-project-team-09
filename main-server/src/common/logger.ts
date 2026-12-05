@@ -3,6 +3,7 @@
  *
  * 2026-11-23  Opus 5.5   prompted by TaeHyun79
  * 2026-11-24  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { ConsoleLogger, type LogLevel } from '@nestjs/common';
@@ -13,7 +14,8 @@ import { settingsSchema } from './settings.js';
 // The same in both formats (README.md: Logging): no code logs at debug or verbose.
 const LOG_LEVELS: LogLevel[] = ['log', 'warn', 'error', 'fatal'];
 
-// A JSON line written while a request is handled names it and its User (README.md: Logging).
+// A JSON line written while a request is handled names it and its User, and the app's flow and session when the
+// request named them (README.md: Logging).
 export class RequestContextLogger extends ConsoleLogger {
   // getJsonLogObject is not in NestJS's documentation (12.1): check it when NestJS is upgraded.
   protected override getJsonLogObject(
@@ -26,6 +28,12 @@ export class RequestContextLogger extends ConsoleLogger {
       line.req_id = values.reqId;
       if (values.userId !== undefined) {
         line.user_id = values.userId;
+      }
+      if (values.contextId !== undefined) {
+        line.context_id = values.contextId;
+      }
+      if (values.sessionId !== undefined) {
+        line.session_id = values.sessionId;
       }
     }
     return line;

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { PostHogOptions } from 'posthog-react-native';
@@ -33,6 +34,8 @@ export class FakeClient {
   readonly sent: Captured[] = [];
   private optedOutFlag: boolean | null = null;
   private distinctId = 'anonymous';
+  // The session, as the SDK's `getSessionId()` gives it: a UUID that a `reset()` replaces.
+  private sessions = 1;
 
   constructor(token: string, options: PostHogOptions = {}) {
     this.token = token;
@@ -79,6 +82,11 @@ export class FakeClient {
     this.calls.push(['reset']);
     this.optedOutFlag = null;
     this.distinctId = 'anonymous';
+    this.sessions += 1;
+  }
+
+  getSessionId(): string {
+    return `0193a5c1-5e55-7000-8000-${String(this.sessions).padStart(12, '0')}`;
   }
 
   setPersistedProperty(key: string, value: unknown): void {

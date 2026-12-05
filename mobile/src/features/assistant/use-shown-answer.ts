@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -36,6 +37,7 @@ import { usePeoplePicking } from './use-people-picking';
 import { withoutSkipped, withPerson } from './plan-input';
 import type { Stretch } from './time-band';
 import type { ChatBubble } from './use-chat';
+import { trackAnswer } from '@/telemetry';
 
 export interface ShownAnswer {
   // The answer of the conversation's last reply, or null: the frame's card finds its bubble by it.
@@ -254,7 +256,7 @@ function useChange(current: AnswerState, setStored: SetStored, recalculation: Re
       setStored((last) => (late || last.epoch !== epoch ? last : update(last)));
       return !late;
     };
-    apiClient.recalculateAnswer(input, location, locationMissing, skipped?.() ?? []).then(
+    trackAnswer(() => apiClient.recalculateAnswer(input, location, locationMissing, skipped?.() ?? [])).then(
       (next) => {
         settle((last) => replaced(last, next, by));
       },

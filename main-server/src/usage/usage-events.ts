@@ -3,16 +3,22 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
+import { type LlmProvider, MODEL_IDS } from '../common/llm-keys.js';
 import { JoinPolicy } from '../generated/prisma/client.js';
 
 // The main server's usage events (README.md: Usage data), each with the only properties it may carry: a count, a
-// yes/no, whole minutes, or a word of a closed list. Never an id, a name, a title, a Place or any text. The service
-// adds `source: 'server'` to every one; nothing else is sent.
+// yes/no, whole minutes or milliseconds, or a word of a closed list. Never an id, a name, a title, a Place or any
+// text. The service adds `source: 'server'` to every one, and the request's ties to an event of the request's own User
+// (`context_id`, `session_id`, `app_release`; P08 ticket 19); nothing else is sent.
 export interface UsageEvents {
   // The Assistant answered POST /assistant/messages with 200.
   assistant_reply_completed: Record<string, never>;
+  // A run of the model for POST /assistant/messages ended, answered or not (P08 ticket 19): what it took, never what
+  // was asked or answered, nor a tool's input or result.
+  assistant_run_completed: RunProperties;
   // A 파티 was stored: the form's Quest, a Global Event's new Quest, or a Plan's Quest that is not taken alone.
   // `invited_count`: the Friends the same request invited.
   party_creation_completed: { visibility: PartyVisibility; invited_count: number; global_event: boolean };
@@ -57,6 +63,64 @@ export interface UsageEvents {
   holder_note_saved: { visibility: PartyVisibility; strangers_in_party: boolean };
 }
 
+// The model's own word for why a step ended, and `none` for a run that ended before its first step did.
+export const FINISH_REASONS = ['stop', 'length', 'content-filter', 'tool-calls', 'error', 'other', 'none'] as const;
+export type FinishReason = (typeof FINISH_REASONS)[number];
+
+// How a run ended: with a reply; with no answer inside its steps; out of its time; refused or failed by the model's
+// provider; or by anything else.
+export type RunOutcome = 'answered' | 'no_answer' | 'timeout' | 'model_error' | 'error';
+
+declare const registered: unique symbol;
+
+// A word this server's code holds, never one a request or the model gave: a model's id (`modelWord`), or the name of
+// one of the chat's tools (`toolWords`).
+export type RegisteredWord = string & { readonly [registered]: true };
+
+export interface RunProperties {
+  // The model's id as the provider is asked for it, and the provider (`via`).
+  model: RegisteredWord;
+  via: LlmProvider;
+  // The model calls that ended, and how many messages of the User the request held, the latest among them.
+  steps: number;
+  user_messages: number;
+  // The chat's tools that ran, each once, in the alphabet's order; every call of one; and the calls that failed.
+  tools: readonly RegisteredWord[];
+  tool_calls: number;
+  tool_errors: number;
+  // The whole run, and the time inside tools, summed over the calls (tools of one step run together, so it can be
+  // more than the step took).
+  total_ms: number;
+  tool_ms: number;
+  finish: FinishReason;
+  outcome: RunOutcome;
+  // Sent only while POLICY.tokens is on.
+  input_tokens?: number;
+  output_tokens?: number;
+  cache_read_tokens?: number;
+  cache_write_tokens?: number;
+}
+
+// The values the privacy policy's part "사용 기록" does not name yet (P08 ticket 19): the request's id on an event,
+// and a run's token counts. Each is built and left off, and is turned on with the policy's wording, not before.
+export const POLICY: { requestId: boolean; tokens: boolean } = { requestId: false, tokens: false };
+
+export function modelWord(provider: LlmProvider): RegisteredWord {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a constant of this server's code
+  return MODEL_IDS[provider] as RegisteredWord;
+}
+
+// Of `names`, those that are tools of the chat that ran, each once and in order. A name the model made up is left out.
+export function toolWords(names: Iterable<string>, registry: ReadonlySet<string>): RegisteredWord[] {
+  const known = [...new Set(names)].filter((name) => registry.has(name)).toSorted();
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- names of the chat's own tools
+  return known as RegisteredWord[];
+}
+
+export function finishReason(reason: string | null): FinishReason {
+  return FINISH_REASONS.find((known) => known === reason) ?? (reason === null ? 'none' : 'other');
+}
+
 export type JoinHow = 'joined_directly' | 'invitation_accepted' | 'request_accepted';
 
 export type FriendshipHow = 'request_accepted' | 'invite_link_accepted' | 'requests_crossed';
@@ -64,7 +128,7 @@ export type FriendshipHow = 'request_accepted' | 'invite_link_accepted' | 'reque
 export type UsageEvent = keyof UsageEvents;
 
 // A property's value as PostHog is handed it.
-export type UsageValue = string | number | boolean;
+export type UsageValue = string | number | boolean | readonly string[];
 
 // `public` for an Open or Approval Quest, `private` for a Closed one.
 export type PartyVisibility = 'public' | 'private';

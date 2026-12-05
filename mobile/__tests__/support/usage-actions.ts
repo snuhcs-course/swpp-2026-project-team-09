@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { allowUsage, GUIDE_KEYS, identifyUser } from '@/telemetry';
@@ -16,8 +17,19 @@ import { fakePostHog } from './posthog';
 export const USAGE_TOKEN = 'phc_test';
 export const USAGE_USER = '0193a5c1-0000-7000-8000-000000000001';
 
-// The six properties every event carries.
-const COMMON = new Set(['source', 'app_version', 'release_tag', 'release_commit', 'runtime_version', 'platform']);
+// The properties every event carries: the build's six, and the envelope's four (P08 ticket 19).
+const COMMON = new Set([
+  'source',
+  'app_version',
+  'release_tag',
+  'release_commit',
+  'runtime_version',
+  'platform',
+  'ota_update_id',
+  'schema_version',
+  'session_id',
+  'screen',
+]);
 
 // Each event of the registry (`src/telemetry/events.ts`) with the properties it may carry, and the fixed words each
 // may hold. A `route` is checked by its shape, a main server's `code` by its, the rest by their words.
@@ -49,10 +61,25 @@ const FLAG: Check = (value) => typeof value === 'boolean';
 const ANSWER_KIND = oneOf('plan', 'party', 'event', 'lookup', 'study', 'library', 'fresh_guide', 'text');
 // A conversation's turn (P08 ticket 18), and the flow an action carries.
 const TURN = { context_id: shaped(UUID), turn: COUNT };
+// Where an action began (P08 ticket 19), and the main server's id of the request that answered.
+const ENTRY = oneOf(
+  'assistant',
+  'push',
+  'invite_link',
+  'guide',
+  'map',
+  'party_board',
+  'events',
+  'today',
+  'me',
+  'unknown',
+);
+const STARTED = { context_id: shaped(UUID), entry: ENTRY };
+const ANSWERED = { request_id: shaped(UUID) };
 const FLOW = {
   origin: oneOf('none', 'plan', 'party', 'event', 'lookup', 'study', 'library', 'fresh_guide', 'text'),
-  context_id: shaped(UUID),
   turns: COUNT,
+  ...STARTED,
 };
 const TOOK = { duration_ms: COUNT };
 
@@ -60,8 +87,24 @@ const REGISTRY: Readonly<Record<string, Readonly<Record<string, Check>>>> = {
   app_opened: {},
   screen_viewed: { route: shaped(ROUTE) },
   assistant_reply_requested: TURN,
-  assistant_reply_completed: { ...TURN, ...TOOK, answer_kind: ANSWER_KIND, has_action: FLAG, steps: COUNT },
-  assistant_reply_failed: { ...TURN, ...TOOK, ...SERVER_FAILURE },
+  assistant_reply_completed: {
+    ...TURN,
+    ...TOOK,
+    ...ANSWERED,
+    answer_kind: ANSWER_KIND,
+    has_action: FLAG,
+    steps: COUNT,
+  },
+  assistant_reply_failed: { ...TURN, ...TOOK, ...ANSWERED, ...SERVER_FAILURE },
+  assistant_answer_requested: TURN,
+  assistant_answer_completed: { ...TURN, ...TOOK, ...ANSWERED },
+  assistant_answer_failed: { ...TURN, ...TOOK, ...ANSWERED, ...SERVER_FAILURE },
+  assistant_origin_dropped: {
+    context_id: shaped(UUID),
+    turns: COUNT,
+    origin: ANSWER_KIND,
+    reason: oneOf('expired', 'tab_changed'),
+  },
   assistant_reply_cancelled: { ...TURN, how: oneOf('stopped', 'new_conversation', 'sent_again') },
   assistant_action_pressed: {
     ...TURN,
@@ -69,30 +112,32 @@ const REGISTRY: Readonly<Record<string, Readonly<Record<string, Check>>>> = {
     answer_kind: ANSWER_KIND,
   },
   party_creation_requested: { visibility: VISIBILITY, ...FLOW },
-  party_creation_completed: { visibility: VISIBILITY, ...FLOW },
-  party_creation_failed: { visibility: VISIBILITY, ...FLOW, ...SERVER_FAILURE },
+  party_creation_completed: { visibility: VISIBILITY, ...FLOW, ...ANSWERED },
+  party_creation_failed: { visibility: VISIBILITY, ...FLOW, ...ANSWERED, ...SERVER_FAILURE },
   party_join_requested: { how: JOIN_HOW, ...FLOW },
-  party_join_completed: { how: JOIN_HOW, ...FLOW },
-  party_join_failed: { how: JOIN_HOW, ...FLOW, ...SERVER_FAILURE },
+  party_join_completed: { how: JOIN_HOW, ...FLOW, ...ANSWERED },
+  party_join_failed: { how: JOIN_HOW, ...FLOW, ...ANSWERED, ...SERVER_FAILURE },
   solo_plan_creation_requested: FLOW,
-  solo_plan_creation_completed: FLOW,
-  solo_plan_creation_failed: { ...FLOW, ...SERVER_FAILURE },
-  friendship_creation_requested: { how: FRIENDSHIP_HOW },
-  friendship_creation_completed: { how: FRIENDSHIP_HOW },
-  friendship_creation_failed: { how: FRIENDSHIP_HOW, ...SERVER_FAILURE },
+  solo_plan_creation_completed: { ...FLOW, ...ANSWERED },
+  solo_plan_creation_failed: { ...FLOW, ...ANSWERED, ...SERVER_FAILURE },
+  friendship_creation_requested: { how: FRIENDSHIP_HOW, ...STARTED },
+  friendship_creation_completed: { how: FRIENDSHIP_HOW, ...STARTED, ...ANSWERED },
+  friendship_creation_failed: { how: FRIENDSHIP_HOW, ...STARTED, ...ANSWERED, ...SERVER_FAILURE },
   seat_booking_requested: FLOW,
   seat_booking_completed: FLOW,
   seat_booking_failed: { ...FLOW, ...LIBRARY_FAILURE },
   friend_panel_opened: {},
-  timetable_import_requested: {},
+  timetable_import_requested: STARTED,
   timetable_import_completed: {
     ...TOOK,
+    ...STARTED,
+    ...ANSWERED,
     classes_added: COUNT,
     left_out_unsure: COUNT,
     left_out_rule: COUNT,
     left_out_over_limit: COUNT,
   },
-  timetable_import_failed: { ...TOOK, ...SERVER_FAILURE },
+  timetable_import_failed: { ...TOOK, ...STARTED, ...ANSWERED, ...SERVER_FAILURE },
   timetable_class_added: { from_last_import: FLAG },
   timetable_class_changed: { from_last_import: FLAG },
   timetable_class_deleted: { from_last_import: FLAG },
@@ -104,6 +149,7 @@ const REGISTRY: Readonly<Record<string, Readonly<Record<string, Check>>>> = {
     route: shaped(ROUTE),
     method: oneOf('GET', 'POST', 'PUT', 'PATCH', 'DELETE'),
     reason: REASON,
+    ...ANSWERED,
   },
 };
 
@@ -175,15 +221,39 @@ export function sentOf(client: FakeClient | null, name: string): Record<string, 
 // What ties a flow's events together (P08 ticket 18), left out by `actionEvents`: `flowEvents` reads it.
 const FLOW_NAMES = new Set(['origin', 'context_id', 'turn', 'turns', 'duration_ms']);
 
+// Where an action began and which request answered it (P08 ticket 19), left out by both: `entryEvents` reads them.
+const TIE_NAMES = new Set(['entry', 'request_id']);
+
+// The events of ticket 19 that are no stage of the five actions: a recalculated answer's, and a dropped origin's.
+// `actionEvents` and `flowEvents` leave them out, as the tests of the actions were written before them; a test of
+// theirs reads them with `sentOf`.
+const BESIDE_ACTIONS = new Set([
+  'assistant_answer_requested',
+  'assistant_answer_completed',
+  'assistant_answer_failed',
+  'assistant_origin_dropped',
+]);
+
 // The events of the five actions and api_request_failed, each with its own properties only, in order, without what
 // ties a flow together.
 export function actionEvents(client: FakeClient): [string, Record<string, unknown>][] {
   return recorded(client)
-    .filter(({ event }) => !REACH.has(event))
+    .filter(({ event }) => !REACH.has(event) && !BESIDE_ACTIONS.has(event))
     .map(({ event, properties }) => [
       event,
-      Object.fromEntries(Object.entries(properties).filter(([name]) => !COMMON.has(name) && !FLOW_NAMES.has(name))),
+      Object.fromEntries(
+        Object.entries(properties).filter(
+          ([name]) => !COMMON.has(name) && !FLOW_NAMES.has(name) && !TIE_NAMES.has(name),
+        ),
+      ),
     ]);
+}
+
+// Each action event with where it began, in order: [event, entry].
+export function entryEvents(client: FakeClient): [string, unknown][] {
+  return recorded(client)
+    .filter(({ properties }) => 'entry' in properties)
+    .map(({ event, properties }) => [event, properties.entry]);
 }
 
 // The events with what ties their flow together only: `origin`, `context_id`, `turn`, `turns`.
@@ -192,7 +262,7 @@ export function flowEvents(client: FakeClient | null): [string, Record<string, u
     return [];
   }
   return recorded(client)
-    .filter(({ event }) => !REACH.has(event))
+    .filter(({ event }) => !REACH.has(event) && !BESIDE_ACTIONS.has(event))
     .map(({ event, properties }) => [
       event,
       Object.fromEntries(Object.entries(properties).filter(([name]) => FLOW_NAMES.has(name) && name !== 'duration_ms')),

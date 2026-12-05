@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryKey, useQueryClient } from '@tanstack/react-query';
@@ -37,7 +38,9 @@ function befriending<Args extends unknown[], Answer>(
   how: FriendshipHow,
   accept: (...args: Args) => Promise<Answer>,
 ): (...args: Args) => Promise<Answer> {
-  return (...args) => trackAction({ action: 'friendship_creation', how }, () => accept(...args));
+  // An invite link is where its friendship began (P08 ticket 19); an accepted request began where it was pressed.
+  const entry = how === 'invite_link_accepted' ? 'invite_link' : undefined;
+  return (...args) => trackAction({ action: 'friendship_creation', how, entry }, () => accept(...args));
 }
 
 // What a User changes of their friendships. Each change asks the main server and then, whether it was done or
