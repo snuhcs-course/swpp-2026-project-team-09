@@ -20,6 +20,7 @@
 import { ApiError } from '@/api/errors';
 import { MOCK_WAIT_MS } from '@/api/mock/answer';
 import { ME } from '@/api/mock/data/frame';
+import { endPractice } from '@/api/practice';
 import { consentOf, isNothing, isSignInAnswer, type SignInAnswer } from '@/api/server/answers';
 import { call } from '@/api/server/http';
 import { asksMainServer } from '@/api/servers';
@@ -161,6 +162,8 @@ async function signOutOfMainServer(): Promise<void> {
 export async function signOut(): Promise<void> {
   // First, so that crash reports stop carrying the User's id whatever fails below.
   forgetUser();
+  // A sign-out during the Tour reaches the server, not Practice's mock.
+  endPractice();
   // While the User's id is still known: the Tour is offered again after the next sign-in (P09).
   await forgetTour(myUserId()).catch(() => null);
   await forgetSeenTabs(myUserId()).catch(() => null);

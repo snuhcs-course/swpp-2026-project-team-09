@@ -4,9 +4,11 @@
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import * as clock from '@/clock';
 import { mockClient } from '@/api/mock/client';
 import { FRAME_NOW } from '@/api/mock/data/frame';
 import { forgetMadeQuest, mockMadeQuests } from '@/api/mock/plan-quest';
+import { koreaDaysAfter } from '@/korea-time';
 import { forgetPracticeStory, storyMemberAt, storyOf, storyPostId, STORY_POST_TITLE } from '@/api/practice-story';
 
 // The Tour's chapter 파티 in Practice (P09, ADR 0016): the joined 모집글 kept, and 유나 on the map only once its Party is
@@ -53,5 +55,26 @@ describe('Practice story of chapter 파티', () => {
     forgetPracticeStory();
     expect(await story.getMyParty()).toBeNull();
     expect(storyMemberAt()).toBeNull();
+  });
+});
+
+describe('Practice story at any time of day', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('keeps 유나’s position as fresh as in the frame, so the map shows her at 19:00 on a later day', async () => {
+    const phoneNow = new Date('2026-12-05T10:00:00.000Z');
+    jest.spyOn(clock, 'now').mockReturnValue(phoneNow);
+    const postId = storyPostId() ?? '';
+    await story.joinQuest(postId);
+    await story.openParty({ title: '', capacity: 4, joinPolicy: 'open', questId: postId });
+
+    // As Practice's client answers: moved from the frame's day to the phone's.
+    const yuNa = (await story.listPositions()).find(({ userId }) => userId === YU_NA);
+    const days = koreaDaysAfter(new Date(FRAME_NOW), phoneNow);
+    const age = phoneNow.getTime() - new Date(yuNa?.measuredAt ?? 0).getTime() - days * 24 * 60 * 60 * 1000;
+    expect(age).toBeGreaterThanOrEqual(0);
+    expect(age).toBeLessThan(10 * 60 * 1000);
   });
 });
