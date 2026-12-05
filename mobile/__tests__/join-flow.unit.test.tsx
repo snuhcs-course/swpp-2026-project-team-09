@@ -4,6 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
@@ -28,7 +29,6 @@ import { ChatQuestCards } from '@/screens/main/chat-quest-cards';
 import { Card } from '@/screens/main/card';
 import { useMapJoin } from '@/screens/main/map-join';
 import { FindTab } from '@/screens/party/find-tab';
-import { PostScreen } from '@/screens/party/post-screen';
 import type { PartyActions } from '@/screens/party/use-party-actions';
 import { NO_ANSWER } from './support/no-answer';
 import { freshWrapper, settle } from './support/queries';
@@ -36,7 +36,8 @@ import { freshWrapper, settle } from './support/queries';
 // Joining a 파티 from each of its buttons (2026-11-30): a press opens the join confirmation at once, and confirming
 // joins in place with `join(post, true)`, the button then saying what was done; no screen opens. The main server and
 // the joining itself are stand-ins. Partitions: the answer's Plan, the party scene, 찾기's 모집글, the map's card of a
-// recruiting 파티, the 모집글 screen, and the chat's Quest card. Expected values: the decision's words.
+// recruiting 파티, and the chat's Quest card; the 모집글 screen opens the room instead (`post-join-room.unit`).
+// Expected values: the decision's words.
 
 jest.mock('expo-router', () => ({
   router: {
@@ -301,13 +302,5 @@ describe('joining a 파티 from 찾기, the map and the 모집글', () => {
     await settle();
 
     expect(screen.getByRole('button', { busy: true })).toBeDisabled();
-  });
-
-  it('from the 모집글 screen asks and joins in place, staying on it', async () => {
-    await shown(<PostScreen questId={PARTY.id} />);
-
-    await joinsInPlace(joinButton);
-
-    expect(screen.getByRole('button', { name: '참여했어요' })).toBeDisabled();
   });
 });

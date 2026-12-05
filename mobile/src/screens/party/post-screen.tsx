@@ -29,22 +29,31 @@ import { noticePlace } from '../notice-place';
 
 const FOOTER = 81;
 
+function openRoom(questId: string): void {
+  router.replace(`/room/${questId}`);
+}
+
 // The Leader's own post is the room (P06 ticket 180): it opens in the post's place.
 function useOwnPostIsTheRoom(post: PostView | null | undefined): void {
   const own = post?.role.kind === 'leader' ? post.questId : null;
   useEffect(() => {
     if (own !== null) {
-      router.replace(`/room/${own}`);
+      openRoom(own);
     }
   }, [own]);
 }
 
 // The 모집글, the frame's `PartyPost` under the head 퀘스트: a recruiting post, as 찾기's sheet shows it, and what its
-// reader can do with it. It stays after a join, which its 참여하기 makes in place.
+// reader can do with it. A join of an Open 파티 opens its room in the post's place (demo backlog row 8): the post leaves
+// the recruiting list once joined, and the screen said "파티를 찾을 수 없어요". A request to an Approval 파티 stays.
 export function PostScreen({ questId }: { questId: string }): ReactElement {
   const { data: detail, isPending, refetch } = usePost(questId);
   const post = detail === undefined || detail === null ? detail : detail.post;
-  const flow = useJoinFlow();
+  const flow = useJoinFlow({
+    onJoined: ({ questId: joined }) => {
+      openRoom(joined);
+    },
+  });
   const [ask, setAsk] = useState<Ask | null>(null);
   useToastAbove(noticePlace({ kind: 'footer', height: FOOTER }, 0).bottom, useIsFocused());
   useOwnPostIsTheRoom(post);

@@ -94,7 +94,7 @@ async function pressIn(user: User, testID: string, name: string): Promise<void> 
   await pass(500);
 }
 
-// The step on screen: 샤샤's line, lit in a hole on its thing. A step whose thing was not found shows its bubble alone,
+// The step on screen: the guide's line, lit in a hole on its thing. A step whose thing was not found shows its bubble alone,
 // which fails here.
 function lineShown(): string {
   expect(screen.queryByTestId('tour-bubble-alone')).toBeNull();

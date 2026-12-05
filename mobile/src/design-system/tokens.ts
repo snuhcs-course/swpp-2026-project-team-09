@@ -97,7 +97,7 @@ export const color = {
   routeOn: '#5679E4',
   routeShuttleOn: '#C9B0EE',
   // The Tour's (P09) own: the gold of the lit thing's ring, the chapter label and the done steps' dots, its deeper
-  // shade, the warm paper of 샤샤's bubble and sheets, and the words "밝은 곳을 눌러 봐" on it.
+  // shade, the warm paper of the guide's bubble and sheets, and the words "밝은 곳을 눌러 봐" on it.
   tourGold: '#F2C14E',
   tourGoldDeep: '#E9A920',
   tourPaper: '#FFFDF7',
