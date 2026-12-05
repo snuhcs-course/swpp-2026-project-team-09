@@ -8,6 +8,7 @@
 # 2026-11-21  Opus 5.5   prompted by fyoon46
 # 2026-11-30  Opus 5.5   prompted by fyoon46
 # 2026-12-04  Fable 5.2  prompted by fyoon46
+# 2026-12-05  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 # Says whether a CI job (.github/workflows/ci.yml) does its work on this run (run=true or run=false) and with which
@@ -15,10 +16,10 @@
 #
 #   Run                                            Jobs                                             Level
 #   Push to a working branch (anything but         the jobs its changed paths reach, against        basic
-#   <line>/Main, main and development)             origin/<line>/Main
+#   main, development and a <line>/Main)           origin/main
 #   Merge queue                                    the jobs its changed paths reach, against        basic
 #                                                  the merge group's base
-#   Push to <line>/Main, main or development       every job but mobile-tests                       full
+#   Push to main, development or a <line>/Main     every job but mobile-tests                       full
 #   Tag push                                       every job but mobile-tests                       full
 #   Run started by hand or by the nightly          every job                                        nightly
 #   (workflow_dispatch), or any other event
@@ -29,8 +30,8 @@
 # tests=unit.
 #
 # The level comes from the event and the ref alone. Any doubt or failure after that gives run=true at that level. A
-# working branch is compared from all its common ancestors with its Main, never with the previous push, whose run may
-# have been cancelled before it checked anything.
+# working branch, whatever its name, is compared from all its common ancestors with main, never with the previous push,
+# whose run may have been cancelled before it checked anything.
 #
 # Usage: changes.sh <job key>, from the repository root, with GitHub's GITHUB_EVENT_NAME, GITHUB_REF, GITHUB_REF_NAME
 # and GITHUB_SHA, and in the merge queue MERGE_GROUP_BASE_SHA, the merge group's base. It appends run=true or run=false
@@ -116,7 +117,7 @@ level() {
 
 # Sets `run` and `why` for the job, at the level that `level` set.
 decide() {
-  local job=$1 known='' one branch line main main_commit sha shallow holders holder status bases base at='' path count=0
+  local job=$1 known='' one branch main main_commit sha shallow holders holder status bases base at='' path count=0
   local paths hit='' queue='' since group_base pushed
   run=true
   if [[ -z $job ]]; then
@@ -170,12 +171,7 @@ by hand"
       why="GITHUB_REF_NAME ($branch) does not name $GITHUB_REF"
       return
     fi
-    line=${branch%%/*}
-    if [[ $branch != */* || -z $line || -z ${branch#*/} ]]; then
-      why="$branch is not named <line>/<name>"
-      return
-    fi
-    main=origin/$line/Main
+    main=origin/main
   fi
 
   # A shallow history can hide the common ancestors.
