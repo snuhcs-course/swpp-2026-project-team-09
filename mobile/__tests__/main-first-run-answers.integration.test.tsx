@@ -7,6 +7,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -18,7 +19,7 @@ import { pass, screen } from './support/app';
 import {
   answerFirstRun,
   cardsShown,
-  finishOnboarding,
+  finishOnboardingPastTour,
   FRIEND,
   type Held,
   HINT,
@@ -80,7 +81,7 @@ describe('the Timetable card', () => {
       held.classes = [OPERATING_SYSTEMS];
       return { status: 201, body: OPERATING_SYSTEMS };
     });
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
 
     await user.press(screen.getByRole('button', { name: '시간표 넣기' }));
     await pass(500);
@@ -113,7 +114,7 @@ async function chooseTopic(user: User, topic: string): Promise<void> {
 
 describe('the interests card', () => {
   it('opens 관심사, and is answered once the User comes back with a topic chosen', async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
     expect(screen.getByText('맞는 행사와 모집이 새로 뜨면 알려 드려요')).toBeVisible();
     expect(screen.getByText('고른 주제는 내 정보 → 관심사에서 언제든 바꿀 수 있어요')).toBeVisible();
@@ -127,7 +128,7 @@ describe('the interests card', () => {
   });
 
   it('stays when the User comes back with no topic chosen', async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
 
     await user.press(screen.getByRole('button', { name: '관심 주제 고르기' }));
@@ -139,7 +140,7 @@ describe('the interests card', () => {
   });
 
   it('passes on with 나중에, keeping nothing', async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
 
     await later(user);
@@ -151,7 +152,7 @@ describe('the interests card', () => {
 
 describe('the line over the input', () => {
   it('opens the interests card again for a User with no interest, and goes once one is kept', async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
     await later(user);
     await later(user);
@@ -170,7 +171,7 @@ describe('the line over the input', () => {
 
   // A04 ticket 12 (asked by the user on 2026-11-29): the bar's middle lowers the line with the AI input, out of sight.
   it("goes with the AI input when the bar's middle lowers it, and comes back with it", async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
     await later(user);
     await later(user);
@@ -188,7 +189,7 @@ describe('the Friend card', () => {
   it('makes an Invite Link and opens the share sheet, as 친구 추가 does', async () => {
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
     server.on('POST /invite-links', { status: 201, body: { url: LINK, expiresAt: '2026-10-07T04:00:00.000Z' } });
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
     await later(user);
 
@@ -203,7 +204,7 @@ describe('the Friend card', () => {
   it('stays and says so when the Invite Link cannot be made', async () => {
     const share = jest.spyOn(Share, 'share');
     server.on('POST /invite-links', 'no-answer');
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
     await later(user);
 

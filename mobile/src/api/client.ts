@@ -32,6 +32,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -47,6 +48,7 @@ import type { Lookup, Tapped } from './lookup-types';
 import type { LocationMissing } from './refusal-types';
 import type { ServerTimetableReading } from './timetable-reading-types';
 import { mockClient } from './mock/client';
+import { practiceClient, startPractice } from './practice';
 import { tellAskLevels } from './plan-asks';
 import { serverClient } from './server/client';
 import type { ShownClient } from './quest-parts-types';
@@ -287,8 +289,19 @@ export interface ApiClient extends KeptNotificationsClient {
 // The main server's client in a build that asks it, and the mocks everywhere else (`asksMainServer()`), each with the
 // mocked parts of a Quest added (`./quest-parts/`): every part in the mock build, and no invented people in the build
 // that asks the main server. Chosen at each call, so that a test can choose by its settings and replace an operation.
-function chosen(): ShownClient {
+function chosenOutsidePractice(): ShownClient {
   return asksMainServer() ? withQuestParts(serverClient, 'server') : withQuestParts(mockClient, 'mock');
+}
+
+// While the Tour is in Practice (ADR 0016), the Practice client, which passes on to the client above only what is not
+// Practice's.
+function chosen(): ShownClient {
+  return practiceClient() ?? chosenOutsidePractice();
+}
+
+// Practice from now on, until `endPractice` (`./practice.ts`).
+export function startPracticeClient(): void {
+  startPractice(chosenOutsidePractice);
 }
 
 // The one client of the app. The screens ask it and never know which of the two answers.
@@ -382,10 +395,14 @@ export const apiClient: ShownClient = {
   askAssistant: (messages, context) => chosen().askAssistant(messages, context),
   recalculateAnswer: (...asked) => chosen().recalculateAnswer(...asked),
   answerTap: (tapped, location, missing) => chosen().answerTap(tapped, location, missing),
-  // Whatever screen made the Quest, the question about the Friends the reply names is asked by its own host.
+  // Whatever screen made the Quest, the question about the Friends the reply names is asked by its own host; never for
+  // a Quest Practice made, whose Friends are the mock's.
   makePlanQuest: async (making, key) => {
+    const practising = practiceClient() !== null;
     const made = await chosen().makePlanQuest(making, key);
-    tellAskLevels(made.askLevels);
+    if (!practising) {
+      tellAskLevels(made.askLevels);
+    }
     return made;
   },
   makeSeatStay: (stay, key) => chosen().makeSeatStay(stay, key),

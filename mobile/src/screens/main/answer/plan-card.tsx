@@ -13,6 +13,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -20,6 +21,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { AnswerLine, AnswerReply } from '@/api/assistant-types';
 import { space } from '@/design-system';
 import { movingWords } from '@/features/assistant/band-move';
+import { useTourAnchor } from '@/features/tour/anchors';
 import type { PlanInvitation } from '@/features/assistant/use-plan-invitation';
 import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import { ChatMarkdown } from '../chat-markdown';
@@ -197,8 +199,11 @@ function AnswerWords({
   const written = lines.map((line) => line.map(({ text: piece }) => piece).join(''));
   const repeats = written.includes(told) || written.join(' ') === told || written.join('') === told;
   const words = repeats ? '' : told;
-  return words === '' || shown.menuFor !== null ? null : (
-    <View testID="meal-words">
+  const none = words === '' || shown.menuFor !== null;
+  // The sentence the Tour (P09) lights in its chapter on asking the AI.
+  const anchor = useTourAnchor('answer.words', undefined, !none);
+  return none ? null : (
+    <View collapsable={false} onLayout={anchor.onLayout} ref={anchor.ref} testID="meal-words">
       <ChatMarkdown style={styles.words} text={words} />
     </View>
   );

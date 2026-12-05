@@ -17,6 +17,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -38,7 +39,7 @@ import { ActivityCard } from './activity-card';
 import { BuildLine } from './build-line';
 import { SendingCard } from './sending-card';
 import { SharingCard } from './sharing-card';
-import { TabTourRow } from './tab-tour-row';
+import { TourRow } from './tour-row';
 import { useSharingSwitch } from './use-sharing-switch';
 import { LibraryCard } from './library-card';
 import { WeekCard } from './week-card';
@@ -149,7 +150,7 @@ interface MeScreenProps {
 }
 
 // The 내 정보 tab, the `Profile` frame: the User's profile, the week, the Master Switch, the ways to
-// the User's Friends, Parties, Quests, and interests, the tour of the tabs again, the library's login, the switch for
+// the User's Friends, Parties, Quests, and interests, the Tour again (앱 둘러보기), the library's login, the switch for
 // error reports, the sign-out, and below it the build and update the phone runs.
 export function MeScreen({ showSharing, onSharingShown }: MeScreenProps): ReactElement {
   const profile = useQuery(lobbyQuery).data?.profile;
@@ -168,7 +169,7 @@ export function MeScreen({ showSharing, onSharingShown }: MeScreenProps): ReactE
           sharing={sharing}
         />
         <ActivityCard />
-        <TabTourRow />
+        <TourRow />
         <LibraryCard />
         <SendingCard />
         <SignOut />

@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -17,7 +18,7 @@ import { pass, screen, startApp } from './support/app';
 import {
   answerFirstRun,
   cardsShown,
-  finishOnboarding,
+  finishOnboardingPastTour,
   FRIEND,
   type Held,
   HINT,
@@ -77,7 +78,7 @@ async function restart(): Promise<void> {
 
 describe('the first run after Onboarding', () => {
   it('asks for the Timetable, then interests, then one Friend, each skipped with 나중에', async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     expect(cardsShown()).toEqual([TIMETABLE]);
     expect(screen.getByText('시작하기 · 1/3')).toBeVisible();
     expect(screen.getByText('수업 사이의 빈 시간에 맞춰 짜요')).toBeVisible();
@@ -96,7 +97,7 @@ describe('the first run after Onboarding', () => {
   });
 
   it('hides the 편의기능 button while a card is shown', async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     expect(screen.queryByRole('button', { name: /^편의기능/u })).toBeNull();
 
     await later(user);
@@ -112,7 +113,7 @@ describe('who sees no card', () => {
     held.classes = [OPERATING_SYSTEMS];
     held.interests = [interestOf('채용', 0)];
     held.friends = [MIN_JUN];
-    await finishOnboarding();
+    await finishOnboardingPastTour();
 
     expect(cardsShown()).toEqual([]);
     expect(screen.queryByRole('button', { name: HINT })).toBeNull();
@@ -131,7 +132,7 @@ describe('who sees no card', () => {
 
 describe('after a restart', () => {
   it('shows nothing again once each card was answered or skipped', async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
     await later(user);
     await later(user);
@@ -143,7 +144,7 @@ describe('after a restart', () => {
   });
 
   it('shows the card it left off at', async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
 
     await restart();
@@ -158,7 +159,7 @@ describe('giving way', () => {
       status: 200,
       body: { text: '오늘 학생회관식당 점심은 제육볶음이에요.', mapButtons: [], cards: [], proposal: null },
     });
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
 
     await user.type(screen.getByLabelText(AI_INPUT), '오늘 점심 뭐 나와?');
     await user.press(screen.getByRole('button', { name: '보내기' }));
@@ -172,7 +173,7 @@ describe('giving way', () => {
 
   it('asks nothing about interests of a main server that does not keep them', async () => {
     server.on('GET /interests', { status: 404, body: { statusCode: 404, message: 'Cannot GET /interests' } });
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
 
     await later(user);
 
@@ -187,7 +188,7 @@ describe('giving way', () => {
 // up with it, rather than staying where the credit no longer stands on it.
 describe('the AI lowered with a first run card', () => {
   it('brings the card down to the bar with the input, and back up when the AI is raised', async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     expect(screen.getByTestId('first-run-card')).toHaveStyle({ transform: [{ translateY: 0 }] });
 
     await user.press(screen.getByRole('tab', { name: /^지도/u }));
