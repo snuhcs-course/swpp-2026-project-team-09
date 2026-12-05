@@ -1,6 +1,6 @@
 # 04: Chapter 1 ★: "@샤샤" and a meal in a 공강, made into a 비공개 파티
 
-Status: ready-for-agent
+Status: wontfix (superseded by 08)
 Blocked by: 03.
 
 Native files: none. Releases: an app OTA update only.

@@ -9,6 +9,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -23,6 +24,7 @@ import { pass, screen } from '../support/app';
 import type { FakeServer } from '../support/fake-server';
 import { askForCards, inCard, inDock, pressIn, SEAT_CARD, startLibraryChat } from '../support/library-chat';
 import { openMain } from '../support/main';
+import { tourDeclined } from '../support/mocks';
 import { MY_HIKE } from '../support/party';
 import { givePushPhone, PHONE_TOKEN, type PushPhone } from '../support/push';
 import { LUNCH, makeProposal, REGISTER, ROOM_CARD, sendParty, startServerBuild } from '../support/push-moments';
@@ -60,8 +62,9 @@ type User = ReturnType<typeof userEvent.setup>;
 let server: FakeServer;
 let phone: PushPhone;
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
+  await tourDeclined();
 });
 
 afterEach(() => {

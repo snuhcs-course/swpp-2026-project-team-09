@@ -1,6 +1,6 @@
 # 05: Chapter 2, 파티, with ★ a 승인제 파티 and 관악이's request, and chapter 3, 행사
 
-Status: ready-for-agent
+Status: wontfix (superseded by 08 and 09)
 Blocked by: 01.
 
 Native files: none. Releases: an app OTA update only.
