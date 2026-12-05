@@ -38,3 +38,9 @@ Checked for the same kind of fault (a card whose kind word sends the question to
 - [ ] On the phone: phone check 20 again.
 
 ## Comments
+
+### Agent usage (2026-12-05)
+
+- Agent time: about 30 minutes in one session that fixed demo backlog rows 9, 8 and 12 together (an estimate; the shared reading and setup are split by share of the work).
+- Tokens (estimated from the session's whole run, split the same way; no subagents): input about 14 M, of which cache reads about 13.7 M and cache writes about 160 k; output about 25 k.
+- P06-220 (#1038) took about 25 minutes and, estimated the same way, input about 11 M (cache reads about 10.8 M, cache writes about 130 k) and output about 20 k; it is recorded here because #1038 was approved before the record was written.
