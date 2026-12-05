@@ -97,7 +97,7 @@ export class RunRecord implements RunObserver {
       via: this.provider,
       steps: this.steps,
       user_messages: this.userMessages,
-      tools: toolWords(this.toolNames, this.registry),
+      ...(POLICY.toolNames ? { tools: toolWords(this.toolNames, this.registry) } : {}),
       tool_calls: this.toolCalls,
       tool_errors: this.toolErrors,
       total_ms: Math.max(0, Math.round(this.now() - this.started)),

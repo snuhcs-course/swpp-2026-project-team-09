@@ -92,7 +92,7 @@ describe("A request with the app's headers", () => {
     });
   });
 
-  it("puts the flow and the session on the request's log lines, beside its request id", async () => {
+  it("puts neither the flow nor the session on the request's log lines while the policy names no log", async () => {
     const user = await chooser();
     await useJsonLogs(app);
     const { lines } = captureJsonLines();
@@ -100,8 +100,10 @@ describe("A request with the app's headers", () => {
     const answer = await asApp(makeQuest(app, user, party)).expect(201);
 
     const found = await linesOf(lines, answer.headers['x-request-id']);
+    expect(found.length).toBeGreaterThan(0);
     for (const line of found) {
-      expect(line).toMatchObject({ context_id: CONTEXT, session_id: SESSION });
+      expect(line).not.toHaveProperty('context_id');
+      expect(line).not.toHaveProperty('session_id');
     }
   });
 
@@ -141,8 +143,11 @@ describe('An old app, which sends none of the headers', () => {
   });
 });
 
+// What the privacy policy does not name yet, and so no event carries.
+const GATED = ['request_id', 'tools', 'input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_write_tokens'];
+
 describe('assistant_run_completed', () => {
-  it('a run that answered sends one: its model, steps, tools and times, with the ties of the request', async () => {
+  it('a run that answered sends one: its model, steps and times, with the ties of the request', async () => {
     const user = await chooser();
     model.script({ tool: 'showOnMap', input: { layer: 'dining' } }, { text: '식당을 지도에 표시했어요.' });
 
@@ -162,7 +167,6 @@ describe('assistant_run_completed', () => {
       via: 'openrouter',
       steps: 2,
       user_messages: 2,
-      tools: ['showOnMap'],
       tool_calls: 1,
       tool_errors: 0,
       finish: 'stop',
@@ -184,7 +188,8 @@ describe('assistant_run_completed', () => {
     const sent = await sentFor(user, 2);
     const written = JSON.stringify(sent);
     expect(written).not.toMatch(/학생회관|식당|dining/u);
-    for (const name of ['request_id', 'input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_write_tokens']) {
+    expect(written).not.toContain('showOnMap');
+    for (const name of GATED) {
       expect(sent.assistant_run_completed).not.toHaveProperty(name);
     }
   });
@@ -200,7 +205,6 @@ describe('assistant_run_completed, of a run that did not answer or is not counte
     const sent = await sentFor(user, 1);
     expect(sent.assistant_run_completed).toMatchObject({
       steps: 0,
-      tools: [],
       finish: 'none',
       outcome: 'error',
       ...TIES,

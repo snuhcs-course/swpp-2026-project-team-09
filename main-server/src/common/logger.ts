@@ -14,8 +14,12 @@ import { settingsSchema } from './settings.js';
 // The same in both formats (README.md: Logging): no code logs at debug or verbose.
 const LOG_LEVELS: LogLevel[] = ['log', 'warn', 'error', 'fatal'];
 
-// A JSON line written while a request is handled names it and its User, and the app's flow and session when the
-// request named them (README.md: Logging).
+// The app's flow and session ids on a log line (P08 ticket 19): built and left off. The privacy policy's part "사용
+// 기록" says where usage data's ids are kept (PostHog), and names no log of this server.
+export const LOG_POLICY: { flowAndSession: boolean } = { flowAndSession: false };
+
+// A JSON line written while a request is handled names it and its User, and, once `LOG_POLICY.flowAndSession` is on,
+// the app's flow and session when the request named them (README.md: Logging).
 export class RequestContextLogger extends ConsoleLogger {
   // getJsonLogObject is not in NestJS's documentation (12.1): check it when NestJS is upgraded.
   protected override getJsonLogObject(
@@ -29,10 +33,10 @@ export class RequestContextLogger extends ConsoleLogger {
       if (values.userId !== undefined) {
         line.user_id = values.userId;
       }
-      if (values.contextId !== undefined) {
+      if (LOG_POLICY.flowAndSession && values.contextId !== undefined) {
         line.context_id = values.contextId;
       }
-      if (values.sessionId !== undefined) {
+      if (LOG_POLICY.flowAndSession && values.sessionId !== undefined) {
         line.session_id = values.sessionId;
       }
     }

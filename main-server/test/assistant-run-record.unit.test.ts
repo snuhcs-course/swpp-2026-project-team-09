@@ -32,10 +32,12 @@ function recordAt(clock: { now: number }, also?: RunObserver): RunRecord {
 
 afterEach(() => {
   POLICY.tokens = false;
+  POLICY.toolNames = false;
 });
 
 describe('A run record', () => {
   it('counts the steps, the tool calls and their time, and names each tool once, in order', () => {
+    POLICY.toolNames = true;
     const clock = { now: 1000 };
     const record = recordAt(clock);
 
@@ -62,7 +64,22 @@ describe('A run record', () => {
     });
   });
 
+  it('names no tool while the policy does not name them, and still counts the calls', () => {
+    const record = recordAt({ now: 0 });
+
+    record.toolEnded({ callId: 'a', name: 'getMenus', input: { meal: 'lunch' }, ms: 1, result: 'ok' });
+    record.stepEnded(step({ finishReason: 'stop' }));
+
+    const properties = record.properties('answered');
+    expect(properties).not.toHaveProperty('tools');
+    expect(properties).toMatchObject({ tool_calls: 1, tool_errors: 0 });
+    expect(JSON.stringify(properties)).not.toContain('getMenus');
+  });
+});
+
+describe("A run record's tool names", () => {
   it('holds nothing a tool was given or gave back, and no name the model made up', () => {
+    POLICY.toolNames = true;
     const record = recordAt({ now: 0 });
 
     record.toolEnded({ callId: 'a', name: 'getMenus', input: { place: '학생회관' }, ms: 1, result: '김치찌개 5000원' });
@@ -78,6 +95,7 @@ describe('A run record', () => {
   });
 
   it('a run that ended before its first step did has finish none', () => {
+    POLICY.toolNames = true;
     expect(recordAt({ now: 0 }).properties('timeout')).toMatchObject({ steps: 0, finish: 'none', tools: [] });
   });
 });

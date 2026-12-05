@@ -53,9 +53,10 @@ export const SCHEMA_VERSION = 2;
 export type Entry =
   'assistant' | 'push' | 'invite_link' | 'guide' | 'map' | 'party_board' | 'events' | 'today' | 'me' | 'unknown';
 
-// What an action that starts from no answer carries: its own flow's id, and where it began.
+// What an action carries: its flow's id, and where it began. An action that started from no answer has a flow id of
+// its own only while `POLICY.flowOutsideAssistant` is on.
 export interface Started {
-  context_id: ContextId;
+  context_id?: ContextId;
   entry: Entry;
 }
 
@@ -65,9 +66,14 @@ export interface Answered {
   request_id?: string;
 }
 
-// The values the privacy policy's part "사용 기록" does not name yet (P08 ticket 19): the request's id on an event.
-// Built and left off; turned on with the policy's wording, not before.
-export const POLICY: { requestId: boolean } = { requestId: false };
+// The values the privacy policy's part "사용 기록" does not name yet (P08 ticket 19): the request's id on an event,
+// and a flow id for an action that did not start from an answer of the Assistant (the policy names a flow number for
+// "AI 어시스턴트와의 대화 하나와 그 답에서 시작한 기능" only). Built and left off; turned on with the policy's
+// wording, not before.
+export const POLICY: { requestId: boolean; flowOutsideAssistant: boolean } = {
+  requestId: false,
+  flowOutsideAssistant: false,
+};
 
 // Why a kept origin was dropped with no action taking it: its 10 minutes passed, or another tab opened.
 export type DroppedReason = 'expired' | 'tab_changed';

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { call } from '@/api/server/http';
@@ -10,6 +11,7 @@ import {
   forgetUser,
   newConversation,
   ORIGIN_MS,
+  POLICY,
   type ReplyShape,
   replyCancelled,
   seatBooking,
@@ -51,6 +53,7 @@ beforeEach(() => {
 
 afterEach(() => {
   expect(outsideRegistry(recorded(client))).toEqual([]);
+  POLICY.flowOutsideAssistant = false;
   forgetUser();
   delete process.env.EXPO_PUBLIC_POSTHOG_TOKEN;
   globalThis.fetch = realFetch;
@@ -127,7 +130,22 @@ describe('an action started from an answer', () => {
     expect(headers).toEqual([conversation, conversation, conversation]);
   });
 
-  it('is taken once: the next action is from no answer, with a context_id of its own', async () => {
+  it('is taken once: the next action is from no answer, and has no context_id while the policy names none', async () => {
+    await ask(PLAN);
+    actionPressed('save');
+    await trackAction({ action: 'solo_plan_creation' }, () => call('POST', '/plans', anything));
+    await trackAction({ action: 'party_join', how: 'joined_directly' }, () =>
+      Promise.reject(new Error('refused')),
+    ).catch(() => null);
+
+    const [requested, failed] = flowEvents(client).slice(-2);
+    expect(requested?.[1].origin).toBe('none');
+    expect(requested?.[1]).not.toHaveProperty('context_id');
+    expect(failed).toEqual(['party_join_failed', requested?.[1]]);
+  });
+
+  it('once the policy names it, the next action from no answer has a context_id of its own', async () => {
+    POLICY.flowOutsideAssistant = true;
     await ask(PLAN);
     actionPressed('save');
     await trackAction({ action: 'solo_plan_creation' }, () => call('POST', '/plans', anything));

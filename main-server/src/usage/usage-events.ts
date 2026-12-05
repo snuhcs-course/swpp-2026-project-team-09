@@ -85,7 +85,8 @@ export interface RunProperties {
   steps: number;
   user_messages: number;
   // The chat's tools that ran, each once, in the alphabet's order; every call of one; and the calls that failed.
-  tools: readonly RegisteredWord[];
+  // `tools` is sent only while POLICY.toolNames is on.
+  tools?: readonly RegisteredWord[];
   tool_calls: number;
   tool_errors: number;
   // The whole run, and the time inside tools, summed over the calls (tools of one step run together, so it can be
@@ -102,8 +103,13 @@ export interface RunProperties {
 }
 
 // The values the privacy policy's part "사용 기록" does not name yet (P08 ticket 19): the request's id on an event,
-// and a run's token counts. Each is built and left off, and is turned on with the policy's wording, not before.
-export const POLICY: { requestId: boolean; tokens: boolean } = { requestId: false, tokens: false };
+// a run's token counts, and the names of the tools a run used (the policy names the answer's kind, not what the model
+// looked up for it). Each is built and left off, and is turned on with the policy's wording, not before.
+export const POLICY: { requestId: boolean; tokens: boolean; toolNames: boolean } = {
+  requestId: false,
+  tokens: false,
+  toolNames: false,
+};
 
 export function modelWord(provider: LlmProvider): RegisteredWord {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a constant of this server's code

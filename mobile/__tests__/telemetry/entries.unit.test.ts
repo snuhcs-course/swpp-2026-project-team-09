@@ -12,6 +12,7 @@ import {
   forgetUser,
   newConversation,
   ORIGIN_MS,
+  POLICY,
   type ReplyShape,
   seatBooking,
   trackAction,
@@ -64,6 +65,7 @@ beforeEach(() => {
 
 afterEach(() => {
   expect(outsideRegistry(recorded(client))).toEqual([]);
+  POLICY.flowOutsideAssistant = false;
   forgetUser();
   delete process.env.EXPO_PUBLIC_POSTHOG_TOKEN;
   globalThis.fetch = realFetch;
@@ -173,7 +175,8 @@ const befriend = (how: 'request_accepted' | 'invite_link_accepted', entry?: 'inv
   trackAction({ action: 'friendship_creation', how, entry }, () => call('POST', '/friends/requests/1', anything));
 
 describe('a friendship', () => {
-  it('has a context_id of its own on every stage, sent as X-Context-Id, and the tab as its entry', async () => {
+  it('once the policy names it, has a context_id of its own on every stage, sent as X-Context-Id', async () => {
+    POLICY.flowOutsideAssistant = true;
     tabSeen('/me');
     await befriend('request_accepted');
 
@@ -207,7 +210,8 @@ describe('a friendship', () => {
 });
 
 describe('a timetable import', () => {
-  it('has a context_id of its own and the tab as its entry, and its request carries the context', async () => {
+  it('once the policy names it, has a context_id of its own, and its request carries the context', async () => {
+    POLICY.flowOutsideAssistant = true;
     tabSeen('/me');
     const sent = importSent();
     await sent.sending(() => call('POST', '/timetable/readings', anything));

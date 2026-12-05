@@ -261,7 +261,7 @@ export async function call<Answer>(
     ...request,
     headers: {
       ...request.headers,
-      ...(starting === null ? {} : { [CONTEXT_ID_HEADER]: starting.contextId }),
+      ...(typeof starting?.contextId === 'string' ? { [CONTEXT_ID_HEADER]: starting.contextId } : {}),
       ...(sessionId === null ? {} : { [SESSION_ID_HEADER]: sessionId }),
       ...(release === null ? {} : { [APP_RELEASE_HEADER]: release }),
     },

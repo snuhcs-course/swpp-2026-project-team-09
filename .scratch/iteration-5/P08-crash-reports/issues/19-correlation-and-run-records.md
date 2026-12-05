@@ -44,13 +44,14 @@ Every app event also carries `session_id`, `screen`, `ota_update_id` and `schema
   digits, `.`, `_`, `/` and `-`; anything else is ignored. `request-context.ts` holds them.
 - `UsageService` puts `session_id` and `app_release` beside `context_id` on an event sent for the request's own User.
   Another User's event sent during the request, and the minute check's events, carry none.
-- `logger.ts` adds `context_id` and `session_id` to a JSON line, so that an event's ids find the request's lines, and
-  through them its `req_id`.
+- `logger.ts` can add `context_id` and `session_id` to a JSON line, so that an event's ids find the request's lines
+  and through them its `req_id`. Built and off (`LOG_POLICY.flowAndSession`): see "Left out, and why".
 
 ### 3. Where an action began (app)
 
-- Every tracked action has a `context_id` from its `_requested`: a friendship and a timetable import too, and their
-  requests send it as `X-Context-Id`.
+- Every tracked action can have a `context_id` from its `_requested`, a friendship and a timetable import too, sent
+  as `X-Context-Id`. Built and off (`POLICY.flowOutsideAssistant`): only the Assistant's conversation and an action
+  started from its answer have one. See "Left out, and why".
 - Action events carry `entry`, a closed list: `assistant` (a button under an answer), `push` (a tapped notification),
   `invite_link`, `guide`, or the tab the action started under: `map`, `party_board`, `events`, `today`, `me`;
   `unknown` before any tab opened. `origin` stays as it is.
@@ -59,7 +60,7 @@ Every app event also carries `session_id`, `screen`, `ota_update_id` and `schema
 ### 4. A record of each model run (main server)
 
 `POST /assistant/messages` sends one `assistant_run_completed` when its run ends, answered or not: the model and its
-provider, the step count, the tools used (names of the chat's own tools only), the count of tool calls and of those
+provider, the step count, the tools used (names of the chat's own tools only; built and off, `POLICY.toolNames`), the count of tool calls and of those
 that failed, the whole time and the time inside tools, the last step's finish reason, the outcome, and how many
 messages of the User the request held. It carries the request's `context_id`. It is a new event:
 `assistant_reply_completed` counts answers with 200 and the dashboard reads it so, and a run that failed must be
@@ -79,7 +80,17 @@ the conversation's `context_id` and `turn`.
   account id, the session number and the flow number as the random numbers an event carries, and names no number for a
   request and no size of a question or an answer. Both are built behind `POLICY.requestId` and `POLICY.tokens`, which
   are off: nothing is sent until the policy's wording is decided. Until then the token counts are in the run's log
-  line only, and a request is found from an event by `context_id` and `session_id` in the log.
+  line only.
+- **A `context_id` outside the Assistant** (review of pull request 1044). The policy names a flow number for "AI
+  어시스턴트와의 대화 하나와 그 답에서 시작한 기능" only. Behind `POLICY.flowOutsideAssistant` (app), off: an action
+  that did not start from an answer has no `context_id` on its events and sends no `X-Context-Id`. This also takes away
+  the fresh `context_id` that an `origin: none` action carried since ticket 18, which the same sentence does not cover.
+- **The flow and the session on the main server's log lines.** The policy says usage data's ids are kept at PostHog and
+  names no log of the main server; before this ticket the README said of `context_id` "It is never logged". Behind
+  `LOG_POLICY.flowAndSession` (main server), off. With `request_id` off too, an event is matched with its request by
+  the User id and the time.
+- **The names of the tools a run used.** The policy names the answer's kind, not what the model looked up for it.
+  Behind `POLICY.toolNames` (main server), off; the counts of calls and of failed calls are sent.
 - **Quest done and 파티 나가기.** The policy lists neither.
 - **Tour events.** The Tour is in open pull requests; its events follow once they merge.
 - **The event dictionary made from the registries, and the reconciliation chart.** Later tickets.
@@ -98,8 +109,9 @@ the conversation's `context_id` and `turn`.
 - [ ] Every request carries `X-Session-Id` and `X-App-Release` when there is one, and `X-Context-Id` inside an action.
 - [ ] The main server ignores a malformed `X-Session-Id` or `X-App-Release`.
 - [ ] A main server event of the request's own User carries `session_id` and `app_release`; another User's does not.
-- [ ] A JSON log line carries `context_id` and `session_id`.
-- [ ] Every action event carries `entry`; friendship and timetable import events carry `context_id`.
+- [ ] A JSON log line carries `context_id` and `session_id` once `LOG_POLICY.flowAndSession` is on, and neither before.
+- [ ] Every action event carries `entry`; an action from no answer carries a `context_id` only once
+      `POLICY.flowOutsideAssistant` is on.
 - [ ] `assistant_origin_dropped` is sent once for an origin that expired or that a tab change forgot.
 - [ ] `assistant_run_completed` is sent once per run, for an answer and for a failure, without delaying the answer.
 - [ ] `assistant_answer_*` are sent for a recalculated answer.
@@ -127,8 +139,20 @@ Built as one change, the tests first on each side.
   run: the shared emulator was in use by other sessions. The joined ids were read from the two integration tests'
   captured events instead (`usage-correlation.integration.test`, each side).
 
+### Review of pull request 1044 (2026-12-06)
+
+The review asked that no value go beyond the privacy policy's sentences. Every new value was read against them again.
+Three more gates, all off: `POLICY.flowOutsideAssistant` (app), `LOG_POLICY.flowAndSession` and `POLICY.toolNames`
+(main server), as "Left out, and why" says. Judged covered and still sent: `session_id` ("앱을 한 번 쓰는 동안의
+무작위 세션 번호", and the main server sends "같은 방식으로"), `screen` ("연 화면의 이름(주소에서 id를 지운 것)"),
+`ota_update_id` and `app_release` ("앱의 이름·버전·빌드 번호"), `entry` (the fixed word of a listed action, as `how`
+is), the run's model and provider (words about the server, not the User), its steps, times, finish and outcome ("답이
+오기까지 걸린 시간", "완료, 또는 실패와 그 이유"), and `user_messages` ("그 흐름에서 몇 번째 질문인지").
+
 ### Agent usage (2026-12-06)
 
 - Agent time: about 2 hours in one session of one agent, including waits for tests. It is an estimate.
 - Tokens: about 23 M input, of which about 22.5 M cache reads and 0.45 M cache writes, and about 150 k output. No
   subagents. It is an estimate.
+- The review's changes: about 40 minutes more, and about 6 M input (nearly all cache reads) and 40 k output. It is an
+  estimate.

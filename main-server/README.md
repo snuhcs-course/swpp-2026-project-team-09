@@ -250,32 +250,36 @@ that no `context_id` links two people. Anything else in the header is ignored. T
 its shape, and `UsageService` puts them on the same events as `context_id`, by the same rule (`tiesFor` in
 `src/common/request-context.ts`): the request's own User only, never another User's event, never the minute's checks.
 
-| Header          | Taken when                                                                   | On the event as | On a JSON log line as |
-| --------------- | ---------------------------------------------------------------------------- | --------------- | --------------------- |
-| `X-Context-Id`  | a UUID                                                                       | `context_id`    | `context_id`          |
-| `X-Session-Id`  | a UUID: the app's PostHog session, sent only for a User who chose usage data | `session_id`    | `session_id`          |
-| `X-App-Release` | at most 64 characters of letters, digits, `.`, `_`, `/` and `-`              | `app_release`   | not logged            |
+| Header          | Taken when                                                                   | On the event as | On a JSON log line                      |
+| --------------- | ---------------------------------------------------------------------------- | --------------- | --------------------------------------- |
+| `X-Context-Id`  | a UUID                                                                       | `context_id`    | not logged (`context_id` once gated on) |
+| `X-Session-Id`  | a UUID: the app's PostHog session, sent only for a User who chose usage data | `session_id`    | not logged (`session_id` once gated on) |
+| `X-App-Release` | at most 64 characters of letters, digits, `.`, `_`, `/` and `-`              | `app_release`   | not logged                              |
 
 An app that sends none of them (every app before ticket 19) is answered as before, and its events carry what they
 carried. The request's own id, `req_id`, is not on an event: the privacy policy's part "사용 기록" names no number for
 a request, so `POLICY.requestId` in `src/usage/usage-events.ts` is `false`, and `request_id` is sent only once it is
-turned on. Until then an event's `context_id` and `session_id` find the request's log lines, and those carry `req_id`.
+turned on. The two ids are not on a log line either ("Logging", below), so until the policy's wording is decided an
+event is matched with its request's lines by the User id and the time.
+
+The app sends `X-Context-Id` only for the Assistant's conversation and an action started from its answer, the flow the
+policy names; the main server cannot tell the two apart and puts on an event whatever valid id the request carried.
 
 **`assistant_run_completed` (P08 ticket 19).** One for each run of the model for `POST /assistant/messages`, answered
 or not, sent as the run ends for the User who asked, with the request's ties. `POST /assistant/answers` and the taps
 run no model and send none; a request refused before the model (no key, the day's messages used up) sends none. It is
 a new event beside `assistant_reply_completed`, which still counts answers with 200 and nothing else.
 
-| Property                    | What it is                                                                                                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `model`, `via`              | the model's id as the provider is asked for it (`MODEL_IDS`), and the provider, `anthropic` or `openrouter`                                                         |
-| `steps`                     | the model calls that ended                                                                                                                                          |
-| `user_messages`             | how many messages of the User the request held, the new one among them: the app's `turn` for a conversation started in this run of the app                          |
-| `tools`                     | the names of the chat's own tools that were called, each once, in the alphabet's order; a name the model made up is left out                                        |
-| `tool_calls`, `tool_errors` | every call of a tool, and those that threw or that the tool's schema refused                                                                                        |
-| `total_ms`, `tool_ms`       | the whole run, and the time inside tools summed over the calls; the tools of one step run together, so `total_ms - tool_ms` is at least the time inside the model   |
-| `finish`                    | the last step's finish reason (`stop`, `length`, `content-filter`, `tool-calls`, `error`, `other`), `none` for a run that ended before its first step did           |
-| `outcome`                   | `answered`; `no_answer` (the steps ran out on tools, or nothing to say or show); `timeout`; `model_error` (the provider refused or failed); `error` (anything else) |
+| Property                    | What it is                                                                                                                                                                 |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `model`, `via`              | the model's id as the provider is asked for it (`MODEL_IDS`), and the provider, `anthropic` or `openrouter`                                                                |
+| `steps`                     | the model calls that ended                                                                                                                                                 |
+| `user_messages`             | how many messages of the User the request held, the new one among them: the app's `turn` for a conversation started in this run of the app                                 |
+| `tools`                     | not sent while `POLICY.toolNames` is `false`. The names of the chat's own tools that were called, each once, in the alphabet's order; a name the model made up is left out |
+| `tool_calls`, `tool_errors` | every call of a tool, and those that threw or that the tool's schema refused                                                                                               |
+| `total_ms`, `tool_ms`       | the whole run, and the time inside tools summed over the calls; the tools of one step run together, so `total_ms - tool_ms` is at least the time inside the model          |
+| `finish`                    | the last step's finish reason (`stop`, `length`, `content-filter`, `tool-calls`, `error`, `other`), `none` for a run that ended before its first step did                  |
+| `outcome`                   | `answered`; `no_answer` (the steps ran out on tools, or nothing to say or show); `timeout`; `model_error` (the provider refused or failed); `error` (anything else)        |
 
 Each run has a record of its own (`src/assistant/run-record.ts`), a `RunObserver` that `AssistantService` makes for
 the run and that also tells the benchmark's observer when one is bound: one shared observer could not tell two runs at
@@ -4463,15 +4467,16 @@ line, whichever class logs it, carries it as `req_id`, and, once a guard has let
 their ID as `user_id`. Fluent Bit keeps `req_id` on a Slack post, so the request's other lines can be found with it
 (the infra README's "Server logs in Slack"). The text format prints neither.
 
-A request of the app's that names its flow or its session (`X-Context-Id`, `X-Session-Id`, each a UUID; "Usage data",
-above) also has them on every JSON line, as `context_id` and `session_id` (P08 ticket 19). They are the values the
-app's and the main server's usage events carry, so a usage event leads to its request's lines and their `req_id`, and
-a log line to the events of its flow. A request that names neither has neither field.
+The app's flow and session (`X-Context-Id`, `X-Session-Id`; "Usage data", above) are not on a log line: the privacy
+policy's part "사용 기록" says usage data's ids are kept at PostHog and names no log of this server, so
+`LOG_POLICY.flowAndSession` in `src/common/logger.ts` is `false` (P08 ticket 19). Turned on, a request that names them
+has them on every JSON line as `context_id` and `session_id`, so that a usage event leads to its request's lines and
+their `req_id`.
 
 - `src/common/request-context.ts` holds the request's context in Node's `AsyncLocalStorage`; the middleware opens it,
   and `AccessTokenGuard` and `AdministratorGuard` write the ID they let through. It depends on nothing else of the
   server's, so the socket and worker servers can take it over.
-- The logger of `src/common/logger.ts` adds `req_id`, `user_id`, `context_id` and `session_id` to a JSON line by overriding `ConsoleLogger`'s
+- The logger of `src/common/logger.ts` adds `req_id` and `user_id` to a JSON line by overriding `ConsoleLogger`'s
   `getJsonLogObject`, which NestJS does not document: check it when NestJS is upgraded. A plain object given after the
   message puts its fields on the JSON line (`flattenParams`), as the request line's bodies are:
   `this.logger.log(message, { req_body })`; the logger's own fields win over a field of the same name.

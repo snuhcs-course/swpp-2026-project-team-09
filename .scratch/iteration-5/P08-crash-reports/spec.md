@@ -702,9 +702,9 @@ the beta test's first day, since an event added later is not filled in for the d
 This part gives every event the ids that join it with the others, and records what each run of the model took.
 
 - **Four ids.** `user_id` (the account, as before); `session_id` (one use of the app: the PostHog SDK's own session,
-  not a second one of ours); `context_id` (one attempt, now for every tracked action, not only those from an answer);
-  and the main server's request id, which stays in the main server's log (`req_id`) and is found from an event through
-  the `context_id` and `session_id` its log lines now carry.
+  not a second one of ours); `context_id` (one attempt: the Assistant's conversation and what starts from its answers,
+  and every tracked action once the policy's wording allows it); and the main server's request id, which stays in the
+  main server's log (`req_id`).
 - **The envelope.** Every app event carries `session_id`, `screen`, `ota_update_id` and `schema_version`. The app
   sends `X-Session-Id`, `X-App-Release` and `X-Context-Id` on its requests, and the main server puts `session_id`,
   `app_release` and `context_id` on the events a request sends for its own User.
@@ -716,8 +716,10 @@ This part gives every event the ids that join it with the others, and records wh
 - **`assistant_answer_*`.** The stages of an answer recalculated with no model.
 
 What it sends is random ids, fixed words, counts and times, to the Users who chose usage data, as before. It changes
-no native file and no consent version. Two values wait for the privacy policy's wording and are built but not sent:
-the request's id on an event, and a run's token counts, which the policy's part "사용 기록" does not name. The Tour's
+no native file and no consent version. Five values wait for the privacy policy's wording and are built but not sent,
+since the policy's part "사용 기록" does not name them: the request's id on an event; a run's token counts; the names
+of the tools a run used; a `context_id` for an action that did not start from an answer of the Assistant; and the flow
+and session ids on the main server's log lines. The Tour's
 events, an event dictionary made from the two registries, and a chart that reconciles the app's `_completed` with the
 main server's are later tickets.
 

@@ -2452,9 +2452,9 @@ waited (나중에 skips it; an answer, also one given elsewhere, finishes it), a
 
 **`context_id`.** A random UUID made on the phone ties one flow's events together. The Assistant's conversation keeps
 one, with each question's `turn` from 1, and 새 대화 makes another; an action started from an answer carries that
-conversation's `context_id` and the answer's turn as `turns`, and one from no answer a fresh one, kept to its end.
-`call` sends the request's as `X-Context-Id` (`withContextId`, `startingContextId`), and the main server puts it on its
-own events of that request.
+conversation's `context_id` and the answer's turn as `turns`, kept to its end. An action from no answer has none
+("Correlation", below). `call` sends the request's as `X-Context-Id` (`withContextId`, `startingContextId`), and the
+main server puts it on its own events of that request.
 
 Each of the five actions has three stages: `<action>_requested` before its request, then `<action>_completed` once the
 answer reached the phone or `<action>_failed`. `trackAction(action, request)` in `src/telemetry/actions.ts` sends them
@@ -2516,17 +2516,20 @@ again.
 
 **The headers.** `call` in `src/api/server/http.ts` puts on every request to the main server:
 
-| Header          | Value                                                                        | When                                                       |
-| --------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `X-Session-Id`  | the `session_id` above                                                       | while usage data is sent, so never for a User who chose no |
-| `X-App-Release` | the Release tag (`EXPO_PUBLIC_RELEASE_TAG`), such as `snunow/app/26.12.06-1` | in a build that has one                                    |
-| `X-Context-Id`  | the flow's `context_id`                                                      | a request made inside a tracked action                     |
+| Header          | Value                                                                        | When                                                                               |
+| --------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `X-Session-Id`  | the `session_id` above                                                       | while usage data is sent, so never for a User who chose no                         |
+| `X-App-Release` | the Release tag (`EXPO_PUBLIC_RELEASE_TAG`), such as `snunow/app/26.12.06-1` | in a build that has one                                                            |
+| `X-Context-Id`  | the flow's `context_id`                                                      | a request of the Assistant's conversation, or of an action started from its answer |
 
-The main server puts them on the events that request sends, and the two ids on the request's log lines. A main server
-that does not know a header ignores it.
+The main server puts them on the events that request sends. A main server that does not know a header ignores it.
 
-**`context_id` for every action.** A friendship (`friendship_creation_*`) and a timetable import
-(`timetable_import_*`) have a `context_id` of their own too (`startFlow`), and their requests carry it.
+**Not sent yet: a `context_id` outside the Assistant.** The privacy policy's part "사용 기록" names a flow number for
+"AI 어시스턴트와의 대화 하나와 그 답에서 시작한 기능" only. So an action that did not start from an answer (`origin:
+none`, a friendship, a timetable import) has no `context_id` on its events and sends no `X-Context-Id`, while
+`POLICY.flowOutsideAssistant` in `src/telemetry/events.ts` is `false`. Until ticket 19 an `origin: none` action carried
+a fresh one; it no longer does. Turned on, every tracked action has a `context_id` of its own (`startFlow`,
+`takeOrigin`) and its request carries it. `entry` is sent either way.
 
 **`entry`**, where an action began, on every stage of `party_creation_*`, `party_join_*`, `solo_plan_creation_*`,
 `seat_booking_*`, `friendship_creation_*` and `timetable_import_*`. `origin` is unchanged.
@@ -2552,8 +2555,9 @@ conversation's `context_id` and `turn`. It is no question, so the turn does not 
 **Not sent yet: `request_id`.** `call` reads the answer's `X-Request-Id` and keeps it on the `ApiError` it throws
 (`requestId`); the stages `_completed` and `_failed` and `api_request_failed` would carry it as `request_id`. They do
 not: the privacy policy's part "사용 기록" names the account id, the session number and the flow number, and no number
-for a request, so `POLICY.requestId` in `src/telemetry/events.ts` is `false`. Until the policy names it, a request is
-found from an event by its `context_id` and `session_id` in the main server's log, whose line carries the `req_id`.
+for a request, so `POLICY.requestId` in `src/telemetry/events.ts` is `false`. The main server's log lines do not
+carry the flow or the session either (its `LOG_POLICY`), so until the policy's wording is decided a request is found
+from an event by the User id and the time.
 
 ### The settings
 
@@ -2577,8 +2581,9 @@ nothing, `optOut()` and `reset()` keep the queue, and `flush()` sends it. `__tes
 (the timer, the caller's abort, a mended 401), and the `usage-*.integration.test.tsx` files over the fake main server
 and the library's stand-in, each of which checks every recorded event against the registry (`outsideRegistry` in
 `__tests__/support/usage-actions.ts`). Correlation: `__tests__/telemetry/usage-events.unit.test.ts` (the envelope, the
-flush), `__tests__/telemetry/entries.unit.test.ts` (`entry`, every action's `context_id`, a dropped origin, a
-recalculated answer), `__tests__/api/http-ties.unit.test.ts` (the headers, `X-Request-Id`), and
+flush), `__tests__/telemetry/entries.unit.test.ts` (`entry`, a dropped origin, a recalculated answer, and every
+action's `context_id` once its gate is on), `__tests__/telemetry/flow-policy.unit.test.ts` (no `context_id` outside
+the Assistant while the gate is off), `__tests__/api/http-ties.unit.test.ts` (the headers, `X-Request-Id`), and
 `__tests__/usage-correlation.integration.test.tsx`, which asks, presses and makes a 파티 over the fake main server and
 finds one session and one context on the events and on the requests' headers (`FakeServer.ties`).
 

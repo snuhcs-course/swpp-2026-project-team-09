@@ -6,13 +6,15 @@
  ******************************************************************************/
 
 import { newIdempotencyKey as randomUUID } from '@/api/idempotency-key';
-import type { AnswerKind, DroppedReason, Entry, Flow, Started } from './events';
+import { type AnswerKind, type DroppedReason, type Entry, type Flow, POLICY, type Started } from './events';
 import { track } from './usage';
 
 // What ties the events of one flow together (P08 ticket 18): the Assistant's conversation, with its turns, and the
 // action an answer's button starts. A `context_id` is a random UUID made on the phone, linked to nothing stored. The
 // main server reads it from the request's `X-Context-Id` and puts it on the events that request sends. Since ticket 19
-// every tracked action has one, and says where it began (`entry`).
+// every tracked action says where it began (`entry`). An action that started from no answer has no `context_id` at
+// all, on its events or on its request, while `POLICY.flowOutsideAssistant` is off: the privacy policy names a flow
+// number for a conversation and what starts from its answers only.
 
 // How long a pressed button's answer stays the origin of the next action, unless another tab opens first.
 export const ORIGIN_MS = 10 * 60 * 1000;
@@ -34,7 +36,7 @@ interface Pressed {
 
 // The request being started: its context, and who hears the main server's id of it once it answered.
 interface Starting {
-  contextId: string;
+  contextId: string | null;
   note: (requestId: string) => void;
 }
 
@@ -142,8 +144,13 @@ function entryNow(now: number): Entry {
   return (tab === null ? undefined : TABS.get(tab)) ?? 'unknown';
 }
 
+// A flow id for an action that started from no answer: none while the policy does not name one.
+function ownContext(): { context_id?: string } {
+  return POLICY.flowOutsideAssistant ? { context_id: randomUUID() } : {};
+}
+
 // What the next action's `_requested` takes, once: the answer it started from with its conversation and turn, or
-// `none` with a context of its own. `entry`: where the caller says it began, when it knows; an answer's button wins.
+// `none`. `entry`: where the caller says it began, when it knows; an answer's button wins.
 export function takeOrigin(now = Date.now(), entry?: Entry): Flow {
   const kept = pressed;
   pressed = null;
@@ -154,19 +161,23 @@ export function takeOrigin(now = Date.now(), entry?: Entry): Flow {
   if (kept !== null) {
     dropped(kept, 'expired');
   }
-  return { origin: 'none', context_id: randomUUID(), entry: entry ?? entryNow(now) };
+  return { origin: 'none', ...ownContext(), entry: entry ?? entryNow(now) };
 }
 
-// The flow of an action that never starts from an answer, a friendship or a timetable import: a context of its own,
-// and where it began. A kept origin stays for the action it was pressed for.
+// The flow of an action that never starts from an answer, a friendship or a timetable import: where it began. A kept
+// origin stays for the action it was pressed for.
 export function startFlow(entry?: Entry, now = Date.now()): Started {
-  return { context_id: randomUUID(), entry: entry ?? entryNow(now) };
+  return { ...ownContext(), entry: entry ?? entryNow(now) };
 }
 
-// Runs `start`, which makes its request to the main server at once, with `contextId` as the request's context. `note`
-// hears the main server's id of that request once it answered.
-export function withContextId<T>(contextId: string, start: () => T, note: (requestId: string) => void = () => {}): T {
-  starting = { contextId, note };
+// Runs `start`, which makes its request to the main server at once, with `contextId` as the request's context when
+// the flow has one. `note` hears the main server's id of that request once it answered.
+export function withContextId<T>(
+  contextId: string | undefined,
+  start: () => T,
+  note: (requestId: string) => void = () => {},
+): T {
+  starting = { contextId: contextId ?? null, note };
   try {
     return start();
   } finally {

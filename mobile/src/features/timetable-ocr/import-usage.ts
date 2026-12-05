@@ -13,8 +13,8 @@ import type { Reading } from './server-reading';
 
 // An import's usage data (P08 ticket 18): `timetable_import_requested` as the picture is sent, then `_completed` with
 // how long it took and how many classes it added and left out, by why, or `_failed` with why the main server gave no
-// reading. Nothing of the picture or of a class: counts only. Each carries the import's own `context_id` and where it
-// began, and the picture's request carries that `context_id` to the main server (P08 ticket 19).
+// reading. Nothing of the picture or of a class: counts only. Each carries where the import began (P08 ticket 19),
+// and a `context_id` of the import's own, on the picture's request too, only while `POLICY.flowOutsideAssistant` is on.
 
 export interface ImportSent {
   // Runs `start`, which sends the picture to the main server at once, as this import's request.
