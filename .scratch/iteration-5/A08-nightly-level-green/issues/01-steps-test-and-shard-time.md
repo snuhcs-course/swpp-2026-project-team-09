@@ -15,7 +15,7 @@ The nightly-level run 47494281967 on `main` (e31a4bc90) ended `cancelled`: 14 of
 ## What changes
 
 - The test file gets `jest.setTimeout(150000)`, as 25 other integration files have. What it checks is unchanged.
-- `.github/ci/app-test-times.json` is rebuilt from run 47494281967: 408 files measured (three whole shards' `app-test-time` lines and shard 3's PASS/FAIL lines), and the 32 that shard 3 never reached keep their old seconds. Packed by it, each shard holds about 11,900 s, about 66 minutes on three workers.
+- `.github/ci/app-test-times.json` is rebuilt; the second round below says from which run and what each shard then holds.
 - `mobile-tests`' `timeout-minutes` goes from 75 to 120: balancing alone cannot help, since a runner a fifth slower needs about 80 minutes. The job does work at the nightly level only, so no push, PR or merge-queue run waits longer. The shard count and the required check names stay.
 
 ## Second round, after run 47506651551
@@ -36,3 +36,7 @@ The first nightly-level run on the branch (60e4ddd26) finished every shard insid
 
 - Agent time: about 30 minutes, an estimate. That is 18 minutes of active turns in one session, plus about 10 minutes of local Jest runs. The three nightly-level runs (about 4 hours of CI) are not counted.
 - Tokens: 11.59M input, of which 11.18M were cache reads, 367k cache writes and 178 uncached; 33.6k output. No subagents.
+
+### Review notes (2026-12-05)
+
+PR 1037's review noted three stale or inexact points, fixed in a follow-up PR: `ci.yml`'s comment said sixty-five minutes a shard where the second round's table gives about seventy-five; the first-round table bullet above described a table the second round replaced; and `usage-reach-opened` and `usage-set-up-steps` set `jest.setTimeout(60000)`, which overrides the CI flag, so they kept 60 seconds in CI. Those two lines equalled Jest's default and are deleted, so the flag reaches every file that does not ask for more.
