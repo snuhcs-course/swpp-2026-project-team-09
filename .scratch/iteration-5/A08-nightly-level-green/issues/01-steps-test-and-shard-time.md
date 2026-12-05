@@ -28,6 +28,11 @@ The first nightly-level run on the branch (60e4ddd26) finished every shard insid
 ## Acceptance criteria
 
 - [x] The test file passes alone (5/5).
-- [ ] A nightly-level run on the branch's head has every job green.
+- [x] A nightly-level run on the branch's code has every job green: run 47514513674 on 3eed0cd0f, 15/15 jobs. Shards 1 to 4 passed 798, 785, 791 and 806 tests in 78, 79, 62 and 52 minutes. The commit after it changes only this ticket.
 
 ## Comments
+
+### Agent usage (2026-12-05)
+
+- Agent time: about 30 minutes, an estimate. That is 18 minutes of active turns in one session, plus about 10 minutes of local Jest runs. The three nightly-level runs (about 4 hours of CI) are not counted.
+- Tokens: 11.59M input, of which 11.18M were cache reads, 367k cache writes and 178 uncached; 33.6k output. No subagents.
