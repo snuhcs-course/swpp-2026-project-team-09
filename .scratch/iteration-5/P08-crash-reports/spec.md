@@ -702,8 +702,8 @@ the beta test's first day, since an event added later is not filled in for the d
 This part gives every event the ids that join it with the others, and records what each run of the model took.
 
 - **Four ids.** `user_id` (the account, as before); `session_id` (one use of the app: the PostHog SDK's own session,
-  not a second one of ours); `context_id` (one attempt: the Assistant's conversation and what starts from its answers,
-  and every tracked action once the policy's wording allows it); and the main server's request id, which stays in the
+  not a second one of ours); `context_id` (one attempt: as in ticket 18, and for a friendship and a timetable import too
+  once the policy's wording allows it); and the main server's request id, which stays in the
   main server's log (`req_id`).
 - **The envelope.** Every app event carries `session_id`, `screen`, `ota_update_id` and `schema_version`. The app
   sends `X-Session-Id`, `X-App-Release` and `X-Context-Id` on its requests, and the main server puts `session_id`,
@@ -718,7 +718,7 @@ This part gives every event the ids that join it with the others, and records wh
 What it sends is random ids, fixed words, counts and times, to the Users who chose usage data, as before. It changes
 no native file and no consent version. Five values wait for the privacy policy's wording and are built but not sent,
 since the policy's part "사용 기록" does not name them: the request's id on an event; a run's token counts; the names
-of the tools a run used; a `context_id` for an action that did not start from an answer of the Assistant; and the flow
+of the tools a run used; a `context_id` for a friendship and a timetable import, which had none; and the flow
 and session ids on the main server's log lines. The Tour's
 events, an event dictionary made from the two registries, and a chart that reconciles the app's `_completed` with the
 main server's are later tickets.

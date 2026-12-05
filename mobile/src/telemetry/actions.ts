@@ -177,8 +177,9 @@ async function between<Answer>(
 }
 
 // Runs an action's request between its stages, and gives back what the request gave or throws what it threw. An
-// action that may start from an answer takes its origin at `_requested` (`takeOrigin`); a friendship never starts from
-// one (`startFlow`). The request carries the flow's `context_id` to the main server when the flow has one.
+// action that may start from an answer takes its origin and `context_id` at `_requested` (`takeOrigin`); a friendship
+// never starts from one (`startFlow`). The request carries the flow's `context_id` to the main server when the flow
+// has one.
 export function trackAction<Answer>(action: ServerAction, request: () => Promise<Answer>): Promise<Answer> {
   if (action.action === 'assistant_reply') {
     return trackReply(() => TEXT_REPLY, request);

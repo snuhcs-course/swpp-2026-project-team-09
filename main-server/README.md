@@ -262,8 +262,9 @@ a request, so `POLICY.requestId` in `src/usage/usage-events.ts` is `false`, and 
 turned on. The two ids are not on a log line either ("Logging", below), so until the policy's wording is decided an
 event is matched with its request's lines by the User id and the time.
 
-The app sends `X-Context-Id` only for the Assistant's conversation and an action started from its answer, the flow the
-policy names; the main server cannot tell the two apart and puts on an event whatever valid id the request carried.
+The app decides which requests carry `X-Context-Id` (the Assistant's conversation, and a 파티, a plan or a seat's
+booking; not yet a friendship or a timetable import, the app README's "Correlation"); the main server puts on an event
+whatever valid id the request carried.
 
 **`assistant_run_completed` (P08 ticket 19).** One for each run of the model for `POST /assistant/messages`, answered
 or not, sent as the run ends for the User who asked, with the request's ties. `POST /assistant/answers` and the taps

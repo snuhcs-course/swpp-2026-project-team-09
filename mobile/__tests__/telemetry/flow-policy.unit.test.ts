@@ -21,10 +21,11 @@ import { tabSeen } from '@/telemetry/flows';
 import type { FakeClient } from '../support/posthog';
 import { outsideRegistry, recorded, sentOf, startUsage } from '../support/usage-actions';
 
-// The flow id of an action that did not start from an answer of the Assistant (P08 ticket 19). The privacy policy
-// names a flow number for a conversation and what starts from its answers only, so `POLICY.flowOutsideAssistant` is
-// off: such an action has no `context_id` on its events and sends no X-Context-Id. `entry` stays. What it does once
-// the gate is on is in entries.unit.test.ts.
+// The flow id of the actions that had none before P08 ticket 19, a friendship and a timetable import. The privacy
+// policy names a flow number for a conversation and what starts from its answers only, so
+// `POLICY.flowOutsideAssistant` is off: they have no `context_id` on their events and send no X-Context-Id. `entry`
+// stays. A 파티, a plan or a seat's booking from no answer is unchanged from main: a fresh `context_id`, on its events
+// and its request. What the gate turns on is in entries.unit.test.ts.
 
 jest.mock('@/api/servers', () => ({ mainServerUrl: (): string => 'http://main.test' }));
 jest.mock('@/auth/tokens', () => ({ heldTokens: jest.fn(() => null), keepTokens: jest.fn() }));
@@ -86,7 +87,7 @@ it('the gate is off', () => {
   expect(POLICY.flowOutsideAssistant).toBe(false);
 });
 
-describe('an action that started from no answer, while the policy names a flow for the Assistant only', () => {
+describe('while the policy names a flow for the Assistant only', () => {
   it('a friendship has the tab as its entry, and no context_id on its events or its request', async () => {
     tabSeen('/me');
     await befriend();
@@ -108,18 +109,27 @@ describe('an action that started from no answer, while the policy names a flow f
     expect(requests).toEqual([['/timetable/readings', null]]);
   });
 
-  it('a 파티 joined from the tab has origin none and no context_id, and one from an answer keeps the conversation', async () => {
+  it('a 파티 made from the tab is unchanged from main: origin none and a fresh context_id, on every stage and the request', async () => {
+    await trackAction({ action: 'party_creation', visibility: 'private' }, () => call('POST', '/quests/own', anything));
+
+    const [requested] = sentOf(client, 'party_creation_requested');
+    expect(requested).toEqual({ visibility: 'private', origin: 'none', context_id: A_UUID, entry: 'map' });
+    expect(sentOf(client, 'party_creation_completed')).toEqual([requested]);
+    expect(requests).toEqual([['/quests/own', requested?.context_id]]);
+  });
+
+  it("a 파티 joined from the tab has a context_id of its own, and one from an answer the conversation's", async () => {
     await join();
     await ask();
     actionPressed('join');
     await join();
 
     const [fromTab, fromAnswer] = sentOf(client, 'party_join_requested');
-    expect(fromTab).toMatchObject({ origin: 'none' });
-    expect(fromTab).not.toHaveProperty('context_id');
+    expect(fromTab).toMatchObject({ origin: 'none', context_id: A_UUID });
     expect(fromAnswer).toMatchObject({ origin: 'plan', entry: 'assistant', context_id: A_UUID });
+    expect(fromAnswer?.context_id).not.toBe(fromTab?.context_id);
     expect(requests.filter(([path]) => path === '/quests/1/join').map(([, context]) => context)).toEqual([
-      null,
+      fromTab?.context_id,
       fromAnswer?.context_id,
     ]);
   });

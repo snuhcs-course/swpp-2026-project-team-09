@@ -50,8 +50,8 @@ Every app event also carries `session_id`, `screen`, `ota_update_id` and `schema
 ### 3. Where an action began (app)
 
 - Every tracked action can have a `context_id` from its `_requested`, a friendship and a timetable import too, sent
-  as `X-Context-Id`. Built and off (`POLICY.flowOutsideAssistant`): only the Assistant's conversation and an action
-  started from its answer have one. See "Left out, and why".
+  as `X-Context-Id`. Built and off (`POLICY.flowOutsideAssistant`) for the two that had none, a friendship and a
+  timetable import. See "Left out, and why".
 - Action events carry `entry`, a closed list: `assistant` (a button under an answer), `push` (a tapped notification),
   `invite_link`, `guide`, or the tab the action started under: `map`, `party_board`, `events`, `today`, `me`;
   `unknown` before any tab opened. `origin` stays as it is.
@@ -81,10 +81,14 @@ the conversation's `context_id` and `turn`.
   request and no size of a question or an answer. Both are built behind `POLICY.requestId` and `POLICY.tokens`, which
   are off: nothing is sent until the policy's wording is decided. Until then the token counts are in the run's log
   line only.
-- **A `context_id` outside the Assistant** (review of pull request 1044). The policy names a flow number for "AI
-  어시스턴트와의 대화 하나와 그 답에서 시작한 기능" only. Behind `POLICY.flowOutsideAssistant` (app), off: an action
-  that did not start from an answer has no `context_id` on its events and sends no `X-Context-Id`. This also takes away
-  the fresh `context_id` that an `origin: none` action carried since ticket 18, which the same sentence does not cover.
+- **A `context_id` for a friendship and a timetable import** (review of pull request 1044). The policy names a flow
+  number for "AI 어시스턴트와의 대화 하나와 그 답에서 시작한 기능" only. Behind `POLICY.flowOutsideAssistant` (app),
+  off: the two actions that had no `context_id` before this ticket have none on their events and send no
+  `X-Context-Id`. What ticket 18 sends is unchanged: an `origin: none` 파티, plan or seat's booking keeps its fresh
+  `context_id`, which the dashboards join on.
+- **Open question, outside this ticket.** Whether that same sentence covers the `context_id` ticket 18 already sends
+  for an `origin: none` action. It reads as covering a conversation and what starts from its answers; an action from
+  no answer is neither. To settle with the policy's wording, not here.
 - **The flow and the session on the main server's log lines.** The policy says usage data's ids are kept at PostHog and
   names no log of the main server; before this ticket the README said of `context_id` "It is never logged". Behind
   `LOG_POLICY.flowAndSession` (main server), off. With `request_id` off too, an event is matched with its request by
@@ -110,8 +114,8 @@ the conversation's `context_id` and `turn`.
 - [ ] The main server ignores a malformed `X-Session-Id` or `X-App-Release`.
 - [ ] A main server event of the request's own User carries `session_id` and `app_release`; another User's does not.
 - [ ] A JSON log line carries `context_id` and `session_id` once `LOG_POLICY.flowAndSession` is on, and neither before.
-- [ ] Every action event carries `entry`; an action from no answer carries a `context_id` only once
-      `POLICY.flowOutsideAssistant` is on.
+- [ ] Every action event carries `entry`; a friendship and a timetable import carry a `context_id` only once
+      `POLICY.flowOutsideAssistant` is on; an `origin: none` 파티, plan or booking carries one as on main.
 - [ ] `assistant_origin_dropped` is sent once for an origin that expired or that a tab change forgot.
 - [ ] `assistant_run_completed` is sent once per run, for an answer and for a failure, without delaying the answer.
 - [ ] `assistant_answer_*` are sent for a recalculated answer.
@@ -148,6 +152,9 @@ Three more gates, all off: `POLICY.flowOutsideAssistant` (app), `LOG_POLICY.flow
 `ota_update_id` and `app_release` ("앱의 이름·버전·빌드 번호"), `entry` (the fixed word of a listed action, as `how`
 is), the run's model and provider (words about the server, not the User), its steps, times, finish and outcome ("답이
 오기까지 걸린 시간", "완료, 또는 실패와 그 이유"), and `user_messages` ("그 흐름에서 몇 번째 질문인지").
+
+A first commit for the review (c20a37fc9) had also taken away the fresh `context_id` of an `origin: none` action,
+which main sends since ticket 18. The next commit restores it: the gate covers only what this ticket added.
 
 ### Agent usage (2026-12-06)
 

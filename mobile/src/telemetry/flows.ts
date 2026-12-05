@@ -12,9 +12,10 @@ import { track } from './usage';
 // What ties the events of one flow together (P08 ticket 18): the Assistant's conversation, with its turns, and the
 // action an answer's button starts. A `context_id` is a random UUID made on the phone, linked to nothing stored. The
 // main server reads it from the request's `X-Context-Id` and puts it on the events that request sends. Since ticket 19
-// every tracked action says where it began (`entry`). An action that started from no answer has no `context_id` at
-// all, on its events or on its request, while `POLICY.flowOutsideAssistant` is off: the privacy policy names a flow
-// number for a conversation and what starts from its answers only.
+// every tracked action says where it began (`entry`). A 파티, a plan or a seat's booking from no answer keeps the
+// fresh `context_id` it has had since ticket 18. A friendship and a timetable import, which had none, get one only
+// once `POLICY.flowOutsideAssistant` is on: the privacy policy names a flow number for a conversation and what starts
+// from its answers only.
 
 // How long a pressed button's answer stays the origin of the next action, unless another tab opens first.
 export const ORIGIN_MS = 10 * 60 * 1000;
@@ -144,13 +145,14 @@ function entryNow(now: number): Entry {
   return (tab === null ? undefined : TABS.get(tab)) ?? 'unknown';
 }
 
-// A flow id for an action that started from no answer: none while the policy does not name one.
+// A flow id for an action that had none before ticket 19 (a friendship, a timetable import): none while the policy
+// does not name one.
 function ownContext(): { context_id?: string } {
   return POLICY.flowOutsideAssistant ? { context_id: randomUUID() } : {};
 }
 
 // What the next action's `_requested` takes, once: the answer it started from with its conversation and turn, or
-// `none`. `entry`: where the caller says it began, when it knows; an answer's button wins.
+// `none` with a context of its own, as since ticket 18. `entry`: where the caller says it began, when it knows; an answer's button wins.
 export function takeOrigin(now = Date.now(), entry?: Entry): Flow {
   const kept = pressed;
   pressed = null;
@@ -161,7 +163,7 @@ export function takeOrigin(now = Date.now(), entry?: Entry): Flow {
   if (kept !== null) {
     dropped(kept, 'expired');
   }
-  return { origin: 'none', ...ownContext(), entry: entry ?? entryNow(now) };
+  return { origin: 'none', context_id: randomUUID(), entry: entry ?? entryNow(now) };
 }
 
 // The flow of an action that never starts from an answer, a friendship or a timetable import: where it began. A kept

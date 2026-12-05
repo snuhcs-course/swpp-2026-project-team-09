@@ -53,8 +53,8 @@ export const SCHEMA_VERSION = 2;
 export type Entry =
   'assistant' | 'push' | 'invite_link' | 'guide' | 'map' | 'party_board' | 'events' | 'today' | 'me' | 'unknown';
 
-// What an action carries: its flow's id, and where it began. An action that started from no answer has a flow id of
-// its own only while `POLICY.flowOutsideAssistant` is on.
+// What an action carries: its flow's id, and where it began. A friendship and a timetable import have a flow id only
+// while `POLICY.flowOutsideAssistant` is on; a 파티, a plan and a seat's booking always have one.
 export interface Started {
   context_id?: ContextId;
   entry: Entry;
@@ -67,9 +67,10 @@ export interface Answered {
 }
 
 // The values the privacy policy's part "사용 기록" does not name yet (P08 ticket 19): the request's id on an event,
-// and a flow id for an action that did not start from an answer of the Assistant (the policy names a flow number for
-// "AI 어시스턴트와의 대화 하나와 그 답에서 시작한 기능" only). Built and left off; turned on with the policy's
-// wording, not before.
+// and a flow id for the actions that had none before this ticket, a friendship and a timetable import (the policy
+// names a flow number for "AI 어시스턴트와의 대화 하나와 그 답에서 시작한 기능" only). Built and left off; turned on
+// with the policy's wording, not before. What ticket 18 already sends, a fresh flow id for an `origin: none` 파티, plan
+// or seat's booking, is unchanged.
 export const POLICY: { requestId: boolean; flowOutsideAssistant: boolean } = {
   requestId: false,
   flowOutsideAssistant: false,

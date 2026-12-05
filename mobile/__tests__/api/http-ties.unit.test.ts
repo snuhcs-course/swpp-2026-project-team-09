@@ -44,7 +44,6 @@ beforeEach(() => {
 afterEach(() => {
   expect(outsideRegistry(recorded(client))).toEqual([]);
   POLICY.requestId = false;
-  POLICY.flowOutsideAssistant = false;
   forgetUser();
   delete process.env.EXPO_PUBLIC_POSTHOG_TOKEN;
   delete process.env.EXPO_PUBLIC_RELEASE_TAG;
@@ -56,7 +55,6 @@ const join = (): Promise<unknown> =>
 
 describe('every request', () => {
   it("carries the usage data's session, the same as the events', and the Release", async () => {
-    POLICY.flowOutsideAssistant = true;
     process.env.EXPO_PUBLIC_RELEASE_TAG = 'snunow/app/26.12.06-1';
 
     await call('GET', '/quests', anything);
@@ -81,13 +79,6 @@ describe('every request', () => {
 
     expect(sent[0]?.get('X-Session-Id')).toBeNull();
     expect(sent[0]?.get('X-App-Release')).toBe('snunow/app/26.12.06-1');
-  });
-
-  it('of an action that started from no answer carries no X-Context-Id while the policy names none', async () => {
-    await join();
-
-    expect(sent[0]?.has('X-Context-Id')).toBe(false);
-    expect(sent[0]?.get('X-Session-Id')).toBe(client.getSessionId());
   });
 
   it('of a build without a Release carries no X-App-Release', async () => {
