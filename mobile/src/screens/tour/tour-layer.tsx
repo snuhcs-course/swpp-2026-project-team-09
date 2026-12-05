@@ -2,12 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useSegments } from 'expo-router';
 import { type ReactElement, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { Dialog, Overlay } from '@/design-system';
+import { useAskedFriendSheet } from '@/features/friends/friend-sheet-asked';
 import { type Anchors, type Rect, useAnchors } from '@/features/tour/anchors';
 import { type At, indexOf, stepCount } from '@/features/tour/rules';
 import { CHAPTER_NAMES, SHAPE, START_WORDS } from '@/features/tour/script';
@@ -208,9 +210,11 @@ export function TourLayer(): ReactElement | null {
   const root = useRef<View>(null);
   const { phase } = tour;
   // The start and resume sheets wait while a screen outside the tabs is in front, such as an invitation's, which the
-  // Tour's move to the map would drop.
+  // Tour's move to the map would drop, and while a new Friend's sheet is open, which Practice's remount would close.
   const segments: readonly string[] = useSegments();
-  const shown = phase.kind !== 'idle' && (phase.kind !== 'offer' || segments[1] === '(tabs)');
+  const friendSheet = useAskedFriendSheet();
+  const waits = segments[1] !== '(tabs)' || friendSheet !== null;
+  const shown = phase.kind !== 'idle' && (phase.kind !== 'offer' || !waits);
   useBack(tour, shown, () => {
     setAsking(true);
   });

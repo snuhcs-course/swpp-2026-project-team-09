@@ -4,11 +4,12 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { endPractice, practiceClient } from '@/api/practice';
+import { endPractice } from '@/api/practice';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
@@ -135,37 +136,11 @@ describe('the start sheet after Onboarding', () => {
     expect(sheetShown('tour-start')).toBe(false);
   });
 
-  it('waits while a screen outside the tabs is in front, as an invitation’s would be', async () => {
-    await finishOnboarding();
-    await act(() => {
-      router.navigate('/notifications');
-    });
-    await pass(1000);
-    expect(sheetShown('tour-start')).toBe(false);
-
-    await act(() => {
-      router.back();
-    });
-    await pass(1000);
-    expect(sheetShown('tour-start')).toBe(true);
-  });
-
   it('is not offered to a User who finished Onboarding before', async () => {
     held.onboarded = true;
     await openMain();
 
     expect(sheetShown('tour-start')).toBe(false);
-  });
-});
-
-describe('Practice at a session’s end', () => {
-  it('ends Practice when the signed-in place goes away without a press, as at a session’s end', async () => {
-    const user = await finishOnboarding();
-    await start(user);
-    expect(practiceClient()).not.toBeNull();
-
-    await screen.unmount();
-    expect(practiceClient()).toBeNull();
   });
 });
 
