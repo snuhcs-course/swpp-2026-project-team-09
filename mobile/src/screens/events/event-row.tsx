@@ -15,7 +15,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { Badge, color, eventText, eventTone, Icon, type IconName, radius, size, space } from '@/design-system';
 import type { EventView } from '@/features/events/adapter';
-import { TourAnchor } from '@/features/tour/anchors';
+import { TourAnchor, useTourAnchor } from '@/features/tour/anchors';
 import { FavoriteToggle } from './favorite-toggle';
 
 // The title and the place take at most two lines each, cut with "…": the detail sheet shows them whole.
@@ -92,6 +92,7 @@ interface EventRowProps {
 // not one control for a screen reader: its title is the button that opens it, and its party line and ☆ stay
 // buttons of their own.
 export function EventRow({ event, focused, onLayout, onOpen, onParty, lit = false }: EventRowProps): ReactElement {
+  const star = useTourAnchor('events.star', undefined, lit);
   return (
     <Pressable
       accessible={false}
@@ -128,9 +129,12 @@ export function EventRow({ event, focused, onLayout, onOpen, onParty, lit = fals
           {event.mine ? <MineMark /> : null}
         </View>
       </View>
-      <TourAnchor name="events.star" shown={lit} style={styles.favorite}>
-        <FavoriteToggle besideLine={eventText.title.lineHeight} eventId={event.id} />
-      </TourAnchor>
+      <FavoriteToggle
+        anchor={star}
+        besideLine={eventText.title.lineHeight}
+        eventId={event.id}
+        style={styles.favorite}
+      />
     </Pressable>
   );
 }
