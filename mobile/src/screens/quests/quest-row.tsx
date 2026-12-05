@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -9,6 +10,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { color, FADED, Icon, ListRow, QuestRound, questTone, radius, text } from '@/design-system';
 import { type QuestRowView, UNTIMED } from '@/features/quests/adapter';
+import { TourAnchor } from '@/features/tour/anchors';
 
 const CIRCLE = 28;
 const CIRCLE_SLOP = 10;
@@ -55,13 +57,34 @@ interface QuestRowProps {
   // A press on the circle, or `fixed` for a ✓ that does nothing on a press. A class has none (`null`), and keeps the
   // circle's room empty so that the times stand in one column.
   onDone: (() => void) | 'fixed' | null;
+  // The row the Tour lights (P09): its circle is the Tour's next thing to press.
+  lit?: boolean;
+}
+
+// The circle the Tour lights on its row, whose press the Tour makes for the User (P09).
+function LitCircle({
+  lit,
+  onPress,
+  children,
+}: {
+  lit: boolean;
+  onPress: (() => void) | null;
+  children: ReactElement;
+}): ReactElement {
+  return lit && onPress !== null ? (
+    <TourAnchor name="quests.done" press={onPress}>
+      {children}
+    </TourAnchor>
+  ) : (
+    children
+  );
 }
 
 // A Quest's row of the Quest list: its round, kind, title and place, then its start and the circle of done (P06 ticket
 // 190). A row marked done is dimmed but for its circle. A Quest whose time is not set says no time: its group's title
 // says it. A booking party whose room request is out says the request in its line instead of its place and no time
 // (P10 ticket 13).
-export function QuestRow({ row, done, checked, onPress, onDone }: QuestRowProps): ReactElement {
+export function QuestRow({ row, done, checked, onPress, onDone, lit = false }: QuestRowProps): ReactElement {
   const request = row.reopens === true;
   const line = request ? (row.requestLine ?? row.meta) : row.place;
   const time = request || row.time === UNTIMED ? '' : row.time;
@@ -81,7 +104,9 @@ export function QuestRow({ row, done, checked, onPress, onDone }: QuestRowProps)
           {onDone === null ? (
             <View style={styles.circle} testID="done-circle-room" />
           ) : (
-            <DoneCircle done={checked} onPress={onDone === 'fixed' ? null : onDone} title={row.title} />
+            <LitCircle lit={lit} onPress={onDone === 'fixed' ? null : onDone}>
+              <DoneCircle done={checked} onPress={onDone === 'fixed' ? null : onDone} title={row.title} />
+            </LitCircle>
           )}
         </View>
       }

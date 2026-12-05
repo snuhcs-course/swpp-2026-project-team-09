@@ -10,12 +10,13 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { questInvitationsQuery } from '@/api/queries';
+import { POSITIONS_KEY, questInvitationsQuery } from '@/api/queries';
 import { type MadeQuestView, useMadeQuests } from '@/features/assistant/use-made-quests';
 import { useDiningCards } from '@/features/dining/use-dining';
 import type { CardView } from '@/features/map/adapter';
@@ -36,6 +37,7 @@ import type { MainMap, ZoomLevel } from './use-main-map';
 import type { Me } from './use-me';
 import { type MainRoute, useRoute } from './use-route';
 import type { Selection } from './use-selection';
+import { useTourToMap } from '@/features/tour/to-map';
 
 const NO_CARDS: readonly CardView[] = [];
 
@@ -176,6 +178,17 @@ export interface MainLayers {
   route: MainRoute;
 }
 
+// The Tour's last step back on the map (P09): the answer it framed is left, the campus shows, and the positions are read
+// again, those of the Party the User turned on among them.
+function useTourBack(chat: ChatSheetControl, map: MainMap): void {
+  const queryClient = useQueryClient();
+  useTourToMap(() => {
+    chat.leaveFrame();
+    map.showCampus();
+    void queryClient.invalidateQueries({ queryKey: POSITIONS_KEY });
+  });
+}
+
 // The 편의기능 stack and what its layers put on the map, with the map's own cards, and the conversation, which turns a
 // layer on from a map button and which a card's button may ask, and the main screen's route. The Assistant is told
 // where the User is (`me`), and a Lookup's "길찾기" starts the route's guidance.
@@ -186,5 +199,6 @@ export function useMainLayers(inFront: boolean, map: MainMap, me: Me): MainLayer
   const { cards, ready } = useCards(stack.layers, shuttle, restingZoom(map), made);
   const route = useRoute(map, me);
   const chat = useChatSheet(stack.turnOn, me, route.routeTo);
+  useTourBack(chat, map);
   return { stack, shuttle, cards, ready, chat, made, route };
 }
