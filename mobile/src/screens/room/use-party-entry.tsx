@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -17,6 +18,8 @@ import { type RoomActions, useRoomActions } from './use-room-actions';
 export interface PartyEntry {
   // `파티 활성화`: `openAsk` first beside another Party, and always where `asks` (the room).
   open: (quest: Quest, otherParty: OtherParty | null, asks: boolean) => void;
+  // The Tour's press of `파티 활성화` in Practice (P09), where nothing is shared: no question, the Master Switch as it is.
+  openNow: (quest: Quest, otherParty: OtherParty | null) => void;
   // `참여`: at once, or `joinAsk` first beside another Party.
   join: (partyId: string, title: string, otherParty: OtherParty | null) => void;
   // `위치 공유 켜고 참여` of a member nobody sees: turns on whichever switch is off, the Master Switch first.
@@ -66,6 +69,7 @@ export function usePartyEntry(onAsk: (ask: Ask) => void): PartyEntry {
         open();
       }
     },
+    openNow: (quest, otherParty) => void actions.openParty(quest, leavingOf(otherParty)),
     join: (partyId, title, otherParty) => {
       const join = (): void => void actions.joinParty(partyId, leavingOf(otherParty));
       if (masterOff) {

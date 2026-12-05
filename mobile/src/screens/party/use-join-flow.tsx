@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -52,6 +53,8 @@ export interface JoinFlow {
   postOf: (quest: PostEntry) => PostView;
   stateOf: (post: PostView) => JoinButtonState;
   ask: (post: PostView) => void;
+  // Joins without the confirmation: the Tour's press of 참여하기 in Practice (P09).
+  joinNow: (post: PostView) => void;
   // The confirmation, for the screen to draw.
   sheet: ReactElement;
 }
@@ -108,5 +111,5 @@ export function useJoinFlow({ readsAgain = true }: { readsAgain?: boolean } = {}
       post={asking}
     />
   );
-  return { postOf, stateOf, ask: setAsking, sheet };
+  return { postOf, stateOf, ask: setAsking, joinNow: (post) => void join(post), sheet };
 }

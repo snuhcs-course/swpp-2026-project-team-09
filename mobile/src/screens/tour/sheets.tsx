@@ -46,9 +46,12 @@ interface StartSheetProps {
   onStart: () => void;
   onSkip: () => void;
   reduceMotion: boolean;
+  // The chapter a Tour cut off goes on from, which the sheet offers to go on with; null for the Tour from its start.
+  resumes: string | null;
 }
 
 // "1분만 같이 둘러볼래?" after Onboarding: "1분 둘러보기" or "건너뛰기", and the line that the app is not the university's.
+// A Tour cut off is offered again from its chapter: "이어서 둘러볼래?", "이어서" or "그만두기".
 export function StartSheet({
   open,
   chapters,
@@ -56,14 +59,15 @@ export function StartSheet({
   onStart,
   onSkip,
   reduceMotion,
+  resumes,
 }: StartSheetProps): ReactElement | null {
   return (
     <TourSheet open={open} testID="tour-start">
       <ShashaPop reduceMotion={reduceMotion} width={112} />
       <Text accessibilityRole="header" style={styles.title}>
-        1분만 같이 둘러볼래?
+        {resumes === null ? '1분만 같이 둘러볼래?' : '이어서 둘러볼래?'}
       </Text>
-      <Text style={styles.words}>{words}</Text>
+      <Text style={styles.words}>{resumes === null ? words : `${resumes}부터 이어서 볼 수 있어.`}</Text>
       <View style={styles.chips}>
         {chapters.map((name, at) => (
           <Popping delay={at * 80} key={name} reduceMotion={reduceMotion}>
@@ -75,10 +79,10 @@ export function StartSheet({
       </View>
       <View style={styles.buttons}>
         <Button full onPress={onStart}>
-          1분 둘러보기
+          {resumes === null ? '1분 둘러보기' : '이어서'}
         </Button>
         <Button full onPress={onSkip} variant="ghost">
-          건너뛰기
+          {resumes === null ? '건너뛰기' : '그만두기'}
         </Button>
       </View>
       <Text style={styles.notOfficial}>서울대학교의 공식 서비스가 아니에요</Text>

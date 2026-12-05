@@ -12,13 +12,30 @@ import type { TourShape } from './rules';
 
 // What the Tour points at, each registered by the screen that draws it (`useTourAnchor`).
 export type AnchorName =
-  'map.area' | 'map.friends' | 'map.quests' | 'map.ask' | 'answer.words' | 'answer.together' | 'answer.main';
+  | 'map.area'
+  | 'map.friends'
+  | 'map.quests'
+  | 'map.ask'
+  | 'answer.words'
+  | 'answer.together'
+  | 'answer.main'
+  | 'quests.made'
+  | 'quests.done'
+  | 'post.body'
+  | 'post.join'
+  | 'room.activate'
+  | 'map.member';
+
+// The screen a step opens as it starts, when its thing is on another: the Quest list, the story's 모집글, the room of
+// the Quest joined there, or the map.
+export type TourScreen = 'quests' | 'post' | 'room' | 'map';
 
 export interface TourStep {
   anchor: AnchorName;
   says: string;
   // A step that waits for a press of what it lights, with the words it types there first.
   press?: { types?: string };
+  opens?: TourScreen;
 }
 
 export interface TourChapter {
@@ -44,12 +61,41 @@ export const CHAPTERS: readonly TourChapter[] = [
       { anchor: 'answer.main', says: '마음에 들면 눌러서 퀘스트로 만들어 봐.', press: {} },
     ],
   },
+  {
+    name: '퀘스트',
+    steps: [
+      {
+        anchor: 'quests.made',
+        says: '방금 넣은 게 퀘스트가 됐어. 강의도 약속도 파티도 다 퀘스트야.',
+        opens: 'quests',
+      },
+      { anchor: 'quests.done', says: '끝낸 건 동그라미를 눌러.', press: {} },
+    ],
+  },
+  {
+    name: '파티',
+    steps: [
+      {
+        anchor: 'post.body',
+        says: '파티는 여럿이 하는 퀘스트야. 언제, 어디서, 누가 오는지 모집글에 있어.',
+        opens: 'post',
+      },
+      { anchor: 'post.join', says: '같이 하고 싶으면 참여하기.', press: {} },
+      {
+        anchor: 'room.activate',
+        says: '만날 때가 되면 켜. 켠 동안만 멤버끼리 위치가 보여.',
+        press: {},
+        opens: 'room',
+      },
+      { anchor: 'map.member', says: '유나가 지도에 떴지? 끄면 다시 안 보여.', opens: 'map' },
+    ],
+  },
 ];
 
 export const SHAPE: TourShape = CHAPTERS.map(({ steps }) => steps.length);
 
 // The start sheet's words under its title.
-export const START_WORDS = '지도와 AI를 직접 눌러 보면서 익혀. 연습이라 아무것도 저장되지 않아.';
+export const START_WORDS = '지도, AI, 퀘스트, 파티를 직접 눌러 보면서 익혀. 연습이라 아무것도 저장되지 않아.';
 
 // The chapters' names, for the start sheet and the chapter label.
 export const CHAPTER_NAMES: readonly string[] = CHAPTERS.map(({ name }) => name);

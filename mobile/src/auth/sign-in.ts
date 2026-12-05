@@ -14,6 +14,7 @@
  * 2026-11-24  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-25  Fable 5.2  prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { ApiError } from '@/api/errors';
@@ -32,6 +33,7 @@ import { endLibrarySessionInBackground } from '@/library/end-session';
 import { unregisterPush } from '@/push/device';
 import { keep, readKept } from '@/storage/kept';
 import { forgetReadingAgreement } from '@/storage/reading-notice';
+import { forgetTour } from '@/storage/tour';
 import { forgetUser, identifyUser } from '@/telemetry';
 
 // Sign-in lives behind these two operations. A build that holds Google's sign-in module asks Google which account.
@@ -158,6 +160,8 @@ async function signOutOfMainServer(): Promise<void> {
 export async function signOut(): Promise<void> {
   // First, so that crash reports stop carrying the User's id whatever fails below.
   forgetUser();
+  // While the User's id is still known: the Tour is offered again after the next sign-in (P09).
+  await forgetTour(myUserId()).catch(() => null);
   if (asksMainServer()) {
     await signOutOfMainServer();
   }

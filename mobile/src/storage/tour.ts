@@ -5,7 +5,6 @@
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { myUserId } from '@/auth/sign-in';
 import type { TourKept } from '@/features/tour/rules';
 
 // What the phone keeps of the Tour (P09) for each signed-in User, on this phone only: offered after Onboarding here,
@@ -13,9 +12,8 @@ import type { TourKept } from '@/features/tour/rules';
 
 const KEY = 'snunow.tour';
 
-// "snunow.tour:{userId}", or null without a signed-in User.
-function userKey(): string | null {
-  const userId = myUserId();
+// "snunow.tour:{userId}", or null without a signed-in User (an empty id).
+function userKey(userId: string): string | null {
   return userId === '' ? null : `${KEY}:${userId}`;
 }
 
@@ -33,8 +31,8 @@ function keptOf(value: unknown): TourKept | null {
   return null;
 }
 
-export async function readTour(): Promise<TourKept | null> {
-  const stored = userKey();
+export async function readTour(userId: string): Promise<TourKept | null> {
+  const stored = userKey(userId);
   const value = stored === null ? null : await AsyncStorage.getItem(stored);
   if (value === null) {
     return null;
@@ -46,14 +44,22 @@ export async function readTour(): Promise<TourKept | null> {
   }
 }
 
-export async function keepTour(kept: TourKept): Promise<void> {
-  const stored = userKey();
+export async function keepTour(userId: string, kept: TourKept): Promise<void> {
+  const stored = userKey(userId);
   if (stored !== null) {
     await AsyncStorage.setItem(stored, JSON.stringify(kept));
   }
 }
 
 // At the end of Onboarding on this phone: the start sheet waits.
-export function offerTour(): Promise<void> {
-  return keepTour({ state: 'offered' });
+export function offerTour(userId: string): Promise<void> {
+  return keepTour(userId, { state: 'offered' });
+}
+
+// At a sign-out: the Tour is offered again after the next sign-in on this phone (P09 ticket 02).
+export async function forgetTour(userId: string): Promise<void> {
+  const stored = userKey(userId);
+  if (stored !== null) {
+    await AsyncStorage.removeItem(stored);
+  }
 }

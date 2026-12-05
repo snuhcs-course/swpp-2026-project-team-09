@@ -63,11 +63,12 @@ function noteLeft(phase: TourPhase, event: TourEvent, next: TourPhase): void {
 // What the phone keeps of the Tour, read once for the signed-in User and changed with each press.
 function useKept(): { kept: TourKept | null | undefined; keep: (kept: TourKept) => void } {
   const queryClient = useQueryClient();
-  const key = [TOUR_KEY, myUserId()];
-  const kept = useQuery({ queryKey: key, queryFn: readTour, staleTime: Infinity }).data;
+  const userId = myUserId();
+  const key = [TOUR_KEY, userId];
+  const kept = useQuery({ queryKey: key, queryFn: () => readTour(userId), staleTime: Infinity }).data;
   const keep = (next: TourKept): void => {
     queryClient.setQueryData<TourKept | null>(key, next);
-    void keepTour(next).catch(() => null);
+    void keepTour(userId, next).catch(() => null);
   };
   return { kept, keep };
 }
@@ -78,13 +79,13 @@ function usePhase(kept: TourKept | null | undefined): [TourPhase, (phase: TourPh
   if (pressed !== null) {
     return [pressed, setPressed];
   }
-  const atStart = kept === undefined ? IDLE : phaseAtStart(kept, SHAPE, { offerUnknown: false, resumes: false });
+  const atStart = kept === undefined ? IDLE : phaseAtStart(kept, SHAPE, { offerUnknown: true, resumes: true });
   return [atStart, setPressed];
 }
 
 // The map in front, from wherever the User is: a screen above the tabs is dismissed down to them, since `navigate` from
 // one would push a second tab navigator over it.
-function toMap(): void {
+export function toMap(): void {
   if (router.canDismiss()) {
     router.dismissTo('/main');
   } else {
@@ -108,7 +109,7 @@ function usePracticeCache(): {
     cache,
     round: round.current,
     start: () => {
-      startPracticeClient();
+      startPracticeClient(myUserId());
       round.current += 1;
       setCache(createQueryClient());
     },

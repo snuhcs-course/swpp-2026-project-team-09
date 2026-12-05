@@ -6,12 +6,13 @@
 
 import { now } from '@/clock';
 import { koreaDaysAfter } from '@/korea-time';
-import { FRAME_NOW } from './mock/data/frame';
+import { FRAME_NOW, ME } from './mock/data/frame';
 import { mockClient } from './mock/client';
 import { resetMockPlanQuests } from './mock/plan-quest';
 import type { ShownClient } from './quest-parts-types';
 import { withQuestParts } from './quest-parts/with-parts';
 import { setPracticeOn } from './practice-on';
+import { forgetPracticeStory, storyOf } from './practice-story';
 
 // Practice (ADR 0016): while the Tour runs, the app's one client answers from the Practice client below, and nothing
 // Practice does reaches the main server.
@@ -31,25 +32,45 @@ function shiftedDay(words: string, days: number): string {
     return words;
   }
   const [head, year, month, day] = match;
-  const shifted = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)) + days * DAY_MS);
-  return `${shifted.toISOString().slice(0, 10)}${words.slice(head.length)}`;
+  const moved = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)) + days * DAY_MS);
+  return `${moved.toISOString().slice(0, 10)}${words.slice(head.length)}`;
+}
+
+// How the mock's answers are made the User's: dates moved by whole days, and the mock's own User id swapped for the
+// signed-in User's, so that the app finds the User among a Quest's Holders and a Party's members as it does outside
+// Practice.
+interface Shift {
+  days: number;
+  // The id put in place of `from` wherever a field named `id` or `…Id` holds it.
+  from: string;
+  to: string;
 }
 
 // Every date and instant in what the mock holds moved by whole days, its times of day kept: the mock is made for one
 // moment, the frame's (1 October 2026), and Practice is dated to the phone's day. Only plain data is walked.
 export function redated(value: unknown, days: number): unknown {
-  return days === 0 ? value : walk(value, days);
+  return days === 0 ? value : walk(value, { days, from: '', to: '' });
 }
 
-function walk(value: unknown, days: number): unknown {
+// The mock's answers dated to the phone's day and made the signed-in User's.
+export function shifted(value: unknown, shift: Shift): unknown {
+  return shift.days === 0 && shift.from === shift.to ? value : walk(value, shift);
+}
+
+const ID_FIELD = /(?:^id|Id)$/u;
+
+function walk(value: unknown, shift: Shift, field = ''): unknown {
   if (typeof value === 'string') {
-    return shiftedDay(value, days);
+    if (shift.from !== shift.to && value === shift.from && ID_FIELD.test(field)) {
+      return shift.to;
+    }
+    return shiftedDay(value, shift.days);
   }
   if (Array.isArray(value)) {
-    return value.map((each: unknown) => walk(each, days));
+    return value.map((each: unknown) => walk(each, shift, field));
   }
   if (typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype) {
-    return Object.fromEntries(Object.entries(value).map(([key, each]) => [key, walk(each, days)]));
+    return Object.fromEntries(Object.entries(value).map(([key, each]) => [key, walk(each, shift, key)]));
   }
   return value;
 }
@@ -65,29 +86,32 @@ function isOperation(value: unknown): value is Operation {
   return typeof value === 'function';
 }
 
-// An operation of the mock, asked with the dates moved back to the frame's and answering with them moved to the
-// phone's day.
-function redatedOperation(operation: Operation, days: number): Operation {
+// An operation of the mock, asked with the dates moved back to the frame's and the User's id back to the mock's, and
+// answering with them moved to the phone's day and the signed-in User.
+function shiftedOperation(operation: Operation, shift: Shift): Operation {
+  const back: Shift = { days: -shift.days, from: shift.to, to: shift.from };
   return (...args) => {
-    const asked = redated(args, -days);
+    const asked = shifted(args, back);
     const answer = operation(...(Array.isArray(asked) ? (asked as unknown[]) : args));
-    return answer instanceof Promise ? answer.then((value: unknown) => redated(value, days)) : redated(answer, days);
+    return answer instanceof Promise ? answer.then((value: unknown) => shifted(value, shift)) : shifted(answer, shift);
   };
 }
 
-// The Practice client: the mock client with its parts, re-dated, and the operations that are not Practice's passed on
-// to the client the app chose otherwise. It implements the same interface as the other two, as the mock does.
-export function practiceClientOf(real: () => ShownClient): ShownClient {
-  const days = daysFromFrame();
-  const mock = withQuestParts(mockClient, 'mock');
-  // Each operation of the mock as it is asked, re-dated; on the frame's own day, the mock as it is.
-  const dated =
-    days === 0
+// The Practice client: the mock client with its parts, re-dated and made the signed-in User's (`me`), and the
+// operations that are not Practice's passed on to the client the app chose otherwise. It implements the same interface
+// as the other two, as the mock does.
+export function practiceClientOf(real: () => ShownClient, me: string): ShownClient {
+  const shift: Shift = { days: daysFromFrame(), from: ME.id, to: me === '' ? ME.id : me };
+  // The mock, with the story chapter 파티 tells (`storyOf`), dated in the mock's frame as the rest of it.
+  const mock = withQuestParts({ ...mockClient, ...storyOf(mockClient) }, 'mock');
+  // Each operation of the mock as it is asked, shifted; on the frame's own day as the mock's User, the mock as it is.
+  const own =
+    shift.days === 0 && shift.from === shift.to
       ? mock
       : new Proxy(mock, {
           get: (target, name, receiver): unknown => {
             const value: unknown = Reflect.get(target, name, receiver);
-            return isOperation(value) ? redatedOperation(value, days) : value;
+            return isOperation(value) ? shiftedOperation(value, shift) : value;
           },
         });
   const passedOn: Pick<ShownClient, (typeof PASSED_ON)[number]> = {
@@ -95,14 +119,14 @@ export function practiceClientOf(real: () => ShownClient): ShownClient {
     registerPushToken: (token) => real().registerPushToken(token),
     enterLobby: () => real().enterLobby(),
   };
-  return { ...dated, ...passedOn };
+  return { ...own, ...passedOn };
 }
 
 // Whether Practice is on, and the client it answers with, made anew for each Tour so that it is dated to that day.
 let practice: ShownClient | null = null;
 
-export function startPractice(real: () => ShownClient): void {
-  practice = practiceClientOf(real);
+export function startPractice(real: () => ShownClient, me: string): void {
+  practice = practiceClientOf(real, me);
   setPracticeOn(true);
 }
 
@@ -111,6 +135,7 @@ export function endPractice(): void {
   practice = null;
   setPracticeOn(false);
   resetMockPlanQuests();
+  forgetPracticeStory();
 }
 
 export function practiceClient(): ShownClient | null {

@@ -300,8 +300,8 @@ function chosen(): ShownClient {
 }
 
 // Practice from now on, until `endPractice` (`./practice.ts`).
-export function startPracticeClient(): void {
-  startPractice(chosenOutsidePractice);
+export function startPracticeClient(me: string): void {
+  startPractice(chosenOutsidePractice, me);
 }
 
 // The one client of the app. The screens ask it and never know which of the two answers.

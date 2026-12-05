@@ -102,7 +102,7 @@ async function pressInTour(user: User, testID: string, name: string): Promise<vo
 async function finishTour(user: User): Promise<void> {
   await pressInTour(user, 'tour-start', '1분 둘러보기');
   await pass(1000);
-  for (let step = 0; step < 7; step += 1) {
+  for (let step = 0; step < 13; step += 1) {
     const lit = screen.queryByTestId('tour-press');
     // oxlint-disable-next-line no-await-in-loop -- the Tour's steps one after another
     await (lit === null ? pressInTour(user, 'tour-bubble', '다음') : user.press(lit));
@@ -148,4 +148,5 @@ it('sends the Tour finished at its end, and each first run card finished when th
     { step: 'first_run_question', skipped: false },
     { step: 'first_run_question', skipped: false },
   ]);
-});
+  // The whole Tour, 13 steps with their answers and screens.
+}, 180_000);

@@ -10,15 +10,17 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { EmptyState, ErrorState, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
 import type { PostView } from '@/features/party/posts';
 import { usePost } from '@/features/party/use-party';
 import { ROOM_WORDS } from '@/features/quests/room-words';
+import { TourAnchor } from '@/features/tour/anchors';
 import { type Ask, ConfirmSheet } from '../room/confirm-sheet';
 import { PostContent } from './post-content';
 import { PostFooter } from './post-footer';
@@ -50,14 +52,21 @@ export function PostScreen({ questId }: { questId: string }): ReactElement {
     <FullScreenPanel
       footer={
         post === undefined || post === null ? undefined : (
-          <PostFooter
-            onAsk={setAsk}
-            joinState={flow.stateOf(post)}
-            onJoin={() => {
-              flow.ask(post);
+          <TourAnchor
+            name="post.join"
+            press={() => {
+              flow.joinNow(post);
             }}
-            post={post}
-          />
+          >
+            <PostFooter
+              onAsk={setAsk}
+              joinState={flow.stateOf(post)}
+              onJoin={() => {
+                flow.ask(post);
+              }}
+              post={post}
+            />
+          </TourAnchor>
         )
       }
       leave={{ kind: 'back', onPress: router.back }}
@@ -67,9 +76,9 @@ export function PostScreen({ questId }: { questId: string }): ReactElement {
       {post === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
       {post === null ? <EmptyState words="파티를 찾을 수 없어요" /> : null}
       {detail === undefined || detail === null ? null : (
-        <View style={styles.body}>
+        <TourAnchor name="post.body" style={styles.body}>
           <PostContent post={detail.post} overlap={detail.overlap} />
-        </View>
+        </TourAnchor>
       )}
       {flow.sheet}
       <ConfirmSheet

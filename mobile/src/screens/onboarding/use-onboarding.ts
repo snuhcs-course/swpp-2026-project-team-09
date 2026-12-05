@@ -11,7 +11,7 @@
 
 import { useRef, useState } from 'react';
 import { apiClient } from '@/api/client';
-import { signOut } from '@/auth/sign-in';
+import { myUserId, signOut } from '@/auth/sign-in';
 import { useToast } from '@/design-system';
 import { useSession } from '@/session/session';
 import { startFirstRun } from '@/storage/first-run';
@@ -49,7 +49,7 @@ export function useOnboarding(): { working: boolean; save: (form: Form) => void;
         // The Tour's start sheet, and after it the first run's cards, are shown only to a User who finished Onboarding
         // on this phone.
         await startFirstRun().catch(() => null);
-        await offerTour().catch(() => null);
+        await offerTour(myUserId()).catch(() => null);
         finishOnboarding();
       },
       () => {

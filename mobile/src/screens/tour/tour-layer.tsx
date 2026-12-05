@@ -14,6 +14,7 @@ import { type Tour, useTour } from '@/features/tour/use-tour';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { BAND_HIGH, ChapterLabel, PracticeBand } from './band-and-label';
 import { Bubble } from './bubble';
+import { openScreen } from './openers';
 import { keyOf, stepAt, usePlaced } from './placed';
 import { EndSheet, StartSheet } from './sheets';
 import { Spotlight } from './spotlight';
@@ -96,6 +97,27 @@ function useLitPress(
   return { typing, pressLit, typed };
 }
 
+// How long a step that opens a screen waits first: the press before it shows what it did (a ✓, a join), and the
+// answer to it arrives.
+const OPEN_AFTER_MS = 700;
+
+// The screen a step opens, once as it starts.
+function useOpens(at: At | null): void {
+  const opens = at === null ? undefined : stepAt(at)?.opens;
+  const key = at === null ? null : keyOf(at);
+  useEffect((): (() => void) | void => {
+    if (opens === undefined || key === null) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      openScreen(opens);
+    }, OPEN_AFTER_MS);
+    return (): void => {
+      clearTimeout(timer);
+    };
+  }, [opens, key]);
+}
+
 interface StepProps {
   tour: Tour;
   // Read above the layer: the overlay's host is outside the anchors' provider.
@@ -110,6 +132,7 @@ function StepLayer({ tour, anchors, at, layer, reduceMotion }: StepProps): React
   const [bubbleHeight, setBubbleHeight] = useState(0);
   const { placed, waiting } = usePlaced(at, anchors, layer);
   const { typing, pressLit, typed } = useLitPress(tour, anchors, at);
+  useOpens(at);
   const shownStep = placed === null ? null : stepAt(placed.at);
   const current = at === null ? null : stepAt(at);
   // While the next step's thing is not on screen yet the hole closes to a point where it was (`Spotlight`).
@@ -176,6 +199,7 @@ function TourSheets({
         onStart={tour.accept}
         open={phase.kind === 'offer'}
         reduceMotion={reduceMotion}
+        resumes={phase.kind === 'offer' && phase.resumed ? (CHAPTER_NAMES[phase.at.chapter] ?? null) : null}
         words={START_WORDS}
       />
       <EndSheet onClose={tour.close} open={phase.kind === 'ended'} reduceMotion={reduceMotion} />

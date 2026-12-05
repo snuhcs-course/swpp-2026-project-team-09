@@ -72,7 +72,7 @@ export function MainMapView({ map, contents, room, around, onPress, ...limits }:
         />
         <AskingLayer camera={map.camera} marks={contents.asking ?? []} moving={rest.moving} size={{ width, height }} />
       </View>
-      <MapArea shown={rest.started} />
+      <MapArea camera={map.camera} shown={rest.started} size={{ width, height }} />
     </>
   );
 }
