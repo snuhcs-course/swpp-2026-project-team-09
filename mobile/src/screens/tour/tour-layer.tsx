@@ -15,7 +15,7 @@ import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { BAND_HIGH, ChapterLabel, PracticeBand } from './band-and-label';
 import { Bubble } from './bubble';
 import { openScreen } from './openers';
-import { keyOf, stepAt, usePlaced } from './placed';
+import { keyOf, stepAt, targetOf, usePlaced } from './placed';
 import { EndSheet, StartSheet } from './sheets';
 import { Spotlight } from './spotlight';
 import { TypedWords } from './typed-words';
@@ -29,7 +29,7 @@ const GAP = 12;
 
 // Where the bubble stands: under a hole in the screen's upper half, above one in its lower half, and in the middle
 // for a step with nothing lit.
-function bubbleTop(hole: Rect | null, height: number, layer: Rect): number | null {
+export function bubbleTop(hole: Rect | null, height: number, layer: Rect): number | null {
   if (hole === null) {
     return null;
   }
@@ -130,10 +130,10 @@ interface StepProps {
 // The running step: the dim with its hole, the words typed into the lit thing, 샤샤's bubble and the chapter label.
 function StepLayer({ tour, anchors, at, layer, reduceMotion }: StepProps): ReactElement {
   const [bubbleHeight, setBubbleHeight] = useState(0);
-  const { placed, waiting } = usePlaced(at, anchors, layer);
+  const { placed, waiting } = usePlaced(targetOf(at), anchors, layer);
   const { typing, pressLit, typed } = useLitPress(tour, anchors, at);
   useOpens(at);
-  const shownStep = placed === null ? null : stepAt(placed.at);
+  const shownStep = placed === null ? null : stepAt(placed.item);
   const current = at === null ? null : stepAt(at);
   // While the next step's thing is not on screen yet the hole closes to a point where it was (`Spotlight`).
   const hole = placed === null || waiting ? null : placed.hole;
@@ -147,7 +147,7 @@ function StepLayer({ tour, anchors, at, layer, reduceMotion }: StepProps): React
         press={press}
         reduceMotion={reduceMotion}
         size={layer}
-        step={placed === null ? -1 : indexOf(placed.at, SHAPE)}
+        step={placed === null ? -1 : indexOf(placed.item, SHAPE)}
       />
       {typing !== null && typedHole !== null ? (
         <TypedWords hole={typedHole} onDone={typed} reduceMotion={reduceMotion} words={typing.words} />
@@ -155,7 +155,7 @@ function StepLayer({ tour, anchors, at, layer, reduceMotion }: StepProps): React
       {placed !== null && shownStep !== null ? (
         <Bubble
           count={stepCount(SHAPE)}
-          index={indexOf(placed.at, SHAPE)}
+          index={indexOf(placed.item, SHAPE)}
           line={shownStep.says}
           onHeight={setBubbleHeight}
           onNext={shownStep.press === undefined ? tour.next : null}

@@ -31,6 +31,8 @@ import { forgetKeptCounts } from '@/screens/main/library/room-counting';
 import { ME } from '@/api/mock/data/frame';
 import { forgetTour, keepTour } from '@/storage/tour';
 import { forgetPracticeStory } from '@/api/practice-story';
+import { TOUR_TABS } from '@/features/tour/tab-tours';
+import { keepSeenTabs } from '@/storage/tab-tours';
 import { ME_ID } from './server';
 
 const SETTINGS = [
@@ -57,6 +59,7 @@ export async function startFresh(): Promise<void> {
   }
   await AsyncStorage.clear();
   await tourDeclined();
+  await tabToursSeen();
   forgetPracticeStory();
   forgetMockSwitch();
   forgetMockFavorites();
@@ -74,6 +77,16 @@ const TEST_USERS = [ME.id, ME_ID];
 // it declined, so that its start sheet does not stand over the screens they drive.
 export async function tourDeclined(): Promise<void> {
   await Promise.all(TEST_USERS.map((userId) => keepTour(userId, { state: 'declined' })));
+}
+
+// The tabs' own tours (P09 ticket 09) seen, so that their bubbles do not stand over the tabs the tests drive.
+export async function tabToursSeen(): Promise<void> {
+  await Promise.all(TEST_USERS.map((userId) => keepSeenTabs(userId, new Set(TOUR_TABS))));
+}
+
+// For the tabs' own tours' tests: none seen yet.
+export async function tabToursUnseen(): Promise<void> {
+  await Promise.all(TEST_USERS.map((userId) => keepSeenTabs(userId, new Set())));
 }
 
 // For the Tour's own tests: the phone keeps nothing of it, as for a User who has not met it.

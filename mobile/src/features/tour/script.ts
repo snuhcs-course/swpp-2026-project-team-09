@@ -24,7 +24,21 @@ export type AnchorName =
   | 'post.body'
   | 'post.join'
   | 'room.activate'
-  | 'map.member';
+  | 'map.member'
+  // The tabs' own tours (ticket 09).
+  | 'party.tabs'
+  | 'party.post'
+  | 'party.write'
+  | 'events.filters'
+  | 'events.star'
+  | 'events.party'
+  | 'today.waiting'
+  | 'today.quests'
+  | 'today.library'
+  | 'me.week'
+  | 'me.week.add'
+  | 'me.sharing'
+  | 'me.friends';
 
 // The screen a step opens as it starts, when its thing is on another: the Quest list, the story's 모집글, the room of
 // the Quest joined there, or the map.

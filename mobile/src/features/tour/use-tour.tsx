@@ -25,6 +25,7 @@ import {
   type TourPhase,
 } from './rules';
 import { SHAPE } from './script';
+import { TabToursProvider } from './use-tab-tours';
 
 export interface Tour {
   phase: TourPhase;
@@ -173,10 +174,12 @@ export function TourProvider({ children, outside }: { children: ReactNode; outsi
     <TourContext value={tour}>
       <TourHoldsContext value={kept === undefined || holdsScreen(phase)}>
         <TourAnchorsProvider>
-          {practice.cache === null ? outside : null}
-          <QueryClientProvider client={cache} key={practice.cache === null ? 'real' : `practice-${practice.round}`}>
-            {children}
-          </QueryClientProvider>
+          <TabToursProvider idle={phase.kind === 'idle'} kept={kept}>
+            {practice.cache === null ? outside : null}
+            <QueryClientProvider client={cache} key={practice.cache === null ? 'real' : `practice-${practice.round}`}>
+              {children}
+            </QueryClientProvider>
+          </TabToursProvider>
         </TourAnchorsProvider>
       </TourHoldsContext>
     </TourContext>

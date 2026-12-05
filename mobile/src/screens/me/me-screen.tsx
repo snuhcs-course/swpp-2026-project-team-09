@@ -29,6 +29,8 @@ import { lobbyQuery } from '@/api/queries';
 import type { Profile } from '@/api/types';
 import { signOut } from '@/auth/sign-in';
 import { Avatar, Badge, Button, cardStyles, color, Dialog, font, radius, space, text } from '@/design-system';
+import { TourScroll, useTourScroll } from '@/features/tour/anchors';
+import { useTabTour } from '@/features/tour/use-tab-tours';
 import { stopBackground, useSending } from '@/position';
 import { useSession } from '@/session/session';
 import { OffQuestion } from '../friends/off-question';
@@ -156,24 +158,33 @@ export function MeScreen({ showSharing, onSharingShown }: MeScreenProps): ReactE
   const profile = useQuery(lobbyQuery).data?.profile;
   const sharing = useSharingSwitch();
   const { scroll, setTop } = useShowSharing(showSharing, onSharingShown);
+  const tourScroll = useTourScroll(scroll);
+  useTabTour('me');
   return (
     <TabScreen title="내 정보">
-      <ScrollView contentContainerStyle={styles.body} ref={scroll}>
-        {profile === undefined ? null : <ProfileCard profile={profile} />}
-        <WeekCard />
-        <SharingCard
-          onLayout={(event) => {
-            setTop(event.nativeEvent.layout.y);
-          }}
-          outlined={showSharing}
-          sharing={sharing}
-        />
-        <ActivityCard />
-        <TourRow />
-        <LibraryCard />
-        <SendingCard />
-        <SignOut />
-        <BuildLine />
+      <ScrollView
+        contentContainerStyle={styles.body}
+        onScroll={tourScroll.onScroll}
+        ref={scroll}
+        scrollEventThrottle={100}
+      >
+        <TourScroll by={tourScroll.by}>
+          {profile === undefined ? null : <ProfileCard profile={profile} />}
+          <WeekCard />
+          <SharingCard
+            onLayout={(event) => {
+              setTop(event.nativeEvent.layout.y);
+            }}
+            outlined={showSharing}
+            sharing={sharing}
+          />
+          <ActivityCard />
+          <TourRow />
+          <LibraryCard />
+          <SendingCard />
+          <SignOut />
+          <BuildLine />
+        </TourScroll>
       </ScrollView>
       <LocationExplanation
         blocked={sharing.blocked}

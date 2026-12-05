@@ -33,6 +33,7 @@ import { endLibrarySessionInBackground } from '@/library/end-session';
 import { unregisterPush } from '@/push/device';
 import { keep, readKept } from '@/storage/kept';
 import { forgetReadingAgreement } from '@/storage/reading-notice';
+import { forgetSeenTabs } from '@/storage/tab-tours';
 import { forgetTour } from '@/storage/tour';
 import { forgetUser, identifyUser } from '@/telemetry';
 
@@ -162,6 +163,7 @@ export async function signOut(): Promise<void> {
   forgetUser();
   // While the User's id is still known: the Tour is offered again after the next sign-in (P09).
   await forgetTour(myUserId()).catch(() => null);
+  await forgetSeenTabs(myUserId()).catch(() => null);
   if (asksMainServer()) {
     await signOutOfMainServer();
   }

@@ -7,7 +7,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { Anchors, Rect } from '@/features/tour/anchors';
 import type { At } from '@/features/tour/rules';
-import { CHAPTERS, type TourStep } from '@/features/tour/script';
+import { type AnchorName, CHAPTERS, type TourStep } from '@/features/tour/script';
 
 // Where the running step's thing is in the Tour's layer (P09). A step's thing is found by its anchor; while it is not
 // on screen yet, as an answer on its way, the last step's place stays. One not found in time is given up on.
@@ -32,16 +32,29 @@ export function stepAt(at: At): TourStep | null {
   return CHAPTERS[at.chapter]?.steps[at.step] ?? null;
 }
 
-function padded(rect: Rect, anchor: TourStep['anchor']): Rect {
+function padded(rect: Rect, anchor: AnchorName): Rect {
   const pad = anchor === 'map.area' ? 0 : PAD;
   return { x: rect.x - pad, y: rect.y - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 };
 }
 
-// A step's place as it was last measured, the step it belongs to, and whether its anchor was given up on.
-export interface Placed {
+// A step's place as it was last measured, the step it belongs to (`item`), and null for an anchor given up on.
+export interface Placed<T> {
   key: string;
-  at: At;
+  item: T;
   hole: Rect | null;
+}
+
+// The step to place: its key, the anchor it lights and what the caller knows it by.
+export interface PlacedTarget<T> {
+  key: string;
+  anchor: AnchorName;
+  item: T;
+}
+
+// A step of the Tour as a target.
+export function targetOf(at: At | null): PlacedTarget<At> | null {
+  const step = at === null ? null : stepAt(at);
+  return at === null || step === null ? null : { key: keyOf(at), anchor: step.anchor, item: at };
 }
 
 function sameRect(one: Rect | null, other: Rect): boolean {
@@ -111,28 +124,31 @@ function useGivenUp(key: string | null, found: boolean): string | null {
 
 // Finds the running step's anchor and its place in the layer, measuring again while it settles. Until the new step's
 // place is known, the last step's stays: the hole slides from it.
-export function usePlaced(
-  at: At | null,
+export function usePlaced<T>(
+  target: PlacedTarget<T> | null,
   anchors: Anchors | null,
   origin: Rect,
-): { placed: Placed | null; waiting: boolean } {
-  const [placed, setPlaced] = useState<Placed | null>(null);
-  const step = at === null ? null : stepAt(at);
-  const key = at === null ? null : keyOf(at);
-  const found = step !== null && anchors !== null && anchors.names.has(step.anchor);
+): { placed: Placed<T> | null; waiting: boolean } {
+  const [placed, setPlaced] = useState<Placed<T> | null>(null);
+  const key = target?.key ?? null;
+  const found = target !== null && anchors !== null && anchors.names.has(target.anchor);
   const givenUp = useGivenUp(key, found);
   const measure = (): Promise<Rect | null> =>
-    step === null || anchors === null ? Promise.resolve(null) : anchors.measure(step.anchor);
+    target === null || anchors === null ? Promise.resolve(null) : anchors.measure(target.anchor);
   const place = (rect: Rect): void => {
-    if (at === null || step === null || key === null) {
+    if (target === null) {
       return;
     }
-    const hole = padded({ ...rect, x: rect.x - origin.x, y: rect.y - origin.y }, step.anchor);
-    setPlaced((now) => (now !== null && now.key === key && sameRect(now.hole, hole) ? now : { key, at, hole }));
+    const hole = padded({ ...rect, x: rect.x - origin.x, y: rect.y - origin.y }, target.anchor);
+    setPlaced((now) =>
+      now !== null && now.key === target.key && sameRect(now.hole, hole)
+        ? now
+        : { key: target.key, item: target.item, hole },
+    );
   };
   useMeasuring(key, found, anchors?.moved ?? 0, measure, place);
-  if (at !== null && key !== null && !found && givenUp === key) {
-    return { placed: { key, at, hole: null }, waiting: false };
+  if (target !== null && !found && givenUp === target.key) {
+    return { placed: { key: target.key, item: target.item, hole: null }, waiting: false };
   }
   return { placed, waiting: placed === null || placed.key !== key };
 }

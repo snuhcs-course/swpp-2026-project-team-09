@@ -300,6 +300,8 @@ describe('the Tour from 내 정보', () => {
     await pass(500);
 
     await user.press(screen.getByRole('button', { name: '앱 둘러보기' }));
+    await pass(500);
+    await user.press(within(screen.getByTestId('tour-choices')).getByRole('button', { name: /처음부터 둘러보기/u }));
     await pass(1000);
     await pass(1000);
 

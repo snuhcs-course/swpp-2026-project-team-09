@@ -35,6 +35,7 @@ import { BackgroundSharingProvider, PositionProvider, PositionSending } from '@/
 import { useNotificationLinks } from '@/push/use-notification-links';
 import { FriendSheetHost } from '@/screens/friends/friend-sheet';
 import { TourLayer } from '@/screens/tour/tour-layer';
+import { TabTourLayer } from '@/screens/tour/tab-tour-layer';
 import { useOwnPlace } from '@/session/session';
 import { keep, readKeptAfterChanges } from '@/storage/kept';
 
@@ -187,6 +188,7 @@ export default function SignedInLayout(): ReactElement {
           >
             <AboveTabs reduceMotion={reduceMotion} />
             <TourLayer />
+            <TabTourLayer />
             <FriendSheetHost />
           </TourProvider>
         </BackgroundSharingProvider>
