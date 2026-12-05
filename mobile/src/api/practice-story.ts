@@ -11,7 +11,7 @@ import { FRAME_NOW } from './mock/data/frame';
 import { FRIENDS, POSITIONS } from './mock/data/friends';
 import { RECRUITING_QUESTS } from './mock/data/boards';
 import { keepMadeQuest, mockMadeQuests } from './mock/plan-quest';
-import type { LatLng, MyParty, Quest } from './types';
+import type { LatLng, MyParty, Position, Quest } from './types';
 
 // The story the Tour's chapter 파티 tells in Practice (P09, ADR 0016), on top of the mock: the User joins 최유나's
 // 모집글, turns its Party on in its room, and 유나 shows on the map, as she does not before. Kept in memory for one
@@ -63,10 +63,22 @@ function aheadOfNow(quest: Quest): Quest {
   };
 }
 
+// A position's instant in the mock's frame that Practice dates as long before now as it was before the frame's moment,
+// so that a Friend's position is as fresh at any time of day as the mock made it, and the map keeps it.
+function freshAsInFrame(measuredAt: string): string {
+  const days = koreaDaysAfter(new Date(FRAME_NOW), now());
+  const age = new Date(FRAME_NOW).getTime() - new Date(measuredAt).getTime();
+  return new Date(now().getTime() - age - days * DAY_MS).toISOString();
+}
+
+function fresh(position: Position): Position {
+  return { ...position, measuredAt: freshAsInFrame(position.measuredAt) };
+}
+
 type StoryOperations = Pick<ApiClient, 'joinQuest' | 'getMyParty' | 'openParty' | 'listPositions'>;
 
 // The mock's operations the story changes: a join keeps the joined Quest, no Party runs until the User turns one on,
-// and that Party has 유나 in it, whose position shows only then.
+// and that Party has 유나 in it, whose position shows only then. Positions are as fresh as in the frame.
 export function storyOf(mock: ApiClient): StoryOperations {
   return {
     joinQuest: async (questId) => {
@@ -97,7 +109,7 @@ export function storyOf(mock: ApiClient): StoryOperations {
       return turnedOn;
     },
     listPositions: async () => {
-      const positions = await mock.listPositions();
+      const positions = (await mock.listPositions()).map((position) => fresh(position));
       return party === null ? positions.filter(({ userId }) => userId !== YU_NA_ID) : positions;
     },
   };
