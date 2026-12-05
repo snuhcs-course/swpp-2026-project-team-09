@@ -18,6 +18,13 @@ The nightly-level run 47494281967 on `main` (e31a4bc90) ended `cancelled`: 14 of
 - `.github/ci/app-test-times.json` is rebuilt from run 47494281967: 408 files measured (three whole shards' `app-test-time` lines and shard 3's PASS/FAIL lines), and the 32 that shard 3 never reached keep their old seconds. Packed by it, each shard holds about 11,900 s, about 66 minutes on three workers.
 - `mobile-tests`' `timeout-minutes` goes from 75 to 120: balancing alone cannot help, since a runner a fifth slower needs about 80 minutes. The job does work at the nightly level only, so no push, PR or merge-queue run waits longer. The shard count and the required check names stay.
 
+## Second round, after run 47506651551
+
+The first nightly-level run on the branch (60e4ddd26) finished every shard inside 120 minutes (the slowest, shard 1, took 85 minutes: its runners ran about 30% slower than the table), and `answer-steps-new-conversation` passed. Shard 3 failed in two other files the same way: `answer-question-list-rules` and `answer-clear-earlier` each had one case past 60 seconds, and the cases after it in the file then found no input. Both pass alone (14/14), and both have passed and failed in earlier nightly-level runs. Patching one file at a time moves the failure to the next slow file, so:
+
+- `mobile-tests` runs Jest with `--testTimeout=150000`: each case of the CI shards gets 150 seconds, as 25 files already set for themselves. It is a command-line flag, so `mobile/package.json` and the app's fingerprint are untouched. A hung case still fails, at 150 seconds.
+- `app-test-times.json` is rebuilt by `app-test-times.sh` from run 47506651551, whose four shards all finished. Packed by it, each shard holds about 76 minutes on that run's runners.
+
 ## Acceptance criteria
 
 - [x] The test file passes alone (5/5).

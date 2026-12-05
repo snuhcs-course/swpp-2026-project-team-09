@@ -107,7 +107,8 @@ jobs:
   # longer. Each keeps Jest's transform cache for the next runs on its branch. At the basic and full levels the jobs
   # run nothing and still report success, since the Iteration Main's ruleset requires them by name; the mobile job runs
   # the app's unit tests at every level. A shard cut by its time limit prints no file's seconds (app-test-times.sh), so
-  # the limit leaves room to finish.
+  # the limit leaves room to finish. Under a shard's three workers a case that takes 40 seconds alone can pass Jest's
+  # 60, and the cases after it in its file then fail on its leftovers, so each case here has 150 seconds.
   mobile-tests:
     name: mobile-tests (${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-latest
@@ -144,7 +145,7 @@ jobs:
           key: mobile-jest-${{ matrix.shard }}-${{ hashFiles('mobile/pnpm-lock.yaml') }}
       - run: >-
           pnpm test:integration --shard=${{ matrix.shard }}/${{ strategy.job-total }} --cacheDirectory=${{ runner.temp }}/jest
-          --testSequencer=${{ github.workspace }}/.github/ci/app-test-sequencer.cjs
+          --testSequencer=${{ github.workspace }}/.github/ci/app-test-sequencer.cjs --testTimeout=150000
         if: steps.changes.outputs.run != 'false' && steps.changes.outputs.tests != 'unit'
 
   # The app's fingerprints under Production's build settings, against the latest native build's in app-version.json:
