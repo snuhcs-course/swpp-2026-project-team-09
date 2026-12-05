@@ -43,6 +43,35 @@ function useOwnPostIsTheRoom(post: PostView | null | undefined): void {
   }, [own]);
 }
 
+// The post's footer, which the Tour lights and joins through without the question.
+function JoinFooter({
+  flow,
+  onAsk,
+  post,
+}: {
+  flow: ReturnType<typeof useJoinFlow>;
+  onAsk: (ask: Ask) => void;
+  post: PostView;
+}): ReactElement {
+  return (
+    <TourAnchor
+      name="post.join"
+      press={() => {
+        flow.joinNow(post);
+      }}
+    >
+      <PostFooter
+        onAsk={onAsk}
+        joinState={flow.stateOf(post)}
+        onJoin={() => {
+          flow.ask(post);
+        }}
+        post={post}
+      />
+    </TourAnchor>
+  );
+}
+
 // The 모집글, the frame's `PartyPost` under the head 퀘스트: a recruiting post, as 찾기's sheet shows it, and what its
 // reader can do with it. A join of an Open 파티 opens its room in the post's place (demo backlog row 8): the post leaves
 // the recruiting list once joined, and the screen said "파티를 찾을 수 없어요". A request to an Approval 파티 stays.
@@ -59,25 +88,7 @@ export function PostScreen({ questId }: { questId: string }): ReactElement {
   useOwnPostIsTheRoom(post);
   return (
     <FullScreenPanel
-      footer={
-        post === undefined || post === null ? undefined : (
-          <TourAnchor
-            name="post.join"
-            press={() => {
-              flow.joinNow(post);
-            }}
-          >
-            <PostFooter
-              onAsk={setAsk}
-              joinState={flow.stateOf(post)}
-              onJoin={() => {
-                flow.ask(post);
-              }}
-              post={post}
-            />
-          </TourAnchor>
-        )
-      }
+      footer={post === undefined || post === null ? undefined : <JoinFooter flow={flow} onAsk={setAsk} post={post} />}
       leave={{ kind: 'back', onPress: router.back }}
       title={ROOM_WORDS.title}
     >
