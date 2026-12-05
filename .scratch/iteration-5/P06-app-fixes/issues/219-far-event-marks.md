@@ -34,3 +34,8 @@ Checked for the same kind of fault (an app press that asks a day the server refu
 - [ ] After the server Release, the 12/29 mark opens its answer on the phone.
 
 ## Comments
+
+### Agent usage (2026-12-05)
+
+- Agent time: about 20 minutes in one session that fixed demo backlog rows 9, 8 and 12 together (an estimate; the shared reading and setup are split by share of the work).
+- Tokens (estimated from the session's whole run, split the same way; no subagents): input about 8.5 M, of which cache reads about 8.3 M and cache writes about 100 k; output about 15 k.
