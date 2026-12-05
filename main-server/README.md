@@ -3111,7 +3111,8 @@ reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map dra
   - **Refused with 400:** a body of another shape, a window whose `from` is not before its `until`, an input whose first
     person is not the User, a person who is not the User's Friend, the same User twice, a day before today or more than
     a week ahead, a constraint whose `source` is `person` (only the asker sets constraints for now), and an unknown
-    Place in a `from` or in `placeId`.
+    Place in a `from` or in `placeId`. An `events` input that names its events (`eventIds` not null), as an interest
+    mark on the map asks, is planned on its own day however far ahead: only a day before today is refused for it.
 
 - `POST /assistant/taps` with a User's access token, what the User pressed on the everyday map, a building
   (`{ "kind": "place", "placeId" }`) or a Friend's face (`{ "kind": "friend", "userId" }`), and where the User is now
