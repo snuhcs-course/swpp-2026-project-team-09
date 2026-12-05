@@ -8,6 +8,7 @@
 # 2026-11-21  Opus 5.5   prompted by fyoon46
 # 2026-11-30  Opus 5.5   prompted by fyoon46
 # 2026-12-04  Fable 5.2  prompted by fyoon46
+# 2026-12-05  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 # Each test runs in a subshell of its own, so that its exports reach no other test, as meant.
@@ -47,12 +48,12 @@ FAKE
   ORIGIN=$BATS_TEST_TMPDIR/origin.git
   WORK=$BATS_TEST_TMPDIR/work
   CLONE=$BATS_TEST_TMPDIR/clone
-  git -c init.defaultBranch=4.0/Main init --quiet --bare "$ORIGIN"
+  git -c init.defaultBranch=main init --quiet --bare "$ORIGIN"
   git -C "$ORIGIN" config uploadpack.allowFilter true
-  git -c init.defaultBranch=4.0/Main init --quiet "$WORK"
+  git -c init.defaultBranch=main init --quiet "$WORK"
   git -C "$WORK" remote add origin "$ORIGIN"
   commit README.md mobile/App.tsx main-server/src/main.ts
-  publish 4.0/Main
+  publish main
 }
 
 # Commits a change to each path in the working repository: a line added, the file made if missing.
@@ -66,9 +67,9 @@ commit() {
   git -C "$WORK" commit --quiet --message "Change $*"
 }
 
-# Starts a branch in the working repository, from 4.0/Main or the given commit.
+# Starts a branch in the working repository, from main or the given commit.
 branch_off() {
-  git -C "$WORK" checkout --quiet -b "$1" "${2:-4.0/Main}"
+  git -C "$WORK" checkout --quiet -b "$1" "${2:-main}"
 }
 
 switch_to() {
@@ -114,10 +115,10 @@ push_documents_branch() {
   ci_checkout "$1"
 }
 
-# Pushes a merge group as the queue makes one for pull request N: a branch gh-readonly-queue/4.0/Main/pr-N from the
+# Pushes a merge group as the queue makes one for pull request N: a branch gh-readonly-queue/main/pr-N from the
 # given commit, with one commit that changes the further paths.
 group_off() {
-  local group=gh-readonly-queue/4.0/Main/pr-$1 from=$2
+  local group=gh-readonly-queue/main/pr-$1 from=$2
   shift 2
   branch_off "$group" "$from"
   commit "$@"
@@ -127,7 +128,7 @@ group_off() {
 # Checks out the merge group of pull request N as CI does in the merge queue, with this commit as its base. Clone
 # options after the base go to ci_checkout.
 queue_checkout() {
-  local group=gh-readonly-queue/4.0/Main/pr-$1 base=$2
+  local group=gh-readonly-queue/main/pr-$1 base=$2
   shift 2
   ci_checkout "$group" "$@"
   export GITHUB_EVENT_NAME=merge_group MERGE_GROUP_BASE_SHA=$base
@@ -362,11 +363,11 @@ EOF
 }
 
 @test "a push to a Main, main or development, a tag and any other event give every test" {
-  ci_checkout 4.0/Main
+  ci_checkout main
   [ "$(tests_given)" = all ]
   push_documents_branch development
   [ "$(tests_given)" = all ]
-  push_documents_branch main
+  push_documents_branch 5.0/Main
   [ "$(tests_given)" = all ]
   push_documents_branch 4.0/documents
   [ "$(tests_given GITHUB_REF=refs/tags/snunow/all/26.11.15-1 GITHUB_REF_NAME=snunow/all/26.11.15-1)" = all ]
@@ -376,15 +377,15 @@ EOF
 @test "the level comes from the event and the ref alone, so GITHUB_REF_NAME and GITHUB_SHA cannot raise it" {
   push_documents_branch 4.0/documents
   [ "$(tests_given GITHUB_SHA=0123456789abcdef0123456789abcdef01234567)" = unit ]
-  [ "$(tests_given GITHUB_REF_NAME=4.0/Main)" = unit ]
-  ci_checkout 4.0/Main
+  [ "$(tests_given GITHUB_REF_NAME=main)" = unit ]
+  ci_checkout main
   [ "$(tests_given GITHUB_REF_NAME=4.0/documents)" = all ]
 }
 
 @test "a skip appends exactly one run=false and tests= after what GITHUB_OUTPUT held, prints one notice and exits 0" {
   local base
   push_documents_branch 4.0/documents
-  base=$(git rev-parse origin/4.0/Main)
+  base=$(git rev-parse origin/main)
   expect_jobs ''
   echo earlier=1 >"$BATS_TEST_TMPDIR/output"
 
@@ -392,7 +393,7 @@ EOF
 
   [ "$status" -eq 0 ]
   [ "$(cat "$BATS_TEST_TMPDIR/output")" = $'earlier=1\nrun=false\ntests=unit' ]
-  [ "$output" = "::notice::The job mobile skips its work: 4.0/documents changes 1 path since it left origin/4.0/Main at \
+  [ "$output" = "::notice::The job mobile skips its work: 4.0/documents changes 1 path since it left origin/main at \
 ${base:0:7}, and none reaches it" ]
 }
 
@@ -402,14 +403,14 @@ ${base:0:7}, and none reaches it" ]
   commit mobile/App.tsx docs/guide.md
   publish 4.0/app
   ci_checkout 4.0/app
-  base=$(git rev-parse origin/4.0/Main)
+  base=$(git rev-parse origin/main)
 
   run --separate-stderr env GITHUB_OUTPUT="$BATS_TEST_TMPDIR/output" "$CHANGES" mobile-tests
 
   [ "$status" -eq 0 ]
   [ "$(cat "$BATS_TEST_TMPDIR/output")" = $'run=true\ntests=unit' ]
   [ "$output" = "The job mobile-tests does its work, with unit tests only, as on every pull request's push: \
-mobile/App.tsx reaches it; 4.0/app changes 2 paths since it left origin/4.0/Main at ${base:0:7}" ]
+mobile/App.tsx reaches it; 4.0/app changes 2 paths since it left origin/main at ${base:0:7}" ]
 }
 
 @test "without GITHUB_OUTPUT, the decision is printed as run= and tests= after the line that says why" {
@@ -477,9 +478,9 @@ mobile/App.tsx reaches it; 4.0/app changes 2 paths since it left origin/4.0/Main
 @test "Main's changes after a branch left it do not count for the branch" {
   branch_off 4.0/admin
   commit admin/src/page.tsx
-  switch_to 4.0/Main
+  switch_to main
   commit mobile/App.tsx
-  publish 4.0/Main 4.0/admin
+  publish main 4.0/admin
   ci_checkout 4.0/admin
   expect_jobs admin
 }
@@ -487,13 +488,13 @@ mobile/App.tsx reaches it; 4.0/app changes 2 paths since it left origin/4.0/Main
 @test "a branch that took Main in by a merge counts only its own changes" {
   branch_off 4.0/admin
   commit admin/src/page.tsx
-  switch_to 4.0/Main
+  switch_to main
   commit mobile/App.tsx
   switch_to 4.0/admin
-  merge 4.0/Main
-  switch_to 4.0/Main
+  merge main
+  switch_to main
   commit infra/production/terraform/main.tf
-  publish 4.0/Main 4.0/admin
+  publish main 4.0/admin
   ci_checkout 4.0/admin
   expect_jobs admin
 }
@@ -513,17 +514,17 @@ mobile/App.tsx reaches it; 4.0/app changes 2 paths since it left origin/4.0/Main
   branch_off 4.0/cross
   commit admin/src/page.tsx
   admin=$(git -C "$WORK" rev-parse HEAD)
-  switch_to 4.0/Main
+  switch_to main
   commit infra/production/terraform/main.tf
   terraform=$(git -C "$WORK" rev-parse HEAD)
   merge "$admin"
   switch_to 4.0/cross
   merge "$terraform"
   commit docs/guide.md
-  publish 4.0/Main 4.0/cross
+  publish main 4.0/cross
   ci_checkout 4.0/cross
 
-  [ "$(git merge-base --all origin/4.0/Main HEAD | grep -c .)" -eq 2 ]
+  [ "$(git merge-base --all origin/main HEAD | grep -c .)" -eq 2 ]
   expect_jobs 'admin terraform'
 }
 
@@ -581,21 +582,28 @@ mobile/App.tsx reaches it; 4.0/app changes 2 paths since it left origin/4.0/Main
   [ "$full" = "$APP" ]
 }
 
-@test "a branch of any line is compared with that line's Main, so ci-trial/<name> with ci-trial/Main" {
-  git -C "$WORK" branch ci-trial/Main 4.0/Main
+@test "a working branch of any name is compared with main, never with a line's Main" {
+  # ci-trial/Main is ahead of main by a change to admin/, which so counts for the branch cut from it.
+  branch_off ci-trial/Main
+  commit admin/next.ts
   branch_off ci-trial/notes ci-trial/Main
   commit .scratch/notes.txt
-  publish ci-trial/Main ci-trial/notes
+  publish ci-trial/notes
   ci_checkout ci-trial/notes
+  expect_jobs admin
+  [[ "$("$CHANGES" admin)" == *'ci-trial/notes changes 2 paths since it left origin/main at '* ]] || false
+
+  push_documents_branch feature
   expect_jobs ''
+  [[ "$("$CHANGES" admin)" == *'feature changes 1 path since it left origin/main at '* ]] || false
 }
 
 # --- The merge queue ----------------------------------------------------------------------------------------------
 
 @test "the merge queue runs the jobs its merge group's paths reach, with unit tests only, as on a pull request's push" {
   local base
-  base=$(git -C "$WORK" rev-parse 4.0/Main)
-  group_off 9 4.0/Main mobile/App.tsx docs/guide.md
+  base=$(git -C "$WORK" rev-parse main)
+  group_off 9 main mobile/App.tsx docs/guide.md
   queue_checkout 9 "$base"
   expect_jobs "$APP"
   [ "$(tests_given)" = unit ]
@@ -611,8 +619,8 @@ mobile/App.tsx reaches it; the merge group changes 2 paths since its base ${base
 
 @test "a merge group that changes only documents skips every job, with a notice that names its base" {
   local base
-  base=$(git -C "$WORK" rev-parse 4.0/Main)
-  group_off 9 4.0/Main docs/guide.md
+  base=$(git -C "$WORK" rev-parse main)
+  group_off 9 main docs/guide.md
   queue_checkout 9 "$base"
   expect_jobs ''
 
@@ -627,8 +635,8 @@ and none reaches it" ]
 
 @test "a merge group counts the paths changed since its base, its own only when the base is the group ahead of it" {
   local main ahead
-  main=$(git -C "$WORK" rev-parse 4.0/Main)
-  group_off 9 4.0/Main infra/production/terraform/main.tf
+  main=$(git -C "$WORK" rev-parse main)
+  group_off 9 main infra/production/terraform/main.tf
   ahead=$(git -C "$WORK" rev-parse HEAD)
   group_off 10 HEAD admin/src/page.tsx
   queue_checkout 10 "$ahead"
@@ -638,15 +646,15 @@ and none reaches it" ]
 }
 
 @test "a merge group that changes CI's own files runs every job with unit tests only" {
-  group_off 9 4.0/Main .github/ci/changes.sh docs/guide.md
-  queue_checkout 9 "$(git -C "$WORK" rev-parse 4.0/Main)"
+  group_off 9 main .github/ci/changes.sh docs/guide.md
+  queue_checkout 9 "$(git -C "$WORK" rev-parse main)"
   expect_every_job unit '.github/ci/changes.sh is part of CI itself; the merge group changes 2 paths since its base '
 }
 
 @test "a merge group whose base is missing, malformed or unreadable runs every job with unit tests only" {
   local unknown=0123456789abcdef0123456789abcdef01234567
-  group_off 9 4.0/Main docs/guide.md
-  queue_checkout 9 "$(git -C "$WORK" rev-parse 4.0/Main)"
+  group_off 9 main docs/guide.md
+  queue_checkout 9 "$(git -C "$WORK" rev-parse main)"
 
   expect_every_job unit "the merge group's base is '' in MERGE_GROUP_BASE_SHA, not a full commit hash" \
     MERGE_GROUP_BASE_SHA=
@@ -657,8 +665,8 @@ and none reaches it" ]
 
 @test "in the merge queue, a shallow checkout or a failing git runs every job with unit tests only" {
   local base
-  base=$(git -C "$WORK" rev-parse 4.0/Main)
-  group_off 9 4.0/Main docs/guide.md
+  base=$(git -C "$WORK" rev-parse main)
+  group_off 9 main docs/guide.md
   queue_checkout 9 "$base" --depth=1 --no-single-branch
   expect_every_job unit 'the checkout is shallow, or git cannot read it'
 
@@ -674,7 +682,7 @@ and none reaches it" ]
   expect_every_job all 'the run was started by workflow_dispatch, not by a push or the merge queue' \
     GITHUB_EVENT_NAME=workflow_dispatch
   [ "$(tests_of main-server GITHUB_EVENT_NAME=workflow_dispatch)" = all ]
-  ci_checkout 4.0/Main
+  ci_checkout main
   expect_every_job all 'the run was started by workflow_dispatch, not by a push or the merge queue' \
     GITHUB_EVENT_NAME=workflow_dispatch
   [ "$(tests_of main-server GITHUB_EVENT_NAME=workflow_dispatch)" = all ]
@@ -699,17 +707,19 @@ and none reaches it" ]
 @test "a push to main or development runs the full level, and another branch without a slash the basic level" {
   push_documents_branch development
   expect_full_level 'a push to development'
-  push_documents_branch main
+  ci_checkout main
   expect_full_level 'a push to main'
   push_documents_branch feature
-  expect_every_job unit 'feature is not named <line>/<name>'
+  [ "$(tests_given)" = unit ]
 }
 
 @test "a push to a Main runs the full level, whatever its line, and a deeper .../Main the basic level" {
+  git -C "$WORK" branch 4.0/Main main
+  publish 4.0/Main
   ci_checkout 4.0/Main
   expect_full_level 'a push to 4.0/Main'
 
-  git -C "$WORK" branch ci-trial/Main 4.0/Main
+  git -C "$WORK" branch ci-trial/Main main
   publish ci-trial/Main
   ci_checkout ci-trial/Main
   expect_full_level 'a push to ci-trial/Main'
@@ -721,39 +731,40 @@ and none reaches it" ]
 @test "no run asks GitHub anything: a working branch's push, a Main's push or the merge queue" {
   push_documents_branch 4.0/documents
   expect_jobs ''
-  ci_checkout 4.0/Main
+  ci_checkout main
   expect_jobs "$FULL"
-  group_off 9 4.0/Main docs/guide.md
-  queue_checkout 9 "$(git -C "$WORK" rev-parse 4.0/Main)"
+  group_off 9 main docs/guide.md
+  queue_checkout 9 "$(git -C "$WORK" rev-parse main)"
   expect_jobs ''
   [ ! -e "$FAKE_GH_CALLS" ]
 }
 
-@test "a branch whose Main is missing runs every job" {
-  push_documents_branch 9.0/documents
-  expect_every_job unit 'origin/9.0/Main is missing or is not a commit'
+@test "a branch pushed where main is missing runs every job" {
+  push_documents_branch 4.0/documents
+  git update-ref -d refs/remotes/origin/main
+  expect_every_job unit 'origin/main is missing or is not a commit'
 }
 
-@test "a branch whose Main is not a commit runs every job" {
+@test "a branch pushed where main is not a commit runs every job" {
   push_documents_branch 4.0/documents
-  git update-ref refs/remotes/origin/4.0/Main "$(git rev-parse 'HEAD^{tree}')"
-  expect_every_job unit 'origin/4.0/Main is missing or is not a commit'
+  git update-ref refs/remotes/origin/main "$(git rev-parse 'HEAD^{tree}')"
+  expect_every_job unit 'origin/main is missing or is not a commit'
 }
 
 @test "a commit already on Main runs every job, even pushed on a working branch" {
   commit docs/guide.md
-  publish 4.0/Main
-  git -C "$WORK" branch 4.0/at-tip 4.0/Main
-  git -C "$WORK" branch 4.0/behind '4.0/Main~1'
+  publish main
+  git -C "$WORK" branch 4.0/at-tip main
+  git -C "$WORK" branch 4.0/behind 'main~1'
   publish 4.0/at-tip 4.0/behind
 
   ci_checkout 4.0/at-tip
-  expect_every_job unit 'the commit is already on origin/4.0/Main'
+  expect_every_job unit 'the commit is already on origin/main'
   ci_checkout 4.0/behind
-  expect_every_job unit 'the commit is already on origin/4.0/Main'
+  expect_every_job unit 'the commit is already on origin/main'
 }
 
-@test "a commit already on another line's Main, on development or on main runs every job" {
+@test "a commit already on a line's Main or on development runs every job" {
   branch_off 5.0/Main
   commit admin/next.ts
   publish 5.0/Main
@@ -767,15 +778,6 @@ and none reaches it" ]
   publish development
   ci_checkout 4.0/deployed
   expect_every_job unit 'the commit is already on origin/development'
-
-  # Another path than 4.0/deployed's, or both commits could be one when made within the same second.
-  branch_off 4.0/old
-  commit docs/old.md
-  publish 4.0/old
-  git -C "$WORK" branch main 4.0/old
-  publish main
-  ci_checkout 4.0/old
-  expect_every_job unit 'the commit is already on origin/main'
 }
 
 @test "a branch that shares no history with Main runs every job" {
@@ -783,7 +785,7 @@ and none reaches it" ]
   commit docs/guide.md
   publish 4.0/orphan
   ci_checkout 4.0/orphan
-  expect_every_job unit 'the commit shares no history with origin/4.0/Main'
+  expect_every_job unit 'the commit shares no history with origin/main'
 }
 
 @test "a change to ci.yml runs every job" {
@@ -836,7 +838,7 @@ was given" ]
   fake_git_failing_on --contains 129
   expect_every_job unit 'git could not tell which branches hold the commit'
   fake_git_failing_on --all 128
-  expect_every_job unit 'git could not find where 4.0/documents left origin/4.0/Main'
+  expect_every_job unit 'git could not find where 4.0/documents left origin/main'
   fake_git_failing_on diff 128
   expect_every_job unit 'git could not list the paths changed from '
   fake_git_failing_on rev-parse 128
