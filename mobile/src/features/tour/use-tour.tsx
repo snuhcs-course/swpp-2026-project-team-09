@@ -6,7 +6,7 @@
 
 import { type QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { createContext, type ReactElement, type ReactNode, use, useRef, useState } from 'react';
+import { createContext, type ReactElement, type ReactNode, use, useEffect, useRef, useState } from 'react';
 import { startPracticeClient } from '@/api/client';
 import { endPractice } from '@/api/practice';
 import { createQueryClient } from '@/api/query-client';
@@ -146,6 +146,14 @@ export function TourProvider({ children, outside }: { children: ReactNode; outsi
   const { kept, keep } = useKept();
   const [phase, setPhase] = usePhase(kept);
   const practice = usePracticeCache();
+  // A session that ends during Practice, by a sign-out or a refused token, takes the Tour away without a press:
+  // Practice ends with it, so the next sign-in reaches the server.
+  useEffect(
+    () => (): void => {
+      endPractice();
+    },
+    [],
+  );
   const dispatch = (event: TourEvent): void => {
     const move = moveOf(phase, event, SHAPE);
     if (move.phase === phase) {

@@ -14,11 +14,13 @@
  * 2026-11-24  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-25  Fable 5.2  prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { ApiError } from '@/api/errors';
 import { MOCK_WAIT_MS } from '@/api/mock/answer';
 import { ME } from '@/api/mock/data/frame';
+import { endPractice } from '@/api/practice';
 import { consentOf, isNothing, isSignInAnswer, type SignInAnswer } from '@/api/server/answers';
 import { call } from '@/api/server/http';
 import { asksMainServer } from '@/api/servers';
@@ -158,6 +160,8 @@ async function signOutOfMainServer(): Promise<void> {
 export async function signOut(): Promise<void> {
   // First, so that crash reports stop carrying the User's id whatever fails below.
   forgetUser();
+  // A sign-out during the Tour reaches the server, not Practice's mock.
+  endPractice();
   if (asksMainServer()) {
     await signOutOfMainServer();
   }

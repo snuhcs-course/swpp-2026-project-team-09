@@ -4,6 +4,7 @@
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { useSegments } from 'expo-router';
 import { type ReactElement, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 import { Dialog, Overlay } from '@/design-system';
@@ -38,7 +39,7 @@ function bubbleTop(hole: Rect | null, height: number, layer: Rect): number | nul
 }
 
 // While the band is up, Android's back button asks whether to stop; on the sheets it presses their second answer.
-function useBack(tour: Tour, ask: () => void): void {
+function useBack(tour: Tour, shown: boolean, ask: () => void): void {
   const back = useEffectEvent((): boolean => {
     const { phase } = tour;
     if (phase.kind === 'offer') {
@@ -50,7 +51,7 @@ function useBack(tour: Tour, ask: () => void): void {
     }
     return phase.kind !== 'idle';
   });
-  const up = tour.phase.kind !== 'idle';
+  const up = shown;
   useEffect((): (() => void) | void => {
     if (!up) {
       return;
@@ -205,11 +206,15 @@ export function TourLayer(): ReactElement | null {
   const [asking, setAsking] = useState(false);
   const [layer, setLayer] = useState<Rect>({ x: 0, y: 0, width: 0, height: 0 });
   const root = useRef<View>(null);
-  useBack(tour, () => {
+  const { phase } = tour;
+  // The start and resume sheets wait while a screen outside the tabs is in front, such as an invitation's, which the
+  // Tour's move to the map would drop.
+  const segments: readonly string[] = useSegments();
+  const shown = phase.kind !== 'idle' && (phase.kind !== 'offer' || segments[1] === '(tabs)');
+  useBack(tour, shown, () => {
     setAsking(true);
   });
-  const { phase } = tour;
-  if (phase.kind === 'idle') {
+  if (!shown) {
     return null;
   }
   return (
