@@ -6,9 +6,12 @@
 
 import type { TourShape } from './rules';
 
-// The Tour's script (P09): its chapters in their order, and for each step what it points at, 샤샤's line, and whether
-// it waits for 다음 or for a press of what it points at. All of 샤샤's lines live here, in plain, unhurried 반말; the
+// The Tour's script (P09): its chapters in their order, and for each step what it points at, the guide's line, and whether
+// it waits for 다음 or for a press of what it points at. All of the guide's lines live here, in plain, unhurried 반말; the
 // app's own words stay in 해요체.
+
+// The guide's name, shown over its lines and read out with its picture.
+export const GUIDE_NAME = '샤샤';
 
 // What the Tour points at, each registered by the screen that draws it (`useTourAnchor`).
 export type AnchorName =

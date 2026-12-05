@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, font, space, text } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
 import { useSlide } from '@/design-system/use-slide';
-import { EASE } from './shasha';
+import { EASE } from './guide';
 
 // The practice band and the chapter label of the Tour (P09).
 
