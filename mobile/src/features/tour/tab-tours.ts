@@ -21,7 +21,7 @@ export interface TabStep {
   says: string;
 }
 
-// 샤샤's lines for each tab, in 반말 as in the Tour.
+// The guide's lines for each tab, in 반말 as in the Tour.
 export const TAB_TOURS: Record<TourTab, readonly TabStep[]> = {
   party: [
     { anchor: 'party.tabs', says: '찾기는 모집 중인 파티, 내 파티는 내가 들어간 파티, 초대는 받은 초대야.' },

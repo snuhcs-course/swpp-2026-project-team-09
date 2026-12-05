@@ -66,7 +66,7 @@ async function openTab(path: '/party' | '/events' | '/today' | '/me' | '/main'):
   await pass(1000);
 }
 
-// The step on screen: 샤샤's line, lit in a hole on its thing, with no band.
+// The step on screen: the guide's line, lit in a hole on its thing, with no band.
 function lineShown(): string {
   expect(screen.getByTestId('tab-tour')).toBeOnTheScreen();
   expect(screen.queryByTestId('tour-bubble-alone')).toBeNull();

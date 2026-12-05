@@ -17,7 +17,7 @@ import { usePlaced } from './placed';
 import { Spotlight } from './spotlight';
 import { bubbleTop } from './tour-layer';
 
-// A tab's own tour (P09 ticket 09) over the real screen: the dim with its hole, 샤샤's bubble and 다음, and no band. The
+// A tab's own tour (P09 ticket 09) over the real screen: the dim with its hole, the guide's bubble and 다음, and no band. The
 // lit thing takes its own press, which ends the tour and opens what it opens.
 
 // The lit thing is scrolled into the upper part of a screen that scrolls, as 내 정보's, when it stands outside these.
