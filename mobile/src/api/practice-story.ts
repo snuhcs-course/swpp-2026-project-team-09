@@ -2,10 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { now } from '@/clock';
-import { koreaDaysAfter } from '@/korea-time';
 import type { ApiClient } from './client';
 import { FRAME_NOW } from './mock/data/frame';
 import { FRIENDS, POSITIONS } from './mock/data/friends';
@@ -49,40 +49,39 @@ export function storyMemberAt(): LatLng | null {
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
-// The instant in the mock's frame that Practice dates to an hour from now: the joined Quest's step stays ahead of the
-// User, so that its Party can be turned on whatever the time of day.
-function anHourAhead(): string {
-  const days = koreaDaysAfter(new Date(FRAME_NOW), now());
+// The instant in the mock's frame that Practice, which moves the mock by `days`, dates to an hour from now: the joined
+// Quest's step stays ahead of the User, so that its Party can be turned on whatever the time of day.
+function anHourAhead(days: number): string {
   return new Date(now().getTime() + HOUR_MS - days * DAY_MS).toISOString();
 }
 
-function aheadOfNow(quest: Quest): Quest {
+function aheadOfNow(quest: Quest, days: number): Quest {
   return {
     ...quest,
-    subQuests: quest.subQuests.map((step) => ({ ...step, startsAt: anHourAhead(), endsAt: null })),
+    subQuests: quest.subQuests.map((step) => ({ ...step, startsAt: anHourAhead(days), endsAt: null })),
   };
 }
 
 // A position's instant in the mock's frame that Practice dates as long before now as it was before the frame's moment,
 // so that a Friend's position is as fresh at any time of day as the mock made it, and the map keeps it.
-function freshAsInFrame(measuredAt: string): string {
-  const days = koreaDaysAfter(new Date(FRAME_NOW), now());
+function freshAsInFrame(measuredAt: string, days: number): string {
   const age = new Date(FRAME_NOW).getTime() - new Date(measuredAt).getTime();
   return new Date(now().getTime() - age - days * DAY_MS).toISOString();
 }
 
-function fresh(position: Position): Position {
-  return { ...position, measuredAt: freshAsInFrame(position.measuredAt) };
+function fresh(position: Position, days: number): Position {
+  return { ...position, measuredAt: freshAsInFrame(position.measuredAt, days) };
 }
 
 type StoryOperations = Pick<ApiClient, 'joinQuest' | 'getMyParty' | 'openParty' | 'listPositions'>;
 
 // The mock's operations the story changes: a join keeps the joined Quest, no Party runs until the User turns one on,
-// and that Party has 유나 in it, whose position shows only then. Positions are as fresh as in the frame.
-export function storyOf(mock: ApiClient): StoryOperations {
+// and that Party has 유나 in it, whose position shows only then. Positions are as fresh as in the frame. `days` is
+// Practice's own move of the mock, fixed at its start, so that a Practice past midnight keeps its dates.
+export function storyOf(mock: ApiClient, days: number): StoryOperations {
   return {
     joinQuest: async (questId) => {
-      const quest = aheadOfNow(await mock.joinQuest(questId));
+      const quest = aheadOfNow(await mock.joinQuest(questId), days);
       keepMadeQuest(quest);
       return quest;
     },
@@ -109,7 +108,7 @@ export function storyOf(mock: ApiClient): StoryOperations {
       return turnedOn;
     },
     listPositions: async () => {
-      const positions = (await mock.listPositions()).map((position) => fresh(position));
+      const positions = (await mock.listPositions()).map((position) => fresh(position, days));
       return party === null ? positions.filter(({ userId }) => userId !== YU_NA_ID) : positions;
     },
   };

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { now } from '@/clock';
@@ -103,7 +104,7 @@ function shiftedOperation(operation: Operation, shift: Shift): Operation {
 export function practiceClientOf(real: () => ShownClient, me: string): ShownClient {
   const shift: Shift = { days: daysFromFrame(), from: ME.id, to: me === '' ? ME.id : me };
   // The mock, with the story chapter 파티 tells (`storyOf`), dated in the mock's frame as the rest of it.
-  const mock = withQuestParts({ ...mockClient, ...storyOf(mockClient) }, 'mock');
+  const mock = withQuestParts({ ...mockClient, ...storyOf(mockClient, shift.days) }, 'mock');
   // Each operation of the mock as it is asked, shifted; on the frame's own day as the mock's User, the mock as it is.
   const own =
     shift.days === 0 && shift.from === shift.to
