@@ -8,10 +8,11 @@ import { type ReactElement, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { color, font, radius, space, text } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
-import { ShashaFace } from './shasha';
+import { GUIDE_NAME } from '@/features/tour/script';
+import { GuideFace } from './guide';
 import { useTween } from './tween';
 
-// 샤샤's bubble (P09): the face beside it, 샤샤's line typed out a character at a time, the progress dots, and 다음 or
+// the guide's bubble (P09): the face beside it, the guide's line typed out a character at a time, the progress dots, and 다음 or
 // the words that ask for a press of the lit thing. Where the phone asks for less motion the line shows whole.
 
 const TYPE_MS = 22;
@@ -115,9 +116,9 @@ export function Bubble({
       style={[styles.say, top === null ? styles.middle : look]}
       testID={top === null ? 'tour-bubble-alone' : 'tour-bubble'}
     >
-      <ShashaFace nod={index} reduceMotion={reduceMotion} />
+      <GuideFace nod={index} reduceMotion={reduceMotion} />
       <View style={styles.bubble}>
-        <Text style={styles.who}>샤샤</Text>
+        <Text style={styles.who}>{GUIDE_NAME}</Text>
         <Text accessibilityLabel={line} style={styles.line} testID="tour-line">
           {typed}
         </Text>

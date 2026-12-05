@@ -20,7 +20,7 @@ import { EndSheet, StartSheet } from './sheets';
 import { Spotlight } from './spotlight';
 import { TypedWords } from './typed-words';
 
-// The Tour's layer (P09), over every screen and sheet: the start sheet, Practice's band, the lit hole and 샤샤's bubble
+// The Tour's layer (P09), over every screen and sheet: the start sheet, Practice's band, the lit hole and the guide's bubble
 // for each step, the chapter label, and the end sheet. A step's thing is found by its anchor; while it is not on
 // screen yet, as an answer on its way, the hole closes to a point and the bubble waits. One not found in time is
 // left out of the light: its bubble shows in the middle with nothing lit, and the Tour goes on.
@@ -127,7 +127,7 @@ interface StepProps {
   reduceMotion: boolean;
 }
 
-// The running step: the dim with its hole, the words typed into the lit thing, 샤샤's bubble and the chapter label.
+// The running step: the dim with its hole, the words typed into the lit thing, the guide's bubble and the chapter label.
 function StepLayer({ tour, anchors, at, layer, reduceMotion }: StepProps): ReactElement {
   const [bubbleHeight, setBubbleHeight] = useState(0);
   const { placed, waiting } = usePlaced(at, anchors, layer);

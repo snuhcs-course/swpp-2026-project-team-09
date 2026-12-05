@@ -13,6 +13,7 @@
 # 2026-11-21  Opus 5.5   prompted by fyoon46
 # 2026-11-23  Opus 5.5   prompted by TaeHyun79
 # 2026-11-26  Opus 5.5   prompted by fyoon46
+# 2026-12-05  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 name: CI
@@ -36,10 +37,11 @@ on:
 concurrency:
   # A run at the nightly level has a group of its own, so that it neither waits for nor holds up a Main's pushes.
   group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && 'nightly-' || '' }}${{ github.ref }}
-  # A Main's run in progress is not cancelled, since a job that skips on a branch or in the merge queue leans on its
-  # Main's last full run. A newer push's run replaces one still waiting, so a Main has one full run at a time, on its
-  # newest commit, which covers every commit merged before it. The same holds for a Main's nightly-level runs.
-  cancel-in-progress: ${{ !endsWith(github.ref, '/Main') }}
+  # A run in progress of main, or of a line's Main, is not cancelled, since a job that skips on a branch or in the
+  # merge queue leans on main's last full run. A newer push's run replaces one still waiting, so main has one full run
+  # at a time, on its newest commit, which covers every commit merged before it. The same holds for its nightly-level
+  # runs.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !endsWith(github.ref, '/Main') }}
 
 permissions:
   contents: read

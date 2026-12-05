@@ -17,17 +17,18 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { color } from '@/design-system';
-import shashaCheerPicture from '../../../assets/images/tour/shasha-cheer.png';
-import shashaPicture from '../../../assets/images/tour/shasha.png';
+import { GUIDE_NAME } from '@/features/tour/script';
+import guideCheerPicture from '../../../assets/images/tour/guide-cheer.png';
+import guidePicture from '../../../assets/images/tour/guide.png';
 
-// 샤샤 (P09): the Tour's guide, its default pose beside every bubble and its cheering pose at the end. Both pictures
+// The Tour's guide (P09): its default pose beside every bubble and its cheering pose at the end. Both pictures
 // are bundled with the JavaScript.
 
-export const SHASHA = shashaPicture;
-export const SHASHA_CHEER = shashaCheerPicture;
+export const GUIDE = guidePicture;
+export const GUIDE_CHEER = guideCheerPicture;
 
 // The pictures' width over their height.
-const SHASHA_RATIO = 303 / 360;
+const GUIDE_RATIO = 303 / 360;
 const CHEER_RATIO = 401 / 480;
 
 export const SPRING = Easing.bezier(0.34, 1.56, 0.64, 1);
@@ -38,9 +39,9 @@ const BOB_MS = 1500;
 const NOD_MS = 450;
 const POP_MS = 600;
 
-// 샤샤's face beside a bubble: the default pose in a round, bobbing gently, with a nod each time `nod` changes. Still
+// the guide's face beside a bubble: the default pose in a round, bobbing gently, with a nod each time `nod` changes. Still
 // where the phone asks for less motion.
-export function ShashaFace({ nod, reduceMotion }: { nod: number; reduceMotion: boolean }): ReactElement {
+export function GuideFace({ nod, reduceMotion }: { nod: number; reduceMotion: boolean }): ReactElement {
   const bob = useSharedValue(0);
   const nodding = useSharedValue(0);
   useEffect((): (() => void) | void => {
@@ -67,7 +68,7 @@ export function ShashaFace({ nod, reduceMotion }: { nod: number; reduceMotion: b
   }));
   return (
     <Animated.View style={[styles.face, moving]}>
-      <Image accessibilityIgnoresInvertColors source={SHASHA} style={styles.facePicture} />
+      <Image accessibilityIgnoresInvertColors source={GUIDE} style={styles.facePicture} />
     </Animated.View>
   );
 }
@@ -86,7 +87,7 @@ function usePopped(delay: number, ms: number, reduceMotion: boolean): SharedValu
 }
 
 // A pose that pops in on a sheet, after the sheet has risen a little.
-export function ShashaPop({
+export function GuidePop({
   cheer = false,
   width,
   reduceMotion,
@@ -100,13 +101,13 @@ export function ShashaPop({
     opacity: Math.min(1, popped.value * 2),
     transform: [{ scale: 0.6 + 0.4 * popped.value }, { rotate: `${String(-8 * (1 - popped.value))}deg` }],
   }));
-  const ratio = cheer ? CHEER_RATIO : SHASHA_RATIO;
+  const ratio = cheer ? CHEER_RATIO : GUIDE_RATIO;
   return (
     <Animated.View style={look}>
       <Image
         accessibilityIgnoresInvertColors
-        accessibilityLabel={cheer ? '환호하는 샤샤' : '샤샤'}
-        source={cheer ? SHASHA_CHEER : SHASHA}
+        accessibilityLabel={cheer ? `환호하는 ${GUIDE_NAME}` : GUIDE_NAME}
+        source={cheer ? GUIDE_CHEER : GUIDE}
         style={{ width, height: width / ratio }}
       />
     </Animated.View>
@@ -147,9 +148,9 @@ const styles = StyleSheet.create({
   facePicture: {
     position: 'absolute',
     width: PICTURE_WIDTH,
-    height: PICTURE_WIDTH / SHASHA_RATIO,
+    height: PICTURE_WIDTH / GUIDE_RATIO,
     left: (FACE - 4 - PICTURE_WIDTH) / 2,
-    top: (FACE - 4 - PICTURE_WIDTH / SHASHA_RATIO) * 0.3,
+    top: (FACE - 4 - PICTURE_WIDTH / GUIDE_RATIO) * 0.3,
   },
 });
 

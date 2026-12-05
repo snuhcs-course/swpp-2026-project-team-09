@@ -11,10 +11,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, color, font, radius, space, text } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
 import { RISE, useSlide } from '@/design-system/use-slide';
-import { Popping, ShashaPop } from './shasha';
+import { Popping, GuidePop } from './guide';
 
 // The Tour's start and end sheets (P09): each rises from the bottom over a dimmed screen with the app's slide, with
-// 샤샤 popping in. The end has 샤샤 cheering and confetti.
+// The guide popping in. The end has the guide cheering and confetti.
 
 interface SheetProps {
   open: boolean;
@@ -63,7 +63,7 @@ export function StartSheet({
 }: StartSheetProps): ReactElement | null {
   return (
     <TourSheet open={open} testID="tour-start">
-      <ShashaPop reduceMotion={reduceMotion} width={112} />
+      <GuidePop reduceMotion={reduceMotion} width={112} />
       <Text accessibilityRole="header" style={styles.title}>
         {resumes === null ? '1분만 같이 둘러볼래?' : '이어서 둘러볼래?'}
       </Text>
@@ -90,7 +90,7 @@ export function StartSheet({
   );
 }
 
-// "끝. 잘했어." with 샤샤 cheering and the confetti, and "진짜로 시작하기", which ends Practice.
+// "끝. 잘했어." with the guide cheering and the confetti, and "진짜로 시작하기", which ends Practice.
 export function EndSheet({
   open,
   onClose,
@@ -103,7 +103,7 @@ export function EndSheet({
   return (
     <>
       <TourSheet open={open} testID="tour-end">
-        <ShashaPop cheer reduceMotion={reduceMotion} width={128} />
+        <GuidePop cheer reduceMotion={reduceMotion} width={128} />
         <Text accessibilityRole="header" style={styles.title}>
           끝. 잘했어.
         </Text>
