@@ -20,6 +20,7 @@ import { type Tour, useTour } from '@/features/tour/use-tour';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { Bubble, SkipAlone } from './bubble';
 import { ChapterLabel, ExampleMark, MARK_ROOM } from './example-and-label';
+import { useSharingAsk } from '../sharing-ask';
 import { openScreen } from './openers';
 import { keyOf, stepAt, targetOf, usePlaced } from './placed';
 import { EndSheet, StartSheet } from './sheets';
@@ -219,9 +220,12 @@ export function TourLayer(): ReactElement | null {
   const { phase } = tour;
   // The start and resume sheets wait while a screen outside the tabs is in front, such as an invitation's, which the
   // Tour's move to the map would drop, and while a new Friend's sheet is open, which Practice's remount would close.
+  // They also wait behind the first-run ask to turn the Master Switch on and the system's prompt after it (P06 ticket
+  // 223), so that one thing is on screen at a time.
   const segments: readonly string[] = useSegments();
   const friendSheet = useAskedFriendSheet();
-  const waits = segments[1] !== '(tabs)' || friendSheet !== null;
+  const asking = useSharingAsk().holds;
+  const waits = segments[1] !== '(tabs)' || friendSheet !== null || asking;
   const shown = phase.kind !== 'idle' && (phase.kind !== 'offer' || !waits);
   useBack(tour, shown);
   if (!shown) {

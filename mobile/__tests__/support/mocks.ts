@@ -33,6 +33,7 @@ import { ME } from '@/api/mock/data/frame';
 import { forgetTour, keepTour } from '@/storage/tour';
 import { forgetPracticeStory } from '@/api/practice-story';
 import { tabSteps, TOUR_TABS } from '@/features/tour/tab-tours';
+import { keepSharingAsk } from '@/storage/sharing-ask';
 import { keepSeenSteps } from '@/storage/tab-tours';
 import { ME_ID } from './server';
 
@@ -61,6 +62,7 @@ export async function startFresh(): Promise<void> {
   await AsyncStorage.clear();
   await tourDeclined();
   await tabToursSeen();
+  await sharingAskNotNeeded();
   forgetPracticeStory();
   forgetMockSwitch();
   forgetMockFavorites();
@@ -90,6 +92,18 @@ export async function tabToursSeen(): Promise<void> {
 // For the tabs' own tours' tests: none seen yet.
 export async function tabToursUnseen(): Promise<void> {
   await Promise.all(TEST_USERS.map((userId) => keepSeenSteps(userId, new Set())));
+}
+
+// The first-run ask to turn the Master Switch on (P06 ticket 223) is shown once to a User whose switch is off, as the
+// tests' Lobby has it. The tests of other things start as for a User who is never asked, so that its sheet does not
+// stand over the screens they drive.
+export async function sharingAskNotNeeded(): Promise<void> {
+  await Promise.all(TEST_USERS.map((userId) => keepSharingAsk(userId, 'on')));
+}
+
+// For the ask's own tests: the phone keeps nothing of it.
+export async function sharingAskNeverMet(): Promise<void> {
+  await Promise.all(TEST_USERS.map((userId) => AsyncStorage.removeItem(`snunow.sharing-ask:${userId}`)));
 }
 
 // For the Tour's own tests: the phone keeps nothing of it, as for a User who has not met it.

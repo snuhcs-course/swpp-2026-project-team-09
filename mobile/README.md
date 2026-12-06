@@ -621,9 +621,15 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   brings the map to the User at the larger of the current zoom and the `close` level; off campus it says "캠퍼스 밖에
   있어요" and shows the whole campus; without the permission it shows the explanation; with the permission and no
   position yet it says "위치를 찾는 중이에요" and starts the phone's watch again if that had failed.
-- The explanation, "내 위치를 지도에 표시할까요?", appears by itself once on a phone: the first time the screen opens
-  to a User whom the system never asked. "계속" leads to the system's prompt, "나중에" closes it, the phone keeps
-  that it was answered, and from then on it comes only on "내 위치로 이동".
+- The explanation, "내 위치를 지도에 표시할까요?", appears by itself once on a phone, to a User whom the system never
+  asked, once the first-run ask to turn the Master Switch on is settled and the Tour's sheets and steps are down. A
+  User who answered that ask, which says the same, is not shown it by itself. "계속" leads to the system's prompt,
+  "나중에" closes it, the phone keeps that it was answered, and from then on it comes only on "내 위치로 이동".
+- The first-run ask to turn the Master Switch on (`src/screens/sharing-ask.tsx`, P06 ticket 223): the sheet "친구와
+  서로 어디 있는지 볼까요?", shown once an account on a phone to a User whose Master Switch is off, before the Tour's
+  start sheet. "위치 공유 켜기" does what 내 정보's switch does, with the system's prompt right after it and no
+  explanation between; "나중에", the scrim and Android's back leave it off. A User whose switch was already on, or
+  who turned it off after the question before it (`masterOffAsked`), is not asked.
 - When the system no longer prompts (the permission is `blocked`), the explanation says that the location is turned
   off for the app in the phone's settings, and its button is "설정 열기", which opens them. The permission is read
   again when the app returns to the front.
@@ -657,7 +663,8 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
     than 374, what the Quest column leaves (`friendsWidth`), 146 at 360, so the two never share a point.
   - A Friend's row has the dot in the colour of the location on or off (`presence`), the name and the line: the
     Place nearest the Friend from `GET /positions`'s `nearPlace` ("중앙도서관 본관", or "위치 켜짐" while it is not
-    known) or "위치 꺼짐", with "· N분 전 위치" after an old position. The Friend's card has the walk from
+    known) or "위치 꺼짐", or "내 위치 공유 꺼짐" for a Friend who cannot be seen while the User's own Master
+    Switch is off, with "· N분 전 위치" after an old position. The Friend's card has the walk from
     `walkMinutes`: "도보 N분", "근처" for the same Place, and nothing while the User's own position is unknown. A press brings the map to the Friend at the `close` level and opens their card; for a Friend whose
     position is not known it opens the same card without moving the map.
   - A Quest's row has the round with its icon, the kicker, the title and the time with the place, and the rail joins
@@ -979,13 +986,15 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
 screen, on the glass layer's `inner` level over the map; while it is open, what floats over the map and the tab bar
 give way, so that only the map shows through: "친구 {N}" and ✕ "닫기"; the search "친구 검색", by name only as `matchesWords` matches, with
 "결과 없음" when nobody is found; the chips 전체, 위치 켜짐 and 위치 꺼짐 with their counts, those of 0
-hidden but 전체; and the Friends grouped by presence ("위치 켜짐 · 10"), each row with the Avatar and its status, the name
+hidden but 전체, and all of them left out while the User's own Master Switch is off and no Friend can be seen; and the Friends grouped by presence ("위치 켜짐 · 10"), each row with the Avatar and its status, the name
 and the department, the line, and the round glass calendar button
 "{이름}님과 파티 만들기". Its footer, with no ground of its own, has "공유 설정" on the right, which closes the panel and shows 내
 정보 at `/me?show=sharing`, and the glass button "+ 친구 추가", which closes the panel and opens 친구 추가. The scrim ("친구 패널
 닫기"), ✕ and Android's back button close it.
 A Friend is under "위치 꺼짐" whenever the main server says the User cannot see them (`visible`), whatever the app's
-own status says.
+own status says. While the User's own Master Switch is off, one line at the panel's top says "전체 위치 공유가 꺼져 있어
+친구가 있는 곳이 보이지 않아요" with the button 켜기, which does what 내 정보's switch does, and the face of a Friend
+who cannot be seen has no status dot (P06 ticket 223).
 
 **The friend screens** (`src/screens/friends/`, the `Friends` and `FriendsAdd` frames) are screens above the tabs that
 slide in from the right, each a `FullScreenPanel` whose "뒤로" goes back to where it was opened from:
@@ -1009,7 +1018,8 @@ slide in from the right, each a `FullScreenPanel` whose "뒤로" goes back to wh
   become Friends on this phone (an Invite Link, a request accepted, two requests crossed, a 파티 member's request):
   the two faces coming together once (0.6 s, still where the phone asks for less motion), "{name}님과 친구가 됐어요",
   "{name}님에게 보이는 나" as the three levels of 위치 공유 changed in place, what shows now, and "확인". While the Master
-  Switch is off it says only the Timetable shows, with "켜기 ›" through the explanation before the location prompt.
+  Switch is off it says only the Timetable shows and what turning it on would show the two, with the button "위치 공유 켜기"
+  through the explanation before the location prompt.
   오늘's record of the new friendship (`friends-made`, `/main?card=friend:<userId>`) and its push open it again.
 
 Only the friend panel's "+ 친구 추가" opens one of them in the app so far: 내 정보 and its 알림 lead to the others when
