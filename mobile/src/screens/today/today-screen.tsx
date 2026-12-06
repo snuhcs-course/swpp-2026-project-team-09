@@ -4,10 +4,12 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused, useNavigation } from 'expo-router';
 import { type ReactElement, useRef, useState } from 'react';
+import { noteTodayPressed } from '@/telemetry';
 import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -64,6 +66,7 @@ function useChosenTab(): boolean {
 }
 
 function toAll(): void {
+  noteTodayPressed('all_notices');
   router.push('/notifications');
 }
 

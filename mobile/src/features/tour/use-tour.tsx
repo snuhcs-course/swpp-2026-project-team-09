@@ -15,7 +15,7 @@ import { createQueryClient } from '@/api/query-client';
 import type { Lobby } from '@/api/types';
 import { myUserId } from '@/auth/sign-in';
 import { keepTour, readTour } from '@/storage/tour';
-import { noteOnboardingStep } from '@/telemetry';
+import { noteOnboardingStep, noteTourMove } from '@/telemetry';
 import { TourAnchorsProvider } from './anchors';
 import {
   holdsScreen,
@@ -53,6 +53,7 @@ const TOUR_KEY = 'tour';
 // The Tour after Onboarding left, for the set-up's steps (P08 ticket 18): under the step the tour of the tabs had, so
 // that the beta's counts go on. A replay from 내 정보 is not a set-up step.
 function noteLeft(phase: TourPhase, event: TourEvent, next: TourPhase): void {
+  noteTourMove(phase, next);
   const replayed = phase.kind === 'running' && phase.replay;
   if (replayed || next.kind !== 'idle') {
     return;

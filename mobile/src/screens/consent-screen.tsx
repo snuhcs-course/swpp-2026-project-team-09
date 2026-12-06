@@ -9,6 +9,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -18,8 +19,9 @@ import { Text } from '@/design-system/scaled-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { signOut } from '@/auth/sign-in';
 import { agreeToDocuments } from '@/consent/choices';
-import { Button, color, font, radius, size, space, text, useToast, useToastAbove } from '@/design-system';
+import { Button, color, font, Icon, radius, size, space, text, useToast, useToastAbove } from '@/design-system';
 import { useSession } from '@/session/session';
+import { CheckBox } from './check-box';
 import {
   ERROR_REPORTS_HEADING,
   LEGAL_DOCUMENTS,
@@ -32,130 +34,160 @@ import { noticePlace } from './notice-place';
 // Names the privacy policy's part on error reports, which are sent from the start unless the User turns them off.
 export const CONSENT_ERROR_REPORTS = `개인정보 처리방침의 '${ERROR_REPORTS_HEADING}'에 앱에 오류가 나면 무엇을 누구에게 보내는지 적혀 있어요. 내 정보 › 오류 보고 보내기에서 언제든 끌 수 있어요.`;
 
-// The item on usage data, its link, its two answers and the words under "동의하고 시작" while neither is chosen (P08
-// tickets 11 and 17). The item stays optional (선택): either answer starts the app; only an answer is required.
+// The rows of the consent (P08 ticket 20), in the order shown: the three legal documents, each required (필수), and the
+// item on usage data, optional (선택).
+const REQUIRED: readonly LegalDocument[] = ['terms', 'privacy', 'location'];
+export type ConsentItem = LegalDocument | 'usage';
+const ITEMS: readonly ConsentItem[] = [...REQUIRED, 'usage'];
+
+// The item on usage data: its title, the sentence under it, and its link's name. Not ticked means no; "전체 동의" ticks
+// it with the others.
 export const USAGE_ITEM = {
-  kicker: '선택',
-  title: '사용 기록을 앱 개선에 이용해요',
+  title: '사용 기록을 앱 개선에 이용',
   sentence:
     '연 화면과 쓴 기능의 기록만 PostHog(미국)에 보내요. 이름이나 글 내용은 보내지 않아요. 내 정보에서 언제든 바꿀 수 있어요.',
   link: `개인정보 처리방침의 '${USAGE_HEADING}' 보기`,
-  yes: '확인',
-  yesLabel: '확인 (사용 기록 보내기)',
-  no: 'X',
-  noLabel: 'X (사용 기록 보내지 않기)',
-  hint: '사용 기록을 고르면 시작할 수 있어요',
 } as const;
+
+// A row's checkbox is named by its tag and its title: "[필수] 이용약관".
+export function consentItemLabel(item: ConsentItem): string {
+  return item === 'usage' ? `[선택] ${USAGE_ITEM.title}` : `[필수] ${LEGAL_DOCUMENTS[item]}`;
+}
+
+// The name of the link beside a row, which opens its document: "이용약관 보기".
+export function consentItemLink(item: ConsentItem): string {
+  return item === 'usage' ? USAGE_ITEM.link : `${LEGAL_DOCUMENTS[item]} 보기`;
+}
+
+export const CONSENT_ALL = { title: '전체 동의', sentence: '선택 항목도 함께 동의해요.' } as const;
+// The words under "동의하고 시작" while a required row is not ticked.
+export const CONSENT_HINT = '필수 항목에 모두 동의하면 시작할 수 있어요';
 export const CONSENT_NOT_SAVED = '동의를 저장하지 못했어요';
 
-const DOCUMENTS: readonly LegalDocument[] = ['terms', 'privacy', 'location'];
+type Ticks = Record<ConsentItem, boolean>;
+const NONE: Ticks = { terms: false, privacy: false, location: false, usage: false };
 const WIDEST = 390;
 
-function DocumentRow({ document }: { document: LegalDocument }): ReactElement {
-  return (
-    <Pressable
-      accessibilityRole="link"
-      onPress={() => {
-        // The same document asked for twice is opened once.
-        router.navigate({ pathname: '/legal/[document]', params: { document } });
-      }}
-      style={({ pressed }): StyleProp<ViewStyle> => [styles.row, pressed && styles.rowPressed]}
-    >
-      <Text style={styles.rowWords}>{LEGAL_DOCUMENTS[document]}</Text>
-    </Pressable>
+function open(item: ConsentItem): void {
+  // The same document asked for twice is opened once.
+  router.navigate(
+    item === 'usage'
+      ? { pathname: '/legal/[document]', params: { document: 'privacy', part: USAGE_PART } }
+      : { pathname: '/legal/[document]', params: { document: item } },
   );
 }
 
-// One of the item's two answers: the secondary button's look, or, chosen, a light navy ground inside a navy rim.
-function UsageAnswer({
-  words,
-  label,
-  chosen,
-  disabled,
-  onPress,
-}: {
-  words: string;
-  label: string;
-  chosen: boolean;
+interface TickProps {
+  checked: boolean;
   disabled: boolean;
   onPress: () => void;
-}): ReactElement {
+}
+
+// "전체 동의": ticks every row, the optional one included, or, with every row ticked, clears them all.
+function AllRow({ checked, disabled, onPress }: TickProps): ReactElement {
   return (
     <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="radio"
-      accessibilityState={{ checked: chosen, disabled }}
+      accessibilityHint={CONSENT_ALL.sentence}
+      accessibilityLabel={CONSENT_ALL.title}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked, disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }): StyleProp<ViewStyle> => [
-        styles.answer,
-        chosen ? styles.answerChosen : pressed && styles.answerPressed,
-      ]}
+      style={({ pressed }): StyleProp<ViewStyle> => [styles.all, pressed && styles.pressed]}
     >
-      <Text style={styles.answerWords}>{words}</Text>
+      <CheckBox checked={checked} />
+      <View style={styles.words}>
+        <Text style={styles.allTitle}>{CONSENT_ALL.title}</Text>
+        <Text style={styles.allSentence}>{CONSENT_ALL.sentence}</Text>
+      </View>
     </Pressable>
   );
 }
 
-// The item on usage data, in a soft box: its title, one sentence, a link to the privacy policy's part, and two answers,
-// X on the left and 확인 on the right, neither chosen at first (P08 ticket 17). Takes no press while "동의하고 시작" is
-// at work, so that what is sent is what the answers show.
-function UsageItem({
-  usage,
-  disabled,
-  onChoose,
-}: {
-  usage: boolean | null;
-  disabled: boolean;
-  onChoose: (usage: boolean) => void;
-}): ReactElement {
+// One row: a checkbox with the row's tag and title, and beside it "보기", which opens the row's document. The item on
+// usage data has its sentence under the title. A checkbox's label stands in for its words to a screen reader, so the
+// sentence under a title is its hint, read after the label ("전체 동의" has one too).
+function ItemRow({ item, checked, disabled, onPress }: TickProps & { item: ConsentItem }): ReactElement {
+  const optional = item === 'usage';
   return (
-    <View style={styles.item}>
-      <Text style={styles.itemKicker}>{USAGE_ITEM.kicker}</Text>
-      <Text style={styles.itemTitle}>{USAGE_ITEM.title}</Text>
-      <Text style={styles.itemSentence}>{USAGE_ITEM.sentence}</Text>
+    <View style={styles.row}>
       <Pressable
-        accessibilityRole="link"
-        hitSlop={space[2]}
-        onPress={() => {
-          router.navigate({ pathname: '/legal/[document]', params: { document: 'privacy', part: USAGE_PART } });
-        }}
-        style={({ pressed }): StyleProp<ViewStyle> => [styles.itemLink, pressed && styles.itemLinkPressed]}
+        accessibilityHint={optional ? USAGE_ITEM.sentence : undefined}
+        accessibilityLabel={consentItemLabel(item)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked, disabled }}
+        disabled={disabled}
+        onPress={onPress}
+        style={({ pressed }): StyleProp<ViewStyle> => [styles.tick, pressed && styles.pressed]}
       >
-        <Text style={styles.itemLinkWords}>{USAGE_ITEM.link}</Text>
+        <CheckBox checked={checked} />
+        <View style={styles.words}>
+          <Text style={styles.rowTitle}>
+            <Text style={optional ? styles.tagOptional : styles.tagRequired}>{optional ? '[선택] ' : '[필수] '}</Text>
+            {optional ? USAGE_ITEM.title : LEGAL_DOCUMENTS[item]}
+          </Text>
+          {optional ? <Text style={styles.rowSentence}>{USAGE_ITEM.sentence}</Text> : null}
+        </View>
       </Pressable>
-      <View accessibilityLabel={USAGE_ITEM.title} accessibilityRole="radiogroup" style={styles.answers}>
-        <UsageAnswer
-          chosen={usage === false}
-          disabled={disabled}
-          label={USAGE_ITEM.noLabel}
-          onPress={() => {
-            onChoose(false);
-          }}
-          words={USAGE_ITEM.no}
-        />
-        <UsageAnswer
-          chosen={usage === true}
-          disabled={disabled}
-          label={USAGE_ITEM.yesLabel}
-          onPress={() => {
-            onChoose(true);
-          }}
-          words={USAGE_ITEM.yes}
-        />
-      </View>
+      <Pressable
+        accessibilityLabel={consentItemLink(item)}
+        accessibilityRole="link"
+        onPress={() => {
+          open(item);
+        }}
+        style={({ pressed }): StyleProp<ViewStyle> => [styles.view, pressed && styles.pressed]}
+      >
+        <Text style={styles.viewWords}>보기</Text>
+        <Icon color={color.inkSubtle} name="chevronRight" size={16} />
+      </Pressable>
     </View>
+  );
+}
+
+// "전체 동의", the divider and the four rows. No press is taken while `disabled`.
+function ConsentRows({
+  ticks,
+  disabled,
+  onChange,
+}: {
+  ticks: Ticks;
+  disabled: boolean;
+  onChange: (ticks: Ticks) => void;
+}): ReactElement {
+  const all = ITEMS.every((item) => ticks[item]);
+  return (
+    <>
+      <AllRow
+        checked={all}
+        disabled={disabled}
+        onPress={() => {
+          onChange({ terms: !all, privacy: !all, location: !all, usage: !all });
+        }}
+      />
+      <View style={styles.list}>
+        {ITEMS.map((item) => (
+          <ItemRow
+            checked={ticks[item]}
+            disabled={disabled}
+            item={item}
+            key={item}
+            onPress={() => {
+              onChange({ ...ticks, [item]: !ticks[item] });
+            }}
+          />
+        ))}
+      </View>
+    </>
   );
 }
 
 // What the buttons do. One at a time: while one is at work, neither takes a press. "동의하고 시작" goes on only once the
 // account took the consent; a failed send says so, and the button tries again.
-function useConsent(usage: boolean | null): { working: boolean; agreed: () => void; out: () => void } {
+function useConsent(usage: boolean): { working: boolean; agreed: () => void; out: () => void } {
   const { agree, leave } = useSession();
   const showToast = useToast();
   const [working, setWorking] = useState(false);
   const agreed = (): void => {
-    if (usage === null) return;
     setWorking(true);
     agreeToDocuments(usage).then(agree, () => {
       setWorking(false);
@@ -172,15 +204,19 @@ function useConsent(usage: boolean | null): { working: boolean; agreed: () => vo
 }
 
 // Asks the User to agree to the three legal documents, after a sign-in and before Onboarding, whenever the account
-// holds no consent to the current version (`consentAsked`), and to
-// choose on usage data. A User who does not agree
-// signs out. No wireframe draws this screen; its look is the design system's.
+// holds no consent to the current version (`consentAsked`), in the way sign-ups usually ask: "전체 동의" over a row for
+// each document and one for usage data, each with a checkbox and a link to its text (P08 ticket 20). No row is ticked
+// at first. "동의하고 시작" takes a press once the three required rows are ticked, and sends the usage row as it
+// stands: not ticked is the answer no, stored as a choice made. The rows take no press while the button is at work, so
+// that what is sent is what they show. A User who does not agree signs out. No wireframe draws this screen; its look is
+// the design system's.
 export function ConsentScreen(): ReactElement {
   const insets = useSafeAreaInsets();
-  const [usage, setUsage] = useState<boolean | null>(null);
-  const { working, agreed, out } = useConsent(usage);
+  const [ticks, setTicks] = useState<Ticks>(NONE);
+  const { working, agreed, out } = useConsent(ticks.usage);
   const [foot, setFoot] = useState(0);
   useToastAbove(noticePlace({ kind: 'footer', height: Math.max(0, foot - insets.bottom) }, insets.bottom).bottom);
+  const required = REQUIRED.every((item) => ticks[item]);
   return (
     <View style={styles.screen}>
       <View style={styles.column}>
@@ -189,13 +225,8 @@ export function ConsentScreen(): ReactElement {
             약관에 동의해 주세요
           </Text>
           <Text style={styles.sentence}>SNU Now를 쓰려면 아래 약관에 동의해야 해요.</Text>
-          <View style={styles.list}>
-            {DOCUMENTS.map((document) => (
-              <DocumentRow document={document} key={document} />
-            ))}
-          </View>
+          <ConsentRows disabled={working} onChange={setTicks} ticks={ticks} />
           <Text style={styles.note}>{CONSENT_ERROR_REPORTS}</Text>
-          <UsageItem disabled={working} onChoose={setUsage} usage={usage} />
         </ScrollView>
         <View
           onLayout={(event) => {
@@ -203,10 +234,10 @@ export function ConsentScreen(): ReactElement {
           }}
           style={[styles.foot, { paddingBottom: insets.bottom + space[4] }]}
         >
-          <Button disabled={working || usage === null} full onPress={agreed} size="lg">
+          <Button disabled={working || !required} full onPress={agreed} size="lg">
             동의하고 시작
           </Button>
-          {usage === null ? <Text style={styles.hint}>{USAGE_ITEM.hint}</Text> : null}
+          {required ? null : <Text style={styles.hint}>{CONSENT_HINT}</Text>}
           <Button centred disabled={working} onPress={out} variant="ghost">
             로그아웃
           </Button>
@@ -216,6 +247,8 @@ export function ConsentScreen(): ReactElement {
   );
 }
 
+const ROW_LINE = 20;
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.surface },
   // A phone's width, in the middle of a wider screen.
@@ -223,43 +256,53 @@ const styles = StyleSheet.create({
   upper: { paddingHorizontal: space[6], paddingBottom: space[6] },
   title: { ...text.titleLg, color: color.ink },
   sentence: { ...text.body, marginTop: space[2], color: color.inkMuted },
-  list: { marginTop: space[8], borderTopWidth: 1, borderTopColor: color.border },
-  row: {
+  // "전체 동의", on a soft ground, over the divider.
+  all: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[3],
     minHeight: size.appBar,
-    justifyContent: 'center',
-    paddingHorizontal: space[1],
-    borderBottomWidth: 1,
-    borderBottomColor: color.border,
-  },
-  rowPressed: { backgroundColor: color.blue50 },
-  rowWords: { ...text.bodyLg, color: color.blue600 },
-  note: { ...text.body, marginTop: space[4], color: color.inkMuted },
-  item: {
     marginTop: space[6],
-    padding: space[4],
-    borderRadius: radius.lg,
+    paddingVertical: space[3],
+    paddingHorizontal: space[4],
+    borderRadius: radius.md,
     backgroundColor: color.surfaceSubtle,
   },
-  itemKicker: { ...text.caption, fontFamily: font.semiBold, color: color.inkFaint },
-  itemTitle: { ...text.title, fontFamily: font.bold, fontSize: 17, marginTop: space[1], color: color.ink },
-  itemSentence: { ...text.body, fontSize: 13, lineHeight: 20, marginTop: space[1], color: color.inkMuted },
-  itemLink: { alignSelf: 'flex-start', marginTop: space[2], borderRadius: radius.sm },
-  itemLinkPressed: { backgroundColor: color.surfaceSunken },
-  itemLinkWords: { ...text.label, color: color.snuBlue, textDecorationLine: 'underline' },
-  answers: { flexDirection: 'row', gap: space[3], marginTop: space[4] },
-  answer: {
+  allTitle: { ...text.bodyLg, fontFamily: font.bold, color: color.ink },
+  allSentence: { ...text.caption, fontFamily: font.regular, color: color.inkMuted },
+  list: { marginTop: space[4], paddingTop: space[2], borderTopWidth: 1, borderTopColor: color.border },
+  row: { flexDirection: 'row', alignItems: 'flex-start' },
+  // The checkbox and its words, as wide as the row leaves beside "보기" and at least a touch target high. The box is as
+  // high as the title's first line, so the two stand level when the title wraps.
+  tick: {
     flex: 1,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: space[3],
+    minHeight: size.touchMin,
+    paddingVertical: (size.touchMin - ROW_LINE) / 2,
+    paddingLeft: space[4],
+    paddingRight: space[2],
     borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.borderStrong,
-    backgroundColor: color.surface,
   },
-  answerPressed: { backgroundColor: color.blue50 },
-  answerChosen: { borderWidth: 2, borderColor: color.snuBlue, backgroundColor: color.blue100 },
-  answerWords: { ...text.label, fontSize: 15, color: color.snuBlue },
+  words: { flex: 1, gap: space[1] },
+  rowTitle: { ...text.body, lineHeight: ROW_LINE, color: color.ink },
+  tagRequired: { fontFamily: font.semiBold, color: color.snuBlue },
+  tagOptional: { fontFamily: font.semiBold, color: color.inkMuted },
+  rowSentence: { ...text.caption, fontFamily: font.regular, color: color.inkMuted },
+  view: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 2,
+    minWidth: size.touchMin,
+    minHeight: size.touchMin,
+    paddingHorizontal: space[2],
+    borderRadius: radius.md,
+  },
+  viewWords: { ...text.label, fontFamily: font.medium, color: color.inkMuted },
+  pressed: { backgroundColor: color.blue50 },
+  note: { ...text.caption, fontFamily: font.regular, marginTop: space[4], color: color.inkMuted },
   hint: { ...text.caption, fontFamily: font.regular, textAlign: 'center', color: color.inkMuted },
   foot: { gap: space[3], paddingTop: space[3], paddingHorizontal: space[6] },
 });

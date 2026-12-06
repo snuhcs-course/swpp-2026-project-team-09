@@ -6,6 +6,7 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { ApiError, type GivenUp } from '@/api/errors';
@@ -14,10 +15,15 @@ import type { Suggestion } from '@/api/types';
 import { type Guard, isTokens } from './answers';
 import { heldTokens, keepTokens } from '@/auth/tokens';
 import { endSession, requireOnboarding } from '@/session/session-events';
-import { requestFailed, startingContextId } from '@/telemetry';
+import { requestFailed, requestTies, startingRequest } from '@/telemetry';
 
 // The usage data's flow, a random UUID, which the main server puts on the events this request sends (P08 ticket 18).
 export const CONTEXT_ID_HEADER = 'X-Context-Id';
+// The usage data's session and the Release the JavaScript came from, which the main server puts there too, and its
+// own id of the request, which it answers (P08 ticket 19). A main server that knows none of them ignores them.
+export const SESSION_ID_HEADER = 'X-Session-Id';
+export const APP_RELEASE_HEADER = 'X-App-Release';
+export const REQUEST_ID_HEADER = 'X-Request-Id';
 
 // The one way to the main server. A request with the User's access token that is refused with 401 renews the Session
 // once with the refresh token and is sent again. What a renewal cannot mend ends the Session: a refused renewal, a
@@ -40,6 +46,20 @@ interface Request {
   // Gives the request up, as no answer (status 0, `givenUp` `caller`), when it aborts: a query that no screen shows any
   // more.
   signal?: AbortSignal;
+}
+
+// A request as `call` sends it: told the main server's id of each answer.
+interface Sent extends Request {
+  onRequestId?: (requestId: string) => void;
+}
+
+// The main server's id of the request, from the answer's X-Request-Id, or null from a server that gives none.
+function requestIdOf(response: Response): string | null {
+  try {
+    return response.headers.get(REQUEST_ID_HEADER);
+  } catch {
+    return null;
+  }
 }
 
 function field(value: unknown, name: string): unknown {
@@ -121,7 +141,7 @@ function givingUp(request: Request): GivingUp {
 
 // Sends the request once and gives the answer's body, or throws the refusal. Nothing answering is status 0, with who
 // gave the request up when the app did.
-async function send(method: Method, path: string, request: Request, accessToken: string | null): Promise<unknown> {
+async function send(method: Method, path: string, request: Sent, accessToken: string | null): Promise<unknown> {
   const headers: Record<string, string> = { Accept: 'application/json', ...request.headers };
   if (request.body !== undefined) {
     headers['Content-Type'] = 'application/json';
@@ -145,8 +165,12 @@ async function send(method: Method, path: string, request: Request, accessToken:
   } finally {
     giving.done();
   }
+  const requestId = requestIdOf(response);
+  if (requestId !== null) {
+    request.onRequestId?.(requestId);
+  }
   if (!response.ok) {
-    throw new ApiError(response.status, textOrNull(field(body, 'code')), body);
+    throw new ApiError(response.status, textOrNull(field(body, 'code')), body, null, requestId);
   }
   return body;
 }
@@ -193,7 +217,7 @@ async function refused(error: ApiError): Promise<never> {
   throw error;
 }
 
-async function sendSignedIn(method: Method, path: string, request: Request): Promise<unknown> {
+async function sendSignedIn(method: Method, path: string, request: Sent): Promise<unknown> {
   if (request.signedIn === false) {
     return send(method, path, request, null);
   }
@@ -229,10 +253,20 @@ export async function call<Answer>(
   isAnswer: Guard<Answer>,
   request: Request = {},
 ): Promise<Answer> {
-  // The usage data's flow this request belongs to (P08 ticket 18), read as the request is made.
-  const contextId = startingContextId();
-  const sent =
-    contextId === null ? request : { ...request, headers: { ...request.headers, [CONTEXT_ID_HEADER]: contextId } };
+  // The usage data's flow this request belongs to (P08 ticket 18), read as the request is made, with the session and
+  // the Release a request carries while usage data is sent (ticket 19).
+  const starting = startingRequest();
+  const { sessionId, release } = requestTies();
+  const sent: Sent = {
+    ...request,
+    headers: {
+      ...request.headers,
+      ...(typeof starting?.contextId === 'string' ? { [CONTEXT_ID_HEADER]: starting.contextId } : {}),
+      ...(sessionId === null ? {} : { [SESSION_ID_HEADER]: sessionId }),
+      ...(release === null ? {} : { [APP_RELEASE_HEADER]: release }),
+    },
+    onRequestId: starting?.note,
+  };
   try {
     const body = await sendSignedIn(method, path, sent);
     if (!isAnswer(body)) {

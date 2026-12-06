@@ -3,11 +3,14 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { Logger } from '@nestjs/common';
 import { type ConfigService } from '@nestjs/config';
+import { requestContext, type RequestContextValues } from '../src/common/request-context.js';
 import { type Settings } from '../src/common/settings.js';
+import { POLICY } from '../src/usage/usage-events.js';
 import { SHUTDOWN_TIMEOUT_MS, UsageService } from '../src/usage/usage.service.js';
 import { type UsersService } from '../src/users/users.service.js';
 import { PostHogStub, POSTHOG_TOKEN } from './usage.js';
@@ -110,6 +113,121 @@ describe('UsageService with a token', () => {
 
     expect(users.reads).toEqual([USER, USER, USER]);
     expect(posthog.events.map(({ properties }) => properties.visibility)).toEqual(['public', 'public']);
+  });
+});
+
+// A request as the middleware and the guards leave it: the app named its flow, its session and its Release.
+const CONTEXT = '0b7d1f5e-3c2a-4f6b-9d8e-1a2b3c4d5e6f';
+const SESSION = '0193a5c1-7d2e-7a4b-8c3d-5e6f7a8b9c0d';
+const RELEASE = 'snunow/app/26.12.06-1';
+const OTHER = '3f2c1b7e-0000-4000-8000-000000000002';
+
+function request(more: Partial<RequestContextValues> = {}): RequestContextValues {
+  return {
+    reqId: 'c0ffee00-0000-4000-8000-000000000001',
+    startedAt: 0,
+    userId: USER,
+    contextId: CONTEXT,
+    sessionId: SESSION,
+    appRelease: RELEASE,
+    ...more,
+  };
+}
+
+describe("UsageService in a request (P08 ticket 19): the request's ties", () => {
+  afterEach(() => {
+    POLICY.requestId = false;
+  });
+
+  it("puts the flow, the session and the Release on the request's own User's event", async () => {
+    const service = withToken();
+
+    requestContext.run(request(), () => {
+      service.sent(USER, 'party_join_answered', { answer: 'approved', minutes: 3 });
+    });
+    await drained();
+
+    expect(posthog.events.map(({ properties }) => properties)).toEqual([
+      {
+        answer: 'approved',
+        minutes: 3,
+        source: 'server',
+        context_id: CONTEXT,
+        session_id: SESSION,
+        app_release: RELEASE,
+      },
+    ]);
+  });
+
+  it("puts none of them on another User's event sent during the request", async () => {
+    const service = withToken();
+
+    requestContext.run(request(), () => {
+      service.sent(OTHER, 'party_join_completed', {
+        how: 'request_accepted',
+        friends_in_party: 0,
+        strangers_in_party: 1,
+        leader_was_friend: false,
+      });
+    });
+    await drained();
+
+    expect(posthog.events).toHaveLength(1);
+    expect(posthog.events[0]?.properties).toMatchObject({ how: 'request_accepted', source: 'server' });
+    for (const name of ['context_id', 'session_id', 'app_release', 'request_id']) {
+      expect(posthog.events[0]?.properties).not.toHaveProperty(name);
+    }
+  });
+});
+
+describe("UsageService in a request: when the ties are read, and the request's id", () => {
+  afterEach(() => {
+    POLICY.requestId = false;
+  });
+
+  it('an old app that names nothing → the properties and the source only', async () => {
+    const service = withToken();
+
+    requestContext.run({ reqId: 'req-1', startedAt: 0, userId: USER }, () => {
+      service.sent(USER, 'party_join_answered', { answer: 'declined', minutes: 0 });
+    });
+    await drained();
+
+    expect(posthog.events.map(({ properties }) => properties)).toEqual([
+      { answer: 'declined', minutes: 0, source: 'server' },
+    ]);
+  });
+
+  it("reads the ties as the event is started, so the send after the request's end still carries them", async () => {
+    const service = withToken();
+
+    requestContext.run(request(), () => {
+      service.sentReading(USER, 'party_join_requested', async () => {
+        await drained(3);
+        return { leader_was_friend: true };
+      });
+    });
+    await drained(20);
+
+    expect(posthog.events[0]?.properties).toMatchObject({ context_id: CONTEXT, session_id: SESSION });
+  });
+
+  it("sends the request's id only once the policy names it", async () => {
+    const service = withToken();
+    const send = (): void => {
+      requestContext.run(request(), () => {
+        service.sent(USER, 'party_join_answered', { answer: 'approved', minutes: 1 });
+      });
+    };
+
+    send();
+    await drained();
+    POLICY.requestId = true;
+    send();
+    await drained();
+
+    expect(posthog.events[0]?.properties).not.toHaveProperty('request_id');
+    expect(posthog.events[1]?.properties).toMatchObject({ request_id: 'c0ffee00-0000-4000-8000-000000000001' });
   });
 });
 

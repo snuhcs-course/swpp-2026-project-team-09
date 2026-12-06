@@ -10,6 +10,7 @@ import { router, useIsFocused } from 'expo-router';
 import { createContext, type ReactElement, type ReactNode, use, useEffect, useEffectEvent, useState } from 'react';
 import { myUserId } from '@/auth/sign-in';
 import { keepSeenSteps, readSeenSteps } from '@/storage/tab-tours';
+import { noteTabTourEnded, noteTabTourShown } from '@/telemetry';
 import { useAnchors } from './anchors';
 import type { TourKept } from './rules';
 import type { AnchorName } from './script';
@@ -85,6 +86,15 @@ function litBy({ tab, at }: TabTourRun): readonly AnchorName[] {
   return step === undefined ? [] : [step.anchor];
 }
 
+// No run, for where a tour ends: the end of the one that ran is noted for the usage events (P08 ticket 21), at the
+// step it showed last.
+function over(run: TabTourRun | null): null {
+  if (run !== null) {
+    noteTabTourEnded(run.tab, run.at);
+  }
+  return null;
+}
+
 export function TabToursProvider({ kept, idle, children }: ProviderProps): ReactElement {
   const { seen, see } = useSeen();
   const [run, setRun] = useState<TabTourRun | null>(null);
@@ -93,6 +103,7 @@ export function TabToursProvider({ kept, idle, children }: ProviderProps): React
   const wanted = (tab: TourTab): boolean => idle && (asked === tab || tabTourDue(kept, seen, tab));
   const left = run === null || run.whole ? NONE : (seen ?? NONE);
   const show = (shown: TabTourRun): void => {
+    noteTabTourShown(shown.tab, shown.at);
     see(litBy(shown));
     setRun(shown);
   };
@@ -118,13 +129,13 @@ export function TabToursProvider({ kept, idle, children }: ProviderProps): React
       }
     },
     end: () => {
-      setRun(null);
+      setRun(over(run));
     },
     skip: () => {
       if (run !== null) {
         see(tabSteps(run.tab));
       }
-      setRun(null);
+      setRun(over(run));
     },
     replay: (tab) => {
       setRun(null);

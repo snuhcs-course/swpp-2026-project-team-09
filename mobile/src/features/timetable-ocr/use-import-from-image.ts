@@ -8,6 +8,7 @@
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -192,7 +193,8 @@ async function importImage(steps: Steps): Promise<void> {
   picked();
   const pickedAt = Date.now();
   const sent = importSent(pickedAt);
-  const outcome = await readPicked(asset, places);
+  // The picture's request is made before `readPicked` first waits, so it is this import's request.
+  const outcome = await sent.sending(() => readPicked(asset, places));
   const ended = await shownOutcome(outcome, steps, sent);
   printReading({ shownMs: Date.now() - pickedAt, ended, usedGrid: outcome.usedGrid, server: outcome.server });
 }

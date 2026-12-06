@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { ServerCode } from '@/telemetry/events';
@@ -76,7 +77,7 @@ describe('screen_viewed', () => {
 });
 
 describe('every event', () => {
-  it('carries the six common properties and nothing else of its own', () => {
+  it('carries the build, the update, the version of its shape, the session and the screen, and nothing else', () => {
     process.env.EXPO_PUBLIC_RELEASE_TAG = 'snunow/app/26.11.26-1';
     process.env.EXPO_PUBLIC_RELEASE_COMMIT = 'abc123';
     const loaded = loadLayer(TOKEN);
@@ -86,6 +87,7 @@ describe('every event', () => {
       how: 'joined_directly',
       origin: 'none',
       context_id: CONTEXT_ID,
+      entry: 'party_board',
       reason: 'refused',
       code: questFull(loaded.events.serverCode('QUEST_FULL')),
     });
@@ -97,20 +99,137 @@ describe('every event', () => {
       release_commit: 'abc123',
       runtime_version: 'fingerprint-hash',
       platform: 'ios',
+      ota_update_id: '0193A5C1-UPDATE',
+      schema_version: 3,
+      session_id: client.getSessionId(),
     };
     const captured = client.queue.filter(({ event }) => event !== '$identify');
     expect(captured.map(({ properties }) => properties)).toEqual([
+      // Sent before the root layout told a screen.
       common,
-      { route: '/room/:id', ...common },
+      { route: '/room/:id', screen: '/room/:id', ...common },
       {
         how: 'joined_directly',
         origin: 'none',
         context_id: CONTEXT_ID,
+        entry: 'party_board',
         reason: 'refused',
         code: 'QUEST_FULL',
+        screen: '/room/:id',
         ...common,
       },
     ]);
+  });
+});
+
+describe('the envelope (P08 ticket 19)', () => {
+  it("carries the SDK's own session, the same on every event until a reset replaces it", () => {
+    const loaded = loadLayer(TOKEN);
+    const client = signIn(loaded);
+    loaded.usage.noteScreen('/main');
+    loaded.usage.track('friend_panel_opened');
+
+    const sessions = client.queue
+      .filter(({ event }) => event !== '$identify')
+      .map((sent) => sent.properties.session_id);
+    expect(sessions).toEqual([client.getSessionId(), client.getSessionId(), client.getSessionId()]);
+    expect(sessions[0]).toMatch(/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/u);
+
+    const before = client.getSessionId();
+    loaded.user.forgetUser();
+    signIn(loaded);
+    expect(client.queue.at(-1)?.properties.session_id).toBe(client.getSessionId());
+    expect(client.getSessionId()).not.toBe(before);
+  });
+
+  it('leaves the session out while the SDK has none to give, and when it gives no UUID', () => {
+    const loaded = loadLayer(TOKEN);
+    const client = signIn(loaded);
+    const given = jest.spyOn(client, 'getSessionId');
+
+    // Before the SDK read its storage it gives ''.
+    given.mockReturnValue('');
+    loaded.usage.track('friend_panel_opened');
+    given.mockReturnValue('not a session');
+    loaded.usage.track('friend_panel_opened');
+    given.mockImplementation(() => {
+      throw new Error('PostHog failed');
+    });
+    loaded.usage.track('friend_panel_opened');
+
+    const sent = client.queue.filter(({ event }) => event === 'friend_panel_opened');
+    expect(sent).toHaveLength(3);
+    for (const { properties } of sent) {
+      expect(properties).not.toHaveProperty('session_id');
+    }
+  });
+});
+
+describe("the envelope's screen, and the flush", () => {
+  it('carries the screen the root layout last told, as a scrubbed route, also on an event of another screen', () => {
+    const loaded = loadLayer(TOKEN);
+    const client = signIn(loaded);
+    loaded.usage.noteScreen('/room/[questId]');
+    loaded.usage.track('friend_panel_opened');
+    loaded.usage.noteScreen('/party');
+    loaded.usage.track('friend_panel_opened');
+
+    const screens = client.queue.filter(({ event }) => event === 'friend_panel_opened');
+    expect(screens.map(({ properties }) => properties.screen)).toEqual(['/room/:id', '/party']);
+  });
+
+  it('remembers the screen told while nothing was sent', () => {
+    const loaded = loadLayer(TOKEN);
+    loaded.usage.noteScreen('/events');
+    const client = signIn(loaded);
+
+    expect(client.queue.at(-1)).toMatchObject({ event: 'app_opened', properties: { screen: '/events' } });
+  });
+
+  it('flushes what is queued when the app goes to the background, and not while the switch is off', () => {
+    const loaded = loadLayer(TOKEN);
+    const client = signIn(loaded);
+    loaded.usage.noteScreen('/main');
+
+    loaded.moveApp('inactive');
+    expect(client.calls.filter(([method]) => method === 'flush')).toEqual([]);
+    loaded.moveApp('background');
+    expect(client.calls.filter(([method]) => method === 'flush')).toEqual([['flush']]);
+    expect(client.sent.map(({ event }) => event)).toEqual(['$identify', 'app_opened', 'screen_viewed']);
+
+    loaded.moveApp('active');
+    loaded.usage.allowUsage(false);
+    loaded.moveApp('background');
+    expect(client.calls.filter(([method]) => method === 'flush')).toEqual([['flush']]);
+  });
+});
+
+describe('what a request carries (P08 ticket 19)', () => {
+  it('is the session and the Release while events are sent, and neither before nor after', () => {
+    process.env.EXPO_PUBLIC_RELEASE_TAG = 'snunow/app/26.12.06-1';
+    const loaded = loadLayer(TOKEN);
+    expect(loaded.usage.requestTies()).toEqual({ sessionId: null, release: null });
+
+    const client = signIn(loaded);
+    expect(loaded.usage.requestTies()).toEqual({
+      sessionId: client.heldSession(),
+      release: 'snunow/app/26.12.06-1',
+    });
+
+    // A User who chose no usage data: the request carries what it carried before ticket 19.
+    loaded.usage.allowUsage(false);
+    expect(loaded.usage.requestTies()).toEqual({ sessionId: null, release: null });
+  });
+
+  it('has no Release in a build without one, and nothing without a token', () => {
+    const loaded = loadLayer();
+    loaded.usage.allowUsage(true);
+    loaded.user.identifyUser('0193a5c1-0000-7000-8000-000000000001');
+    expect(loaded.usage.requestTies()).toEqual({ sessionId: null, release: null });
+
+    const sending = loadLayer(TOKEN);
+    const client = signIn(sending);
+    expect(sending.usage.requestTies()).toEqual({ sessionId: client.heldSession(), release: null });
   });
 });
 

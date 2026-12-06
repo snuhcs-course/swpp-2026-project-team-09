@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useState } from 'react';
@@ -11,8 +12,9 @@ import { type Kept, keep, readKept } from '@/storage/kept';
 import { allowUsage } from '@/telemetry';
 
 // The version of the legal documents the app shows. Raised together with the main server's `CONSENT_VERSION`
-// (`main-server/src/users/consent.ts`), in one pull request: a User whose account holds a lower one is asked again.
-export const CONSENT_VERSION = 2;
+// (`main-server/src/users/consent.ts`), in one pull request: a User whose account holds a lower one is asked again. 2
+// named the beta test's kinds of usage data (P08 ticket 18); 3 is the three documents with their whole text (ticket 20).
+export const CONSENT_VERSION = 3;
 
 // No consent: an account that agreed to none, an answer without the field, and the phone after a sign-out.
 export const NO_CONSENT: Consent = { version: null, usage: null };

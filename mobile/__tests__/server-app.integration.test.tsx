@@ -5,6 +5,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -58,7 +59,7 @@ afterEach(() => {
 describe('the start against the main server', () => {
   it('shows the sign-in screen at the start for a phone that keeps no tokens', async () => {
     await askMainServer({ signedIn: false });
-    await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
+    await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
     await startApp();
     await pass(1000);
 
@@ -72,7 +73,7 @@ describe('the start against the main server', () => {
         onboarding: { completed: false, suggestion: { name: '홍길동', department: '컴퓨터공학부' } },
       }),
     );
-    await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
+    await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
     await startApp();
     await pass(1000);
 
