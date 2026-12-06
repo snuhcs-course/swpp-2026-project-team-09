@@ -5,6 +5,7 @@
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -14,7 +15,8 @@ import { TAB_NAMES, TOUR_TABS } from '@/features/tour/tab-tours';
 import { useTabTours } from '@/features/tour/use-tab-tours';
 import { useTour } from '@/features/tour/use-tour';
 
-// The sheet "앱 둘러보기" opens: the Tour from its first chapter, or one tab's own tour.
+// The sheet "앱 둘러보기" opens: the Tour from its first chapter, or one tab's own tour. The Tour's row says that it
+// runs on "예시 화면", as the start sheet a replay does not show says after Onboarding.
 function TourChoices({ open, close }: { open: boolean; close: () => void }): ReactElement {
   const { replay } = useTour();
   const tabTours = useTabTours();
@@ -29,7 +31,7 @@ function TourChoices({ open, close }: { open: boolean; close: () => void }): Rea
       <RowCard style={styles.choices}>
         <ListRow
           leading={null}
-          lines={['지도, AI에게 묻기, 퀘스트, 파티']}
+          lines={['지도, AI에게 묻기, 퀘스트, 파티 · 예시 화면']}
           onPress={() => {
             close();
             replay();

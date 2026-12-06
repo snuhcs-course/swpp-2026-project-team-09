@@ -2,45 +2,37 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect } from 'react';
-import { Animated as RNAnimated, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, font, space, text } from '@/design-system';
+import { color, font, radius, space, text } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
-import { useSlide } from '@/design-system/use-slide';
 import { EASE } from './guide';
 
-// The practice band and the chapter label of the Tour (P09).
+// Practice's mark and the chapter label of the Tour (P09).
 
-export const BAND_HIGH = 30;
+// The room the mark takes under the phone's status bar; the guide's bubble and the chapter label stay below it.
+export const MARK_ROOM = 30;
 
-// "연습 중 · 실제로 저장되지 않아요" under the phone's status bar, the whole time Practice lasts, with 그만하기, the one way
-// out. It slides down with the app's slide.
-export function PracticeBand({ shown, onStop }: { shown: boolean; onStop: () => void }): ReactElement | null {
+// "예시 화면", small in the top's middle under the phone's status bar the whole time Practice lasts: what is on screen
+// is made-up data. It takes no press; the way out of the Tour is 건너뛰기 in the guide's bubble.
+export function ExampleMark({ shown }: { shown: boolean }): ReactElement | null {
   const { top } = useSafeAreaInsets();
-  const { shown: drawn, progress } = useSlide(shown);
-  if (!drawn) {
+  if (!shown) {
     return null;
   }
-  const slide = {
-    transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-(top + BAND_HIGH), 0] }) }],
-  };
   return (
-    <RNAnimated.View style={[styles.band, { top }, slide]} testID="tour-band">
-      <Text style={styles.bandWords}>
-        <Text style={styles.bandStrong}>연습 중</Text> · 실제로 저장되지 않아요
-      </Text>
-      <Pressable accessibilityRole="button" hitSlop={SLOP} onPress={onStop}>
-        <Text style={styles.stop}>그만하기</Text>
-      </Pressable>
-    </RNAnimated.View>
+    <View pointerEvents="none" style={[styles.labelRow, { top: top + space[1] }]} testID="tour-example">
+      <View style={styles.mark}>
+        <Text style={styles.markWords}>예시 화면</Text>
+      </View>
+    </View>
   );
 }
-
-const SLOP = { top: 10, bottom: 10, left: 12, right: 12 };
 
 const LABEL_MS = 1500;
 
@@ -72,7 +64,7 @@ export function ChapterLabel({ name, reduceMotion }: { name: string; reduceMotio
     return null;
   }
   return (
-    <View pointerEvents="none" style={[styles.labelRow, { top: top + BAND_HIGH + space[6] }]}>
+    <View pointerEvents="none" style={[styles.labelRow, { top: top + MARK_ROOM + space[6] }]}>
       <Animated.View style={[styles.label, look]}>
         <Text style={styles.labelWords}>{name}</Text>
       </Animated.View>
@@ -81,20 +73,14 @@ export function ChapterLabel({ name, reduceMotion }: { name: string; reduceMotio
 }
 
 const styles = StyleSheet.create({
-  band: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    height: BAND_HIGH,
-    paddingHorizontal: space[4],
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  mark: {
+    paddingHorizontal: space[2],
+    paddingVertical: 2,
+    borderRadius: radius.full,
     backgroundColor: color.ink,
+    opacity: 0.82,
   },
-  bandWords: { ...text.caption, color: color.onPrimary },
-  bandStrong: { fontFamily: font.bold, color: color.tourGold },
-  stop: { ...text.caption, fontFamily: font.semiBold, color: color.onPrimary },
+  markWords: { ...text.caption, fontFamily: font.semiBold, color: color.onPrimary },
   labelRow: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   label: {
     paddingHorizontal: space[4],

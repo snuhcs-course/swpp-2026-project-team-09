@@ -49,7 +49,7 @@ import type { Lookup, Tapped } from './lookup-types';
 import type { LocationMissing } from './refusal-types';
 import type { ServerTimetableReading } from './timetable-reading-types';
 import { mockClient } from './mock/client';
-import { practiceClient, startPractice } from './practice';
+import { practiceClient, type PracticeWho, startPractice } from './practice';
 import { questChange } from './tracked-quest-change';
 import { tellAskLevels } from './plan-asks';
 import { serverClient } from './server/client';
@@ -301,9 +301,10 @@ function chosen(): ShownClient {
   return practiceClient() ?? chosenOutsidePractice();
 }
 
-// Practice from now on, until `endPractice` (`./practice.ts`).
-export function startPracticeClient(me: string): void {
-  startPractice(chosenOutsidePractice, me);
+// Practice from now on, until `endPractice` (`./practice.ts`), for the signed-in User `me`, named as `who` when the
+// app knows the profile.
+export function startPracticeClient(me: string, who?: PracticeWho): void {
+  startPractice(chosenOutsidePractice, me, who);
 }
 
 // The one client of the app. The screens ask it and never know which of the two answers.

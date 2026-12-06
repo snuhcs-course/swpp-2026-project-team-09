@@ -2449,8 +2449,8 @@ until the keyboard goes down or the focus goes), `sheet_raised` when the bar's m
 `onboarding_step` is sent as each set-up step is left, with `skipped`: `onboarding_form` saved (or left by signing out,
 skipped), `interests` with the form (skipped when none was chosen), `first_run_question` for each first run card that
 waited (나중에 skips it; an answer, also one given elsewhere, finishes it), and `tab_tour` for the Tour after
-Onboarding, under the name the tour of the tabs had (진짜로 시작하기 on its end sheet finishes it; 건너뛰기, 그만하기 and
-Android's back skip it; a replay from 내 정보 sends none). `guide_viewed` is sent with `list` as the
+Onboarding, under the name the tour of the tabs had (진짜로 시작하기 on its end sheet finishes it; 건너뛰기, on its start sheet
+or in the guide's bubble, and Android's back skip it; a replay from 내 정보 sends none). `guide_viewed` is sent with `list` as the
 새내기 가이드's list opens and with a guide's key as its guide or window opens; the 12 keys (`GUIDE_KEYS` in
 `src/telemetry/events.ts`) are the main server's content's, and a key outside them sends nothing.
 

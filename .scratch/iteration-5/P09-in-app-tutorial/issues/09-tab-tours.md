@@ -12,7 +12,7 @@ Spec: [../spec.md](../spec.md). Decision: ADR 0016. Words: `GLOSSARY.md`, "The T
 A short tour on each tab's real screen, the first time the User opens the tab after the Tour ended or was skipped. No Practice and no band: 샤샤's bubble and a lit hole over the real thing.
 
 - **Steps.** 파티 3 (the 찾기/내 파티/초대 tabs, a 모집글, the write button), 행사 3 (the filters, ★, a row's 파티), 오늘 3 (답할 것, 오늘 퀘스트, 예약), 내 정보 4 (the Timetable, its two ways in, 위치 공유, 친구 관리). The map tab has none.
-- **Once per tab.** The phone keeps the tabs seen per User id; a sign-out forgets them.
+- **Once per tab.** The phone keeps the tabs seen per User id; a sign-out forgets them. (Ticket 10 keeps the steps seen instead, so that a step left out is shown later.)
 - **A step whose thing is missing is left out**, chosen again at each 다음 so a thing that loads late still shows.
 - **The lit thing takes its own press**, which ends the tour and opens what it opens. Leaving the tab or Android's back button also ends it.
 - **Scrolling.** A lit thing outside the screen's room is scrolled into view (오늘, 내 정보).

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -9,20 +10,26 @@ import { BackHandler, StyleSheet, View } from 'react-native';
 import { Overlay } from '@/design-system';
 import { type Anchors, type Rect, useAnchors } from '@/features/tour/anchors';
 import type { AnchorName } from '@/features/tour/script';
-import { TAB_TOURS } from '@/features/tour/tab-tours';
+import { type ScrollRoom, scrollToShow, stepsAhead, TAB_TOURS } from '@/features/tour/tab-tours';
 import { type TabTourRun, type TabTours, useTabTours } from '@/features/tour/use-tab-tours';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
-import { Bubble } from './bubble';
+import { Bubble, SkipAlone } from './bubble';
 import { usePlaced } from './placed';
 import { Spotlight } from './spotlight';
 import { bubbleTop } from './tour-layer';
 
-// A tab's own tour (P09 ticket 09) over the real screen: the dim with its hole, the guide's bubble and 다음, and no band. The
-// lit thing takes its own press, which ends the tour and opens what it opens.
+// A tab's own tour (P09 ticket 09) over the real screen: the dim with its hole, the guide's bubble with 다음 and 건너뛰기, and no
+// Practice, so no "예시 화면". The lit thing takes its own press, which ends the tour and opens what it opens; 건너뛰기
+// ends it too, and none of the tab's steps is shown by itself again.
 
-// The lit thing is scrolled into the upper part of a screen that scrolls, as 내 정보's, when it stands outside these.
+// The room of a screen that scrolls, as 내 정보's, in which the lit thing stands whole: under the screen's title, and
+// above the tab bar.
 const TOP_ROOM = 120;
-const FOOT_ROOM = 200;
+const FOOT_ROOM = 120;
+
+function roomOf(layer: Rect): ScrollRoom {
+  return { top: TOP_ROOM, bottom: layer.height - FOOT_ROOM };
+}
 
 function keyOf(run: TabTourRun): string {
   return `${run.tab}-${String(run.at)}`;
@@ -40,10 +47,10 @@ function useTouchEnds(tours: TabTours | null, anchors: Anchors | null): void {
   useEffect(() => anchors?.listen(ended), [anchors]);
 }
 
-// Android's back button ends the tour.
-function useBackEnds(tours: TabTours | null): void {
+// Android's back button ends the tour as 건너뛰기 does.
+function useBackSkips(tours: TabTours | null): void {
   const back = useEffectEvent((): boolean => {
-    tours?.end();
+    tours?.skip();
     return true;
   });
   const up = (tours?.run ?? null) !== null;
@@ -58,7 +65,8 @@ function useBackEnds(tours: TabTours | null): void {
   }, [up]);
 }
 
-// Scrolls the lit thing in once for each step, when it stands outside the screen's room.
+// Scrolls the lit thing in once for each step, when it stands outside the screen's room, and only as far as brings
+// it whole into the room (`scrollToShow`): what stands around it, as the Timetable over its buttons, stays on screen.
 function useScrollsIn(anchors: Anchors | null, anchor: AnchorName | null, hole: Rect | null, layer: Rect): void {
   const scrolled = useRef<string | null>(null);
   useEffect(() => {
@@ -66,8 +74,9 @@ function useScrollsIn(anchors: Anchors | null, anchor: AnchorName | null, hole: 
       return;
     }
     scrolled.current = anchor;
-    if (hole.y < TOP_ROOM || hole.y + hole.height > layer.height - FOOT_ROOM) {
-      anchors.scrollBy(anchor, hole.y - TOP_ROOM);
+    const dy = scrollToShow(hole, roomOf(layer));
+    if (dy !== 0) {
+      anchors.scrollBy(anchor, dy);
     }
   }, [anchors, anchor, hole, layer.height]);
 }
@@ -90,9 +99,9 @@ function TabStepLayer({ tours, run, anchors, layer, reduceMotion }: StepProps): 
     anchors,
     layer,
   );
-  // The dots: the steps whose thing is on screen, and the one lit among them.
+  // The dots: the steps this run showed, the one lit, and those it would still show.
   const names = anchors?.names ?? new Set<AnchorName>();
-  const on = steps.filter((each, index) => index === run.at || names.has(each.anchor));
+  const ahead = stepsAhead(run.tab, run.at, names, tours.left).length;
   const hole = placed === null || waiting ? null : placed.hole;
   useScrollsIn(anchors, step === undefined || waiting ? null : step.anchor, hole, layer);
   const shown = placed === null ? undefined : steps[placed.item];
@@ -101,18 +110,20 @@ function TabStepLayer({ tours, run, anchors, layer, reduceMotion }: StepProps): 
       <Spotlight hole={hole} press={null} reduceMotion={reduceMotion} size={layer} step={run.at} through />
       {placed !== null && shown !== undefined ? (
         <Bubble
-          count={on.length}
-          index={on.indexOf(shown)}
+          count={run.before + 1 + ahead}
+          index={run.before}
           line={shown.says}
           onHeight={setBubbleHeight}
           onNext={() => {
             tours.next(names);
           }}
+          onSkip={tours.skip}
           reduceMotion={reduceMotion}
           top={bubbleTop(placed.hole, bubbleHeight, layer.height > 0 ? layer : { ...layer, height: 10000 })}
           visible={!waiting}
         />
       ) : null}
+      <SkipAlone away={placed === null || shown === undefined || waiting} onSkip={tours.skip} />
     </>
   );
 }
@@ -125,7 +136,7 @@ export function TabTourLayer(): ReactElement | null {
   const [layer, setLayer] = useState<Rect>({ x: 0, y: 0, width: 0, height: 0 });
   const root = useRef<View>(null);
   useTouchEnds(tours, anchors);
-  useBackEnds(tours);
+  useBackSkips(tours);
   const run = tours?.run ?? null;
   if (tours === null || run === null) {
     return null;

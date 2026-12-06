@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -104,9 +105,9 @@ describe('the presses', () => {
     expect(moveOf(end.phase, 'close', SHAPE)).toEqual({ phase: IDLE });
   });
 
-  it('keeps a declined Tour from the start sheet or from 그만하기', () => {
+  it('keeps a declined Tour from 건너뛰기, on the start sheet or in the guide’s bubble', () => {
     expect(moveOf(offer, 'decline', SHAPE)).toEqual({ phase: IDLE, keep: { state: 'declined' } });
-    expect(moveOf(runningAt(1, 1), 'stop', SHAPE)).toEqual({ phase: IDLE, keep: { state: 'declined' } });
+    expect(moveOf(runningAt(1, 1), 'skip', SHAPE)).toEqual({ phase: IDLE, keep: { state: 'declined' } });
   });
 
   it('replays from the first step only while nothing of the Tour is up', () => {
@@ -123,7 +124,7 @@ describe('the presses', () => {
     expect(moveOf(running, 'accept', SHAPE).phase).toBe(running);
     expect(moveOf(offer, 'next', SHAPE).phase).toBe(offer);
     expect(moveOf(IDLE, 'next', SHAPE).phase).toBe(IDLE);
-    expect(moveOf({ kind: 'ended' }, 'stop', SHAPE).keep).toBeUndefined();
+    expect(moveOf({ kind: 'ended' }, 'skip', SHAPE).keep).toBeUndefined();
   });
 });
 

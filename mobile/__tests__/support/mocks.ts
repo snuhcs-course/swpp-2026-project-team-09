@@ -14,6 +14,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -31,8 +32,8 @@ import { forgetKeptCounts } from '@/screens/main/library/room-counting';
 import { ME } from '@/api/mock/data/frame';
 import { forgetTour, keepTour } from '@/storage/tour';
 import { forgetPracticeStory } from '@/api/practice-story';
-import { TOUR_TABS } from '@/features/tour/tab-tours';
-import { keepSeenTabs } from '@/storage/tab-tours';
+import { tabSteps, TOUR_TABS } from '@/features/tour/tab-tours';
+import { keepSeenSteps } from '@/storage/tab-tours';
 import { ME_ID } from './server';
 
 const SETTINGS = [
@@ -81,12 +82,14 @@ export async function tourDeclined(): Promise<void> {
 
 // The tabs' own tours (P09 ticket 09) seen, so that their bubbles do not stand over the tabs the tests drive.
 export async function tabToursSeen(): Promise<void> {
-  await Promise.all(TEST_USERS.map((userId) => keepSeenTabs(userId, new Set(TOUR_TABS))));
+  await Promise.all(
+    TEST_USERS.map((userId) => keepSeenSteps(userId, new Set(TOUR_TABS.flatMap((tab) => tabSteps(tab))))),
+  );
 }
 
 // For the tabs' own tours' tests: none seen yet.
 export async function tabToursUnseen(): Promise<void> {
-  await Promise.all(TEST_USERS.map((userId) => keepSeenTabs(userId, new Set())));
+  await Promise.all(TEST_USERS.map((userId) => keepSeenSteps(userId, new Set())));
 }
 
 // For the Tour's own tests: the phone keeps nothing of it, as for a User who has not met it.
