@@ -8,7 +8,7 @@
 
 import type { ServerCode } from '@/telemetry/events';
 import type { FakeClient } from '../support/posthog';
-import { fakeAppState, forgetEnvironment, loadLayer as load, signIn, TOKEN } from '../support/usage-layer';
+import { clientReady, fakeAppState, forgetEnvironment, loadLayer as load, signIn, TOKEN } from '../support/usage-layer';
 
 // The usage layer's events against the PostHog stand-in: when app_opened is sent, the route of screen_viewed, the
 // properties every event carries, and what the registry lets `track` take.
@@ -205,12 +205,13 @@ describe("the envelope's screen, and the flush", () => {
 });
 
 describe('what a request carries (P08 ticket 19)', () => {
-  it('is the session and the Release while events are sent, and neither before nor after', () => {
+  it('is the session and the Release while events are sent, and neither before nor after', async () => {
     process.env.EXPO_PUBLIC_RELEASE_TAG = 'snunow/app/26.12.06-1';
     const loaded = loadLayer(TOKEN);
     expect(loaded.usage.requestTies()).toEqual({ sessionId: null, release: null });
 
     const client = signIn(loaded);
+    await clientReady();
     expect(loaded.usage.requestTies()).toEqual({
       sessionId: client.heldSession(),
       release: 'snunow/app/26.12.06-1',
@@ -221,7 +222,7 @@ describe('what a request carries (P08 ticket 19)', () => {
     expect(loaded.usage.requestTies()).toEqual({ sessionId: null, release: null });
   });
 
-  it('has no Release in a build without one, and nothing without a token', () => {
+  it('has no Release in a build without one, and nothing without a token', async () => {
     const loaded = loadLayer();
     loaded.usage.allowUsage(true);
     loaded.user.identifyUser('0193a5c1-0000-7000-8000-000000000001');
@@ -229,6 +230,7 @@ describe('what a request carries (P08 ticket 19)', () => {
 
     const sending = loadLayer(TOKEN);
     const client = signIn(sending);
+    await clientReady();
     expect(sending.usage.requestTies()).toEqual({ sessionId: client.heldSession(), release: null });
   });
 });

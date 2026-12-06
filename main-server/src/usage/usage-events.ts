@@ -8,12 +8,13 @@
 
 import { type LlmProvider, MODEL_IDS } from '../common/llm-keys.js';
 import { JoinPolicy } from '../generated/prisma/client.js';
+import { type StoredConsent, usageMayBeSent } from '../users/consent.js';
 
 // The main server's usage events (README.md: Usage data), each with the only properties it may carry: a count, a
 // yes/no, whole minutes or milliseconds, or a word of a closed list. Never an id, a name, a title, a Place or any
 // text. The service adds `source: 'server'` to every one, and the request's ties to an event of the request's own User
-// (`context_id`, `session_id`, `app_release`; P08 ticket 19), and `account_age_days` once `POLICY.accountAge` is on;
-// nothing else is sent.
+// (`context_id`, `session_id`, `app_release`; P08 ticket 19), and what a gate of `POLICY` releases for the User
+// (`request_id`, `account_age_days`); nothing else is sent.
 export interface UsageEvents {
   // The Assistant answered POST /assistant/messages with 200.
   assistant_reply_completed: Record<string, never>;
@@ -64,12 +65,14 @@ export interface UsageEvents {
   holder_note_saved: { visibility: PartyVisibility; strangers_in_party: boolean };
   // A Quest the User holds changed by the User (P08 ticket 21): what changed, whether another held it then, and for a
   // mark of done, a leaving and an ending the whole hours since the Quest was made. For a member the Leader removed
-  // the event is the member's, `removed`. Sent only while POLICY.questLifecycle is on.
+  // the event is the member's, `removed`. Sent only while `questLifecycle` releases it, and `removed` only while
+  // `questMembers` does too.
   quest_changed: { change: QuestChange; party: boolean; hours_since_made?: number };
   // A push handed to Expo's push service for the User (P08 ticket 21), one event per User and push: its kind in the
   // app's five words, the devices it was sent to, and whether Expo took it for at least one. The service adds the
-  // push's random id as `push_id`, the same the push carries. Sent only while POLICY.pushSent is on.
-  push_sent: { kind: PushWord; devices: number; delivered: boolean };
+  // push's random id as `push_id`, the same the push carries. Sent only while `pushSent` releases it, and `devices`
+  // only while `pushDevices` does.
+  push_sent: { kind: PushWord; devices?: number; delivered: boolean };
 }
 
 // What the User did to a Quest they hold: marked it done or cleared the mark, changed its settings, added, changed or
@@ -134,17 +137,23 @@ export interface RunProperties {
   cache_write_tokens?: number;
 }
 
-// The values the privacy policy's part "사용 기록" does not name yet (P08 ticket 19). Each is built and left off, and
-// is turned on with the policy's wording, not before:
+// The values the privacy policy's part "사용 기록" names since the documents of consent version 3 (P08 tickets 19 to
+// 22). A gate is on once a sentence of that policy names every value it releases, and off while one is not named
+// (`docs/usage-events.md`, "Gates", has the sentences):
 // - `requestId`: the request's id on an event;
 // - `tokens`: a run's token counts;
-// - `toolNames`: the names of the tools a run used (the policy names the answer's kind, not what the model looked up);
+// - `toolNames`: the names of the tools a run used;
 // - `runModel`: the model that ran and its provider;
-// - `runSteps`: a run's step and tool-call counts, its time inside tools and the model's finish reason (the policy
-//   names the answer's time and whether it came, not how the model got there);
+// - `runSteps`: a run's step and tool-call counts, its time inside tools and the model's finish reason;
 // - `accountAge`: `account_age_days` on every event, the whole days since the User's first sign-in;
-// - `questLifecycle` (ticket 21): `quest_changed`, a Quest marked done or not, changed, left or ended;
-// - `pushSent` (ticket 21): `push_sent`, and the random id a push carries for the app's `push_opened` to echo.
+// - `questLifecycle`: `quest_changed`, a Quest marked done or not, changed, left or ended;
+// - `questMembers`, off: `quest_changed` with `removed`, for a member the Leader removed. The policy names a leaving,
+//   not a removal;
+// - `pushSent`: `push_sent`, and the random id a push carries for the app's `push_opened` to echo;
+// - `pushDevices`, off: `devices` on `push_sent`. The policy names a push's kind and whether it was sent, and no count
+//   of phones.
+// A gate that is on releases its values only for a User whose account agreed to `POLICY_CONSENT_VERSION` or later
+// (`released`). Turning a gate off here is the way back for every User at once.
 export const POLICY: {
   requestId: boolean;
   tokens: boolean;
@@ -153,17 +162,94 @@ export const POLICY: {
   runSteps: boolean;
   accountAge: boolean;
   questLifecycle: boolean;
+  questMembers: boolean;
   pushSent: boolean;
+  pushDevices: boolean;
 } = {
-  requestId: false,
-  tokens: false,
-  toolNames: false,
-  runModel: false,
-  runSteps: false,
-  accountAge: false,
-  questLifecycle: false,
-  pushSent: false,
+  requestId: true,
+  tokens: true,
+  toolNames: true,
+  runModel: true,
+  runSteps: true,
+  accountAge: true,
+  questLifecycle: true,
+  questMembers: false,
+  pushSent: true,
+  pushDevices: false,
 };
+
+export type Gate = keyof typeof POLICY;
+
+// The first version of the legal documents whose privacy policy names the gates' values (P08 ticket 20). A constant
+// of its own, not `CONSENT_VERSION`: while the documents this server publishes are older, no account holds this
+// version and no gate releases anything.
+export const POLICY_CONSENT_VERSION = 3;
+
+// Whether the account chose usage data under documents that name the gates' values.
+export function policyAgreed(consent: StoredConsent): boolean {
+  const { consentVersion } = consent;
+  return usageMayBeSent(consent) && consentVersion !== null && consentVersion >= POLICY_CONSENT_VERSION;
+}
+
+// The only rule for the gates' values (P08 ticket 22): a gate releases what it holds for a User only while it is on,
+// usage data about the User may be sent at all, and the account agreed to documents that name the value. For a User
+// who agreed to an older version the server sends what it sent before the gates, and nothing of them.
+export function released(gate: Gate, consent: StoredConsent): boolean {
+  return POLICY[gate] && policyAgreed(consent);
+}
+
+// The events a gate holds whole.
+const EVENT_GATES: Partial<Record<UsageEvent, Gate>> = { quest_changed: 'questLifecycle', push_sent: 'pushSent' };
+
+// The properties a gate holds, by the event that carries them, and those the service adds to any event.
+const PROPERTY_GATES: Partial<Record<UsageEvent, Readonly<Record<string, Gate>>>> = {
+  assistant_run_completed: {
+    model: 'runModel',
+    via: 'runModel',
+    steps: 'runSteps',
+    tool_calls: 'runSteps',
+    tool_errors: 'runSteps',
+    tool_ms: 'runSteps',
+    finish: 'runSteps',
+    tools: 'toolNames',
+    input_tokens: 'tokens',
+    output_tokens: 'tokens',
+    cache_read_tokens: 'tokens',
+    cache_write_tokens: 'tokens',
+  },
+  push_sent: { devices: 'pushDevices' },
+};
+const ADDED_GATES: Readonly<Record<string, Gate>> = {
+  request_id: 'requestId',
+  account_age_days: 'accountAge',
+  push_id: 'pushSent',
+};
+
+// The gates an event waits behind as a whole: its own, and for a member's removal the one of that word.
+export function eventGates(event: UsageEvent, properties: Readonly<Record<string, unknown>>): Gate[] {
+  const own = EVENT_GATES[event];
+  const removal: Gate[] = event === 'quest_changed' && properties.change === 'removed' ? ['questMembers'] : [];
+  return [...(own === undefined ? [] : [own]), ...removal];
+}
+
+// An event as it may be sent for an account with this consent: null for an event one of its gates holds, else its
+// properties without those a gate holds. `UsageService` passes every event through here, whatever its caller checked.
+export function releasedProperties(
+  event: UsageEvent,
+  properties: Readonly<Record<string, UsageValue>>,
+  consent: StoredConsent,
+): Record<string, UsageValue> | null {
+  if (!eventGates(event, properties).every((gate) => released(gate, consent))) {
+    return null;
+  }
+  const gates: Readonly<Record<string, Gate | undefined>> = { ...ADDED_GATES, ...PROPERTY_GATES[event] };
+  return Object.fromEntries(
+    Object.entries(properties).filter(([name]) => {
+      const gate = gates[name];
+      return gate === undefined || released(gate, consent);
+    }),
+  );
+}
 
 export function modelWord(provider: LlmProvider): RegisteredWord {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a constant of this server's code

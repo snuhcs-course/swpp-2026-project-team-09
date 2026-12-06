@@ -19,7 +19,9 @@ import { askMainServer, PHONE_NOW } from './support/server';
 import { outsideRegistry, recorded, sentOf } from './support/usage-actions';
 import { openWithUsage } from './support/usage-app';
 import { FAVORITE_LABEL } from '@/screens/events/favorite-toggle';
+import { CONSENT_VERSION } from '@/consent/kept-consent';
 import { POLICY } from '@/telemetry';
+import { POLICY_VERSION, policyNamedFrom } from './support/policy-gates';
 
 // The tabs' presses in the usage data (P08 ticket 21), on the 행사 tab and 찾기 over the fake main server with the
 // PostHog stand-in: a filter chosen, the header's ☆ turned, an event's ☆ pressed, 파티 찾기 pressed, and a 모집글
@@ -54,6 +56,9 @@ const TABS = new Set([
 let server: FakeServer;
 
 beforeEach(async () => {
+  // The User agrees on the consent screen to the app's own version of the documents: the gates release their values
+  // from that version here, whether it is 2 or 3 (P08 ticket 22).
+  policyNamedFrom(CONSENT_VERSION);
   jest.useFakeTimers({ now: PHONE_NOW });
   await startFresh();
   sockets.length = 0;
@@ -62,6 +67,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  policyNamedFrom(POLICY_VERSION);
   for (const client of fakePostHog().clients) {
     expect(outsideRegistry(recorded(client))).toEqual([]);
   }

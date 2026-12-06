@@ -12,7 +12,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { type AnswerReading, EXPO_PUSH_SEND, FETCH_EXPO, readAnswer, requestFailure } from './expo-push.js';
-import { POLICY, pushWord } from '../usage/usage-events.js';
+import { pushWord } from '../usage/usage-events.js';
 import { UsageService } from '../usage/usage.service.js';
 import { type PushMessage } from './messages.js';
 
@@ -102,8 +102,10 @@ export class PushService {
     });
     const rows = found.map(({ id, token, session }) => ({ id, token, userId: session.userId }));
     // A random id for each User's push (P08 ticket 21), which the push carries and the app's `push_opened` echoes, so
-    // that the pushes opened divide by the pushes sent. None while the policy does not name it.
-    const pushIds = new Map(POLICY.pushSent ? userIds.map((userId) => [userId, randomUUID()]) : []);
+    // that the pushes opened divide by the pushes sent. Only for a User the gate releases it for (P08 ticket 22): the
+    // push of a User who chose no usage data, or agreed to documents that do not name the id, carries none.
+    const tracked = await this.usage.releasedFor('pushSent', userIds);
+    const pushIds = new Map([...tracked].map((userId) => [userId, randomUUID()]));
     const chunks: TokenRow[][] = [];
     for (let start = 0; start < rows.length; start += CHUNK_SIZE) {
       chunks.push(rows.slice(start, start + CHUNK_SIZE));

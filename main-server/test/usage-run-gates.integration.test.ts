@@ -11,6 +11,7 @@ import { type POLICY } from '../src/usage/usage-events.js';
 import { CONSENT_VERSION } from '../src/users/consent.js';
 import { ask, postAssistantMessages } from './assistant.js';
 import { putConsent } from './consent.js';
+import { agreeToPolicy } from './gates.js';
 import { signInUser, type TestUser } from './friends.js';
 import { captureJsonLines, linesOf, requestLine, useJsonLogs } from './request-logs.js';
 import { ScriptedModel } from './scripted-model.js';
@@ -61,6 +62,8 @@ afterEach(() => {
 async function chooser(): Promise<TestUser> {
   const user = await signInUser(app);
   await putConsent(app, user.accessToken, { version: CONSENT_VERSION, usage: true }).expect(204);
+  // Under the documents that name the gates' values (P08 ticket 22): a gate a test turns on releases them for this User.
+  await agreeToPolicy(app, user.id);
   return user;
 }
 

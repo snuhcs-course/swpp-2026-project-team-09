@@ -7,7 +7,9 @@
 import { within } from '@testing-library/react-native';
 import { MEAL_ANSWER_REPLY } from '@/api/mock/data/meal-answer';
 import { PLAN_QUEST } from '@/api/mock/data/plan-quest';
+import { CONSENT_VERSION } from '@/consent/kept-consent';
 import { POLICY } from '@/telemetry';
+import { POLICY_VERSION, policyNamedFrom } from './support/policy-gates';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen, tellScreens } from './support/app';
@@ -54,6 +56,9 @@ const FLOW = [
 let server: FakeServer;
 
 beforeEach(async () => {
+  // The User agrees on the consent screen to the app's own version of the documents: the gates release their values
+  // from that version here, whether it is 2 or 3 (P08 ticket 22).
+  policyNamedFrom(CONSENT_VERSION);
   jest.useFakeTimers({ now: PHONE_NOW });
   // The root layout tells the layer each screen, as the app's own does.
   tellScreens(true);
@@ -66,6 +71,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  policyNamedFrom(POLICY_VERSION);
   for (const client of fakePostHog().clients) {
     expect(outsideRegistry(recorded(client))).toEqual([]);
   }
