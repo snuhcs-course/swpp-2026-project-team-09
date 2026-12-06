@@ -1,6 +1,6 @@
 # 06: Chapter 2 ★: the 파티 turned on, and 관악이 on the map
 
-Status: ready-for-agent
+Status: wontfix (superseded by 08)
 Blocked by: 05.
 
 Native files: none. Releases: an app OTA update only.

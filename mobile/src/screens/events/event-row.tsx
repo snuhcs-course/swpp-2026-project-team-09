@@ -7,6 +7,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -14,6 +15,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { Badge, color, eventText, eventTone, Icon, type IconName, radius, size, space } from '@/design-system';
 import type { EventView } from '@/features/events/adapter';
+import { TourAnchor, useTourAnchor } from '@/features/tour/anchors';
 import { FavoriteToggle } from './favorite-toggle';
 
 // The title and the place take at most two lines each, cut with "…": the detail sheet shows them whole.
@@ -81,13 +83,16 @@ interface EventRowProps {
   onLayout: (y: number) => void;
   onOpen: () => void;
   onParty: () => void;
+  // The row the 행사 tab's own tour points at: its ☆ and its party line (P09 ticket 09).
+  lit?: boolean;
 }
 
 // An event's row on the 행사 tab, as P06 ticket 15's wireframe draws it: the date column, then the title, the time, the
 // place and the party line, with the ☆ at the top right. A press opens the detail sheet. The row is
 // not one control for a screen reader: its title is the button that opens it, and its party line and ☆ stay
 // buttons of their own.
-export function EventRow({ event, focused, onLayout, onOpen, onParty }: EventRowProps): ReactElement {
+export function EventRow({ event, focused, onLayout, onOpen, onParty, lit = false }: EventRowProps): ReactElement {
+  const star = useTourAnchor('events.star', undefined, lit);
   return (
     <Pressable
       accessible={false}
@@ -118,11 +123,18 @@ export function EventRow({ event, focused, onLayout, onOpen, onParty }: EventRow
         <EventFact icon="clock" lines={1} words={event.hours} />
         {event.place === null ? null : <EventFact icon="pin" lines={PLACE_LINES} words={event.place} />}
         <View style={styles.partyRow}>
-          <PartyLine onPress={onParty} recruiting={event.recruiting} />
+          <TourAnchor name="events.party" shown={lit}>
+            <PartyLine onPress={onParty} recruiting={event.recruiting} />
+          </TourAnchor>
           {event.mine ? <MineMark /> : null}
         </View>
       </View>
-      <FavoriteToggle besideLine={eventText.title.lineHeight} eventId={event.id} style={styles.favorite} />
+      <FavoriteToggle
+        anchor={star}
+        besideLine={eventText.title.lineHeight}
+        eventId={event.id}
+        style={styles.favorite}
+      />
     </Pressable>
   );
 }

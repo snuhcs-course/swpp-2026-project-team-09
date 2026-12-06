@@ -5,10 +5,11 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { userEvent } from '@testing-library/react-native';
+import { userEvent, within } from '@testing-library/react-native';
 import { pass, screen, startApp } from './app';
 import { type FakeServer, refusal } from './fake-server';
 import { SAVE } from './onboarding';
@@ -90,6 +91,14 @@ export async function finishOnboarding(): Promise<User> {
   await user.press(screen.getByRole('button', { name: SAVE }));
   await pass(1000);
   await pass(500);
+  return user;
+}
+
+// The User finishes Onboarding and leaves the Tour's start sheet with 건너뛰기, so that the first run's cards come.
+export async function finishOnboardingPastTour(): Promise<User> {
+  const user = await finishOnboarding();
+  await user.press(within(screen.getByTestId('tour-start')).getByRole('button', { name: '건너뛰기' }));
+  await pass(1000);
   return user;
 }
 

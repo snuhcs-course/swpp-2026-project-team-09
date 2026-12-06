@@ -10,11 +10,14 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ChipRow, color, EmptyState, ErrorState, LoadingState, NO_RESULTS, type RowChip, space } from '@/design-system';
+import { TourAnchor } from '@/features/tour/anchors';
+import { useTabTour } from '@/features/tour/use-tab-tours';
 import {
   EVENT_SEARCH_HINT,
   type EventFilter,
@@ -77,11 +80,12 @@ function List({ sources, filter, search, kept, focused, scroll, onCardAt, onOpen
   }
   return (
     <ScrollView contentContainerStyle={styles.list} ref={scroll}>
-      {views.map((event) => (
+      {views.map((event, at) => (
         <EventRow
           event={event}
           focused={event.id === focused}
           key={event.id}
+          lit={at === 0}
           onLayout={(y) => {
             onCardAt(event.id, y);
           }}
@@ -153,6 +157,7 @@ export function EventsScreen({ focus, onFocused }: EventsScreenProps): ReactElem
   const quests = data?.quests ?? [];
   const sheets = useEventSheets();
   const starred = useStarred(data?.events);
+  useTabTour('events');
   return (
     <TabScreen
       search={searchOf(search, (words) => {
@@ -166,7 +171,9 @@ export function EventsScreen({ focus, onFocused }: EventsScreenProps): ReactElem
       toggle={{ icon: 'star', label: '별표한 행사만 보기', on: starred.on, onToggle: starred.turn }}
     >
       <View style={styles.ground}>
-        <ChipRow chips={FILTERS} onSelect={setFilter} selected={filter} />
+        <TourAnchor name="events.filters">
+          <ChipRow chips={FILTERS} onSelect={setFilter} selected={filter} />
+        </TourAnchor>
         {data === undefined && isPending ? <LoadingState /> : null}
         {data === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
         {data === undefined ? null : (
