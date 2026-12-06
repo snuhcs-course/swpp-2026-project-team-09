@@ -119,6 +119,7 @@ Built on ticket 21's branch, then merged with the main line once pull requests 1
 An estimate, from one agent session in its own worktree with no subagents, read from the session's transcript shortly
 before it ended:
 
-- Agent time: about 2.5 hours of work, not counting waits for a person (there were none).
-- Tokens: about 0.25 million of output; about 0.7 million of input written to the cache and about 55 million read from
+- Agent time: about 3.5 hours of work, not counting waits for a person (there were none). Over an hour of it was
+  waiting for tests on a machine under heavy load from other work.
+- Tokens: about 0.25 million of output; about 0.65 million of input written to the cache and about 61 million read from
   it, as each turn reads the conversation again; uncached input under 1,000.
