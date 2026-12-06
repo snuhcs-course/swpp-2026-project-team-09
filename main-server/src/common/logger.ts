@@ -19,7 +19,7 @@ const LOG_LEVELS: LogLevel[] = ['log', 'warn', 'error', 'fatal'];
 export const LOG_POLICY: { flowAndSession: boolean } = { flowAndSession: false };
 
 // A JSON line written while a request is handled names it and its User, and, once `LOG_POLICY.flowAndSession` is on,
-// the app's flow and session when the request named them (README.md: Logging).
+// the app's session and flow when the request named a session (README.md: Logging).
 export class RequestContextLogger extends ConsoleLogger {
   // getJsonLogObject is not in NestJS's documentation (12.1): check it when NestJS is upgraded.
   protected override getJsonLogObject(
@@ -33,11 +33,13 @@ export class RequestContextLogger extends ConsoleLogger {
       if (values.userId !== undefined) {
         line.user_id = values.userId;
       }
-      if (LOG_POLICY.flowAndSession && values.contextId !== undefined) {
-        line.context_id = values.contextId;
-      }
+      // The app names its session only for a User who chose usage data, and its flow whatever the choice (as since
+      // P08 ticket 18): a request with no session is taken to be of a User who did not choose, and gets neither id.
       if (LOG_POLICY.flowAndSession && values.sessionId !== undefined) {
         line.session_id = values.sessionId;
+        if (values.contextId !== undefined) {
+          line.context_id = values.contextId;
+        }
       }
     }
     return line;

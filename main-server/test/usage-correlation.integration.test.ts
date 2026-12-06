@@ -7,6 +7,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Server } from 'node:http';
 import { inject } from 'vitest';
+import { type POLICY } from '../src/usage/usage-events.js';
 import { CONSENT_VERSION } from '../src/users/consent.js';
 import { ask, postAssistantMessages } from './assistant.js';
 import { putConsent } from './consent.js';
@@ -31,10 +32,13 @@ const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/u;
 const posthog = new PostHogStub();
 const model = new ScriptedModel();
 let app: INestApplication<Server>;
+// The started app's own gates: startApp imports the server's modules afresh, so they are read after it.
+let policy: typeof POLICY;
 
 beforeAll(async () => {
   const settings = { ...inject('settings'), ...usageSettings };
   app = await startApp(settings, [], undefined, model.model, [], undefined, undefined, { posthog: posthog.clients });
+  ({ POLICY: policy } = await import('../src/usage/usage-events.js'));
 });
 
 afterAll(async () => {
@@ -43,6 +47,7 @@ afterAll(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  policy.runSteps = false;
 });
 
 beforeEach(() => {
@@ -147,7 +152,7 @@ describe('An old app, which sends none of the headers', () => {
 const GATED = ['request_id', 'tools', 'input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_write_tokens'];
 
 describe('assistant_run_completed', () => {
-  it('a run that answered sends one: its model, steps and times, with the ties of the request', async () => {
+  it("a run that answered sends one: its outcome, its time and the question's number, with the request's ties", async () => {
     const user = await chooser();
     model.script({ tool: 'showOnMap', input: { layer: 'dining' } }, { text: '식당을 지도에 표시했어요.' });
 
@@ -161,22 +166,9 @@ describe('assistant_run_completed', () => {
 
     const sent = await sentFor(user, 2);
     expect(sent.assistant_reply_completed).toEqual({ source: 'server', ...TIES });
-    const { total_ms: totalMs, tool_ms: toolMs, ...run } = sent.assistant_run_completed ?? {};
-    expect(run).toEqual({
-      model: 'anthropic/claude-haiku-5.5',
-      via: 'openrouter',
-      steps: 2,
-      user_messages: 2,
-      tool_calls: 1,
-      tool_errors: 0,
-      finish: 'stop',
-      outcome: 'answered',
-      source: 'server',
-      ...TIES,
-    });
+    const { total_ms: totalMs, ...run } = sent.assistant_run_completed ?? {};
+    expect(run).toEqual({ user_messages: 2, outcome: 'answered', source: 'server', ...TIES });
     expect(totalMs).toEqual(expect.any(Number));
-    expect(toolMs).toEqual(expect.any(Number));
-    expect(Number(toolMs)).toBeLessThanOrEqual(Number(totalMs));
   });
 
   it('holds nothing of the question, the answer or a tool, and neither a request id nor a token count', async () => {
@@ -203,15 +195,11 @@ describe('assistant_run_completed, of a run that did not answer or is not counte
     await asApp(postAssistantMessages(app, user.accessToken, ask('안녕'))).expect(503);
 
     const sent = await sentFor(user, 1);
-    expect(sent.assistant_run_completed).toMatchObject({
-      steps: 0,
-      finish: 'none',
-      outcome: 'error',
-      ...TIES,
-    });
+    expect(sent.assistant_run_completed).toMatchObject({ outcome: 'error', ...TIES });
   });
 
   it('a run that used every step on tools sends no_answer with the steps it took', async () => {
+    policy.runSteps = true;
     const user = await chooser();
     const steps = Number(inject('settings').ASSISTANT_MAX_STEPS ?? 8);
     model.script(...Array.from({ length: steps }, () => ({ tool: 'showOnMap', input: { layer: 'dining' } })));

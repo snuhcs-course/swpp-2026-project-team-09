@@ -4,7 +4,9 @@
  * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { APICallError } from 'ai';
+import { APICallError, RetryError } from 'ai';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { NoAnswerError, type RunObserver, type StepEnd } from '../src/assistant/adapter.js';
 import { failedOutcome, RunRecord } from '../src/assistant/run-record.js';
 import { POLICY } from '../src/usage/usage-events.js';
@@ -30,14 +32,61 @@ function recordAt(clock: { now: number }, also?: RunObserver): RunRecord {
   return new RunRecord('anthropic', TOOLS, 2, also, () => clock.now);
 }
 
+// The gates on the run's model and on its steps, on for the tests of what the record counts.
+function counted(): void {
+  POLICY.runModel = true;
+  POLICY.runSteps = true;
+}
+
 afterEach(() => {
   POLICY.tokens = false;
   POLICY.toolNames = false;
+  POLICY.runModel = false;
+  POLICY.runSteps = false;
+});
+
+describe("A run record, while the policy names only the outcome, the time and the question's number", () => {
+  it('sends those three and nothing else of the run', () => {
+    const clock = { now: 1000 };
+    const record = recordAt(clock);
+
+    record.toolEnded({ callId: 'a', name: 'getMenus', input: { meal: 'lunch' }, ms: 30.2, result: ['김치찌개'] });
+    record.stepEnded(step());
+    record.stepEnded(step({ finishReason: 'stop', inputTokens: 1200, outputTokens: 40 }));
+    clock.now = 4321.6;
+
+    expect(record.properties('answered')).toEqual({ user_messages: 2, total_ms: 3322, outcome: 'answered' });
+  });
+
+  it.each([
+    ['runModel', ['model', 'via']],
+    ['runSteps', ['steps', 'tool_calls', 'tool_errors', 'tool_ms', 'finish']],
+    ['toolNames', ['tools']],
+    ['tokens', ['input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_write_tokens']],
+  ] as const)('POLICY.%s alone adds %j', (gate, names) => {
+    POLICY[gate] = true;
+
+    const properties = recordAt({ now: 0 }).properties('answered');
+
+    expect(Object.keys(properties).toSorted()).toEqual(['outcome', 'total_ms', 'user_messages', ...names].toSorted());
+  });
+
+  it('still gives the log line its counts', () => {
+    const clock = { now: 0 };
+    const record = recordAt(clock);
+
+    record.toolEnded({ callId: 'a', name: 'getMenus', input: {}, ms: 30.2, result: 'ok' });
+    record.stepEnded(step({ finishReason: 'stop' }));
+    clock.now = 100;
+
+    expect(record.counts()).toEqual({ steps: 1, toolCalls: 1, totalMs: 100, toolMs: 30 });
+  });
 });
 
 describe('A run record', () => {
   it('counts the steps, the tool calls and their time, and names each tool once, in order', () => {
     POLICY.toolNames = true;
+    counted();
     const clock = { now: 1000 };
     const record = recordAt(clock);
 
@@ -65,6 +114,7 @@ describe('A run record', () => {
   });
 
   it('names no tool while the policy does not name them, and still counts the calls', () => {
+    counted();
     const record = recordAt({ now: 0 });
 
     record.toolEnded({ callId: 'a', name: 'getMenus', input: { meal: 'lunch' }, ms: 1, result: 'ok' });
@@ -80,6 +130,7 @@ describe('A run record', () => {
 describe("A run record's tool names", () => {
   it('holds nothing a tool was given or gave back, and no name the model made up', () => {
     POLICY.toolNames = true;
+    counted();
     const record = recordAt({ now: 0 });
 
     record.toolEnded({ callId: 'a', name: 'getMenus', input: { place: '학생회관' }, ms: 1, result: '김치찌개 5000원' });
@@ -96,12 +147,14 @@ describe("A run record's tool names", () => {
 
   it('a run that ended before its first step did has finish none', () => {
     POLICY.toolNames = true;
+    counted();
     expect(recordAt({ now: 0 }).properties('timeout')).toMatchObject({ steps: 0, finish: 'none', tools: [] });
   });
 });
 
 describe("A run record's token counts, and the benchmark's observer", () => {
   it('gives a finish reason it does not know as other', () => {
+    counted();
     const record = recordAt({ now: 0 });
     record.stepEnded(step({ finishReason: 'a new reason' }));
     expect(record.properties('answered').finish).toBe('other');
@@ -150,9 +203,29 @@ describe('failedOutcome', () => {
       new APICallError({ message: 'overloaded', url: 'https://example.test', requestBodyValues: {}, statusCode: 529 }),
       'model_error',
     ],
+    [
+      'a call the library gave up retrying',
+      new RetryError({ message: 'gave up', reason: 'maxRetriesExceeded', errors: [new Error('overloaded')] }),
+      'model_error',
+    ],
     ['anything else', new TypeError('boom'), 'error'],
     ['a thrown value that is no error', 'boom', 'error'],
   ])('%s → %s', (_case, error, outcome) => {
     expect(failedOutcome(error)).toBe(outcome);
+  });
+});
+
+// ADR 0005: in src/assistant only adapter.ts knows the model library, so that moving the Assistant replaces that file.
+describe('The model library', () => {
+  const ASSISTANT = join(import.meta.dirname, '../src/assistant');
+  const LIBRARY = /from '(?:ai|@ai-sdk\/[^']+|@openrouter\/[^']+)'/u;
+
+  it('is imported by adapter.ts alone among the files of src/assistant', () => {
+    const files = readdirSync(ASSISTANT, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.ts'));
+
+    const importing = files.filter((file) => LIBRARY.test(readFileSync(join(ASSISTANT, file), 'utf8')));
+
+    expect(files.length).toBeGreaterThan(10);
+    expect(importing).toEqual(['adapter.ts']);
   });
 });

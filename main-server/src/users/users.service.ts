@@ -9,6 +9,7 @@
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { ConflictException, HttpStatus, Injectable, Logger } from '@nestjs/common';
@@ -162,6 +163,17 @@ export class UsersService {
       select: { consentVersion: true, usageConsent: true },
     });
     return usageMayBeSent(consent);
+  }
+
+  // When the account was made, as the first sign-in tells it: a User's row keeps no date of its own, and a sign-in
+  // makes the User and then a Session, which is never deleted. Null for a User who never signed in (a seeded one).
+  async accountMadeAt(id: string): Promise<Date | null> {
+    const first = await this.prisma.session.findFirst({
+      where: { userId: id },
+      orderBy: { createdAt: 'asc' },
+      select: { createdAt: true },
+    });
+    return first?.createdAt ?? null;
   }
 
   findById(id: string): Promise<User> {

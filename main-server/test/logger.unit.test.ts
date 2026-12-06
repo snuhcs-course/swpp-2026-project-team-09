@@ -164,6 +164,25 @@ describe("A JSON line in a request, with the app's flow and session (P08 ticket 
   });
 });
 
+describe('A JSON line in a request that names a flow and no session, as of a User who chose no usage data', () => {
+  afterEach(() => {
+    LOG_POLICY.flowAndSession = false;
+  });
+
+  it('once the policy names the log → still no context_id and no session_id', () => {
+    LOG_POLICY.flowAndSession = true;
+    const lines = linesWritten(createLogger({ LOG_FORMAT: 'json' }), (logger) => {
+      requestContext.run({ reqId: 'req-4', userId: 'user-1', startedAt: 0, contextId: 'context-1' }, () => {
+        logger.warn('A warning', 'SignalsService');
+      });
+    });
+
+    expect(parsed(lines[0])).toMatchObject({ req_id: 'req-4', user_id: 'user-1' });
+    expect(parsed(lines[0])).not.toHaveProperty('context_id');
+    expect(parsed(lines[0])).not.toHaveProperty('session_id');
+  });
+});
+
 describe('A JSON line in a request of an app that names no flow and no session', () => {
   afterEach(() => {
     LOG_POLICY.flowAndSession = false;

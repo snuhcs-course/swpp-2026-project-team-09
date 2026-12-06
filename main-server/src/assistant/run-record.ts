@@ -4,7 +4,6 @@
  * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { APICallError, RetryError } from 'ai';
 import { type LlmProvider } from '../common/llm-keys.js';
 import {
   finishReason,
@@ -14,11 +13,14 @@ import {
   type RunProperties,
   toolWords,
 } from '../usage/usage-events.js';
-import { NoAnswerError, type RepliedEnd, type RunObserver, type StepEnd, type ToolCallEnd } from './adapter.js';
+import { isModelFailure, NoAnswerError } from './adapter.js';
+import { type RepliedEnd, type RunObserver, type StepEnd, type ToolCallEnd } from './run-observer.js';
 
 // What one run of the model took (P08 ticket 19), kept as the run tells it and read once at its end for the usage
 // event `assistant_run_completed` and the run's log line. One record for each run, so that two runs at once do not
 // mix. It keeps counts, times and the names of the chat's own tools: never a tool's input or result, nor any text.
+// It does not import the model library, which ADR 0005 keeps to adapter.ts: the adapter says whether an error is the
+// provider's (`isModelFailure`).
 
 // The token counts of a run, summed over its steps. A count the provider did not give adds nothing.
 export interface RunTokens {
@@ -26,6 +28,14 @@ export interface RunTokens {
   output: number;
   cacheRead: number;
   cacheWrite: number;
+}
+
+// What a run took, as its log line says it.
+export interface RunCounts {
+  steps: number;
+  toolCalls: number;
+  totalMs: number;
+  toolMs: number;
 }
 
 export class RunRecord implements RunObserver {
@@ -89,21 +99,47 @@ export class RunRecord implements RunObserver {
     return { ...this.tokens };
   }
 
-  // The event's properties, for a run that ended with `outcome`.
+  // What the run took, for its log line and its event.
+  counts(): RunCounts {
+    return {
+      steps: this.steps,
+      toolCalls: this.toolCalls,
+      totalMs: Math.max(0, Math.round(this.now() - this.started)),
+      toolMs: Math.max(0, Math.round(this.toolMs)),
+    };
+  }
+
+  // The run's log line: counts, times and token counts, whatever the gates of the event say.
+  line(outcome: RunOutcome): string {
+    const { steps, toolCalls, totalMs, toolMs } = this.counts();
+    const { input, output, cacheRead, cacheWrite } = this.tokens;
+    return (
+      `The Assistant's run ended: ${outcome}, ${steps} steps, ${toolCalls} tool calls, ` +
+      `${totalMs} ms (${toolMs} ms in tools), tokens ${input} in, ${output} out, ` +
+      `${cacheRead} cache read, ${cacheWrite} cache written`
+    );
+  }
+
+  // The event's properties, for a run that ended with `outcome`: what the privacy policy names (the outcome, the time
+  // the answer took, which question of the flow it was), and each other value only while its gate is on (`POLICY`).
   properties(outcome: RunOutcome): RunProperties {
     const { input, output, cacheRead, cacheWrite } = this.tokens;
+    const { steps, toolCalls, totalMs, toolMs } = this.counts();
     return {
-      model: modelWord(this.provider),
-      via: this.provider,
-      steps: this.steps,
       user_messages: this.userMessages,
-      ...(POLICY.toolNames ? { tools: toolWords(this.toolNames, this.registry) } : {}),
-      tool_calls: this.toolCalls,
-      tool_errors: this.toolErrors,
-      total_ms: Math.max(0, Math.round(this.now() - this.started)),
-      tool_ms: Math.max(0, Math.round(this.toolMs)),
-      finish: finishReason(this.lastFinish),
+      total_ms: totalMs,
       outcome,
+      ...(POLICY.runModel ? { model: modelWord(this.provider), via: this.provider } : {}),
+      ...(POLICY.runSteps
+        ? {
+            steps,
+            tool_calls: toolCalls,
+            tool_errors: this.toolErrors,
+            tool_ms: toolMs,
+            finish: finishReason(this.lastFinish),
+          }
+        : {}),
+      ...(POLICY.toolNames ? { tools: toolWords(this.toolNames, this.registry) } : {}),
       ...(POLICY.tokens
         ? {
             input_tokens: input,
@@ -124,7 +160,7 @@ export function failedOutcome(error: unknown): Exclude<RunOutcome, 'answered'> {
   if (error instanceof DOMException && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
     return 'timeout';
   }
-  if (APICallError.isInstance(error) || RetryError.isInstance(error)) {
+  if (isModelFailure(error)) {
     return 'model_error';
   }
   return 'error';

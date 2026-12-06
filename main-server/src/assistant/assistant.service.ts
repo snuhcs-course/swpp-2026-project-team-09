@@ -33,6 +33,7 @@ import { Redis } from 'ioredis';
 import { type LlmProvider } from '../common/llm-keys.js';
 import { PrismaService } from '../common/prisma.service.js';
 import { REDIS } from '../common/redis.module.js';
+import { tiesFor } from '../common/request-context.js';
 import { type Settings } from '../common/settings.js';
 import { FriendViewService } from '../friends/friend-view.service.js';
 import { MenusService } from '../menus/menus.service.js';
@@ -199,18 +200,16 @@ export class AssistantService {
     return new RunRecord(provider, new Set(Object.keys(chat.tools)), userMessages, this.observer);
   }
 
-  // A run ended: one log line with what it took, and its usage event (README.md: Usage data), which the answer does
-  // not wait for. Nothing here reaches the request: a record that cannot be read is one warning.
+  // A run ended: its usage event (README.md: Usage data), which the answer does not wait for, and one log line with
+  // what it took. Nothing here reaches the request: a record that cannot be read is one warning.
   private ran(userId: string, record: RunRecord, outcome: RunOutcome): void {
     try {
-      const properties = record.properties(outcome);
-      const { input, output, cacheRead, cacheWrite } = record.tokensUsed();
-      this.logger.log(
-        `The Assistant's run ended: ${outcome}, ${properties.steps} steps, ${properties.tool_calls} tool calls, ` +
-          `${properties.total_ms} ms (${properties.tool_ms} ms in tools), tokens ${input} in, ${output} out, ` +
-          `${cacheRead} cache read, ${cacheWrite} cache written`,
-      );
-      this.usage.sent(userId, 'assistant_run_completed', properties);
+      this.usage.sent(userId, 'assistant_run_completed', record.properties(outcome));
+      // The app names its session only for a User who chose usage data: of a User who did not, the log holds what it
+      // held before P08 ticket 19, and no line of the run.
+      if (tiesFor(userId)?.sessionId !== undefined) {
+        this.logger.log(record.line(outcome));
+      }
     } catch (error) {
       this.logger.warn(`The Assistant's run was not recorded: ${error instanceof Error ? error.name : typeof error}`);
     }

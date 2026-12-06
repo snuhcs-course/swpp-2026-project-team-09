@@ -12,7 +12,8 @@ import { JoinPolicy } from '../generated/prisma/client.js';
 // The main server's usage events (README.md: Usage data), each with the only properties it may carry: a count, a
 // yes/no, whole minutes or milliseconds, or a word of a closed list. Never an id, a name, a title, a Place or any
 // text. The service adds `source: 'server'` to every one, and the request's ties to an event of the request's own User
-// (`context_id`, `session_id`, `app_release`; P08 ticket 19); nothing else is sent.
+// (`context_id`, `session_id`, `app_release`; P08 ticket 19), and `account_age_days` once `POLICY.accountAge` is on;
+// nothing else is sent.
 export interface UsageEvents {
   // The Assistant answered POST /assistant/messages with 200.
   assistant_reply_completed: Record<string, never>;
@@ -78,23 +79,24 @@ declare const registered: unique symbol;
 export type RegisteredWord = string & { readonly [registered]: true };
 
 export interface RunProperties {
-  // The model's id as the provider is asked for it, and the provider (`via`).
-  model: RegisteredWord;
-  via: LlmProvider;
-  // The model calls that ended, and how many messages of the User the request held, the latest among them.
-  steps: number;
+  // How many messages of the User the request held, the latest among them; the whole run's time; and how it ended.
+  // The policy names all three, and they are always sent.
   user_messages: number;
-  // The chat's tools that ran, each once, in the alphabet's order; every call of one; and the calls that failed.
-  // `tools` is sent only while POLICY.toolNames is on.
-  tools?: readonly RegisteredWord[];
-  tool_calls: number;
-  tool_errors: number;
-  // The whole run, and the time inside tools, summed over the calls (tools of one step run together, so it can be
-  // more than the step took).
   total_ms: number;
-  tool_ms: number;
-  finish: FinishReason;
   outcome: RunOutcome;
+  // The model's id as the provider is asked for it, and the provider (`via`). Sent only while POLICY.runModel is on.
+  model?: RegisteredWord;
+  via?: LlmProvider;
+  // The model calls that ended; every call of a tool, and the calls that failed; the time inside tools, summed over
+  // the calls (tools of one step run together, so it can be more than the step took); and the last step's finish
+  // reason. Sent only while POLICY.runSteps is on.
+  steps?: number;
+  tool_calls?: number;
+  tool_errors?: number;
+  tool_ms?: number;
+  finish?: FinishReason;
+  // The chat's tools that ran, each once, in the alphabet's order. Sent only while POLICY.toolNames is on.
+  tools?: readonly RegisteredWord[];
   // Sent only while POLICY.tokens is on.
   input_tokens?: number;
   output_tokens?: number;
@@ -102,13 +104,29 @@ export interface RunProperties {
   cache_write_tokens?: number;
 }
 
-// The values the privacy policy's part "사용 기록" does not name yet (P08 ticket 19): the request's id on an event,
-// a run's token counts, and the names of the tools a run used (the policy names the answer's kind, not what the model
-// looked up for it). Each is built and left off, and is turned on with the policy's wording, not before.
-export const POLICY: { requestId: boolean; tokens: boolean; toolNames: boolean } = {
+// The values the privacy policy's part "사용 기록" does not name yet (P08 ticket 19). Each is built and left off, and
+// is turned on with the policy's wording, not before:
+// - `requestId`: the request's id on an event;
+// - `tokens`: a run's token counts;
+// - `toolNames`: the names of the tools a run used (the policy names the answer's kind, not what the model looked up);
+// - `runModel`: the model that ran and its provider;
+// - `runSteps`: a run's step and tool-call counts, its time inside tools and the model's finish reason (the policy
+//   names the answer's time and whether it came, not how the model got there);
+// - `accountAge`: `account_age_days` on every event, the whole days since the User's first sign-in.
+export const POLICY: {
+  requestId: boolean;
+  tokens: boolean;
+  toolNames: boolean;
+  runModel: boolean;
+  runSteps: boolean;
+  accountAge: boolean;
+} = {
   requestId: false,
   tokens: false,
   toolNames: false,
+  runModel: false,
+  runSteps: false,
+  accountAge: false,
 };
 
 export function modelWord(provider: LlmProvider): RegisteredWord {

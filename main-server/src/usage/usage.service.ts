@@ -159,20 +159,43 @@ export class UsageService implements OnApplicationShutdown {
       );
       return;
     }
+    const age = await this.accountAge(userId);
     try {
       await client.capture({
         distinctId: userId,
         event,
-        properties: { ...properties, source: 'server', ...tied(ties) },
+        properties: { ...properties, source: 'server', ...tied(ties), ...age },
       });
     } catch (error) {
       this.failed(error);
     }
   }
 
+  // `account_age_days`, the whole days since the event's own User first signed in: read only while
+  // `POLICY.accountAge` is on, so that nothing is read for a value that is not sent. Left out for a User with no
+  // sign-in, and when the read fails: the event is sent without it.
+  private async accountAge(userId: string): Promise<{ account_age_days?: number }> {
+    if (!POLICY.accountAge) {
+      return {};
+    }
+    try {
+      const madeAt = await this.users.accountMadeAt(userId);
+      return madeAt === null ? {} : { account_age_days: wholeDaysSince(madeAt, Date.now()) };
+    } catch {
+      return {};
+    }
+  }
+
   private failed(error: unknown): void {
     this.logger.warn(`A usage event was not sent to PostHog: ${typeOf(error)}`);
   }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The whole days from `since` to `now`, never below 0.
+export function wholeDaysSince(since: Date, now: number): number {
+  return Math.max(0, Math.floor((now - since.getTime()) / DAY_MS));
 }
 
 // The request's ties as an event carries them. `request_id` waits for the policy's wording (POLICY.requestId).
