@@ -707,19 +707,25 @@ This part gives every event the ids that join it with the others, and records wh
   main server's log (`req_id`).
 - **The envelope.** Every app event carries `session_id`, `screen`, `ota_update_id` and `schema_version`. The app
   sends `X-Session-Id`, `X-App-Release` and `X-Context-Id` on its requests, and the main server puts `session_id`,
-  `app_release` and `context_id` on the events a request sends for its own User.
+  `app_release` and `context_id` on the events a request sends for its own User. A request reads the session and
+  writes nothing, so that requests alone do not keep a session alive, and a request of a User who did not choose usage
+  data carries neither the session nor the Release.
 - **`entry`.** Where an action began: a button under an answer, a tapped notification, an invite link, a guide, or the
   tab. `origin` is unchanged. An origin no action took sends `assistant_origin_dropped` with why.
-- **`assistant_run_completed`.** One main server event for each run of the model, answered or not: the model, its
-  steps, the tools it used by name, the times, the finish reason and the outcome. Never a question, an answer, or a
+- **`assistant_run_completed`.** One main server event for each run of the model, answered or not: the outcome, the
+  whole time and which question of the flow it was. Built and not sent until the policy names them: the model, its
+  steps, the tools it used by name, the time inside tools and the finish reason. Never a question, an answer, or a
   tool's input or result.
 - **`assistant_answer_*`.** The stages of an answer recalculated with no model.
 
 What it sends is random ids, fixed words, counts and times, to the Users who chose usage data, as before. It changes
-no native file and no consent version. Five values wait for the privacy policy's wording and are built but not sent,
+no native file and no consent version. Eight values wait for the privacy policy's wording and are built but not sent,
 since the policy's part "사용 기록" does not name them: the request's id on an event; a run's token counts; the names
-of the tools a run used; a `context_id` for a friendship and a timetable import, which had none; and the flow
-and session ids on the main server's log lines. The Tour's
+of the tools a run used; the model that ran and its provider; a run's step and tool-call counts, its time inside tools
+and its finish reason; the account's age in whole days (`account_age_days`, on the main server's events); a
+`context_id` for a friendship and a timetable import, which had none; and the flow and session ids on the main
+server's log lines. Of a User who did not choose usage data the main server logs nothing it did not log before. The
+Tour's
 events, an event dictionary made from the two registries, and a chart that reconciles the app's `_completed` with the
 main server's are later tickets.
 
