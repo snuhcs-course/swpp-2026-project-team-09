@@ -47,8 +47,8 @@ A tester looked for their Friend ID on 내 정보; it was only on 친구 추가.
 
 "전체 위치 공유가 꺼져 있어요 · 켜기" and the friend sheet's "… 켜기 ›" ended in a blue word, which a tester did not take for something to press.
 
-- [x] 켜기 is a small outlined button after the sentence, in both places.
-- [x] The sentence, what a press does, and the accessible name "전체 위치 공유 켜기" are unchanged.
+- [x] 켜기 is a button in both places. It is PR #1052's (P06 ticket 223), which merged first: the design system's secondary `Button`, with #1052's words and placement. This ticket's own small button and its unit test were dropped in the merge of `main`, so this PR changes neither screen.
+- [x] What a press does and the accessible name "전체 위치 공유 켜기" are unchanged.
 
 ## Comments
 
@@ -64,3 +64,7 @@ No before or after pictures were taken. The emulator's app loaded the branch's b
 ### The review's three threads (2026-12-06)
 
 The line over the button had a fixed height of 16 and a margin that, with the footer floor's gap, made 32 where the footer's height counted 24. It is now at least 16 high with no margin, and the footer's height follows the line as drawn. `BoardRow` takes `required`, which the room's 설정 sheet gives only when it asks for a board. The title and the text carried both an asterisk and "필수"; the asterisk is gone. The picture of the form in the PR shows the earlier marks.
+
+### Merged with `main` after PR #1052 (2026-12-07)
+
+PR #1052 turned the same two 켜기 links into buttons and merged first. In the merge, `master-off-line.tsx`, `friends/friend-sheet.tsx` and their three integration tests are `main`'s, and `master-on-button.tsx` and its unit test are gone: one button look, #1052's. Item 5 is therefore done by #1052, not by this PR.
