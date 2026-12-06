@@ -22,6 +22,7 @@ import { agreeToDocuments } from '@/consent/choices';
 import { Button, color, font, Icon, radius, size, space, text, useToast, useToastAbove } from '@/design-system';
 import { useSession } from '@/session/session';
 import { CheckBox } from './check-box';
+import { USAGE_RECEIVER, UsageAsk, useUsageAsk } from './consent-usage-ask';
 import {
   ERROR_REPORTS_HEADING,
   LEGAL_DOCUMENTS,
@@ -44,8 +45,7 @@ const ITEMS: readonly ConsentItem[] = [...REQUIRED, 'usage'];
 // it with the others.
 export const USAGE_ITEM = {
   title: '사용 기록을 앱 개선에 이용',
-  sentence:
-    '연 화면과 쓴 기능의 기록만 PostHog(미국)에 보내요. 이름이나 글 내용은 보내지 않아요. 내 정보에서 언제든 바꿀 수 있어요.',
+  sentence: `연 화면과 쓴 기능의 기록만 ${USAGE_RECEIVER}에 보내요. 이름이나 글 내용은 보내지 않아요. 내 정보에서 언제든 바꿀 수 있어요.`,
   link: `개인정보 처리방침의 '${USAGE_HEADING}' 보기`,
 } as const;
 
@@ -144,15 +144,18 @@ function ItemRow({ item, checked, disabled, onPress }: TickProps & { item: Conse
   );
 }
 
-// "전체 동의", the divider and the four rows. No press is taken while `disabled`.
+// "전체 동의", the divider and the four rows. No press is taken while `disabled`. `onAll` is told of a press of
+// "전체 동의" that ticks the rows.
 function ConsentRows({
   ticks,
   disabled,
   onChange,
+  onAll,
 }: {
   ticks: Ticks;
   disabled: boolean;
   onChange: (ticks: Ticks) => void;
+  onAll: () => void;
 }): ReactElement {
   const all = ITEMS.every((item) => ticks[item]);
   return (
@@ -162,6 +165,9 @@ function ConsentRows({
         disabled={disabled}
         onPress={() => {
           onChange({ terms: !all, privacy: !all, location: !all, usage: !all });
+          if (!all) {
+            onAll();
+          }
         }}
       />
       <View style={styles.list}>
@@ -183,11 +189,11 @@ function ConsentRows({
 
 // What the buttons do. One at a time: while one is at work, neither takes a press. "동의하고 시작" goes on only once the
 // account took the consent; a failed send says so, and the button tries again.
-function useConsent(usage: boolean): { working: boolean; agreed: () => void; out: () => void } {
+function useConsent(): { working: boolean; agreed: (usage: boolean) => void; out: () => void } {
   const { agree, leave } = useSession();
   const showToast = useToast();
   const [working, setWorking] = useState(false);
-  const agreed = (): void => {
+  const agreed = (usage: boolean): void => {
     setWorking(true);
     agreeToDocuments(usage).then(agree, () => {
       setWorking(false);
@@ -210,10 +216,15 @@ function useConsent(usage: boolean): { working: boolean; agreed: () => void; out
 // stands: not ticked is the answer no, stored as a choice made. The rows take no press while the button is at work, so
 // that what is sent is what they show. A User who does not agree signs out. No wireframe draws this screen; its look is
 // the design system's.
+// With the usage row not ticked, "동의하고 시작" first asks once whether to send usage data (`useUsageAsk`).
 export function ConsentScreen(): ReactElement {
   const insets = useSafeAreaInsets();
   const [ticks, setTicks] = useState<Ticks>(NONE);
-  const { working, agreed, out } = useConsent(ticks.usage);
+  const { working, agreed, out } = useConsent();
+  const ask = useUsageAsk(ticks.usage, (usage) => {
+    setTicks({ ...ticks, usage });
+    agreed(usage);
+  });
   const [foot, setFoot] = useState(0);
   useToastAbove(noticePlace({ kind: 'footer', height: Math.max(0, foot - insets.bottom) }, insets.bottom).bottom);
   const required = REQUIRED.every((item) => ticks[item]);
@@ -225,7 +236,7 @@ export function ConsentScreen(): ReactElement {
             약관에 동의해 주세요
           </Text>
           <Text style={styles.sentence}>SNU Now를 쓰려면 아래 약관에 동의해야 해요.</Text>
-          <ConsentRows disabled={working} onChange={setTicks} ticks={ticks} />
+          <ConsentRows disabled={working} onAll={ask.settle} onChange={setTicks} ticks={ticks} />
           <Text style={styles.note}>{CONSENT_ERROR_REPORTS}</Text>
         </ScrollView>
         <View
@@ -234,7 +245,7 @@ export function ConsentScreen(): ReactElement {
           }}
           style={[styles.foot, { paddingBottom: insets.bottom + space[4] }]}
         >
-          <Button disabled={working || !required} full onPress={agreed} size="lg">
+          <Button disabled={working || !required} full onPress={ask.start} size="lg">
             동의하고 시작
           </Button>
           {required ? null : <Text style={styles.hint}>{CONSENT_HINT}</Text>}
@@ -243,6 +254,7 @@ export function ConsentScreen(): ReactElement {
           </Button>
         </View>
       </View>
+      <UsageAsk {...ask.sheet} />
     </View>
   );
 }

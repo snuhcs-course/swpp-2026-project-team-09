@@ -16,7 +16,7 @@ import { ScrollView } from 'react-native';
 import { pass, screen, startApp } from './support/app';
 import { startFresh } from './support/mocks';
 import { ONBOARDING } from './support/onboarding';
-import { tickRequired } from './support/consent';
+import { startWithoutUsage, tickRequired } from './support/consent';
 import { CONSENT_ERROR_REPORTS } from '@/screens/consent-screen';
 import { LEGAL_TEXTS } from '@/screens/legal-texts';
 import { keep, readKept } from '@/storage/kept';
@@ -29,7 +29,6 @@ jest.mock('@/hooks/use-reduce-motion', () => ({
 
 const SIGN_IN = '서울대학교 구글 계정(@snu.ac.kr)으로 로그인';
 const TITLE = '약관에 동의해 주세요';
-const AGREE = '동의하고 시작';
 const NO_CONSENT = { version: null, usage: null };
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -42,7 +41,8 @@ async function press(user: User, name: string, wait = 400): Promise<void> {
 // Ticks the three required rows, then presses "동의하고 시작", which takes no press before them.
 async function agree(user: User, wait = 400): Promise<void> {
   await tickRequired(user);
-  await press(user, AGREE, wait);
+  await startWithoutUsage(user);
+  await pass(wait);
 }
 
 // The app in front of a User who has just signed in.
