@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -11,12 +12,14 @@ import { color, Icon, type IconName, kindTone, radius, space } from '@/design-sy
 import { type ContextKind, readAsked } from '@/features/assistant/card-context';
 
 // Each attached card's kind as the design system colours it: a 공부공간's, a 식당's (the meal's), a 행사's, a 파티's, a
-// shuttle stop's, and a building's in the plain grey.
+// Quest's in the Quests' amber, a 새내기 가이드 item's in its rose, a shuttle stop's, and a building's in the plain grey.
 const LOOK: Record<ContextKind, { ink: string; icon: IconName }> = {
   study: { ink: kindTone.study.ink, icon: kindTone.study.icon },
   dining: { ink: kindTone.meal.ink, icon: kindTone.meal.icon },
   event: { ink: kindTone.event.ink, icon: kindTone.event.icon },
   party: { ink: kindTone.party.ink, icon: kindTone.party.icon },
+  quest: { ink: color.quest, icon: 'flag' },
+  guide: { ink: kindTone.guide.ink, icon: kindTone.guide.icon },
   stop: { ink: kindTone.shuttle.ink, icon: kindTone.shuttle.icon },
   building: { ink: color.inkMuted, icon: 'pin' },
 };
