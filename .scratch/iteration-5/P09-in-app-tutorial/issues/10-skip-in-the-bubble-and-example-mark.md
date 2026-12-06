@@ -22,6 +22,8 @@ A trial of the Tour on a phone found five things:
 - **건너뛰기 in 샤샤's bubble**, small and muted, across from 샤샤's name, on every step, also one that waits for a press of the lit thing.
   - In the Tour it ends the Tour and Practice at once, with no question. The phone keeps the Tour declined, as 그만하기 did, and the set-up step `tab_tour` is sent as skipped. Android's back button does the same.
   - In a tab's tour it ends that tour, and the tab counts as seen.
+  - While the bubble is away for longer than a moment (400 ms), as a step waits for its thing or words are typed into the lit thing, 건너뛰기 stands alone at the top's right, level with "예시 화면". The dim takes every other press then, and a phone with no back button has no other way out.
+- **The chooser replays a tab's tour also when that tab is in front.** Each press of a tab in "앱 둘러보기" counts as a new ask, so the tour of 내 정보 starts from 내 정보 itself, and a second replay of the same tab starts again.
 - **"예시 화면"** in place of the band: a small mark in the middle of the top, the whole time Practice lasts. It takes no press. The question before 그만하기 is gone with the band.
 - **The words.** The start sheet says "둘러보는 동안 보이는 건 예시고, 아무것도 저장되지 않아." The row "처음부터 둘러보기" in 내 정보, which starts the Tour with no start sheet, says "예시 화면" in its line.
 - **Practice's data.** Official recruiting and the people looking for company answer empty in Practice, as in the build that asks the main server. Where the mock names its own User, as among a room's members, Practice puts the signed-in User's name and department, read from the Lobby the app holds.
@@ -41,6 +43,8 @@ A trial of the Tour on a phone found five things:
 - [x] Unit tests of the scroll rule: no scroll for a thing in the room, the least scroll for one under or over it, the top for one taller than it.
 - [x] A step whose thing was missing shows alone on a later visit, and not again after that.
 - [x] What the phone kept before, a list of tabs, reads as those tabs' steps.
+- [x] 건너뛰기 can be pressed while the bubble is away, in the Tour and in a tab's tour.
+- [x] A replay of the tab in front starts its tour, and so does a second replay of it.
 
 ## Comments
 
@@ -54,7 +58,13 @@ A trial of the Tour on a phone found five things:
 - What Practice still shows of the mock on the Tour's 13 steps, seen on an emulator with the mock build: the mock's twelve Friends (invented names), the Quests 자료구조, "AI 커리어 설명회" and "저녁 약속", the dining halls of the answer, and 최유나's 모집글. No real organisation and no team member's name showed on those steps.
 - Left as it is, outside the 13 steps: the mock's own profile (`getProfile`) still answers with the mock's name in Practice, the mock's Assistant answers name their asker "유상" in data the screens draw as "나", and other 모집글 of the mock name "국악과" and "엄태현". The Tour lets no press reach those screens. The mock's data files are unchanged, since tests and the Assistant's stored answers depend on them.
 
+### After review (2026-12-06)
+
+- A replay of the tab in front did nothing: the tab's screen starts its tour when what is asked of it changes, and a replay of the same tab asked the same thing twice. The tours now count their asks (`asks`), and the screen starts on each new count.
+- 건너뛰기 was in the bubble alone, so a step with its bubble away had no way out but Android's back button. `SkipAlone` shows it at the top's right after 400 ms without the bubble; the moment between two steps is shorter and shows nothing.
+- Seen on an emulator at 1080×2400, in the step after "배고파" is sent: the pill stands at the right, on the line of "예시 화면", under the status bar, as high and as tall as that mark, so it ends over the row where the map's top buttons and the answer's time card start, and covers neither. The picture was taken with the mock's answer held back for 6 s on the emulator only; with the mock's usual 300 ms the answer came before the pill was due.
+
 ### Agent usage (2026-12-06)
 
-- Agent time: about 2 hours in one subagent session, including the waits for Jest and the emulator (an estimate).
+- Agent time: about 3.5 hours in one subagent session, including the waits for Jest and the emulator (an estimate).
 - Tokens: not readable from inside the subagent session; the session that started it holds the counts.
