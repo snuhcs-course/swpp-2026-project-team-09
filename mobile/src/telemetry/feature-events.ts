@@ -129,13 +129,15 @@ export interface FeatureEvents {
   // A row of 알림 pressed, on the 오늘 tab or in the list of every Notification (P08 ticket 21). Sent only while
   // `POLICY.tabs` is on.
   notice_pressed: { kind: NoticeWord };
-  // The 행사 tab (P08 ticket 21). Sent only while `POLICY.tabs` is on.
+  // The 행사 tab (P08 ticket 21). Sent only while `POLICY.tabs` is on, and a press with `what: own` only while
+  // `POLICY.partyStanding` is on too.
   event_starred: { on: boolean };
   events_filter_chosen: { filter: EventsFilter };
   event_party_pressed: { what: EventPartyPress };
   // A 모집글 shown, in 찾기's sheet or on its own screen, with what its viewer is to the 파티, and the 파티 form
-  // opened (P08 ticket 21). Sent only while `POLICY.tabs` is on.
-  party_post_viewed: { how: 'sheet' | 'screen'; entry: Entry; viewer: PostViewer };
+  // opened (P08 ticket 21). Sent only while `POLICY.tabs` is on, and `viewer` only while `POLICY.partyStanding` is on
+  // too.
+  party_post_viewed: { how: 'sheet' | 'screen'; entry: Entry; viewer?: PostViewer };
   party_form_opened: { mode: 'new' | 'edit' | 'event'; entry: Entry };
   // The 오늘 tab and the map (P08 ticket 21). Sent only while `POLICY.tabs` is on.
   today_pressed: { what: TodayPress };

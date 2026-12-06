@@ -11,12 +11,11 @@ import {
   type DroppedReason,
   type Entry,
   type Flow,
-  POLICY,
   type Started,
   type Topic,
   type Topics,
 } from './events';
-import { track } from './usage';
+import { released, track } from './usage';
 
 // What ties the events of one flow together (P08 ticket 18): the Assistant's conversation, with its turns, and the
 // action an answer's button starts. A `context_id` is a random UUID made on the phone, linked to nothing stored. The
@@ -169,7 +168,7 @@ function entryNow(now: number): Entry {
 // A flow id for an action that had none before ticket 19 (a friendship, a timetable import): none while the policy
 // does not name one.
 function ownContext(): { context_id?: string } {
-  return POLICY.flowOutsideAssistant ? { context_id: randomUUID() } : {};
+  return released('flowOutsideAssistant') ? { context_id: randomUUID() } : {};
 }
 
 // What the next action's `_requested` takes, once: the answer it started from with its conversation and turn, or
@@ -189,7 +188,7 @@ export function takeOrigin(now = Date.now(), entry?: Entry): Flow {
 
 // The kept answer's topic as an event carries it: nothing while the policy does not name it.
 function originTopic(kept: Pressed): { origin_topic?: Topic } {
-  return POLICY.answerTopic ? { origin_topic: kept.topic } : {};
+  return released('answerTopic') ? { origin_topic: kept.topic } : {};
 }
 
 function originOf(kept: Pressed): Flow {
@@ -240,6 +239,32 @@ export function withContextId<T>(
   } finally {
     starting = null;
   }
+}
+
+// A Quest is being made in several requests (P08 ticket 22): attending a Global Event makes the Quest, and the form
+// then sets its recruiting and adds its steps. Those requests are part of the making and no change to a Quest the
+// User holds, so they send no `quest_change_*`, and the main server is told to send no `quest_changed` for them. The
+// mark is of the Quest being made, by its id (pull request 1049's review): a change to another Quest in the meantime
+// is a change as any other. A count for each, as two makings of one Quest may overlap.
+const making = new Map<string, number>();
+
+export async function whileMaking<T>(questId: string, run: () => Promise<T>): Promise<T> {
+  making.set(questId, (making.get(questId) ?? 0) + 1);
+  try {
+    return await run();
+  } finally {
+    const left = (making.get(questId) ?? 1) - 1;
+    if (left > 0) {
+      making.set(questId, left);
+    } else {
+      making.delete(questId);
+    }
+  }
+}
+
+// Whether the Quest is being made now.
+export function makingNow(questId: string): boolean {
+  return making.has(questId);
 }
 
 // The request being made now, for its `X-Context-Id` and its answer's `X-Request-Id`, or null.

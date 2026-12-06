@@ -11,7 +11,7 @@ import { scrubPath } from './scrub';
 
 export type * from './feature-events';
 export { TOPICS } from './feature-events';
-export { POLICY } from './policy';
+export { type Gate, POLICY, POLICY_CONSENT } from './policy';
 
 // The event registry (README.md, "Usage data"): every event the app may send to PostHog, each with the type of its
 // properties, as the P08 spec's table has them. `track` takes only a name from here and exactly its properties, so a

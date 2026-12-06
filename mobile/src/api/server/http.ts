@@ -15,7 +15,7 @@ import type { Suggestion } from '@/api/types';
 import { type Guard, isTokens } from './answers';
 import { heldTokens, keepTokens } from '@/auth/tokens';
 import { endSession, requireOnboarding } from '@/session/session-events';
-import { requestFailed, requestTies, startingRequest } from '@/telemetry';
+import { makingMark, requestFailed, requestTies, startingRequest } from '@/telemetry';
 
 // The usage data's flow, a random UUID, which the main server puts on the events this request sends (P08 ticket 18).
 export const CONTEXT_ID_HEADER = 'X-Context-Id';
@@ -24,6 +24,10 @@ export const CONTEXT_ID_HEADER = 'X-Context-Id';
 export const SESSION_ID_HEADER = 'X-Session-Id';
 export const APP_RELEASE_HEADER = 'X-App-Release';
 export const REQUEST_ID_HEADER = 'X-Request-Id';
+// A request that is part of making a Quest (P08 ticket 22): the main server sends no `quest_changed` for it. Sent
+// only for a User the usage data's gate releases those events for.
+export const USAGE_PART_HEADER = 'X-Usage-Part';
+export const PART_MAKING = 'making';
 
 // The one way to the main server. A request with the User's access token that is refused with 401 renews the Session
 // once with the refresh token and is sent again. What a renewal cannot mend ends the Session: a refused renewal, a
@@ -264,6 +268,7 @@ export async function call<Answer>(
       ...(typeof starting?.contextId === 'string' ? { [CONTEXT_ID_HEADER]: starting.contextId } : {}),
       ...(sessionId === null ? {} : { [SESSION_ID_HEADER]: sessionId }),
       ...(release === null ? {} : { [APP_RELEASE_HEADER]: release }),
+      ...(makingMark(path) ? { [USAGE_PART_HEADER]: PART_MAKING } : {}),
     },
     onRequestId: starting?.note,
   };

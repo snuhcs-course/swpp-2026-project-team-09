@@ -6,6 +6,7 @@
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-07  Opus 5.5   prompted by Jaehyun0320
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -244,6 +245,33 @@ describe('the Tour in Practice', () => {
     expect(sheetShown('tour-start')).toBe(false);
     // The whole Tour, 14 steps with their answers and screens.
   }, 180_000);
+});
+
+describe('a step whose thing has left the screen', () => {
+  // As on an iPhone before P09 ticket 12, where the Quest list covered the Tour and was closed to find 샤샤 again.
+  it('shows its bubble alone with 다음, also when it waits for a press, and the Tour goes on', async () => {
+    const user = await finishOnboarding();
+    await start(user);
+    await mapAndAsk(user);
+    expect(lineShown()).toBe('방금 넣은 게 퀘스트가 됐어. 강의도 약속도 파티도 다 퀘스트야.');
+    await next(user);
+    expect(lineShown()).toBe('끝낸 건 동그라미를 눌러.');
+
+    await act(() => {
+      router.back();
+    });
+    await pass(3000);
+    await pass(3000);
+    await pass(500);
+    const alone = screen.getByTestId('tour-bubble-alone');
+    expect(screen.queryByTestId('tour-hole')).toBeNull();
+    expect(within(alone).getByRole('button', { name: '다음' })).toBeOnTheScreen();
+
+    await pressIn(user, 'tour-bubble-alone', '다음');
+    await pass(3000);
+    await pass(3000);
+    expect(lineShown()).toBe('파티는 여럿이 하는 퀘스트야. 언제, 어디서, 누가 오는지 모집글에 있어.');
+  }, 120_000);
 });
 
 // A Tour the app was closed in, at the first step of chapter AI에게 묻기, and the app opened again.

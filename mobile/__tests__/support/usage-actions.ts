@@ -10,6 +10,7 @@ import { allowUsage, GUIDE_KEYS, identifyUser, TOPICS } from '@/telemetry';
 import { type Check, COUNT, ENTRY, FACTS, featureEvents, FLAG, oneOf, shaped, TOPICS_OF, UUID } from './usage-features';
 import type { Captured, FakeClient } from './posthog';
 import { fakePostHog } from './posthog';
+import { POLICY_VERSION } from './policy-gates';
 
 // The usage data's events as the app's own code sends them, for the tests of the five actions and of
 // `api_request_failed` (P08 ticket 13): sending started as a sign-in does it, the events read back without the six
@@ -259,10 +260,11 @@ export function flowEvents(client: FakeClient | null): [string, Record<string, u
     ]);
 }
 
-// Sending started as a sign-in starts it, for a User who chose usage data; gives the client with nothing recorded.
+// Sending started as a sign-in starts it, for a User who chose usage data under the documents that name the gates'
+// values (P08 ticket 22), so that a gate a test turns on releases them; gives the client with nothing recorded.
 export function startUsage(): FakeClient {
   process.env.EXPO_PUBLIC_POSTHOG_TOKEN = USAGE_TOKEN;
-  allowUsage(true);
+  allowUsage(true, POLICY_VERSION);
   identifyUser(USAGE_USER);
   const client = lastClient();
   forgetRecorded(client);

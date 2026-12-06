@@ -4,8 +4,8 @@
  * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { POLICY, type TourTab } from './events';
-import { track } from './usage';
+import { type TourTab } from './events';
+import { released, track } from './usage';
 
 // The Tour's usage events (P08 ticket 21), worked out here from each move of its state machine, so that the Tour's own
 // files hold one call each: `noteTourMove` where `use-tour.tsx` dispatches, and the two below where a tab's tour shows
@@ -25,7 +25,7 @@ export type TourPhaseShape =
 
 // Nothing while the privacy policy does not name the Tour (`POLICY.tour`), and nothing PostHog throws reaches it.
 function safely(send: () => void): void {
-  if (!POLICY.tour) {
+  if (!released('tour')) {
     return;
   }
   try {

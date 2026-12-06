@@ -9,19 +9,26 @@
 import { Inject, Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PostHog, type PostHogOptions } from 'posthog-node';
-import { type RequestTies, tiesFor } from '../common/request-context.js';
+import { partOfMaking, type RequestTies, tiesFor } from '../common/request-context.js';
 import { Settings } from '../common/settings.js';
+import { type StoredConsent, usageMayBeSent } from '../users/consent.js';
 import { UsersService } from '../users/users.service.js';
 import { type JoinPolicy } from '../generated/prisma/client.js';
 import {
   type FriendshipHow,
+  type Gate,
   POLICY,
   type QuestChange,
+  released,
+  releasedProperties,
   type UsageEvent,
   type UsageEvents,
   type UsageValue,
   visibilityOf,
 } from './usage-events.js';
+
+// How many Users' first sign-in times the service keeps (`accountMadeAt`): past it the one kept longest goes.
+export const ACCOUNTS_KEPT = 10_000;
 
 // PostHog Cloud US, a constant rather than a setting (P08 spec: Settings).
 export const POSTHOG_HOST = 'https://us.i.posthog.com';
@@ -91,6 +98,10 @@ function typeOf(error: unknown): string {
 export class UsageService implements OnApplicationShutdown {
   private readonly logger = new Logger(UsageService.name);
   private readonly client: UsageClient | null;
+  // When each User first signed in, kept in this process once read (P08 ticket 22): a first sign-in never changes, and
+  // no index serves its read, so it is read once for a User and not for each event. A Map keeps the order its keys
+  // were added in, so the first key is the one kept longest.
+  private readonly madeAt = new Map<string, Date>();
 
   constructor(
     @Inject(USAGE_CLIENT_FACTORY) clients: UsageClientFactory,
@@ -126,6 +137,24 @@ export class UsageService implements OnApplicationShutdown {
     }
   }
 
+  // Of these Users, those a gate releases its values for now (`released`), in one read of their consents: for a value
+  // made before its event is sent, as the random id a push carries. None when no usage data is sent at all, and none
+  // when the read fails: the caller goes on without the value.
+  async releasedFor(gate: Gate, userIds: readonly string[]): Promise<Set<string>> {
+    if (this.client === null || !POLICY[gate] || userIds.length === 0) {
+      return new Set();
+    }
+    try {
+      const consents = await this.users.storedConsents(userIds);
+      return new Set(userIds.filter((userId) => released(gate, consents.get(userId) ?? NO_CONSENT)));
+    } catch (error) {
+      this.logger.warn(
+        `The consents of ${userIds.length} Users could not be read for a usage value (${typeOf(error)})`,
+      );
+      return new Set();
+    }
+  }
+
   async onApplicationShutdown(): Promise<void> {
     try {
       await this.client?.shutdown(SHUTDOWN_TIMEOUT_MS);
@@ -143,16 +172,16 @@ export class UsageService implements OnApplicationShutdown {
     ties: RequestTies | undefined,
     ids: EventIds,
   ): Promise<void> {
-    let chosen: boolean;
+    let consent: StoredConsent;
     try {
-      chosen = await this.users.usageMayBeSent(userId);
+      consent = await this.users.storedConsent(userId);
     } catch (error) {
       this.logger.warn(
         `The usage event ${event} of User ${userId} was dropped: its consent could not be read (${typeOf(error)})`,
       );
       return;
     }
-    if (!chosen) {
+    if (!usageMayBeSent(consent)) {
       return;
     }
     let properties: UsageEvents[E];
@@ -164,37 +193,49 @@ export class UsageService implements OnApplicationShutdown {
       );
       return;
     }
-    const age = await this.accountAge(userId);
+    // The one place the gates and the account's consent version are applied (`releasedProperties`): an event a gate
+    // holds for this User is dropped, and a property a gate holds is left out, whatever the caller built.
+    const own = releasedProperties(
+      event,
+      { ...properties, ...tied(ties), ...(ids.pushId === undefined ? {} : { push_id: ids.pushId }) },
+      consent,
+    );
+    if (own === null) {
+      return;
+    }
+    const age = released('accountAge', consent) ? await this.accountAge(userId) : {};
     try {
-      await client.capture({
-        distinctId: userId,
-        event,
-        properties: {
-          ...properties,
-          source: 'server',
-          ...tied(ties),
-          ...age,
-          ...(ids.pushId === undefined ? {} : { push_id: ids.pushId }),
-        },
-      });
+      await client.capture({ distinctId: userId, event, properties: { ...own, source: 'server', ...age } });
     } catch (error) {
       this.failed(error);
     }
   }
 
-  // `account_age_days`, the whole days since the event's own User first signed in: read only while
-  // `POLICY.accountAge` is on, so that nothing is read for a value that is not sent. Left out for a User with no
-  // sign-in, and when the read fails: the event is sent without it.
+  // `account_age_days`, the whole days since the event's own User first signed in: read only for a User the gate
+  // releases it for, so that nothing is read for a value that is not sent, and once for a User in this process
+  // (`madeAt`). Left out for a User with no sign-in, which is not kept, and when the read fails: the event is sent
+  // without it.
   private async accountAge(userId: string): Promise<{ account_age_days?: number }> {
-    if (!POLICY.accountAge) {
-      return {};
-    }
     try {
-      const madeAt = await this.users.accountMadeAt(userId);
+      const madeAt = this.madeAt.get(userId) ?? (await this.readMadeAt(userId));
       return madeAt === null ? {} : { account_age_days: wholeDaysSince(madeAt, Date.now()) };
     } catch {
       return {};
     }
+  }
+
+  private async readMadeAt(userId: string): Promise<Date | null> {
+    const madeAt = await this.users.accountMadeAt(userId);
+    if (madeAt !== null) {
+      if (this.madeAt.size >= ACCOUNTS_KEPT) {
+        const longest = this.madeAt.keys().next();
+        if (longest.done !== true) {
+          this.madeAt.delete(longest.value);
+        }
+      }
+      this.madeAt.set(userId, madeAt);
+    }
+    return madeAt;
   }
 
   private failed(error: unknown): void {
@@ -219,7 +260,12 @@ export function questChanged(
   change: QuestChange,
   { holders, madeAt, now }: { holders: number; madeAt?: Date | null; now?: Date },
 ): void {
-  if (!POLICY.questLifecycle) {
+  // A gate that is off for everyone ends it here; the service applies the gates again with the User's consent.
+  if (!POLICY.questLifecycle || (change === 'removed' && !POLICY.questMembers)) {
+    return;
+  }
+  // The settings and the steps the app fills in while it makes a Quest are part of the making, not a change after it.
+  if ((change === 'settings' || change === 'step_added') && partOfMaking(userId)) {
     return;
   }
   const hours =
@@ -234,7 +280,8 @@ export function wholeDaysSince(since: Date, now: number): number {
   return Math.max(0, Math.floor((now - since.getTime()) / DAY_MS));
 }
 
-// The request's ties as an event carries them. `request_id` waits for the policy's wording (POLICY.requestId).
+// The request's ties as an event carries them. `request_id` is left out again for a User its gate does not release
+// it for (`releasedProperties`).
 function tied(ties: RequestTies | undefined): Record<string, string> {
   if (ties === undefined) {
     return {};
@@ -243,9 +290,12 @@ function tied(ties: RequestTies | undefined): Record<string, string> {
     ...(ties.contextId === undefined ? {} : { context_id: ties.contextId }),
     ...(ties.sessionId === undefined ? {} : { session_id: ties.sessionId }),
     ...(ties.appRelease === undefined ? {} : { app_release: ties.appRelease }),
-    ...(POLICY.requestId ? { request_id: ties.requestId } : {}),
+    request_id: ties.requestId,
   };
 }
+
+// An account that agreed to nothing, for a User whose row was not found.
+const NO_CONSENT: StoredConsent = { consentVersion: null, usageConsent: null };
 
 // What a 파티 made was made with: the Friends the same request invited, and whether it is a Global Event's.
 export interface PartyMaking {

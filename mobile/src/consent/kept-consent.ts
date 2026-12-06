@@ -38,7 +38,7 @@ const listeners = new Set<Listener>();
 // write of the copy goes through here: the sign-in, the Lobby, the consent's answer, the switch's answer, a sign-out
 // and a Session's end. Usage data follows the new copy at once, before it is written.
 export async function keepConsent(consent: Consent, more: Partial<Kept> = {}): Promise<void> {
-  allowUsage(usageChosen(consent));
+  allowUsage(usageChosen(consent), consent.version);
   await keep({ ...more, consent });
   for (const listener of listeners) {
     listener(consent);

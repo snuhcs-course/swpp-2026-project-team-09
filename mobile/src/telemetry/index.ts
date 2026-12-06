@@ -19,7 +19,7 @@ export {
   trackAnswer,
   trackReply,
 } from './actions';
-export { requestFailed, type SeatBookingStages, seatBooking, trackQuestChange } from './more-actions';
+export { makingMark, requestFailed, type SeatBookingStages, seatBooking, trackQuestChange } from './more-actions';
 export {
   arrivedBy,
   currentTurn,
@@ -33,11 +33,21 @@ export {
   startingContextId,
   startingRequest,
   takeOrigin,
+  whileMaking,
   withContextId,
 } from './flows';
 export { libraryFailure, serverFailure } from './failures';
 export type * from './events';
-export { GUIDE_KEYS, POLICY, SCHEMA_VERSION, scrubbedRoute, serverCode, TOPICS, uuidOrNull } from './events';
+export {
+  GUIDE_KEYS,
+  POLICY,
+  POLICY_CONSENT,
+  SCHEMA_VERSION,
+  scrubbedRoute,
+  serverCode,
+  TOPICS,
+  uuidOrNull,
+} from './events';
 export {
   noteEventParty,
   noteEventsFilter,
@@ -55,7 +65,7 @@ export { noteAssistantOpened, noteGuide, noteOnboardingStep, noteSheet, type She
 export { RouteBreadcrumb } from './route-breadcrumb';
 export { noteTabTourEnded, noteTabTourShown, noteTourMove } from './tour';
 export { reportError, setSending, startTelemetry, type Where } from './sentry';
-export { allowUsage, holdUsage, requestTies, track } from './usage';
+export { allowUsage, holdUsage, released, requestTies, track } from './usage';
 export { forgetUser, identifyUser } from './user';
 export { useSending } from './sending';
 export { TelemetryBoundary } from './telemetry-boundary';

@@ -11,6 +11,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -143,7 +144,7 @@ export function pressOnMap(
       return;
     }
     if (pressed === undefined || pressed.cluster === undefined) {
-      selection.select(id);
+      selection.select(id, 'map');
       return;
     }
     const things = thingsOf(cards, pressed);
@@ -156,7 +157,7 @@ export function pressOnMap(
     const from = map.fitZoom === null ? null : Math.max(map.fitZoom + ZOOM_OFFSET.close, (zoomNow ?? 0) + PAST);
     const zoom = from === null ? null : partingZoom(things, from);
     if (zoom === null) {
-      selection.select(id);
+      selection.select(id, 'map');
     } else {
       map.moveTo({ centre: middleOf(things.map(({ position }) => position)), zoom });
     }
