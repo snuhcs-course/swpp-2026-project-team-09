@@ -204,28 +204,32 @@ describe("the envelope's screen, and the flush", () => {
   });
 });
 
-describe('what every request carries (P08 ticket 19)', () => {
-  it('is the session while events are sent, and the Release when the build has one', () => {
+describe('what a request carries (P08 ticket 19)', () => {
+  it('is the session and the Release while events are sent, and neither before nor after', () => {
     process.env.EXPO_PUBLIC_RELEASE_TAG = 'snunow/app/26.12.06-1';
     const loaded = loadLayer(TOKEN);
-    expect(loaded.usage.requestTies()).toEqual({ sessionId: null, release: 'snunow/app/26.12.06-1' });
+    expect(loaded.usage.requestTies()).toEqual({ sessionId: null, release: null });
 
     const client = signIn(loaded);
     expect(loaded.usage.requestTies()).toEqual({
-      sessionId: client.getSessionId(),
+      sessionId: client.heldSession(),
       release: 'snunow/app/26.12.06-1',
     });
 
+    // A User who chose no usage data: the request carries what it carried before ticket 19.
     loaded.usage.allowUsage(false);
-    expect(loaded.usage.requestTies().sessionId).toBeNull();
+    expect(loaded.usage.requestTies()).toEqual({ sessionId: null, release: null });
   });
 
-  it('has no Release in a build without one, and no session without a token', () => {
+  it('has no Release in a build without one, and nothing without a token', () => {
     const loaded = loadLayer();
     loaded.usage.allowUsage(true);
     loaded.user.identifyUser('0193a5c1-0000-7000-8000-000000000001');
-
     expect(loaded.usage.requestTies()).toEqual({ sessionId: null, release: null });
+
+    const sending = loadLayer(TOKEN);
+    const client = signIn(sending);
+    expect(sending.usage.requestTies()).toEqual({ sessionId: client.heldSession(), release: null });
   });
 });
 

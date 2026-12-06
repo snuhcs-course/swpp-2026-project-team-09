@@ -254,7 +254,7 @@ export async function call<Answer>(
   request: Request = {},
 ): Promise<Answer> {
   // The usage data's flow this request belongs to (P08 ticket 18), read as the request is made, with the session and
-  // the Release every request carries (ticket 19).
+  // the Release a request carries while usage data is sent (ticket 19).
   const starting = startingRequest();
   const { sessionId, release } = requestTies();
   const sent: Sent = {

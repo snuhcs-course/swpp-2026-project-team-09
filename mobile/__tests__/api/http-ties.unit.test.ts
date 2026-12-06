@@ -10,8 +10,8 @@ import { allowUsage, forgetUser, POLICY, trackAction } from '@/telemetry';
 import type { FakeClient } from '../support/posthog';
 import { outsideRegistry, recorded, sentOf, startUsage } from '../support/usage-actions';
 
-// What every request to the main server carries of the usage data, and what it reads back (P08 ticket 19):
-// X-Session-Id while events are sent, X-App-Release when the build has a Release, X-Context-Id inside an action; and
+// What a request to the main server carries of the usage data, and what it reads back (P08 ticket 19): X-Session-Id
+// and X-App-Release (when the build has a Release) while events are sent, X-Context-Id inside an action; and
 // the answer's X-Request-Id, which goes on an event only once the privacy policy names it (`POLICY.requestId`). A
 // main server that gives no X-Request-Id, and one that ignores the headers, are answered as before.
 
@@ -60,25 +60,15 @@ describe('every request', () => {
     await call('GET', '/quests', anything);
     await join();
 
-    expect(sent.map((headers) => headers.get('X-Session-Id'))).toEqual([client.getSessionId(), client.getSessionId()]);
+    expect(sent.map((headers) => headers.get('X-Session-Id'))).toEqual([client.heldSession(), client.heldSession()]);
     expect(sent.map((headers) => headers.get('X-App-Release'))).toEqual([
       'snunow/app/26.12.06-1',
       'snunow/app/26.12.06-1',
     ]);
     const requested = recorded(client).find(({ event }) => event === 'party_join_requested');
-    expect(requested?.properties.session_id).toBe(client.getSessionId());
+    expect(requested?.properties.session_id).toBe(client.heldSession());
     // Only the action's request is in a flow.
     expect(sent.map((headers) => headers.get('X-Context-Id'))).toEqual([null, requested?.properties.context_id]);
-  });
-
-  it('of a User who did not choose usage data carries no session, and still the Release', async () => {
-    process.env.EXPO_PUBLIC_RELEASE_TAG = 'snunow/app/26.12.06-1';
-    allowUsage(false);
-
-    await call('GET', '/quests', anything);
-
-    expect(sent[0]?.get('X-Session-Id')).toBeNull();
-    expect(sent[0]?.get('X-App-Release')).toBe('snunow/app/26.12.06-1');
   });
 
   it('of a build without a Release carries no X-App-Release', async () => {
@@ -91,7 +81,35 @@ describe('every request', () => {
     await call('POST', '/quests/own', anything, { headers: { 'Idempotency-Key': 'key-1' }, body: {} });
 
     expect(sent[0]?.get('Idempotency-Key')).toBe('key-1');
-    expect(sent[0]?.get('X-Session-Id')).toBe(client.getSessionId());
+    expect(sent[0]?.get('X-Session-Id')).toBe(client.heldSession());
+  });
+});
+
+describe('a request of a User who did not choose usage data, and a request beside the SDK', () => {
+  it('carries neither the session nor the Release', async () => {
+    process.env.EXPO_PUBLIC_RELEASE_TAG = 'snunow/app/26.12.06-1';
+    allowUsage(false);
+
+    await call('GET', '/quests', anything);
+    await join();
+
+    for (const headers of sent) {
+      expect(headers.has('X-Session-Id')).toBe(false);
+      expect(headers.has('X-App-Release')).toBe(false);
+    }
+    // As before ticket 19: an action's request names its flow whatever the choice (P08 ticket 18).
+    expect(sent.map((headers) => headers.has('X-Context-Id'))).toEqual([false, true]);
+  });
+
+  it('does not ask the SDK for the session, which would count as activity', async () => {
+    const asked = jest.spyOn(client, 'getSessionId');
+
+    await call('GET', '/quests', anything);
+    await call('GET', '/quests', anything);
+
+    expect(sent.map((headers) => headers.get('X-Session-Id'))).toEqual([client.heldSession(), client.heldSession()]);
+    expect(asked).not.toHaveBeenCalled();
+    asked.mockRestore();
   });
 });
 

@@ -81,13 +81,44 @@ function projectToken(): string {
 // The PostHog SDK's own session, which it puts on every event as `$session_id` (posthog-react-native 4.87.3,
 // `getSessionId()`): a UUID that 30 minutes without an event, 24 hours, or a `reset()` replaces. Null while nothing is
 // sent, so that nothing of a User who did not choose usage data carries a session, and before the SDK read its
-// storage, when it gives ''.
+// storage, when it gives ''. `getSessionId()` is not a plain read: each call also writes the session's last time
+// (@posthog/core 1.69.2, `posthog-core.js`), so it counts as activity. It is called for an event only, where the
+// SDK's own capture calls it too.
 function sessionId(): string | null {
   if (!sending || client === null) {
     return null;
   }
   try {
     return uuidOrNull(client.getSessionId());
+  } catch {
+    return null;
+  }
+}
+
+// The SDK's two limits of a session, as `getSessionId()` applies them in @posthog/core 1.69.2: 30 minutes since the
+// last event (`sessionExpirationTimeSeconds`, which the layer does not set) and 24 hours since its start
+// (`_sessionMaxLengthSeconds`). To be read again when the SDK is upgraded.
+export const SESSION_IDLE_MS = 30 * 60 * 1000;
+export const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
+
+function storedTime(held: PostHog, key: PostHogPersistedProperty): number {
+  const value = held.getPersistedProperty<unknown>(key);
+  return typeof value === 'number' ? value : 0;
+}
+
+// The session a request names in `X-Session-Id`: the one the SDK holds, read from its storage and nothing written, so
+// that a request does not keep a session alive (every 30 seconds one goes out while Location Sharing runs in the
+// background). Null once the session is past one of the SDK's limits: the next event starts a new one, and until
+// then a request names none.
+function sessionForRequest(now = Date.now()): string | null {
+  if (!sending || client === null) {
+    return null;
+  }
+  try {
+    const id = uuidOrNull(client.getPersistedProperty<unknown>(PostHogPersistedProperty.SessionId));
+    const last = storedTime(client, PostHogPersistedProperty.SessionLastTimestamp);
+    const started = storedTime(client, PostHogPersistedProperty.SessionStartTimestamp);
+    return id === null || now - last > SESSION_IDLE_MS || now - started > SESSION_MAX_MS ? null : id;
   } catch {
     return null;
   }
@@ -110,13 +141,17 @@ function common(): CommonProperties {
   };
 }
 
-// What every request to the main server carries of the usage data (P08 ticket 19): the session, while there is one,
-// and the Release the JavaScript came from, when the build has one. The main server puts them on the events the
-// request sends.
+// What a request to the main server carries of the usage data (P08 ticket 19): the session, while there is one, and
+// the Release the JavaScript came from, when the build has one. The main server puts them on the events the request
+// sends. Both are null while nothing is sent: a request of a User who did not choose usage data carries what it
+// carried before ticket 19.
 export function requestTies(): { sessionId: string | null; release: string | null } {
+  if (!sending || client === null) {
+    return { sessionId: null, release: null };
+  }
   try {
     const { release_tag } = buildTags();
-    return { sessionId: sessionId(), release: release_tag === 'none' ? null : release_tag };
+    return { sessionId: sessionForRequest(), release: release_tag === 'none' ? null : release_tag };
   } catch {
     return { sessionId: null, release: null };
   }
