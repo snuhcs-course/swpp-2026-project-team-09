@@ -6,6 +6,7 @@
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { userEvent, within } from '@testing-library/react-native';
@@ -83,7 +84,7 @@ export function answerFirstRun(server: FakeServer): Held {
 
 // The User finishes Onboarding on this phone and lands on the map.
 export async function finishOnboarding(): Promise<User> {
-  await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
+  await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
   await startApp();
   await pass(1000);
   const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });

@@ -3,8 +3,7 @@
 Parent: [P08 spec](../spec.md), [Correlation and run records](../spec.md#correlation-and-run-records)
 Status: ready-for-human
 Priority: must before the beta test's first day: a value turned on later is not filled in for the days before it.
-Blocked by: ticket 20 (the privacy policy of consent version 3, pull request 1046) and ticket 21 (pull request 1048).
-This ticket's pull request merges after both.
+Blocked by: None. Ticket 20 (the privacy policy of consent version 3, pull request 1046) and ticket 21 (pull request 1048) are merged, and this ticket's branch holds both.
 
 Native files: none, and the fingerprint stays. No new dependency. No database migration. The main server's part goes
 out first, by a main server Release, then the app's over the air.
@@ -104,7 +103,7 @@ The sentences the three gates that stay off wait for:
 
 ### Progress (2026-12-06)
 
-Built on ticket 21's branch.
+Built on ticket 21's branch, then merged with the main line once pull requests 1046 and 1048 were merged there.
 
 - **The rule.** Main server: `released` and `releasedProperties` in `usage-events.ts`, applied in `UsageService.send`.
   App: `released(gate)` in `usage.ts`, told the consent's version by `allowUsage(chosen, version)`.

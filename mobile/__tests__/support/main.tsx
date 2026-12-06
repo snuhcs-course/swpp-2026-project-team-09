@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { act, userEvent } from '@testing-library/react-native';
@@ -205,9 +206,9 @@ export async function openMain(
 ): Promise<ReturnType<typeof userEvent.setup>> {
   await keep({
     signedIn: true,
-    consent: { version: 2, usage: false },
+    consent: { version: 3, usage: false },
     // The mock's account too, so that a sign-in again in the mock build is not asked for the consent.
-    mockAccountConsent: { version: 2, usage: false },
+    mockAccountConsent: { version: 3, usage: false },
     onboardingCompleted: true,
     suggestion: null,
     answers: {
