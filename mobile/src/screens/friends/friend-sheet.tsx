@@ -3,11 +3,12 @@
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { friendsQuery } from '@/api/queries';
 import type { Friend, FriendLevel } from '@/api/types';
@@ -42,8 +43,23 @@ export function MomentHead({ name, masterOn }: { name: string; masterOn: boolean
   );
 }
 
-// What shows of the User now: the lower of the two ends, or the Timetable while the Master Switch is off, which 켜기
-// turns on through the explanation before the location prompt.
+// What turning the Master Switch on shows the two of each other, by the User's own end; the Friend's end is not known
+// while it is off, so the words say that both must have it on. Nothing for "시간표만", which turning it on leaves.
+const WOULD_SEE: Readonly<Record<FriendLevel, string | null>> = {
+  timetable: null,
+  building: '지금 있는 건물까지',
+  exact: '정확한 위치까지',
+};
+
+// The benefit of 켜기 at the moment a Friend is made (P06 ticket 223).
+export function turnOnWords(name: string, level: FriendLevel): string {
+  const would = WOULD_SEE[level];
+  const off = '지금은 전체 위치 공유가 꺼져 있어 서로 시간표만 보여요.';
+  return would === null ? off : `${off} 켜면 ${name}님도 켜 둔 동안 서로 ${would} 볼 수 있어요.`;
+}
+
+// What shows of the User now: the lower of the two ends, or the Timetable while the Master Switch is off, which
+// "위치 공유 켜기", a button, turns on through the explanation before the location prompt.
 function SeenNow({
   friend,
   level,
@@ -62,17 +78,17 @@ function SeenNow({
         </Text>
       ) : (
         <View style={styles.off}>
-          <Text style={styles.words}>지금은 전체 위치 공유가 꺼져 있어 시간표만 보여요. </Text>
-          <Pressable
-            accessibilityLabel="전체 위치 공유 켜기"
-            accessibilityRole="button"
-            hitSlop={space[3]}
+          <Text style={styles.words}>{turnOnWords(friend.name, level)}</Text>
+          <Button
+            full
+            label="전체 위치 공유 켜기"
             onPress={() => {
               sharing.change(true);
             }}
+            variant="secondary"
           >
-            <Text style={styles.link}>켜기 ›</Text>
-          </Pressable>
+            위치 공유 켜기
+          </Button>
         </View>
       )}
       <LocationExplanation
@@ -172,6 +188,5 @@ const styles = StyleSheet.create({
   label: { ...text.label, color: color.inkMuted },
   words: { ...text.caption, color: color.inkMuted },
   strong: { fontFamily: font.semiBold, color: color.ink },
-  off: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  link: { ...text.caption, fontFamily: font.semiBold, color: color.snuBlue },
+  off: { gap: space[2] },
 });
