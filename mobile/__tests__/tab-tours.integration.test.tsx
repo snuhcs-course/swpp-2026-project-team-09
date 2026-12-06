@@ -3,28 +3,25 @@
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { act, within } from '@testing-library/react-native';
+import { act, fireEvent, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { endPractice } from '@/api/practice';
-import { practiceOn } from '@/api/practice-on';
-import { TAB_TOURS, type TourTab } from '@/features/tour/tab-tours';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { pass, screen, shownAddress, startApp } from './support/app';
-import { holdBackButton } from './support/back';
 import { answerFirstRun, type User } from './support/first-run';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
 import { startFresh, tabToursUnseen } from './support/mocks';
+import { answerParty, RUN } from './support/party';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
-// The tabs' own tours (P09 tickets 09 and 11), against the fake main server, for a User whose own tabs are empty: each
-// runs in Practice on example data under "예시 화면" with every step's thing lit, asks the main server nothing, and
-// gives the User's own tab back, fetched anew, when it ends by its last 다음, 건너뛰기, Android's back button, a press of
-// the lit thing or leaving the tab; and the replay from 내 정보's "앱 둘러보기".
+// The tabs' own tours (P09 ticket 09), against the fake main server: on the real screens after the Tour was skipped,
+// with no Practice and no "예시 화면"; each step once; a step whose thing is missing left out and shown on a later visit; the lit thing's own press, which
+// ends the tour; and the replay from 내 정보's "앱 둘러보기".
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -55,64 +52,43 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  // A test that failed in the middle of a tour leaves no Practice to the next.
-  endPractice();
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
 
-function linesOf(tab: TourTab): string[] {
-  return TAB_TOURS[tab].map(({ says }) => says);
-}
+// 내 정보's tour.
+const ME_LINES = [
+  '시간표를 넣어 두면 AI가 수업 사이 빈 시간에 맞춰 짜 줘.',
+  '직접 넣어도 되고, 시간표 사진 한 장이면 돼.',
+  '위치는 네가 켤 때만 나가. 친구마다 얼마나 보일지도 정할 수 있어.',
+  '친구는 여기서 추가해. ID나 초대 링크로 돼.',
+];
 
-// A 모집글 of the examples, on 찾기 only in Practice: the fake main server lists none.
-const EXAMPLE_POST = '버들골 저녁 러닝 크루';
-
-function exampleShown(): boolean {
-  return screen.queryAllByText(EXAMPLE_POST).length > 0;
-}
-
-// What Practice may still send while it lasts: the Lobby, the User's own position and the phone's push registration.
-const PASSED_ON = new Set(['POST /lobby', 'POST /positions', 'PUT /users/me/push-token']);
-
-// The requests that reached the main server from the `from`th on, other than those Practice passes on.
-function askedSince(from: number): string[] {
-  return server
-    .received()
-    .slice(from)
-    .map(({ method, path }) => `${method} ${path}`)
-    .filter((route) => !PASSED_ON.has(route));
-}
+// A friend of the mock's, which shows only in Practice.
+const MOCK_FRIEND = '강도윤';
 
 async function openTab(path: '/party' | '/events' | '/today' | '/me' | '/main'): Promise<void> {
   await act(() => {
     router.navigate(path);
   });
-  // The tab draws its examples, and the tour finds its first thing.
+  // The tab settles before its tour starts, and the tour finds its first thing.
+  await pass(1000);
   await pass(1000);
   await pass(1000);
 }
 
-// The step on screen: the guide's line, lit in a hole on its thing, under "예시 화면".
+// The step on screen: the guide's line, lit in a hole on its thing, with no "예시 화면".
 function lineShown(): string {
   expect(screen.getByTestId('tab-tour')).toBeOnTheScreen();
   expect(screen.queryByTestId('tour-bubble-alone')).toBeNull();
   expect(screen.getByTestId('tour-hole')).toBeOnTheScreen();
-  expect(screen.getByTestId('tour-example')).toBeVisible();
-  expect(practiceOn()).toBe(true);
+  expect(screen.queryByTestId('tour-example')).toBeNull();
   const line: unknown = screen.getByTestId('tour-line').props.accessibilityLabel;
   return typeof line === 'string' ? line : '';
 }
 
-// The tour is over, and Practice with it.
-function expectTourGone(): void {
-  expect(screen.queryByTestId('tab-tour')).toBeNull();
-  expect(screen.queryByTestId('tour-example')).toBeNull();
-  expect(practiceOn()).toBe(false);
-}
-
-async function pressInBubble(user: User, name: string): Promise<void> {
-  await user.press(within(screen.getByTestId('tour-bubble')).getByRole('button', { name }));
+async function next(user: User): Promise<void> {
+  await user.press(within(screen.getByTestId('tour-bubble')).getByRole('button', { name: '다음' }));
   await pass(1000);
 }
 
@@ -122,174 +98,165 @@ async function linesThrough(user: User): Promise<string[]> {
   while (screen.queryByTestId('tab-tour') !== null && lines.length < 5) {
     lines.push(lineShown());
     // oxlint-disable-next-line no-await-in-loop -- the steps one after another
-    await pressInBubble(user, '다음');
+    await next(user);
   }
   return lines;
 }
 
-describe('a tab’s own tour, for a User whose tabs are empty', () => {
-  it('runs 파티’s on examples under 예시 화면, asks the main server nothing, and gives the real tab back', async () => {
+describe('a tab’s own tour', () => {
+  it('lights the 파티 tab’s things once, leaving out 모집글 while none is recruiting', async () => {
     const user = await openMain();
     const before = server.received().length;
 
     await openTab('/party');
-    expect(lineShown()).toBe(linesOf('party')[0]);
-    expect(exampleShown()).toBe(true);
-    await pressInBubble(user, '다음');
-    expect(lineShown()).toBe(linesOf('party')[1]);
-    await pressInBubble(user, '다음');
-    expect(lineShown()).toBe(linesOf('party')[2]);
-    expect(askedSince(before)).toEqual([]);
+    expect(await linesThrough(user)).toEqual([
+      '찾기는 모집 중인 파티, 내 파티는 내가 들어간 파티, 초대는 받은 초대야.',
+      '직접 모으고 싶으면 여기서 모집글을 써.',
+    ]);
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
+    expect(screen.queryByText(MOCK_FRIEND)).toBeNull();
+    expect(server.received().length).toBeGreaterThan(before);
 
-    await pressInBubble(user, '다음');
-    expectTourGone();
-    expect(shownAddress()).toBe('/party');
-    // The User's own 찾기, asked of the main server anew, with nothing of the examples left.
-    expect(exampleShown()).toBe(false);
-    expect(askedSince(before).length).toBeGreaterThan(0);
-
-    // Seen: not again on a later visit, nor after a restart.
-    await openTab('/main');
+    await openTab('/events');
+    expect(lineShown()).toBe('오늘, 이번 주, 파티 모집 중으로 골라 봐.');
+    // Leaving a tab ends its tour; its other steps' things are missing here, so the next visit shows nothing.
     await openTab('/party');
-    expectTourGone();
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
+    await openTab('/events');
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
+  });
+
+  it('ends on a press of the lit thing, which opens what it opens', async () => {
+    const user = await openMain();
+    await openTab('/party');
+    await next(user);
+    expect(lineShown()).toBe('직접 모으고 싶으면 여기서 모집글을 써.');
+
+    const write = screen.getByRole('button', { name: '파티 만들기' });
+    await fireEvent(write, 'touchStart');
+    await user.press(write);
+    await pass(1000);
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
+    expect(shownAddress()).toBe('/party-form');
+  });
+
+  it('lights 내 정보’s four things, scrolling to them', async () => {
+    const user = await openMain();
+    await openTab('/me');
+    expect(await linesThrough(user)).toEqual(ME_LINES);
+  });
+});
+
+describe('a step left out for its missing thing', () => {
+  it('is shown alone on a later visit once its thing is there, and not again', async () => {
+    const user = await openMain();
+    await openTab('/party');
+    expect(await linesThrough(user)).toHaveLength(2);
+
+    // A 모집글 is recruiting when the app is opened again.
+    answerParty(server, { recruiting: [RUN] });
     await screen.unmount();
     await startApp();
     await pass(1000);
     await openTab('/party');
-    expectTourGone();
+    expect(await linesThrough(user)).toEqual(['모집글을 누르면 언제, 어디서, 누가 오는지 보고 참여할 수 있어.']);
+
+    await openTab('/main');
+    await openTab('/party');
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
   });
 });
 
-describe('the other tabs’ own tours', () => {
-  it.each<TourTab>(['events', 'today', 'me'])('lights every step of %s’s tour on examples', async (tab) => {
-    const user = await openMain();
-    const before = server.received().length;
-
-    await openTab(`/${tab}`);
-    expect(await linesThrough(user)).toEqual(linesOf(tab));
-    expectTourGone();
-    expect(shownAddress()).toBe(`/${tab}`);
-    expect(askedSince(before).length).toBeGreaterThan(0);
-  });
-
-  it('starts as the tab comes to the front, with 예시 화면 from the first frame', async () => {
-    await openMain();
-    await act(() => {
-      router.navigate('/party');
-    });
-    // Practice is on before the tab's own lists are asked for, and the mark with it.
-    expect(practiceOn()).toBe(true);
-    expect(screen.getByTestId('tour-example')).toBeVisible();
-    expect(screen.queryByTestId('tour-bubble')).toBeNull();
-
-    await pass(1000);
-    expect(lineShown()).toBe(linesOf('party')[0]);
-  });
-});
-
-describe('a tab’s own tour cut short', () => {
+describe('a tab’s own tour left with 건너뛰기', () => {
   it('ends with 건너뛰기 in the guide’s bubble, and is not shown again', async () => {
     const user = await openMain();
     await openTab('/party');
-    expect(lineShown()).toBe(linesOf('party')[0]);
+    expect(lineShown()).toBe('찾기는 모집 중인 파티, 내 파티는 내가 들어간 파티, 초대는 받은 초대야.');
 
-    await pressInBubble(user, '건너뛰기');
-    expectTourGone();
-    expect(exampleShown()).toBe(false);
+    await user.press(within(screen.getByTestId('tour-bubble')).getByRole('button', { name: '건너뛰기' }));
+    await pass(1000);
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
     expect(shownAddress()).toBe('/party');
 
-    await openTab('/main');
-    await openTab('/party');
-    expectTourGone();
-  });
-
-  it('ends with Android’s back button, on its tab', async () => {
-    const back = holdBackButton();
-    await openMain();
-    await openTab('/events');
-    expect(lineShown()).toBe(linesOf('events')[0]);
-
-    expect(await back()).toBe(true);
+    // Every step of the tab counts as seen, also the 모집글's, whose thing was missing.
+    answerParty(server, { recruiting: [RUN] });
+    await screen.unmount();
+    await startApp();
     await pass(1000);
-    expectTourGone();
-    expect(shownAddress()).toBe('/events');
+    await openTab('/party');
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
   });
 });
 
-describe('a tab’s own tour left by a press or by leaving', () => {
-  it('ends on a press of the lit thing, which is an example and opens nothing', async () => {
-    const user = await openMain();
-    const before = server.received().length;
-    await openTab('/party');
-    await pressInBubble(user, '다음');
-    expect(lineShown()).toBe(linesOf('party')[1]);
-
-    await user.press(screen.getByTestId('tab-tour-lit'));
-    await pass(1000);
-    expectTourGone();
-    expect(shownAddress()).toBe('/party');
-    // No example 모집글 was asked of the main server.
-    expect(askedSince(before).filter((route) => route.includes('/quests/'))).toEqual([]);
-  });
-
-  it('ends when the User leaves the tab', async () => {
-    await openMain();
-    await openTab('/today');
-    expect(lineShown()).toBe(linesOf('today')[0]);
-
-    await openTab('/main');
-    expectTourGone();
-    await openTab('/today');
-    expectTourGone();
-  });
-});
-
-// A row of the sheet 내 정보's "앱 둘러보기" opens.
-async function ask(user: User, row: string): Promise<void> {
-  await user.press(screen.getByRole('button', { name: '앱 둘러보기' }));
-  await pass(500);
-  await user.press(within(screen.getByTestId('tour-choices')).getByRole('button', { name: row }));
-  await pass(1000);
-  await pass(1000);
-}
-
-describe('a replay from 내 정보’s 앱 둘러보기', () => {
-  it('shows 내 정보’s whole tour again on 내 정보, the tab in front', async () => {
+describe('a replay of the tab in front', () => {
+  it('shows 내 정보’s whole tour from 내 정보, after a touch of the lit thing cut its tour short', async () => {
     const user = await openMain();
     await openTab('/me');
-    await pressInBubble(user, '건너뛰기');
-    expectTourGone();
+    await next(user);
+    await next(user);
+    expect(lineShown()).toBe(ME_LINES[2]);
+    // A touch of the lit 위치 공유 ends the tour on 내 정보, with 친구 관리's step not seen yet.
+    await fireEvent(screen.getAllByText('위치 공유')[0], 'touchStart');
+    await pass(1000);
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
 
-    await ask(user, '내 정보 탭');
+    await user.press(screen.getByRole('button', { name: '앱 둘러보기' }));
+    await pass(500);
+    await user.press(within(screen.getByTestId('tour-choices')).getByRole('button', { name: '내 정보 탭' }));
+    await pass(1000);
+    await pass(1000);
+    await pass(1000);
     expect(shownAddress()).toBe('/me');
-    expect(await linesThrough(user)).toEqual(linesOf('me'));
+    expect(await linesThrough(user)).toEqual(ME_LINES);
 
     // The ask is over: a later visit shows nothing again.
     await openTab('/main');
     await openTab('/me');
-    expectTourGone();
-  });
-
-  it('shows another tab’s tour there, though it was seen', async () => {
-    const user = await openMain();
-    await openTab('/events');
-    await linesThrough(user);
-    await openTab('/me');
-    await linesThrough(user);
-
-    await ask(user, '행사 탭');
-    expect(shownAddress()).toBe('/events');
-    expect(await linesThrough(user)).toEqual(linesOf('events'));
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
   });
 });
 
 describe('the tabs’ own tours elsewhere', () => {
   it('has none on the map, also after a restart', async () => {
     await openMain();
-    expectTourGone();
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
     await screen.unmount();
     await startApp();
     await pass(1000);
-    expectTourGone();
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
+  });
+
+  it('is shown again from 내 정보’s 앱 둘러보기, for the tab chosen', async () => {
+    const user = await openMain();
+    await openTab('/events');
+    await linesThrough(user);
+    await openTab('/me');
+    await linesThrough(user);
+
+    await user.press(screen.getByRole('button', { name: '앱 둘러보기' }));
+    await pass(500);
+    await user.press(within(screen.getByTestId('tour-choices')).getByRole('button', { name: '행사 탭' }));
+    await pass(1000);
+    await pass(1000);
+    await pass(1000);
+    expect(shownAddress()).toBe('/events');
+    expect(lineShown()).toBe('오늘, 이번 주, 파티 모집 중으로 골라 봐.');
+  });
+});
+
+describe('when a tab’s own tour starts', () => {
+  it('starts as soon as its first thing is on screen, before the tab has settled', async () => {
+    await openMain();
+    await act(() => {
+      router.navigate('/party');
+    });
+    await pass(200);
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
+
+    // 300 ms after the tab came to the front, with 찾기's tabs on screen; the step then finds its thing.
+    await pass(200);
+    expect(screen.getByTestId('tab-tour')).toBeOnTheScreen();
+    await pass(600);
+    expect(lineShown()).toBe('찾기는 모집 중인 파티, 내 파티는 내가 들어간 파티, 초대는 받은 초대야.');
   });
 });

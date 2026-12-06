@@ -5,9 +5,7 @@
  ******************************************************************************/
 
 import { mockClient } from '@/api/mock/client';
-import { RECRUITING_QUESTS } from '@/api/mock/data/boards';
 import { COMPANION_SEEKERS, OFFICIAL_RECRUITING } from '@/api/mock/data/finding';
-import { FRIENDS } from '@/api/mock/data/friends';
 import { ME } from '@/api/mock/data/frame';
 import { practiceClientOf } from '@/api/practice';
 import { STORY_POST_TITLE } from '@/api/practice-story';
@@ -34,16 +32,5 @@ describe('Practice’s 찾기', () => {
     const titles = (await practice().listRecruitingQuests()).map(({ title }) => title);
 
     expect(titles).toContain(STORY_POST_TITLE);
-  });
-
-  it('lists only the 모집글 of the story’s people, the mock’s Friends, on every board', async () => {
-    const friends = new Set(FRIENDS.map(({ name }) => name));
-    expect(RECRUITING_QUESTS.some(({ leader }) => !friends.has(leader.name))).toBe(true);
-
-    const all = await practice().listRecruitingQuests();
-    expect(all.length).toBeGreaterThan(0);
-    expect(all.filter(({ leader }) => !friends.has(leader.name))).toEqual([]);
-    const meals = await practice().listRecruitingQuests({ board: 'meal' });
-    expect(meals.filter(({ leader }) => !friends.has(leader.name))).toEqual([]);
   });
 });

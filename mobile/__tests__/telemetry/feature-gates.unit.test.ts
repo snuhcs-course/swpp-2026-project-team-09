@@ -267,19 +267,6 @@ describe('the other gates turned on', () => {
 
     expect(recorded(client).map(({ properties }) => properties.practice)).toEqual([true, undefined]);
   });
-
-  it("tour marks a tab's own tour's events, sent in its Practice", () => {
-    POLICY.tour = true;
-    setPracticeOn(true);
-    noteTabTourShown('party', 0);
-    noteTabTourEnded('party', 0);
-    setPracticeOn(false);
-
-    expect(recorded(client).map(({ event, properties }) => [event, properties.practice])).toEqual([
-      ['tab_tour_shown', true],
-      ['tab_tour_ended', true],
-    ]);
-  });
 });
 
 describe('a User who did not choose usage data', () => {

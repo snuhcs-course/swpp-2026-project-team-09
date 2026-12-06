@@ -75,7 +75,7 @@ describe('a move of the Tour', () => {
 
   it.each<[string, TourPhaseShape, TourPhaseShape, Record<string, unknown>]>([
     ['its last step passed', running(4, 2), ENDED, { how: 'finished', replay: false, chapter: 4, step: 2 }],
-    ['건너뛰기 at a step', running(1, 3, true), IDLE, { how: 'stopped', replay: true, chapter: 1, step: 3 }],
+    ['그만하기 at a step', running(1, 3, true), IDLE, { how: 'stopped', replay: true, chapter: 1, step: 3 }],
     ['건너뛰기 on its offer', offer(false), IDLE, { how: 'skipped', replay: false }],
   ])('tells %s as its end', (_what, phase, next, ended) => {
     noteTourMove(phase, next);

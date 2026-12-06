@@ -2,7 +2,6 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
- * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -50,6 +49,9 @@ interface Anchor {
   scroll: RefObject<AnchorScroll | undefined>;
 }
 
+// Told of each touch that starts inside an anchor, by its name.
+type TouchListener = (name: AnchorName) => void;
+
 export interface Anchors {
   // The anchors on screen now, by name, which change as screens register and leave.
   names: ReadonlySet<AnchorName>;
@@ -60,11 +62,14 @@ export interface Anchors {
   moved: number;
   // Scrolls the anchor's screen by `dy`, where its screen scrolls.
   scrollBy: (name: AnchorName, dy: number) => void;
+  // A listener told of each touch inside an anchor, until the returned function is called.
+  listen: (listener: TouchListener) => () => void;
 }
 
 interface Registry {
   register: (name: AnchorName, anchor: Anchor) => () => void;
   moved: () => void;
+  touched: (name: AnchorName) => void;
 }
 
 const RegistryContext = createContext<Registry | null>(null);
@@ -106,11 +111,10 @@ function measureOf(view: View | null): Promise<Rect | null> {
 }
 
 // The registry the screens register with, over the anchors it keeps, and the names and moves it gives the Tour.
-function useRegistry(anchors: RefObject<Map<AnchorName, Anchor>>): {
-  registry: Registry;
-  names: ReadonlySet<AnchorName>;
-  moved: number;
-} {
+function useRegistry(
+  anchors: RefObject<Map<AnchorName, Anchor>>,
+  listeners: RefObject<Set<TouchListener>>,
+): { registry: Registry; names: ReadonlySet<AnchorName>; moved: number } {
   const [names, setNames] = useState<ReadonlySet<AnchorName>>(new Set());
   const [moved, setMoved] = useState(0);
   const registry = useMemo<Registry>(
@@ -128,8 +132,13 @@ function useRegistry(anchors: RefObject<Map<AnchorName, Anchor>>): {
       moved: (): void => {
         setMoved((count) => count + 1);
       },
+      touched: (name): void => {
+        for (const listener of listeners.current) {
+          listener(name);
+        }
+      },
     }),
-    [anchors],
+    [anchors, listeners],
   );
   return { registry, names, moved };
 }
@@ -137,7 +146,8 @@ function useRegistry(anchors: RefObject<Map<AnchorName, Anchor>>): {
 // Where the screens register their anchors and the Tour finds them.
 export function TourAnchorsProvider({ children }: { children: ReactNode }): ReactElement {
   const anchors = useRef(new Map<AnchorName, Anchor>());
-  const { registry, names, moved } = useRegistry(anchors);
+  const listeners = useRef(new Set<TouchListener>());
+  const { registry, names, moved } = useRegistry(anchors, listeners);
   const found = useMemo<Anchors>(
     () => ({
       names,
@@ -148,6 +158,12 @@ export function TourAnchorsProvider({ children }: { children: ReactNode }): Reac
       },
       scrollBy: (name, dy): void => {
         anchors.current.get(name)?.scroll.current?.(dy);
+      },
+      listen: (listener): (() => void) => {
+        listeners.current.add(listener);
+        return (): void => {
+          listeners.current.delete(listener);
+        };
       },
     }),
     [names, moved],
@@ -170,7 +186,7 @@ export function useTourAnchor(
   press?: AnchorPress,
   shown = true,
   scroll?: AnchorScroll,
-): { ref: RefObject<View | null>; onLayout: () => void } {
+): { ref: RefObject<View | null>; onLayout: () => void; onTouchStart: () => void } {
   const registry = use(RegistryContext);
   const around = use(ScrollContext);
   const scrollBy = scroll ?? around;
@@ -187,7 +203,13 @@ export function useTourAnchor(
     }
     return registry.register(name, { ref, press: pressRef, scroll: scrollRef });
   }, [registry, name, shown]);
-  return { ref, onLayout: registry?.moved ?? noop };
+  return {
+    ref,
+    onLayout: registry?.moved ?? noop,
+    onTouchStart: (): void => {
+      registry?.touched(name);
+    },
+  };
 }
 
 function noop(): void {
@@ -205,10 +227,18 @@ interface TourAnchorProps {
 }
 
 // A view registered as the anchor `name`, around what it points at or standing alone for a part of the screen.
+// A touch that starts inside it is told to the Tour, which ends a tab's tour on a press of its lit thing.
 export function TourAnchor({ name, press, shown = true, scroll, style, children }: TourAnchorProps): ReactElement {
-  const { ref, onLayout } = useTourAnchor(name, press, shown, scroll);
+  const { ref, onLayout, onTouchStart } = useTourAnchor(name, press, shown, scroll);
   return (
-    <View collapsable={false} onLayout={onLayout} pointerEvents="box-none" ref={ref} style={style}>
+    <View
+      collapsable={false}
+      onLayout={onLayout}
+      onTouchStart={onTouchStart}
+      pointerEvents="box-none"
+      ref={ref}
+      style={style}
+    >
       {children}
     </View>
   );

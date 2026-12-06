@@ -2,7 +2,6 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
- * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useEffect, useEffectEvent, useState } from 'react';
@@ -13,7 +12,7 @@ import { type AnchorName, CHAPTERS, type TourStep } from '@/features/tour/script
 // Where the running step's thing is in the Tour's layer (P09). A step's thing is found by its anchor; while it is not
 // on screen yet, as an answer on its way, the last step's place stays. One not found in time is given up on.
 
-// How long a step of the Tour waits for its anchor before its bubble shows alone.
+// How long a step waits for its anchor before its bubble shows alone.
 const ANCHOR_WAIT_MS = 6000;
 // How long the hole waits for a found anchor's place before it is taken as the screen's corner, as where nothing
 // measures.
@@ -107,7 +106,7 @@ function useMeasuring(
 }
 
 // The step whose anchor was not found in time.
-function useGivenUp(key: string | null, found: boolean, wait: number): string | null {
+function useGivenUp(key: string | null, found: boolean): string | null {
   const [givenUp, setGivenUp] = useState<string | null>(null);
   useEffect((): (() => void) | void => {
     if (key === null || found) {
@@ -115,11 +114,11 @@ function useGivenUp(key: string | null, found: boolean, wait: number): string | 
     }
     const timer = setTimeout(() => {
       setGivenUp(key);
-    }, wait);
+    }, ANCHOR_WAIT_MS);
     return (): void => {
       clearTimeout(timer);
     };
-  }, [key, found, wait]);
+  }, [key, found]);
   return givenUp;
 }
 
@@ -129,13 +128,11 @@ export function usePlaced<T>(
   target: PlacedTarget<T> | null,
   anchors: Anchors | null,
   origin: Rect,
-  // How long the step waits for its anchor before its bubble shows alone.
-  wait = ANCHOR_WAIT_MS,
 ): { placed: Placed<T> | null; waiting: boolean } {
   const [placed, setPlaced] = useState<Placed<T> | null>(null);
   const key = target?.key ?? null;
   const found = target !== null && anchors !== null && anchors.names.has(target.anchor);
-  const givenUp = useGivenUp(key, found, wait);
+  const givenUp = useGivenUp(key, found);
   const measure = (): Promise<Rect | null> =>
     target === null || anchors === null ? Promise.resolve(null) : anchors.measure(target.anchor);
   const place = (rect: Rect): void => {

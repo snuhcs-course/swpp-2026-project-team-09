@@ -30,7 +30,7 @@ export type AnchorName =
   | 'post.join'
   | 'room.activate'
   | 'map.member'
-  // The tabs' own tours (tickets 09 and 11).
+  // The tabs' own tours (ticket 09).
   | 'party.tabs'
   | 'party.post'
   | 'party.write'

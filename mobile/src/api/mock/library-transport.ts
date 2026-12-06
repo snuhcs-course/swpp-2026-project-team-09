@@ -3,7 +3,6 @@
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
- * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { now } from '@/clock';
@@ -37,8 +36,8 @@ function clock(hour: number): string {
   return `${String(Math.min(Math.max(hour, 0), 23)).padStart(2, '0')}:00:00`;
 }
 
-// Made when first read, around the mock clock's now. Practice (ADR 0016) shows them on 오늘 as its examples.
-export function exampleBookings(): LibraryBooking[] {
+// Made when first read, around the mock clock's now.
+function bookingsNow(): LibraryBooking[] {
   const today = koreaDateKey(now());
   const tomorrow = dayAfter(today, 1);
   const hour = Number(
@@ -83,7 +82,7 @@ function day(instant: string): string {
 export function mockLibraryTransport(site: LibraryTransport): LibraryTransport {
   let held: LibraryBooking[] | null = null;
   const mine = (): LibraryBooking[] => {
-    held ??= exampleBookings();
+    held ??= bookingsNow();
     return held;
   };
   return {

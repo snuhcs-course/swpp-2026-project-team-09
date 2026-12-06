@@ -2,7 +2,6 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
- * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useState } from 'react';
@@ -78,10 +77,31 @@ interface SpotlightProps {
   step: number;
   press: (() => void) | null;
   reduceMotion: boolean;
+  // The hole takes no press of its own: presses inside it reach the screen under it, as on a tab's own tour.
+  through?: boolean;
+}
+
+// What takes the presses around a hole that lets them through: four bands of the screen, the hole left open.
+function Around({ hole, screen }: { hole: Rect; screen: { width: number; height: number } }): ReactElement {
+  const below = hole.y + hole.height;
+  const right = hole.x + hole.width;
+  const bands = [
+    { left: 0, top: 0, width: screen.width, height: Math.max(0, hole.y) },
+    { left: 0, top: below, width: screen.width, height: Math.max(0, screen.height - below) },
+    { left: 0, top: hole.y, width: Math.max(0, hole.x), height: hole.height },
+    { left: right, top: hole.y, width: Math.max(0, screen.width - right), height: hole.height },
+  ];
+  return (
+    <>
+      {bands.map((band, at) => (
+        <View key={at} onStartShouldSetResponder={() => true} style={[styles.press, band]} />
+      ))}
+    </>
+  );
 }
 
 export function Spotlight(props: SpotlightProps): ReactElement {
-  const { hole, size, press } = props;
+  const { hole, size, press, through = false } = props;
   const window = useWindowDimensions();
   const screen = size.width > 0 ? size : window;
   // The first hole, which the cut opens from; until it comes all of the screen is dimmed.
@@ -89,9 +109,16 @@ export function Spotlight(props: SpotlightProps): ReactElement {
   if (hole !== null && first === null) {
     setFirst(hole);
   }
+  const open = through && hole !== null;
   return (
-    <View onStartShouldSetResponder={() => true} style={StyleSheet.absoluteFill} testID="tour-dim">
+    <View
+      onStartShouldSetResponder={open ? undefined : () => true}
+      pointerEvents={open ? 'box-none' : 'auto'}
+      style={StyleSheet.absoluteFill}
+      testID="tour-dim"
+    >
       {first === null ? <View style={styles.allDim} /> : <Cut {...props} from={pointOf(first)} screen={screen} />}
+      {open ? <Around hole={hole} screen={screen} /> : null}
       {hole === null || press === null ? null : (
         <Pressable
           accessibilityLabel="밝은 곳 누르기"

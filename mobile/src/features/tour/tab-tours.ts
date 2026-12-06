@@ -3,14 +3,14 @@
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { TourKept } from './rules';
 import type { AnchorName } from './script';
 
-// The tabs' own short tours (P09 tickets 09 and 11): each runs in Practice, on example data under "예시 화면" as the
-// Tour does (ADR 0016), so that every step's thing is on screen whatever the User's own tabs hold. A tab's tour is one
-// pass, shown on a visit of its tab after the Tour ended or was skipped, and seen once it ends. The map has none: the
+// The tabs' own short tours (P09 ticket 09): on the real screens, with no Practice and no "예시 화면", each step shown
+// once, on a visit of its tab after the Tour ended or was skipped while its thing is on screen. The map has none: the
 // Tour covers it.
 
 export type TourTab = 'party' | 'events' | 'today' | 'me';
@@ -49,13 +49,15 @@ export const TAB_TOURS: Record<TourTab, readonly TabStep[]> = {
   ],
 };
 
+const NONE: ReadonlySet<AnchorName> = new Set();
+
 // The things a tab's tour lights, in its order.
 export function tabSteps(tab: TourTab): readonly AnchorName[] {
   return TAB_TOURS[tab].map(({ anchor }) => anchor);
 }
 
-// Whether a tab's tour is due on a visit: the Tour ended or was skipped, and a step of the tab's was not seen yet, as
-// on a phone that kept single steps (ticket 10). Until what the phone keeps is read, nothing is due.
+// Whether a tab's tour is due on a visit: the Tour ended or was skipped, and a step of the tab's was not seen yet.
+// Until what the phone keeps is read, nothing is due.
 export function tabTourDue(
   kept: TourKept | null | undefined,
   seen: ReadonlySet<AnchorName> | undefined,
@@ -65,6 +67,36 @@ export function tabTourDue(
     return false;
   }
   return (kept.state === 'finished' || kept.state === 'declined') && tabSteps(tab).some((step) => !seen.has(step));
+}
+
+// The first step a visit of the tab wants: the first not in `seen`, or null with every step seen. Once its thing is on
+// screen the tab's tour starts, without waiting out the time the tab has to settle (ticket 11).
+export function firstStepWanted(tab: TourTab, seen: ReadonlySet<AnchorName> = NONE): AnchorName | null {
+  return tabSteps(tab).find((step) => !seen.has(step)) ?? null;
+}
+
+// The tab's steps after `after` that a tour would show now, in their order: those whose thing is on screen and that
+// are not in `seen`. A step whose thing is missing is left out and stays unseen, for a later visit. -1 asks from the
+// first step; a replay from 내 정보 passes no `seen`, and shows the whole tour.
+export function stepsAhead(
+  tab: TourTab,
+  after: number,
+  names: ReadonlySet<AnchorName>,
+  seen: ReadonlySet<AnchorName> = NONE,
+): number[] {
+  return TAB_TOURS[tab].flatMap(({ anchor }, index) =>
+    index > after && names.has(anchor) && !seen.has(anchor) ? [index] : [],
+  );
+}
+
+// The first of `stepsAhead`, or null: with none at all a visit starts nothing.
+export function nextStepOn(
+  tab: TourTab,
+  after: number,
+  names: ReadonlySet<AnchorName>,
+  seen: ReadonlySet<AnchorName> = NONE,
+): number | null {
+  return stepsAhead(tab, after, names, seen)[0] ?? null;
 }
 
 // The room of a screen that scrolls in which a lit thing stands whole: under the screen's title, and above the tab

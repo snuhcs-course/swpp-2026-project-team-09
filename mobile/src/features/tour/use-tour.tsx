@@ -3,10 +3,9 @@
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
- * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { hashKey, type QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { createContext, type ReactElement, type ReactNode, use, useEffect, useRef, useState } from 'react';
 import { startPracticeClient } from '@/api/client';
@@ -100,55 +99,31 @@ export function toMap(): void {
 }
 
 // Practice's own query cache (ADR 0016), made when Practice starts and dropped when it ends, when every key of the
-// real cache is fetched again so that nothing Practice answered stays behind. The Tour's Practice draws every screen
-// anew over it. A tab's own tour's is `inPlace`: only that tab is drawn over it (`TabTourGround`), and the other
-// screens stay as they are over the real cache, with what they hold, as the map's conversations.
+// real cache is fetched again so that nothing Practice answered stays behind.
 function usePracticeCache(): {
   cache: QueryClient | null;
-  // Practice's cache when every screen is drawn over it, as for the Tour: a tab's tour puts it under its own tab alone.
-  whole: QueryClient | null;
-  start: (inPlace?: boolean) => void;
+  start: () => void;
   end: () => void;
   // Counts each Practice, so that the screens are drawn anew over each cache.
   round: number;
 } {
   const real = useQueryClient();
-  const [practice, setPractice] = useState<{ cache: QueryClient; inPlace: boolean } | null>(null);
+  const [cache, setCache] = useState<QueryClient | null>(null);
   const round = useRef(0);
-  // The real cache's keys fetched while Practice lasts, and the end of the watch for them.
-  const fetched = useRef(new Set<string>());
-  const unwatch = useRef<(() => void) | null>(null);
   return {
-    cache: practice?.cache ?? null,
-    whole: practice !== null && !practice.inPlace ? practice.cache : null,
+    cache,
     round: round.current,
-    start: (inPlace = false) => {
+    start: () => {
       // The User's own name and department from the Lobby the real cache holds, for where Practice shows the User.
       const profile = real.getQueryData<Lobby>(LOBBY_KEY)?.profile;
       startPracticeClient(myUserId(), profile && { name: profile.name, department: profile.department });
-      fetched.current = new Set();
-      unwatch.current?.();
-      unwatch.current = real.getQueryCache().subscribe((event) => {
-        if (event.type === 'updated' && event.action.type === 'fetch') {
-          fetched.current.add(event.query.queryHash);
-        }
-      });
       round.current += 1;
-      setPractice({ cache: createQueryClient(), inPlace });
+      setCache(createQueryClient());
     },
     end: () => {
       endPractice();
-      unwatch.current?.();
-      unwatch.current = null;
-      practice?.cache.clear();
-      setPractice(null);
-      // A real key fetched while Practice lasted was answered by Practice: by a tab's tour that started while its tab
-      // was drawn, or by a screen that stayed over the real cache during a tab's tour. Each is emptied and fetched
-      // again, so that no example shows without "예시 화면". The Lobby is not Practice's and stays.
-      const lobby = hashKey(LOBBY_KEY);
-      void real.resetQueries({
-        predicate: ({ queryHash }) => queryHash !== lobby && fetched.current.has(queryHash),
-      });
+      cache?.clear();
+      setCache(null);
       void real.invalidateQueries({ refetchType: 'all' });
     },
   };
@@ -156,8 +131,7 @@ function usePracticeCache(): {
 
 // The Tour (P09) for the signed-in place: its phase and presses for the Tour's layer and 내 정보, the anchors the
 // screens register, and Practice. While Practice lasts, `children` (the screens) are drawn anew over Practice's own
-// query cache, and again over the real one when it ends; the app's one client answers from the Practice client. A
-// tab's own tour starts and ends Practice in place: its tab alone is drawn anew.
+// query cache, and again over the real one when it ends; the app's one client answers from the Practice client.
 // `outside` is drawn over the real cache whatever the Tour does, and only while there is no Practice.
 // The Tour as the screens see it: where it stands, and a press for each of its events.
 function tourOf(phase: TourPhase, dispatch: (event: TourEvent) => void): Tour {
@@ -175,26 +149,8 @@ function tourOf(phase: TourPhase, dispatch: (event: TourEvent) => void): Tour {
   };
 }
 
-// The screens over Practice's cache while every screen is in Practice, drawn anew for each Practice and at its end,
-// and over the real cache otherwise.
-function Screens({
-  over,
-  round,
-  children,
-}: {
-  over: QueryClient | null;
-  round: number;
-  children: ReactNode;
-}): ReactElement {
-  const real = useQueryClient();
-  return (
-    <QueryClientProvider client={over ?? real} key={over === null ? 'real' : `practice-${String(round)}`}>
-      {children}
-    </QueryClientProvider>
-  );
-}
-
 export function TourProvider({ children, outside }: { children: ReactNode; outside?: ReactNode }): ReactElement {
+  const real = useQueryClient();
   const { kept, keep } = useKept();
   const [phase, setPhase] = usePhase(kept);
   const practice = usePracticeCache();
@@ -227,15 +183,16 @@ export function TourProvider({ children, outside }: { children: ReactNode; outsi
     setPhase(move.phase);
   };
   const tour = tourOf(phase, dispatch);
+  const cache = practice.cache ?? real;
   return (
     <TourContext value={tour}>
       <TourHoldsContext value={kept === undefined || holdsScreen(phase)}>
         <TourAnchorsProvider>
-          <TabToursProvider idle={phase.kind === 'idle'} kept={kept} practice={practice}>
+          <TabToursProvider idle={phase.kind === 'idle'} kept={kept}>
             {practice.cache === null ? outside : null}
-            <Screens over={practice.whole} round={practice.round}>
+            <QueryClientProvider client={cache} key={practice.cache === null ? 'real' : `practice-${practice.round}`}>
               {children}
-            </Screens>
+            </QueryClientProvider>
           </TabToursProvider>
         </TourAnchorsProvider>
       </TourHoldsContext>

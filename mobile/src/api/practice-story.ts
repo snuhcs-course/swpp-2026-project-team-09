@@ -3,7 +3,6 @@
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Opus 5.5   prompted by fyoon46
- * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { now } from '@/clock';
@@ -74,25 +73,13 @@ function fresh(position: Position, days: number): Position {
   return { ...position, measuredAt: freshAsInFrame(position.measuredAt, days) };
 }
 
-type StoryOperations = Pick<
-  ApiClient,
-  'joinQuest' | 'getMyParty' | 'openParty' | 'listPositions' | 'listRecruitingQuests'
->;
-
-// Whether a 모집글 is the story's: its Leader is one of the mock's Friends, the story's people.
-function ofTheStory({ leader }: { leader: { id: string } }): boolean {
-  return FRIENDS.some(({ id }) => id === leader.id);
-}
+type StoryOperations = Pick<ApiClient, 'joinQuest' | 'getMyParty' | 'openParty' | 'listPositions'>;
 
 // The mock's operations the story changes: a join keeps the joined Quest, no Party runs until the User turns one on,
-// and that Party has 유나 in it, whose position shows only then. Positions are as fresh as in the frame. The boards
-// list the story's own 모집글 only, those of the mock's Friends, as 파티's own tour shows 찾기: the mock's other posts
-// name people and departments the story does not have. `days` is Practice's own move of the mock, fixed at its start,
-// so that a Practice past midnight keeps its dates.
+// and that Party has 유나 in it, whose position shows only then. Positions are as fresh as in the frame. `days` is
+// Practice's own move of the mock, fixed at its start, so that a Practice past midnight keeps its dates.
 export function storyOf(mock: ApiClient, days: number): StoryOperations {
   return {
-    listRecruitingQuests: async (filter) =>
-      (await mock.listRecruitingQuests(filter)).filter((post) => ofTheStory(post)),
     joinQuest: async (questId) => {
       const quest = aheadOfNow(await mock.joinQuest(questId), days);
       keepMadeQuest(quest);

@@ -2,7 +2,6 @@
  * AI-generated with Claude
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
- * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { apiClient } from '@/api/client';
@@ -52,28 +51,11 @@ export interface VersionsView {
 
 // One change at a time, so that two do not each write over what the other kept.
 let last: Promise<unknown> = Promise.resolve();
-// The changes queued or running.
-let pending = 0;
 
 function queued<Result>(work: () => Promise<Result>): Promise<Result> {
-  pending += 1;
   const run = last.then(work);
-  last = run
-    .catch(() => null)
-    .finally(() => {
-      pending -= 1;
-    });
+  last = run.catch(() => null);
   return run;
-}
-
-// Whether a change is queued or running, and when those queued now have ended. A tab's own tour waits for them
-// before it starts Practice (P09 ticket 11): the rest of a switch would be written to Practice's client.
-export function versionsBusy(): boolean {
-  return pending > 0;
-}
-
-export async function whenVersionsSettle(): Promise<void> {
-  await last;
 }
 
 // The Users whose unfinished switch this launch of the app has already tried to finish.
