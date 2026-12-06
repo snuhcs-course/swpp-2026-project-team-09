@@ -21,6 +21,18 @@ export interface RequestContextValues {
   sessionId?: string;
   // The Release the app's JavaScript came from (X-App-Release), such as snunow/app/26.12.06-1.
   appRelease?: string;
+  // The signed-in User's account chose usage data under the documents that name the gated values (P08 ticket 22,
+  // `policyAgreed` of the usage events), as the guard read it with the session. Left out for anyone else.
+  policyAgreed?: boolean;
+  // The app says the request is part of making a Quest (X-Usage-Part: making, P08 ticket 22): what it changes is no
+  // change to a Quest the User holds, for the usage data. It decides nothing else.
+  partOfMaking?: boolean;
+}
+
+// Whether the request being handled is this User's own and part of making a Quest.
+export function partOfMaking(userId: string): boolean {
+  const values = requestContext.getStore();
+  return values?.userId === userId && values.partOfMaking === true;
 }
 
 // What ties an event to the request that sent it (P08 ticket 19).
@@ -64,5 +76,14 @@ export function recordUserId(userId: string): void {
   const values = requestContext.getStore();
   if (values !== undefined) {
     values.userId = userId;
+  }
+}
+
+// Writes whether the signed-in User agreed to the documents that name the gated usage values, on the request being
+// handled, if any.
+export function recordPolicyAgreed(agreed: boolean): void {
+  const values = requestContext.getStore();
+  if (values !== undefined) {
+    values.policyAgreed = agreed;
   }
 }

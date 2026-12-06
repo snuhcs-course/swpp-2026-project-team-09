@@ -144,11 +144,18 @@ describe("A JSON line in a request, with the app's flow and session (P08 ticket 
     expect(parsed(lines[0])).not.toHaveProperty('session_id');
   });
 
-  it('once it does → context_id and session_id beside req_id and user_id', () => {
+  it('once it does, for a User who agreed to the documents that name it → context_id and session_id beside req_id and user_id', () => {
     LOG_POLICY.flowAndSession = true;
     const lines = linesWritten(createLogger({ LOG_FORMAT: 'json' }), (logger) => {
       requestContext.run(
-        { reqId: 'req-3', userId: 'user-1', startedAt: 0, contextId: 'context-1', sessionId: 'session-1' },
+        {
+          reqId: 'req-3',
+          userId: 'user-1',
+          startedAt: 0,
+          contextId: 'context-1',
+          sessionId: 'session-1',
+          policyAgreed: true,
+        },
         () => {
           logger.warn('A warning', 'SignalsService');
         },
@@ -164,6 +171,32 @@ describe("A JSON line in a request, with the app's flow and session (P08 ticket 
   });
 });
 
+// An app not yet updated names its session under the older documents (P08 ticket 22).
+describe('A JSON line in a request of a User the documents do not name the log for', () => {
+  afterEach(() => {
+    LOG_POLICY.flowAndSession = false;
+  });
+
+  it.each([
+    ['a User who agreed to older documents', { policyAgreed: false }],
+    ['a request whose User is not known', {}],
+  ])('once it does, for %s → neither id of the app, though the request names both', (_case, agreed) => {
+    LOG_POLICY.flowAndSession = true;
+    const lines = linesWritten(createLogger({ LOG_FORMAT: 'json' }), (logger) => {
+      requestContext.run(
+        { reqId: 'req-3', userId: 'user-1', startedAt: 0, contextId: 'context-1', sessionId: 'session-1', ...agreed },
+        () => {
+          logger.warn('A warning', 'SignalsService');
+        },
+      );
+    });
+
+    expect(parsed(lines[0])).toMatchObject({ req_id: 'req-3', user_id: 'user-1' });
+    expect(parsed(lines[0])).not.toHaveProperty('context_id');
+    expect(parsed(lines[0])).not.toHaveProperty('session_id');
+  });
+});
+
 describe('A JSON line in a request that names a flow and no session, as of a User who chose no usage data', () => {
   afterEach(() => {
     LOG_POLICY.flowAndSession = false;
@@ -172,7 +205,8 @@ describe('A JSON line in a request that names a flow and no session, as of a Use
   it('once the policy names the log → still no context_id and no session_id', () => {
     LOG_POLICY.flowAndSession = true;
     const lines = linesWritten(createLogger({ LOG_FORMAT: 'json' }), (logger) => {
-      requestContext.run({ reqId: 'req-4', userId: 'user-1', startedAt: 0, contextId: 'context-1' }, () => {
+      const values = { reqId: 'req-4', userId: 'user-1', startedAt: 0, contextId: 'context-1', policyAgreed: true };
+      requestContext.run(values, () => {
         logger.warn('A warning', 'SignalsService');
       });
     });

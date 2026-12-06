@@ -13,7 +13,9 @@ import { buildTags } from './build';
 import {
   type CommonProperties,
   type EventName,
+  type Gate,
   POLICY,
+  POLICY_CONSENT,
   type PropertiesOf,
   SCHEMA_VERSION,
   type ScrubbedRoute,
@@ -59,10 +61,15 @@ export function usageOptions(): PostHogOptions {
 }
 
 let client: PostHog | null = null;
+// The client that finished reading its storage and starting itself (`ready()`), which is `client` soon after it is
+// made. Until then what its storage holds is the last run's (`sessionForRequest`).
+let readyClient: PostHog | null = null;
 // The signed-in User's id, while one is identified.
 let userId: string | null = null;
 // The phone's copy of the account's consent allows usage data.
 let allowed = false;
+// The version of the legal documents that copy holds, or null for none (`released`).
+let agreedVersion: number | null = null;
 // The position 내 정보's switch was pressed to, while its request is on its way (`holdUsage`). It wins over `allowed`,
 // so that a Lobby answer read before the account took the press cannot turn sending back on after the User said no.
 let pressed: { chosen: boolean } | null = null;
@@ -111,9 +118,12 @@ function storedTime(held: PostHog, key: PostHogPersistedProperty): number {
 // The session a request names in `X-Session-Id`: the one the SDK holds, read from its storage and nothing written, so
 // that a request does not keep a session alive (every 30 seconds one goes out while Location Sharing runs in the
 // background). Null once the session is past one of the SDK's limits: the next event starts a new one, and until
-// then a request names none.
+// then a request names none. Null too until the client is ready (pull request 1045's review): the SDK fills its
+// memory from storage first and only then clears the last run's session (posthog-react-native 4.87.3 does not keep a
+// session across restarts unless asked to), and `getPersistedProperty` does not wait for that as `getSessionId()`
+// does, so a read in between would name the last run's session.
 function sessionForRequest(now = Date.now()): string | null {
-  if (!sending || client === null) {
+  if (!sending || client === null || readyClient !== client) {
     return null;
   }
   try {
@@ -140,8 +150,19 @@ function common(): CommonProperties {
     schema_version: SCHEMA_VERSION,
     ...(session === null ? {} : { session_id: session }),
     ...(screen === null ? {} : { screen }),
-    ...(POLICY.tour && practiceOn() ? { practice: true as const } : {}),
+    // On every event sent while the Tour's Practice is on, whatever the event: `track` is the only way out.
+    ...(released('tour') && practiceOn() ? { practice: true as const } : {}),
   };
+}
+
+// The only rule for the gates' values (P08 ticket 22): a gate releases what it holds only while it is on, usage data
+// is being sent, and the phone's copy of the account's consent holds the version of the documents that name the value,
+// or a later one. For a User whose copy holds an older version the app sends what it sent before the gates, and
+// nothing of them; while the app's own `CONSENT_VERSION` is older, that is every User.
+export function released(gate: Gate): boolean {
+  return (
+    POLICY[gate] && sending && client !== null && agreedVersion !== null && agreedVersion >= POLICY_CONSENT.version
+  );
 }
 
 // What a request to the main server carries of the usage data (P08 ticket 19): the session, while there is one, and
@@ -201,7 +222,7 @@ function sinceBundleStart(): number {
 }
 
 function sendStart(): void {
-  if (startSent || startMs === null || !sending || !POLICY.performance) {
+  if (startSent || startMs === null || !released('performance')) {
     return;
   }
   startSent = true;
@@ -240,10 +261,21 @@ function dropQueue(held: PostHog): void {
 
 function startSending(token: string, id: string): void {
   if (client === null) {
-    client = new PostHog(token, usageOptions());
+    const made = new PostHog(token, usageOptions());
+    client = made;
     // What an earlier run left in its storage, an id and an opt-in, is not this run's: a User whose Session ended
     // while the app was closed is forgotten here. The queue stays, under the ids it was captured with.
-    client.reset();
+    made.reset();
+    // `ready()` resolves once the SDK has read its storage and started itself (4.87.3: `_initPromise`; marked
+    // internal there, so to be read again when the SDK is upgraded). A client that never gets ready names no session.
+    void made.ready().then(
+      () => {
+        readyClient = made;
+      },
+      () => {
+        // PostHog's own failures stay inside it.
+      },
+    );
   } else if (identifiedAs !== null && identifiedAs !== id) {
     // The client still holds another User, kept while the switch was off.
     client.reset();
@@ -316,9 +348,11 @@ function forgetClientUser(): void {
 }
 
 // Whether the phone's copy of the account's consent allows usage data: it holds the current version with usage
-// chosen. Called where that copy is read or written, and at once when 내 정보's switch is pressed.
-export function allowUsage(chosen: boolean): void {
+// chosen. Called where that copy is read or written, with the version of the documents the copy holds, which decides
+// what the gates release (`released`); with no version, none of them.
+export function allowUsage(chosen: boolean, version: number | null = null): void {
   allowed = chosen;
+  agreedVersion = version;
   follow();
 }
 
@@ -348,6 +382,7 @@ export function forgetUsageUser(): void {
   userId = null;
   // The next User's consent comes with their sign-in.
   allowed = false;
+  agreedVersion = null;
   pressed = null;
   forgetClientUser();
 }
