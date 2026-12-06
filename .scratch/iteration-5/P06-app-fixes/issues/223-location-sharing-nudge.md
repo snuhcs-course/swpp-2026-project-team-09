@@ -41,7 +41,7 @@ The main server answers every Friend as `visible: false` and `seen: 'timetable'`
 
 A. **A one-time ask** (`screens/sharing-ask.tsx`, `features/sharing/ask-rules.ts`, `storage/sharing-ask.ts`). A sheet in the app's bottom sheet, shown once an account on a phone to a User whose Master Switch is off: after Onboarding, and to a User who had the app before this update.
 
-- Title "친구와 서로 어디 있는지 볼까요?"; lines "위치 공유를 켜면 친구에게 내가 지금 있는 건물이 보여요. 정확한 자리가 아니라 건물까지예요.", "친구가 있는 곳은 나와 친구가 둘 다 켜 두었을 때만 보여요.", "내 정보에서 언제든 끌 수 있어요."; where the system will ask, the small line "켜면 휴대폰이 위치 권한을 물어봐요."
+- Title "친구와 서로 어디 있는지 볼까요?"; lines "위치 공유를 켜면 친구마다 정한 만큼만 보여요. 처음에는 지금 있는 건물까지이고, 정확한 위치는 내가 고른 친구에게만 보여요.", "친구가 있는 곳은 나와 친구가 둘 다 켜 두었을 때만 보여요.", "내 정보에서 언제든 끌 수 있어요."; where the system will ask, the small line "켜면 휴대폰이 위치 권한을 물어봐요."
 - "위치 공유 켜기" (primary) does what 내 정보's switch does, with the system's prompt right after it and no "내 위치를 지도에 표시할까요?" between: the sheet says what that dialog says. A refused prompt leaves the switch off with the toast "위치 권한을 허용해야 공유할 수 있어요". Where only the phone's settings can allow the location, the dialog that leads there. Once on: the toast "위치 공유를 켰어요 · 내 정보에서 언제든 끌 수 있어요".
 - "나중에" (a button of the same size), the scrim and Android's back leave the switch off. Nothing is chosen beforehand.
 - Order: the ask, then the system's prompt only after "위치 공유 켜기", then the Tour's start sheet. The Tour's start sheet waits while the ask is not settled. The map's own "내 위치를 지도에 표시할까요?" no longer comes by itself to a User who answered the ask, and for a User who is not asked (the switch already on, on a new phone) it waits until the Tour's sheets and steps are down. So one thing is on screen at a time.

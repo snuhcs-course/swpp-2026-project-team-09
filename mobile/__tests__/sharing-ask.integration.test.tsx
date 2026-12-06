@@ -101,7 +101,9 @@ describe('The first-run ask after Onboarding', () => {
     expect(askShown()).toBe(true);
     const sheet = within(screen.getByTestId('sharing-ask'));
     expect(
-      sheet.getByText('위치 공유를 켜면 친구에게 내가 지금 있는 건물이 보여요. 정확한 자리가 아니라 건물까지예요.'),
+      sheet.getByText(
+        '위치 공유를 켜면 친구마다 정한 만큼만 보여요. 처음에는 지금 있는 건물까지이고, 정확한 위치는 내가 고른 친구에게만 보여요.',
+      ),
     ).toBeVisible();
     expect(sheet.getByText('친구가 있는 곳은 나와 친구가 둘 다 켜 두었을 때만 보여요.')).toBeVisible();
     expect(sheet.getByText('내 정보에서 언제든 끌 수 있어요.')).toBeVisible();
