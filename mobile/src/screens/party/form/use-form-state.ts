@@ -17,6 +17,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -80,6 +81,8 @@ export interface FormState {
   setWords: (words: string) => void;
   picked: PickedPlace | null;
   setPicked: (place: PickedPlace | null) => void;
+  // The required fields left empty now, in the page's order, pressed or not.
+  missing: readonly Missing[];
   // The required fields left empty that the last press of the button found, while they stay empty.
   marked: readonly Missing[];
   saving: boolean;
@@ -281,6 +284,7 @@ export function useFormState(props: FormProps): FormState {
     setWords: where.setWords,
     picked: where.picked,
     setPicked: where.setPicked,
+    missing,
     marked: pressed.filter((one) => missing.includes(one)),
     saving,
     submit: () => {

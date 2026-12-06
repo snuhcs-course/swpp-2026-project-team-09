@@ -18,6 +18,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -33,6 +34,7 @@ import { TourScroll, useTourScroll } from '@/features/tour/anchors';
 import { useTabTour } from '@/features/tour/use-tab-tours';
 import { stopBackground, useSending } from '@/position';
 import { useSession } from '@/session/session';
+import { MyFriendId } from '../friends/my-friend-id';
 import { OffQuestion } from '../friends/off-question';
 import { LocationExplanation } from '../main/location-explanation';
 import { yearLabel } from '../onboarding/form';
@@ -67,6 +69,8 @@ function ProfileCard({ profile }: { profile: Profile }): ReactElement {
           </Badge>
         </View>
       </View>
+      {/* What a Friend asks for, where a tester looked for it (the alpha test of 2026-11-30): 친구 추가's own line. */}
+      <MyFriendId compact />
       <Button
         full
         onPress={() => {

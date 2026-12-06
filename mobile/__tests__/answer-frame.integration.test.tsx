@@ -8,9 +8,11 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
+import { color } from '@/design-system';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
@@ -307,6 +309,8 @@ describe('the bar and the keyboard', () => {
     await showKeyboard(KEYBOARD);
 
     expect(screen.getByText(NOTICE)).toBeVisible();
+    // P06 ticket 222: the notice's pill has the outline of the example chips over it.
+    expect(screen.getByText(NOTICE).parent).toHaveStyle({ borderWidth: 1, borderColor: color.borderStrong });
   });
 
   it('says it no more once something is asked', async () => {
