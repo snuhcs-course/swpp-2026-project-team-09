@@ -205,9 +205,9 @@ export async function openMain(
 ): Promise<ReturnType<typeof userEvent.setup>> {
   await keep({
     signedIn: true,
-    consent: { version: 2, usage: false },
+    consent: { version: 3, usage: false },
     // The mock's account too, so that a sign-in again in the mock build is not asked for the consent.
-    mockAccountConsent: { version: 2, usage: false },
+    mockAccountConsent: { version: 3, usage: false },
     onboardingCompleted: true,
     suggestion: null,
     answers: {

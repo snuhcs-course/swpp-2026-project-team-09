@@ -16,6 +16,7 @@ import { pass, screen, startApp } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { ONBOARDING, saveOnboarding } from './support/onboarding';
+import { tickRequired } from './support/consent';
 import { mockFriendships } from '@/api/mock/friendships';
 import { keep, readKept } from '@/storage/kept';
 
@@ -89,7 +90,7 @@ async function startBy(link: string | null, { late = false }: { late?: boolean }
 function signedIn(): Promise<unknown> {
   return keep({
     signedIn: true,
-    consent: { version: 2, usage: false },
+    consent: { version: 3, usage: false },
     onboardingCompleted: true,
     answers: {
       name: '홍길동',
@@ -123,7 +124,7 @@ describe('an Invite Link that starts the stopped app on Android', () => {
 
     await user.press(screen.getByRole('button', { name: SIGN_IN }));
     await pass(400);
-    await user.press(screen.getByRole('radio', { name: 'X (사용 기록 보내지 않기)' }));
+    await tickRequired(user);
     await user.press(screen.getByRole('button', { name: '동의하고 시작' }));
     await pass(400);
     expect(screen.getByRole('header', { name: ONBOARDING })).toBeVisible();

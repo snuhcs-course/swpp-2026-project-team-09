@@ -102,7 +102,7 @@ describe('an unregistering that did not go through', () => {
     server.on('POST /lobby', refusal(403, 'ONBOARDING_REQUIRED', { onboarding }));
     await keep({
       signedIn: true,
-      consent: { version: 2, usage: false },
+      consent: { version: 3, usage: false },
       onboardingCompleted: true,
       pushUnregisterOwed: true,
     });

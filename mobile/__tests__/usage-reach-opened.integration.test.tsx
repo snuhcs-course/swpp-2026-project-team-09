@@ -26,7 +26,7 @@ jest.mock('@/hooks/use-reduce-motion', () => ({
   useReduceMotionSetting: (): boolean => true,
 }));
 
-const CHOSEN = { version: 2, usage: true } as const;
+const CHOSEN = { version: 3, usage: true } as const;
 
 beforeEach(async () => {
   jest.useFakeTimers();

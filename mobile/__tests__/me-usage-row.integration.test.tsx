@@ -73,8 +73,8 @@ afterEach(() => {
 
 // 내 정보 for a User whose account holds version 2 with that choice.
 async function openMe(usage: boolean): Promise<User> {
-  server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 2, usage } } });
-  const user = await openMain({ consent: { version: 2, usage } });
+  server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 3, usage } } });
+  const user = await openMain({ consent: { version: 3, usage } });
   await user.press(screen.getByRole('tab', { name: '내 정보' }));
   await pass(500);
   return user;
@@ -116,12 +116,12 @@ it('sends each change with its value, keeps it on the phone, and asks for no con
   await turn(false);
   await pass(100);
   expect(screen.getByRole('switch', { name: SWITCH })).not.toBeChecked();
-  expect((await readKept()).consent).toEqual({ version: 2, usage: false });
+  expect((await readKept()).consent).toEqual({ version: 3, usage: false });
 
   await turn(true);
   await pass(100);
   expect(screen.getByRole('switch', { name: SWITCH })).toBeChecked();
-  expect((await readKept()).consent).toEqual({ version: 2, usage: true });
+  expect((await readKept()).consent).toEqual({ version: 3, usage: true });
 
   expect(sent()).toEqual([{ usage: false }, { usage: true }]);
   expect(server.received('PUT /users/me/consent')).toHaveLength(0);
@@ -135,11 +135,11 @@ it('shows the new position while the change is on its way', async () => {
   await turn(true);
   await pass(100);
   expect(screen.getByRole('switch', { name: SWITCH })).toBeChecked();
-  expect((await readKept()).consent).toEqual({ version: 2, usage: false });
+  expect((await readKept()).consent).toEqual({ version: 3, usage: false });
 
   await pass(2000);
   expect(screen.getByRole('switch', { name: SWITCH })).toBeChecked();
-  expect((await readKept()).consent).toEqual({ version: 2, usage: true });
+  expect((await readKept()).consent).toEqual({ version: 3, usage: true });
 });
 
 it.each<[string, Reply]>([
@@ -154,7 +154,7 @@ it.each<[string, Reply]>([
 
   expect(screen.getByRole('switch', { name: SWITCH })).toBeChecked();
   expect(screen.getByText(USAGE_NOT_CHANGED)).toBeOnTheScreen();
-  expect((await readKept()).consent).toEqual({ version: 2, usage: true });
+  expect((await readKept()).consent).toEqual({ version: 3, usage: true });
 });
 
 it('opens the privacy policy at its part on usage data', async () => {

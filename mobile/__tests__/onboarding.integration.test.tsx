@@ -13,6 +13,7 @@ import { fireEvent, userEvent } from '@testing-library/react-native';
 import { pass, screen, startApp } from './support/app';
 import { startFresh } from './support/mocks';
 import { arriveAtOnboarding, FROM_ACCOUNT, button, ONBOARDING, SAVE, saveOnboarding } from './support/onboarding';
+import { tickRequired } from './support/consent';
 import { readKept } from '@/storage/kept';
 
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -129,7 +130,7 @@ describe('around Onboarding', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await user.press(button(SIGN_IN));
     await pass(400);
-    await user.press(screen.getByRole('radio', { name: 'X (사용 기록 보내지 않기)' }));
+    await tickRequired(user);
     await user.press(button('동의하고 시작'));
     await pass(400);
 

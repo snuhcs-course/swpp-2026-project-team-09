@@ -99,7 +99,7 @@ describe('opening an Invite Link', () => {
   });
 
   it('shows the accept screen after the loading screen, at a start of the app', async () => {
-    await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
+    await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
     await startApp(`/invite/${TOKEN}`);
     await pass(1000);
     await pass(1000);
@@ -114,7 +114,7 @@ describe('opening an Invite Link', () => {
     server.on(`GET /invite-links/${TOKEN}`, { status: 200, body: { sender: SENDER, status: 'usable' } });
     server.on('POST /auth/google', {
       status: 200,
-      body: { ...TOKENS, onboarding: { completed: true }, consent: { version: 2, usage: false } },
+      body: { ...TOKENS, onboarding: { completed: true }, consent: { version: 3, usage: false } },
     });
     jest.mocked(askGoogle).mockResolvedValue({
       kind: 'token',

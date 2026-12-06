@@ -27,7 +27,7 @@ export function button(name: string): ReturnType<typeof screen.getByRole> {
 // Starts the app for a User who signed in, agreed and has not finished Onboarding: the loading screen passes and
 // Onboarding shows, filled in from the suggestion.
 export async function arriveAtOnboarding(suggestion: Suggestion): Promise<User> {
-  await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: false, suggestion });
+  await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: false, suggestion });
   await startApp();
   await pass(600);
   return userEvent.setup({ advanceTimers: jest.advanceTimersByTime });

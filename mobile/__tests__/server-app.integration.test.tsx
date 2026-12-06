@@ -58,7 +58,7 @@ afterEach(() => {
 describe('the start against the main server', () => {
   it('shows the sign-in screen at the start for a phone that keeps no tokens', async () => {
     await askMainServer({ signedIn: false });
-    await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
+    await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
     await startApp();
     await pass(1000);
 
@@ -72,7 +72,7 @@ describe('the start against the main server', () => {
         onboarding: { completed: false, suggestion: { name: '홍길동', department: '컴퓨터공학부' } },
       }),
     );
-    await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
+    await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
     await startApp();
     await pass(1000);
 

@@ -143,7 +143,7 @@ describe('a push tapped while the app was closed', () => {
   it("opens the invitation's card on the main screen after the loading screen, and is cleared", async () => {
     answerInvitation(server);
     mockLastResponse = tapOn(INVITATION_ADDRESS);
-    await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
+    await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
     await startApp();
 
     expect(screen.getByRole('progressbar', { name: '불러오는 중' })).toBeVisible();
@@ -169,7 +169,7 @@ describe('a push tapped while the app was closed', () => {
       }),
     );
     server.on('POST /users/me/onboarding', { status: 204 });
-    await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
+    await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
     await startApp();
     await pass(1000);
 
@@ -265,7 +265,7 @@ describe('a tap that comes twice', () => {
     answerInvitation(server);
     const response = tapOn(INVITATION_ADDRESS);
     mockLastResponse = response;
-    await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
+    await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
     await startApp();
     await pass(1000);
     await pass(1000);

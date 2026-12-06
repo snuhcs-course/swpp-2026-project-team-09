@@ -4,6 +4,7 @@
 # 2026-10-22  Opus 5.5   prompted by TaeHyun79
 # 2026-11-29  Opus 5.5   prompted by AhnJinYoung
 # 2026-12-04  Opus 5.5   prompted by fyoon46
+# 2026-12-06  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 # A first run, from the sign-in screen to the map: the mock's sign-in, the consent, and Onboarding with the mock's
@@ -16,12 +17,11 @@ appId: com.bonnieandclaude.snunow
 - tapOn: '서울대학교 구글 계정(@snu.ac.kr)으로 로그인'
 - assertVisible: '약관에 동의해 주세요'
 - takeScreenshot: ${SHOTS}-consent
-# "동의하고 시작" waits for an answer on usage data (P08 ticket 17); the flows answer X. The selector is a regular
-# expression, so the label's parentheses are escaped.
-- scrollUntilVisible:
-    element: 'X \(사용 기록 보내지 않기\)'
-    direction: DOWN
-- tapOn: 'X \(사용 기록 보내지 않기\)'
+# "동의하고 시작" waits for the three required rows (P08 ticket 20); the flows tick them and leave the usage row not
+# ticked, the answer no. A selector is a regular expression, so the tag's brackets are escaped.
+- tapOn: '\[필수\] 이용약관'
+- tapOn: '\[필수\] 개인정보 처리방침'
+- tapOn: '\[필수\] 위치정보 이용약관'
 - tapOn: '동의하고 시작'
 - assertVisible: '프로필 만들기'
 - assertVisible: '안진영'

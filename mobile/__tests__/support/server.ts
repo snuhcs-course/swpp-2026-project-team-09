@@ -101,7 +101,7 @@ export const LOBBY: Lobby = {
   },
   masterSwitch: false,
   masterOffAsked: false,
-  consent: { version: 2, usage: false },
+  consent: { version: 3, usage: false },
 };
 
 // The moment the tests that ask the main server run at, by the phone's clock: 6 October 2026, 13:00 in Korea. Give it

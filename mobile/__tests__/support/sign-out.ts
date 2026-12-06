@@ -36,7 +36,7 @@ export async function signOut(user: User, server: FakeServer, reply: Reply = SIG
 export async function signIn(user: User, server: FakeServer): Promise<void> {
   server.on('POST /auth/google', {
     status: 200,
-    body: { ...TOKENS, onboarding: { completed: true }, consent: { version: 2, usage: false } },
+    body: { ...TOKENS, onboarding: { completed: true }, consent: { version: 3, usage: false } },
   });
   jest.mocked(askGoogle).mockResolvedValue({
     kind: 'token',

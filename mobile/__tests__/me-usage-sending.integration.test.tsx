@@ -56,8 +56,8 @@ afterEach(() => {
 });
 
 async function openMe(usage: boolean): Promise<void> {
-  server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 2, usage } } });
-  const user = await openMain({ consent: { version: 2, usage } });
+  server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 3, usage } } });
+  const user = await openMain({ consent: { version: 3, usage } });
   await user.press(screen.getByRole('tab', { name: '내 정보' }));
   await pass(500);
 }

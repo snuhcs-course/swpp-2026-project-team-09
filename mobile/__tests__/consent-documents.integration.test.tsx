@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -16,10 +17,13 @@ import { SIGN_IN } from './support/live';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, LOBBY, PHONE_NOW, TOKENS } from './support/server';
+import { tickAll } from './support/consent';
 import { askGoogle } from '@/auth/google';
 import { dropHeldTokens } from '@/auth/tokens';
 import { usageChosen } from '@/consent/kept-consent';
 import { USAGE_ITEM } from '@/screens/consent-screen';
+import { USAGE_PART } from '@/screens/legal-documents';
+import { LEGAL_TEXTS } from '@/screens/legal-texts';
 import { keep, readKept } from '@/storage/kept';
 
 // The documents' version 2 against the fake main server (P08 ticket 18): an account that agreed to version 1 is asked
@@ -42,7 +46,10 @@ jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>(
 const TITLE = '약관에 동의해 주세요';
 const AGREE = '동의하고 시작';
 // The account's consent to the documents before the beta test's kinds of usage data.
-const OLD_VERSION = { version: 1, usage: true };
+const OLD_VERSIONS = [
+  { version: 1, usage: true },
+  { version: 2, usage: true },
+];
 const NO_CONSENT = { version: null, usage: null };
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -94,17 +101,12 @@ async function press(user: User, name: string): Promise<void> {
   await pass(1000);
 }
 
-// One of the usage item's two answers.
-function answer(usage: boolean): ReturnType<typeof screen.getByRole> {
-  return screen.getByRole('radio', { name: usage ? USAGE_ITEM.yesLabel : USAGE_ITEM.noLabel });
-}
-
 function consentSent(): unknown[] {
   return server.received('PUT /users/me/consent').map(({ body }) => body);
 }
 
-describe('an account that agreed to version 1', () => {
-  it('asks for an account with version 1, and the phone keeps its copy with usage data off', async () => {
+describe.each(OLD_VERSIONS)('an account that agreed to version $version', (OLD_VERSION) => {
+  it('is asked, and the phone keeps its copy with usage data off', async () => {
     await signInWith(OLD_VERSION);
 
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
@@ -112,7 +114,7 @@ describe('an account that agreed to version 1', () => {
     expect(usageChosen(OLD_VERSION)).toBe(false);
   });
 
-  it('asks when the copy holds version 1, the kept earlier consent among it, before the Lobby', async () => {
+  it('is asked when the copy holds that version, the kept earlier consent among it, before the Lobby', async () => {
     await keep({ signedIn: true, consented: true, consent: OLD_VERSION, onboardingCompleted: true });
     await startSignedIn();
 
@@ -121,17 +123,17 @@ describe('an account that agreed to version 1', () => {
     expect(consentSent()).toEqual([]);
   });
 
-  it('sends version 2 with the answer, after which the next start does not ask', async () => {
+  it('sends version 3 with the answer, after which the next start does not ask', async () => {
     await keep({ signedIn: true, consent: OLD_VERSION, onboardingCompleted: true });
     const user = await startSignedIn();
     server.on('PUT /users/me/consent', { status: 204 });
-    server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 2, usage: true } } });
+    server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 3, usage: true } } });
 
-    await user.press(answer(true));
+    await tickAll(user);
     await press(user, AGREE);
 
-    expect(consentSent()).toEqual([{ version: 2, usage: true }]);
-    expect((await readKept()).consent).toEqual({ version: 2, usage: true });
+    expect(consentSent()).toEqual([{ version: 3, usage: true }]);
+    expect((await readKept()).consent).toEqual({ version: 3, usage: true });
     await screen.unmount();
     dropHeldTokens();
     await startApp();
@@ -143,11 +145,12 @@ describe('an account that agreed to version 1', () => {
 });
 
 describe("the privacy policy's part on usage data", () => {
-  it('has its heading and eleven paragraphs, after the part on error reports', async () => {
+  it('has its heading and the paragraphs of version 2, after the part on error reports', async () => {
     await startApp('/legal/privacy');
 
     const headings = screen.getAllByRole('header').map((heading) => heading.props.children as unknown);
-    expect(headings.slice(-2)).toEqual(['오류 보고', '사용 기록']);
+    const at = headings.indexOf('사용 기록');
+    expect(headings.slice(at - 1, at + 1)).toEqual(['오류 보고', '사용 기록']);
     for (const words of [
       /^SNU Now를 어떻게 쓰는지 알고 고치기 위해, '사용 기록 보내기'를 켠 경우에만 사용 기록을 보내요\.$/u,
       /^사용 기록에는 앱을 연 때, 연 화면의 이름\(주소에서 id를 지운 것\).*실패 이유도 담겨요\.$/u,
@@ -164,8 +167,30 @@ describe("the privacy policy's part on usage data", () => {
       expect(screen.getByText(words)).toBeVisible();
     }
   });
+});
 
-  it("opens from the consent screen's item at the part", async () => {
+describe("the privacy policy's part on usage data, since version 3", () => {
+  it('names the numbers that tie records together, and what the Assistant looked up', async () => {
+    await startApp('/legal/privacy');
+
+    for (const words of [
+      /^AI 어시스턴트가 답을 만들려고 무엇을 찾아봤는지의 종류도 담겨요.*답의 내용\)는 담기지 않아요\./u,
+      /^AI 어시스턴트에게 보낸 내용과 받은 답의 크기도 담겨요\..*무슨 말을 썼는지는 알 수 없어요\.$/u,
+      /^기능 하나를 쓰는 흐름마다 붙는 무작위 번호도 담겨요\..*두 사람의 기록을 서로 잇는 데에는 쓰지 않아요\.$/u,
+      /^앱이 서버에 보낸 요청 하나하나에 서버가 붙이는 무작위 번호도 사용 기록에 담겨요\./u,
+      /^계정을 만든 뒤 며칠이 지났는지도 담겨요\./u,
+      /^사용 기록 보내기를 켠 동안에는 앱이 서버에 요청을 보낼 때 세션 번호와 흐름 번호를 함께 보내고/u,
+      /^사용 기록 보내기를 꺼 두면 앱은 세션 번호를 보내지 않아요\.$/u,
+    ]) {
+      expect(screen.getByText(words)).toBeVisible();
+    }
+    const usage = LEGAL_TEXTS.privacy.find(({ part }) => part === USAGE_PART);
+    expect(usage?.paragraphs).toHaveLength(18);
+  });
+});
+
+describe("the privacy policy's part on usage data, from the consent screen", () => {
+  it("opens at the part from the usage row's link", async () => {
     const user = await signInWith(NO_CONSENT);
     const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo');
 

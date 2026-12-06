@@ -110,7 +110,7 @@ describe('how a sign-in ends', () => {
   });
 
   it('leads a User who agreed before to Onboarding', async () => {
-    await keep({ mockAccountConsent: { version: 2, usage: false } });
+    await keep({ mockAccountConsent: { version: 3, usage: false } });
     const user = await openSignIn();
     await pressSignIn(user);
     await pass(400);
@@ -120,7 +120,7 @@ describe('how a sign-in ends', () => {
   });
 
   it('leads a User who finished Onboarding on this phone to the main screen', async () => {
-    await keep({ mockAccountConsent: { version: 2, usage: false }, onboardingCompleted: true });
+    await keep({ mockAccountConsent: { version: 3, usage: false }, onboardingCompleted: true });
     const user = await openSignIn();
     await pressSignIn(user);
     await pass(1000);

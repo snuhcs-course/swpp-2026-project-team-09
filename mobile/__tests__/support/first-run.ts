@@ -82,7 +82,7 @@ export function answerFirstRun(server: FakeServer): Held {
 
 // The User finishes Onboarding on this phone and lands on the map.
 export async function finishOnboarding(): Promise<User> {
-  await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
+  await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
   await startApp();
   await pass(1000);
   const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });

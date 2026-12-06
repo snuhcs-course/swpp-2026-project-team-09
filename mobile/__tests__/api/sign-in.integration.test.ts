@@ -22,7 +22,7 @@ import { signIn, signOut } from '@/auth/sign-in';
 import { keep, openKept, readKept } from '@/storage/kept';
 
 const NO_CONSENT = { version: null, usage: null };
-const AGREED = { version: 2, usage: true };
+const AGREED = { version: 3, usage: true };
 
 const ANSWERS: OnboardingAnswers = {
   name: '홍길동',
