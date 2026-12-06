@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { act, within } from '@testing-library/react-native';
+import { color } from '@/design-system';
 import { router } from 'expo-router';
 import type { Friend } from '@/api/types';
 import type { KeptNotification } from '@/api/waiting-types';
@@ -154,7 +156,11 @@ describe('The friend sheet with the Master Switch off, and again from 오늘', (
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
     expect(screen.queryByText('이제 서로 지도에서 볼 수 있어요')).toBeNull();
     expect(screen.getByText(/지금은 전체 위치 공유가 꺼져 있어 시간표만 보여요/u)).toBeVisible();
-    expect(screen.getByRole('button', { name: '전체 위치 공유 켜기' })).toBeVisible();
+    // P06 ticket 222: 켜기 is a small outlined button after the sentence, not the blue words "켜기 ›".
+    const turnOn = screen.getByRole('button', { name: '전체 위치 공유 켜기' });
+    expect(turnOn).toBeVisible();
+    expect(turnOn).toHaveTextContent('켜기');
+    expect(turnOn).toHaveStyle({ borderWidth: 1, borderColor: color.borderStrong });
     expect(levels().getByRole('radio', { name: '정확한 위치' })).toBeDisabled();
   });
 

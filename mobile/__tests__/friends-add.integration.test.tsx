@@ -8,6 +8,7 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Fable 5.2  prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import * as Clipboard from 'expo-clipboard';
@@ -56,6 +57,22 @@ describe('내 친구 ID and the field', () => {
 
     expect(screen.getByText('7KX2M9QD')).toBeVisible();
     await user.press(screen.getByRole('button', { name: '친구 ID 복사' }));
+    await pass(0);
+
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith('7KX2M9QD');
+    expect(screen.getByText('친구 ID를 복사했어요')).toBeOnTheScreen();
+  });
+
+  // P06 ticket 222: a tester looked for their Friend ID on 내 정보, where 친구 추가's own line now stands, compact.
+  it("shows the User's Friend ID on 내 정보's profile card too, named, and copies it there", async () => {
+    const user = await openMain();
+    await user.press(screen.getByRole('tab', { name: '내 정보' }));
+    await pass(500);
+
+    const line = within(screen.getByTestId('my-friend-id'));
+    expect(line.getByText('내 친구 ID')).toBeVisible();
+    expect(line.getByText('7KX2M9QD')).toHaveStyle({ fontFamily: EVEN_FONT });
+    await user.press(line.getByRole('button', { name: '친구 ID 복사' }));
     await pass(0);
 
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith('7KX2M9QD');

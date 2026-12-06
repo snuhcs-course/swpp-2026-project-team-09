@@ -4,13 +4,14 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, Ref } from 'react';
 import { StyleSheet, type TextStyle, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { Avatar, color, font, Icon, space, TextEntry } from '@/design-system';
-import { MarkLine, markStyles, Required } from './mark';
+import { MarkLine, markStyles, Required, RequiredTag } from './mark';
 
 // The top of the 파티 form, as its 모집글 will show: the title and the text, typed where they will stand, and the poster
 // between them.
@@ -61,7 +62,10 @@ export function TitleInPlace({ value, onChange, marked, frameRef }: InPlaceProps
               value={value}
             />
           </View>
-          <Icon color={color.inkSubtle} name="pencil" size={PENCIL} />
+          <View style={styles.end}>
+            <RequiredTag />
+            <Icon color={color.inkSubtle} name="pencil" size={PENCIL} />
+          </View>
         </View>
       </View>
       {marked ? <MarkLine missing="title" /> : null}
@@ -96,7 +100,10 @@ export function TextInPlace({
               value={value}
             />
           </View>
-          <Icon color={color.inkSubtle} name="pencil" size={PENCIL} />
+          <View style={styles.end}>
+            {required ? <RequiredTag /> : null}
+            <Icon color={color.inkSubtle} name="pencil" size={PENCIL} />
+          </View>
         </View>
       </View>
       {marked ? <MarkLine missing="description" /> : null}
@@ -123,6 +130,8 @@ const styles = StyleSheet.create({
   field: { gap: space[1] },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space[2], paddingVertical: space[1] },
   grow: { flex: 1, minWidth: 0 },
+  // 필수 and the pencil at the line's end, level with the first line of the words.
+  end: { flexDirection: 'row', alignItems: 'center', gap: space[1], minHeight: 22 },
   // The field's own padding goes, so that the words stand where the placeholder's do.
   input: { padding: 0, margin: 0, color: color.ink },
   placeholder: { position: 'absolute', top: 0, right: 0, left: 0, color: color.inkSubtle },

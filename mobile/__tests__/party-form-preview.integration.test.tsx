@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -69,6 +70,13 @@ describe('the preview', () => {
       '어떤 파티인지 소개해 주세요 *',
     );
     expect(screen.getByPlaceholderText('제목을 입력하세요')).toBe(screen.getByLabelText('제목'));
+    // P06 ticket 222: before any press, the title, the text and 게시판 say 필수, and a line over the button names
+    // what is still empty.
+    for (const box of ['title-box', 'text-box', 'board-box']) {
+      expect(within(screen.getByTestId(box)).getByText('필수')).toBeVisible();
+    }
+    expect(screen.getByTestId('missing-line')).toHaveTextContent('제목, 본문, 게시판이 필요해요');
+    expect(screen.queryByText('제목을 입력해 주세요')).toBeNull();
     const poster = within(screen.getByTestId('poster'));
     expect(poster.getByText('홍길동')).toBeVisible();
     expect(poster.getByText('컴퓨터공학부')).toBeVisible();
@@ -91,6 +99,13 @@ describe('the preview', () => {
     expect(screen.getByLabelText('본문')).toHaveDisplayValue('천천히 뛰어요');
     expect(screen.queryByText(/^제목을 입력하세요/u, HIDDEN)).toBeNull();
     expect(screen.queryByRole('button', { name: '확인' })).toBeNull();
+    // 필수 stays on a field once it is typed in, and the line names only what is left.
+    expect(within(screen.getByTestId('title-box')).getByText('필수')).toBeVisible();
+    expect(screen.getByTestId('missing-line')).toHaveTextContent('게시판이 필요해요');
+
+    await user.press(screen.getByRole('radio', { name: '취미 게시판' }));
+
+    expect(screen.queryByTestId('missing-line')).toBeNull();
   });
 });
 
