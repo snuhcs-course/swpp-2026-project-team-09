@@ -141,6 +141,10 @@ async function mapAndAsk(user: User): Promise<void> {
   await next(user);
   expect(lineShown()).toBe('친구랑 먹고 싶으면 + 같이. 둘 다 비는 시간을 찾아 줘.');
   await next(user);
+  // The answer's own header control, lit: the conversation is kept, and it or the chip over the input shows it again.
+  expect(lineShown()).toBe('답을 닫아도 대화는 남아. 여기나 입력창 위 ‘이어서’를 누르면 다시 볼 수 있어.');
+  expect(screen.getByTestId('answer-caption')).toBeOnTheScreen();
+  await next(user);
   expect(lineShown()).toBe('마음에 들면 눌러서 퀘스트로 만들어 봐.');
   await pressLit(user);
 }
@@ -239,7 +243,7 @@ describe('the Tour in Practice', () => {
 
     await restart();
     expect(sheetShown('tour-start')).toBe(false);
-    // The whole Tour, 13 steps with their answers and screens.
+    // The whole Tour, 14 steps with their answers and screens.
   }, 180_000);
 });
 

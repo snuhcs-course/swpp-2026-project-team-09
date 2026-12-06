@@ -3,11 +3,13 @@
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AnchorName } from '@/features/tour/script';
 import {
+  firstStepWanted,
   nextStepOn,
   scrollToShow,
   stepsAhead,
@@ -59,6 +61,12 @@ describe('a tab’s own tour', () => {
     expect(stepsAhead('party', -1, new Set<AnchorName>(['party.tabs', 'party.write']), seen)).toEqual([]);
     // A replay from 내 정보 passes nothing seen, and shows the whole tour.
     expect(stepsAhead('party', -1, all)).toEqual([0, 1, 2]);
+  });
+
+  it('wants first the first step not seen, whose thing on screen starts the tour', () => {
+    expect(firstStepWanted('party')).toBe('party.tabs');
+    expect(firstStepWanted('party', new Set<AnchorName>(['party.tabs']))).toBe('party.post');
+    expect(firstStepWanted('party', PARTY)).toBeNull();
   });
 
   it('has the design page’s steps: 파티 3, 행사 3, 오늘 3, 내 정보 4, and none for the map', () => {
