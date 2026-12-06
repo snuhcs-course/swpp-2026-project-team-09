@@ -19,6 +19,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type NativeStackNavigationOptions, router, Stack, useGlobalSearchParams, useSegments } from 'expo-router';
@@ -34,6 +35,7 @@ import { EDGE_WIDTH } from '@/navigation/swipe-rule';
 import { BackgroundSharingProvider, PositionProvider, PositionSending } from '@/position';
 import { useNotificationLinks } from '@/push/use-notification-links';
 import { FriendSheetHost } from '@/screens/friends/friend-sheet';
+import { SharingAskProvider } from '@/screens/sharing-ask';
 import { TourLayer } from '@/screens/tour/tour-layer';
 import { TabTourLayer } from '@/screens/tour/tab-tour-layer';
 import { useOwnPlace } from '@/session/session';
@@ -165,7 +167,8 @@ function useInviteLinks(here: boolean): void {
 // Quests are watched here too, to tell a 파티 the User was taken out of, and a switch of timetable versions left
 // unfinished is finished from here, both paused while the Tour is in Practice. The Tour (P09) is drawn from here,
 // over the tabs and every sheet, and its Practice draws the screens anew over a query cache of its own; so is the
-// friend sheet, which 켜기 in it needs the position for.
+// friend sheet, which 켜기 in it needs the position for, and the first-run ask to turn the Master Switch on (P06 ticket
+// 223), which the Tour's start sheet waits behind.
 export default function SignedInLayout(): ReactElement {
   const reduceMotion = useReduceMotion();
   const away = useOwnPlace('ready');
@@ -186,10 +189,12 @@ export default function SignedInLayout(): ReactElement {
               </>
             }
           >
-            <AboveTabs reduceMotion={reduceMotion} />
-            <TourLayer />
-            <TabTourLayer />
-            <FriendSheetHost />
+            <SharingAskProvider>
+              <AboveTabs reduceMotion={reduceMotion} />
+              <TourLayer />
+              <TabTourLayer />
+              <FriendSheetHost />
+            </SharingAskProvider>
           </TourProvider>
         </BackgroundSharingProvider>
       </PositionSending>

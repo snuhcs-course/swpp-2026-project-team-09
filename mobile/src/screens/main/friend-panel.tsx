@@ -16,12 +16,14 @@
  * 2026-12-03  Fable 5.2  prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { practiceOn } from '@/api/practice-on';
 import type { Presence } from '@/api/types';
 import {
   AppBar,
@@ -49,9 +51,13 @@ import { type FriendView, PRESENCE_LABEL, withAge } from '@/features/friends/ada
 import { FRIEND_SEARCH, matchesFriend } from '@/features/friends/matches-friend';
 import { profileLabel } from '@/features/friends/profile';
 import { useFriends } from '@/features/friends/use-friends';
+import { useMasterSwitch } from '@/features/sharing/use-master-switch';
 import { FRIEND_PANEL_INSET } from './friend-panel-inset';
 import { ReceivedRequests } from './friend-panel-requests';
+import { LocationExplanation } from './location-explanation';
 import { useCoverMap } from './map-cover';
+import { MASTER_OFF_FRIENDS, MasterOffNote } from '../master-off-line';
+import { useSharingSwitch } from '../me/use-sharing-switch';
 import { track, useOpened } from '@/telemetry';
 
 type Filter = Presence | 'all';
@@ -65,8 +71,15 @@ interface FriendPanelProps {
   onShow: (friend: FriendView) => void;
 }
 
-// A row under "위치 꺼짐" says so no more: its name and department only (P06 ticket 191).
-function FriendRow({ friend, onMeet, onShow }: { friend: FriendView } & Omit<GroupsProps, 'friends'>): ReactElement {
+// A row under "위치 꺼짐" says so no more: its name and department only (P06 ticket 191). While the User's own Master
+// Switch is off (`mineOff`) no Friend's place shows, whatever the Friend chose, so the face of a Friend who cannot be
+// seen wears no dot that would say the Friend's location is off (P06 ticket 223).
+function FriendRow({
+  friend,
+  mineOff,
+  onMeet,
+  onShow,
+}: { friend: FriendView } & Omit<GroupsProps, 'friends'>): ReactElement {
   const off = friend.presence === 'off';
   return (
     <ListRow
@@ -76,7 +89,7 @@ function FriendRow({ friend, onMeet, onShow }: { friend: FriendView } & Omit<Gro
         <Avatar
           name={friend.name}
           source={friend.photo === null ? undefined : { uri: friend.photo }}
-          status={friend.presence}
+          status={mineOff && off ? undefined : friend.presence}
         />
       }
       lines={[off ? friend.department : withAge(friend.line, friend.minutesOld)]}
@@ -104,11 +117,13 @@ function FriendRow({ friend, onMeet, onShow }: { friend: FriendView } & Omit<Gro
 
 interface GroupsProps {
   friends: readonly FriendView[];
+  // The User's own Master Switch is off.
+  mineOff: boolean;
   onMeet: (friend: FriendView) => void;
   onShow: FriendPanelProps['onShow'];
 }
 
-function Groups({ friends, onMeet, onShow }: GroupsProps): ReactElement {
+function Groups({ friends, mineOff, onMeet, onShow }: GroupsProps): ReactElement {
   if (friends.length === 0) {
     return <EmptyState words={NO_RESULTS} />;
   }
@@ -122,7 +137,7 @@ function Groups({ friends, onMeet, onShow }: GroupsProps): ReactElement {
           <View key={presence}>
             {split ? <SectionHeader>{`${PRESENCE_LABEL[presence]} · ${group.length}`}</SectionHeader> : null}
             {group.map((friend) => (
-              <FriendRow friend={friend} key={friend.id} onMeet={onMeet} onShow={onShow} />
+              <FriendRow friend={friend} key={friend.id} mineOff={mineOff} onMeet={onMeet} onShow={onShow} />
             ))}
           </View>
         );
@@ -188,6 +203,46 @@ function Chips({
   );
 }
 
+interface MineOff {
+  mineOff: boolean;
+  // Whether the chips by "위치 켜짐" and "위치 꺼짐" show.
+  chips: boolean;
+  note: ReactElement | null;
+  explanation: ReactElement;
+}
+
+// The panel while the User's own Master Switch is off (P06 ticket 223): one line at the top says that the Friends'
+// places are hidden for that reason, with 켜기, which does what 내 정보's switch does; the chips by the location are
+// left out while no Friend can be seen, since every Friend counts as off whatever they chose. Read in the panel, whose
+// content is drawn in the overlay, away from the position. Practice's Lobby is not the User's own, so the Tour shows
+// none of it.
+function useMineOff(friends: readonly FriendView[] | undefined): MineOff {
+  const mineOff = useMasterSwitch().off && !practiceOn();
+  const sharing = useSharingSwitch();
+  return {
+    mineOff,
+    chips: !(mineOff && friends?.every(({ presence }) => presence === 'off') === true),
+    note: mineOff ? (
+      <View style={styles.off} testID="friend-panel-master-off">
+        <MasterOffNote
+          onTurnOn={() => {
+            sharing.change(true);
+          }}
+          words={MASTER_OFF_FRIENDS}
+        />
+      </View>
+    ) : null,
+    explanation: (
+      <LocationExplanation
+        blocked={sharing.blocked}
+        onAllow={sharing.allow}
+        onLater={sharing.later}
+        visible={sharing.explaining}
+      />
+    ),
+  };
+}
+
 // The friend panel, the `MainFriends` frame, on glass over the map. A Friend's calendar button closes the panel and
 // opens 파티 만들기 as 비공개 with that Friend invited; a press elsewhere on the row is `onShow`'s.
 export function FriendPanel({ open, onClose, onShow }: FriendPanelProps): ReactElement {
@@ -195,6 +250,7 @@ export function FriendPanel({ open, onClose, onShow }: FriendPanelProps): ReactE
     track('friend_panel_opened');
   });
   const { data: friends, isPending, refetch } = useFriends();
+  const { mineOff, chips, note, explanation } = useMineOff(friends);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const { more, scrollProps } = useMoreBelow(open);
@@ -203,7 +259,7 @@ export function FriendPanel({ open, onClose, onShow }: FriendPanelProps): ReactE
     router.push({ pathname: '/party-form', params: { friendId: id } });
   };
   const shown = friends?.filter(
-    (friend) => (filter === 'all' || friend.presence === filter) && matchesFriend(friend, query),
+    (friend) => (!chips || filter === 'all' || friend.presence === filter) && matchesFriend(friend, query),
   );
   useCoverMap(open);
   return (
@@ -218,8 +274,9 @@ export function FriendPanel({ open, onClose, onShow }: FriendPanelProps): ReactE
       <View style={styles.search}>
         <SearchField label={FRIEND_SEARCH} onChangeText={setQuery} placeholder={FRIEND_SEARCH} value={query} />
       </View>
+      {note}
       {query === '' ? <ReceivedRequests onLeave={onClose} /> : null}
-      {friends === undefined ? null : <Chips filter={filter} friends={friends} onSelect={setFilter} />}
+      {friends === undefined || !chips ? null : <Chips filter={filter} friends={friends} onSelect={setFilter} />}
       <ScrollView
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
@@ -229,9 +286,10 @@ export function FriendPanel({ open, onClose, onShow }: FriendPanelProps): ReactE
       >
         {shown === undefined && isPending ? <LoadingState /> : null}
         {shown === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
-        {shown === undefined ? null : <Groups friends={shown} onMeet={onMeet} onShow={onShow} />}
+        {shown === undefined ? null : <Groups friends={shown} mineOff={mineOff} onMeet={onMeet} onShow={onShow} />}
       </ScrollView>
       <Footer more={more} onLeave={onClose} />
+      {explanation}
     </SidePanel>
   );
 }
@@ -242,6 +300,7 @@ const FAINT_LINE = 'rgba(14, 19, 48, 0.08)';
 
 const styles = StyleSheet.create({
   search: { paddingTop: space[3], paddingHorizontal: space[5] },
+  off: { paddingTop: space[1], paddingHorizontal: space[5] },
   scroll: { flex: 1 },
   list: { paddingRight: FRIEND_PANEL_INSET.right, paddingBottom: space[3], paddingLeft: FRIEND_PANEL_INSET.left },
   // The `MainFriends` board's calendar button: a frame with a faint rim around the glass that fills it.
