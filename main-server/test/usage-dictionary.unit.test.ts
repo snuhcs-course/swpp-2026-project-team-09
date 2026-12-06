@@ -65,12 +65,38 @@ function dictionary(): Listed {
   return listed;
 }
 
+// The dictionary's "Gates": each row's gate with its state (`on` or `off`), for the rows whose side names the main
+// server.
+function gateStates(): Record<string, boolean> {
+  const text = readFileSync(DICTIONARY, 'utf8');
+  const rest = text.slice(text.indexOf('\n## Gates\n') + 1);
+  const rows = rest
+    .slice(0, rest.indexOf('\n## ', 1))
+    .matchAll(/^\| `(?<gate>[A-Za-z]+)`\s*\| (?<side>[^|]+)\| (?<state>on|off)\s*\|/gmu);
+  return Object.fromEntries(
+    [...rows]
+      .filter((row) => row.groups?.side?.includes('main server') === true)
+      .map((row) => [row.groups?.gate ?? '', row.groups?.state === 'on']),
+  );
+}
+
 describe('The event dictionary', () => {
+  // The registry is compiled, with the generated client's types it imports.
   it("lists every main server event with every property of the server's registry, and nothing else", () => {
     const events = registry();
 
     expect(Object.keys(events).length).toBeGreaterThan(10);
     expect(dictionary()).toEqual(events);
+  }, 60_000);
+
+  // P08 ticket 22: the dictionary says of each gate whether it is on, as the code ships it.
+  it("states each of the main server's gates as the code ships it, on or off", async () => {
+    // The modules imported afresh: every test file starts with the gates turned off (gates-off.ts).
+    vi.resetModules();
+    const { POLICY: shipped } = await import('../src/usage/usage-events.js');
+    const { LOG_POLICY: shippedLog } = await import('../src/common/logger.js');
+
+    expect(gateStates()).toEqual({ ...shipped, ...shippedLog });
   });
 });
 

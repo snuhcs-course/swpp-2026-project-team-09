@@ -31,6 +31,13 @@ const SESSION_LAST = 'session_timestamp';
 const SESSION_IDLE_MS = 30 * 60 * 1000;
 const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
 
+// The next client made is not ready until the test calls its `finishStarting()`: a client still reading its storage.
+let heldBack = false;
+
+export function holdNextClient(): void {
+  heldBack = true;
+}
+
 export class FakeClient {
   readonly token: string;
   readonly options: PostHogOptions;
@@ -44,10 +51,47 @@ export class FakeClient {
   // The sessions started so far, and the SDK's stored session: its id, its start and its last time.
   private sessions = 0;
   private readonly stored = new Map<string, unknown>();
+  // Whether the client finished reading its storage and starting itself, and what waits for that (`ready()`). A client
+  // is ready as it is made, unless the test held the next one back (`holdNextClient`).
+  private started: boolean;
+  private readonly waiting: (() => void)[] = [];
 
   constructor(token: string, options: PostHogOptions = {}) {
     this.token = token;
     this.options = options;
+    this.started = !heldBack;
+    heldBack = false;
+  }
+
+  // As posthog-react-native 4.87.3's: resolves once the client has read its storage and started itself.
+  ready(): Promise<void> {
+    if (this.started) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      this.waiting.push(resolve);
+    });
+  }
+
+  // What the last run of the app left in the client's storage, as the SDK's memory holds it between reading its
+  // storage and starting itself: a session, last used `ago` milliseconds before now.
+  leftByLastRun(sessionId: string, ago = 0): void {
+    const at = Date.now() - ago;
+    this.stored.set(SESSION_ID, sessionId);
+    this.stored.set(SESSION_STARTED, at);
+    this.stored.set(SESSION_LAST, at);
+  }
+
+  // The client finished starting: as the SDK does without `enablePersistSessionIdAcrossRestart`, it clears the last
+  // run's session first, and then whoever waited for `ready()` goes on.
+  finishStarting(): void {
+    this.stored.delete(SESSION_ID);
+    this.stored.delete(SESSION_STARTED);
+    this.stored.delete(SESSION_LAST);
+    this.started = true;
+    for (const resolve of this.waiting.splice(0)) {
+      resolve();
+    }
   }
 
   get optedOut(): boolean {
@@ -159,6 +203,8 @@ export interface FakePostHogModule {
   };
   // The clients made, in order.
   clients: FakeClient[];
+  // Holds the next client made back from being ready (`holdNextClient`), in this stand-in's own module registry.
+  holdNext: () => void;
 }
 
 // A new stand-in, for `jest.mock`'s factory.
@@ -180,6 +226,7 @@ export function postHogModule(): FakePostHogModule {
       SessionLastTimestamp: SESSION_LAST,
     },
     clients,
+    holdNext: holdNextClient,
   };
 }
 

@@ -231,8 +231,9 @@ export class LeaderService {
       this.tellGone(holderId, removed.told);
     }
     if (removed.holders !== undefined) {
-      // The removed Holder's own usage event (P08 ticket 21), never the Leader's.
-      this.quests.changed(holderId, 'removed', { holders: removed.holders, madeAt: removed.madeAt });
+      // The Leader's usage event, as the removal is the Leader's act (P08 ticket 22): the removed Holder did nothing, and
+      // an event of theirs would count a change they did not make.
+      this.quests.changed(userId, 'removed', { holders: removed.holders, madeAt: removed.madeAt });
     }
     await this.forgetTimeToLeave(holderId, questId);
     await this.roomRequests.questChanged(questId);

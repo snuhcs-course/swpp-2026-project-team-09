@@ -7,7 +7,7 @@
 
 import type { MadeVersion } from '@/features/timetable/versions';
 import { ApiError } from '@/api/errors';
-import { type ImportCounts, POLICY, serverFailure, startFlow, track, uuidOrNull, withContextId } from '@/telemetry';
+import { type ImportCounts, released, serverFailure, startFlow, track, uuidOrNull, withContextId } from '@/telemetry';
 import type { ImportPlan } from './import-plan';
 import type { Reading } from './server-reading';
 
@@ -74,7 +74,7 @@ export function classChanged(change: 'added' | 'changed' | 'deleted', classId: s
 // The main server's id of the picture's request as an event carries it: nothing while the privacy policy does not
 // name it (`POLICY.requestId`).
 function answered(id: string | null): { request_id?: string } {
-  const sent = POLICY.requestId ? uuidOrNull(id) : null;
+  const sent = released('requestId') ? uuidOrNull(id) : null;
   return sent === null ? {} : { request_id: sent };
 }
 

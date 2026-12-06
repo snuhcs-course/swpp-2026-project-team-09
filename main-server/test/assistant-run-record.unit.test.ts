@@ -218,14 +218,49 @@ describe('failedOutcome', () => {
 // ADR 0005: in src/assistant only adapter.ts knows the model library, so that moving the Assistant replaces that file.
 describe('The model library', () => {
   const ASSISTANT = join(import.meta.dirname, '../src/assistant');
-  const LIBRARY = /from '(?:ai|@ai-sdk\/[^']+|@openrouter\/[^']+)'/u;
+  // The library's packages, each whole or by a subpath (`ai/test`), named in any of TypeScript's ways to bring a
+  // module in: after `from` (an import, a type-only import, a re-export), after `import` alone (a bare import), in
+  // `import(…)` (a dynamic import, and a type's `import('ai').X`) and in `require(…)` (pull request 1045's review).
+  const LIBRARY = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*['"`](?:ai|@ai-sdk|@openrouter)(?:\/[^'"`]*)?['"`]/u;
+  const importsLibrary = (source: string): boolean => LIBRARY.test(source);
 
   it('is imported by adapter.ts alone among the files of src/assistant', () => {
     const files = readdirSync(ASSISTANT, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.ts'));
 
-    const importing = files.filter((file) => LIBRARY.test(readFileSync(join(ASSISTANT, file), 'utf8')));
+    const importing = files.filter((file) => importsLibrary(readFileSync(join(ASSISTANT, file), 'utf8')));
 
     expect(files.length).toBeGreaterThan(10);
     expect(importing).toEqual(['adapter.ts']);
+  });
+
+  // The guard itself, on planted lines rather than on the server's code.
+  it.each([
+    ['an import', "import { generateText } from 'ai';"],
+    ['a type-only import', "import type { ModelMessage } from 'ai';"],
+    ['an import over several lines', "import {\n  generateText,\n  stepCountIs,\n} from 'ai';"],
+    ['a re-export', "export { tool } from 'ai';"],
+    ['a bare import', "import 'ai';"],
+    ['a dynamic import', "const library = await import('ai');"],
+    ['a dynamic import over two lines', "const library = await import(\n  'ai'\n);"],
+    ['a type-position import', "let model: import('ai').LanguageModel;"],
+    ['a subpath of the library', "import { MockLanguageModelV3 } from 'ai/test';"],
+    ['an internal subpath, dynamically', "await import('ai/internal');"],
+    ["a provider's package", "import { createAnthropic } from '@ai-sdk/anthropic';"],
+    ["a provider's package by a subpath", "import type { X } from '@ai-sdk/provider-utils/test';"],
+    ["OpenRouter's package, with double quotes", 'import { createOpenRouter } from "@openrouter/ai-sdk-provider";'],
+    ['a require', "const { generateText } = require('ai');"],
+    ['a dynamic import in a template string', 'await import(`ai`);'],
+  ])('the guard finds %s', (_case, line) => {
+    expect(importsLibrary(line)).toBe(true);
+  });
+
+  it.each([
+    ["the adapter, which is this server's own file", "import { type Model } from './adapter.js';"],
+    ['a package whose name only starts the same', "import { aim } from 'aimless';"],
+    ['a file whose name only starts the same', "import { tools } from './ai/tools.js';"],
+    ['a scope whose name only starts the same', "import { x } from '@ai-sdk-like/anthropic';"],
+    ['the word in a string that brings nothing in', "const attachedBy = kind === 'ai' ? 'ai' : 'own';"],
+  ])('the guard passes %s', (_case, line) => {
+    expect(importsLibrary(line)).toBe(false);
   });
 });

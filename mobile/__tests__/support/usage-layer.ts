@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as ReactNative from 'react-native';
@@ -94,6 +95,13 @@ export function signIn({ usage, user, posthog }: Loaded, id = USER): FakeClient 
   usage.allowUsage(true);
   user.identifyUser(id);
   return madeClient(posthog);
+}
+
+// Lets the client the layer just made tell it is ready (`ready()`), which the layer waits for before a request names
+// the session: a turn of the microtask queue, as the stand-in is ready at once.
+export async function clientReady(): Promise<void> {
+  await Promise.resolve();
+  await Promise.resolve();
 }
 
 export function forgetEnvironment(): void {
