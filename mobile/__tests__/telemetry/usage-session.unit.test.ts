@@ -188,6 +188,7 @@ it('ships the gates the privacy policy names on and the two it does not name off
     questLifecycle: true,
     questMembers: false,
     tabs: true,
+    partyStanding: false,
     pushSent: true,
     tour: true,
     performance: true,

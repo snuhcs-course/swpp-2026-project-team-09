@@ -64,9 +64,9 @@ export interface UsageEvents {
   // the writer's Friend. Never the note.
   holder_note_saved: { visibility: PartyVisibility; strangers_in_party: boolean };
   // A Quest the User holds changed by the User (P08 ticket 21): what changed, whether another held it then, and for a
-  // mark of done, a leaving and an ending the whole hours since the Quest was made. For a member the Leader removed
-  // the event is the member's, `removed`. Sent only while `questLifecycle` releases it, and `removed` only while
-  // `questMembers` does too.
+  // mark of done, a leaving, an ending and a removal the whole hours since the Quest was made. A member's removal is
+  // the event of the Leader who removed them, `removed`, never the removed member's. Sent only while `questLifecycle`
+  // releases it, and `removed` only while `questMembers` does too.
   quest_changed: { change: QuestChange; party: boolean; hours_since_made?: number };
   // A push handed to Expo's push service for the User (P08 ticket 21), one event per User and push: its kind in the
   // app's five words, the devices it was sent to, and whether Expo took it for at least one. The service adds the
@@ -76,7 +76,7 @@ export interface UsageEvents {
 }
 
 // What the User did to a Quest they hold: marked it done or cleared the mark, changed its settings, added, changed or
-// cancelled a step, left it, ended it for everyone, or was removed from it by its Leader.
+// cancelled a step, left it, ended it for everyone, or, as its Leader, removed a member from it.
 export type QuestChange =
   'done' | 'undone' | 'settings' | 'step_added' | 'step_edited' | 'step_cancelled' | 'left' | 'ended' | 'removed';
 
@@ -147,8 +147,8 @@ export interface RunProperties {
 // - `runSteps`: a run's step and tool-call counts, its time inside tools and the model's finish reason;
 // - `accountAge`: `account_age_days` on every event, the whole days since the User's first sign-in;
 // - `questLifecycle`: `quest_changed`, a Quest marked done or not, changed, left or ended;
-// - `questMembers`, off: `quest_changed` with `removed`, for a member the Leader removed. The policy names a leaving,
-//   not a removal;
+// - `questMembers`, off: `quest_changed` with `removed`, for the Leader who removed a member. The policy names a
+//   leaving, not a removal;
 // - `pushSent`: `push_sent`, and the random id a push carries for the app's `push_opened` to echo;
 // - `pushDevices`, off: `devices` on `push_sent`. The policy names a push's kind and whether it was sent, and no count
 //   of phones.
@@ -192,8 +192,9 @@ export function policyAgreed(consent: StoredConsent): boolean {
 }
 
 // The only rule for the gates' values (P08 ticket 22): a gate releases what it holds for a User only while it is on,
-// usage data about the User may be sent at all, and the account agreed to documents that name the value. For a User
-// who agreed to an older version the server sends what it sent before the gates, and nothing of them.
+// usage data about the User may be sent at all, and the account agreed to documents that name the value. Since
+// `CONSENT_VERSION` is 3 the two are one set of Users: for an account still at version 2 the server sends nothing at
+// all (`usageMayBeSent`) until it agrees again.
 export function released(gate: Gate, consent: StoredConsent): boolean {
   return POLICY[gate] && policyAgreed(consent);
 }

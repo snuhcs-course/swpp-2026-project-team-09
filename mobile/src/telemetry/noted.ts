@@ -49,9 +49,11 @@ export function noteEventsFilter(filter: EventsFilter): void {
   }
 }
 
-// An event's party button pressed: 파티 찾기, 파티 만들기, or the User's own 파티 of it.
+// An event's party button pressed: 파티 찾기, 파티 만들기, or the User's own 파티 of it. The press that opens the
+// User's own 파티 says the User holds one for the event, which the privacy policy does not name: it sends nothing
+// while `partyStanding` does not release it, so that no event tells it from a press that was not made.
 export function noteEventParty(what: EventPartyPress): void {
-  if (released('tabs')) {
+  if (released('tabs') && (what !== 'own' || released('partyStanding'))) {
     safely(() => {
       track('event_party_pressed', { what });
     });
@@ -73,11 +75,13 @@ export function postViewer(
   return role.kind === 'approval' && role.requestId !== null ? 'asked' : 'none';
 }
 
-// A 모집글 shown with its content, once per opening: a join after it is a `party_join_*` of the same session.
+// A 모집글 shown with its content, once per opening: a join after it is a `party_join_*` of the same session. What
+// its viewer is to the 파티 is left out while `partyStanding` does not release it: the privacy policy names a 모집글
+// opened, and not how the User stands to its 파티.
 export function notePostViewed(how: 'sheet' | 'screen', viewer: PostViewer, entry: Entry = entryHere()): void {
   if (released('tabs')) {
     safely(() => {
-      track('party_post_viewed', { how, entry, viewer });
+      track('party_post_viewed', { how, entry, ...(released('partyStanding') ? { viewer } : {}) });
     });
   }
 }

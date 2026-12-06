@@ -268,7 +268,7 @@ export async function call<Answer>(
       ...(typeof starting?.contextId === 'string' ? { [CONTEXT_ID_HEADER]: starting.contextId } : {}),
       ...(sessionId === null ? {} : { [SESSION_ID_HEADER]: sessionId }),
       ...(release === null ? {} : { [APP_RELEASE_HEADER]: release }),
-      ...(makingMark() ? { [USAGE_PART_HEADER]: PART_MAKING } : {}),
+      ...(makingMark(path) ? { [USAGE_PART_HEADER]: PART_MAKING } : {}),
     },
     onRequestId: starting?.note,
   };

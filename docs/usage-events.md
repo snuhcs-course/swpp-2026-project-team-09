@@ -22,8 +22,9 @@ and the code disagree on whether a gate is on (`mobile/__tests__/telemetry/usage
   later with usage data chosen: version 3 is the first whose privacy policy names them (`POLICY_CONSENT` in the app,
   `POLICY_CONSENT_VERSION` on the main server). The app reads the phone's copy of the consent (`released` in
   `mobile/src/telemetry/usage.ts`), the main server the account's row (`released` and `releasedProperties` in
-  `usage-events.ts`, applied in `UsageService.send`). For a User whose consent is version 2 each side sends what it
-  sent before the gates; while the code's `CONSENT_VERSION` is 2, that is every User.
+  `usage-events.ts`, applied in `UsageService.send`). The code's `CONSENT_VERSION` is 3, so for a User whose
+  consent is version 2 neither side sends anything, of the gates or of anything else, until the account agrees again:
+  the app's `usageChosen` asks for the current version, and the main server's `usageMayBeSent` for 3 or later.
 - A gate that is off holds a value no version of the policy names. It is turned on only after the policy gains the
   sentence the Gates table asks for and `POLICY_CONSENT` is raised to that version.
 - **Metric.** O1, O2, O3 and the sections are the Beta Testing Plan's, as the P08 spec's "Beta additions" lists them.
@@ -43,13 +44,14 @@ The paragraphs are those of the privacy policy's "사용 기록" part in consent
 | `questLifecycle`       | app, main server | on    | 3                    | `quest_change_*` (app), `quest_changed` (main server), but for what `questMembers` holds                                                                          | 8: "일정과 파티를 만든 것, 완료한 것과 완료를 취소한 것, 고친 것, 지우거나 취소한 것, 파티에서 나간 것, 그리고 그것이 만든 뒤 얼마나 지나서였는지도 담겨요"                                                                        |
 | `questMembers`         | app, main server | off   | none yet             | `quest_change_*` with `change` `member_removed` or `handed_over` (app), `quest_changed` with `change` `removed` (main server)                                     | None. Paragraph 8 names a leaving, not a removal or a handing over. Needs a sentence that the Leader's removing a member and handing the Quest over are sent                                                                       |
 | `tabs`                 | app              | on    | 3                    | `event_starred`, `events_filter_chosen`, `event_party_pressed`, `party_post_viewed`, `party_form_opened`, `today_pressed`, `notice_pressed`, `map_marker_pressed` | 9: "행사에서는 상세 화면을 연 것, 별표를 누른 것…"; `notice_pressed` also 16                                                                                                                                                       |
+| `partyStanding`        | app              | off   | none yet             | `viewer` on `party_post_viewed`, and `event_party_pressed` with `what` `own`                                                                                      | None. Paragraph 9 names 같이 갈 사람 찾기 pressed and a 모집글 opened. Needs a sentence that what the User is to a 파티 they open, and opening their own 파티 of an event, are sent                                                |
 | `pushSent`             | app, main server | on    | 3                    | `push_sent` and the random id in a push's data (main server), `push_id` on `push_opened` (app)                                                                    | 10: "알림의 종류와 보내기에 성공했는지예요. 보낸 알림과 그 알림을 눌러 연 것을 잇는 무작위 번호도 담겨요"                                                                                                                          |
 | `pushDevices`          | main server      | off   | none yet             | `devices` on `push_sent`                                                                                                                                          | None. Paragraph 10 names the kind and whether sending worked. Needs a sentence that the number of phones a push was sent to is sent                                                                                                |
 | `tour`                 | app              | on    | 3                    | `tour_*`, `tab_tour_*`, and `practice` on an event sent in the Tour's Practice                                                                                    | 11: "앱 둘러보기를 시작한 것, 어느 단계까지 갔는지…"                                                                                                                                                                               |
 | `performance`          | app              | on    | 3                    | `app_start_measured`, `map_ready_measured`, and `duration_ms` on the actions that had none                                                                        | 12: "앱이 켜지는 데 걸린 시간, 화면이 보이기까지 걸린 시간…"                                                                                                                                                                       |
-| `toolNames`            | main server      | on    | 3                    | `tool_names` of a run                                                                                                                                             | 13: "AI 어시스턴트가 답을 만들려고 무엇을 찾아봤는지의 종류도 담겨요 … 종류의 이름만 담기고"                                                                                                                                       |
-| `runModel`             | main server      | on    | 3                    | `model`, `provider` of a run                                                                                                                                      | 14: "어느 AI 모델이 어느 제공사를 거쳐 답했는지도 담겨요"; the model's name also 13                                                                                                                                                |
-| `runSteps`             | main server      | on    | 3                    | `steps`, `tool_calls` of a run                                                                                                                                    | 14: "답 하나를 만드는 데 AI 모델을 몇 번 불렀는지, 몇 번 찾아봤고 그중 몇 번이 실패했는지"                                                                                                                                         |
+| `toolNames`            | main server      | on    | 3                    | `tools` of a run                                                                                                                                                  | 13: "AI 어시스턴트가 답을 만들려고 무엇을 찾아봤는지의 종류도 담겨요 … 종류의 이름만 담기고"                                                                                                                                       |
+| `runModel`             | main server      | on    | 3                    | `model`, `via` of a run                                                                                                                                           | 14: "어느 AI 모델이 어느 제공사를 거쳐 답했는지도 담겨요"; the model's name also 13                                                                                                                                                |
+| `runSteps`             | main server      | on    | 3                    | `steps`, `tool_calls`, `tool_errors`, `tool_ms`, `finish` of a run                                                                                                | 14: "답 하나를 만드는 데 AI 모델을 몇 번 불렀는지, 몇 번 찾아봤고 그중 몇 번이 실패했는지"                                                                                                                                         |
 | `tokens`               | main server      | on    | 3                    | a run's token counts                                                                                                                                              | 15: "AI 어시스턴트에게 보낸 내용과 받은 답의 크기도 담겨요 … 토큰의 개수로, 숫자 하나씩이에요"                                                                                                                                     |
 | `accountAge`           | main server      | on    | 3                    | `account_age_days` on every main server event                                                                                                                     | 23: "계정을 만든 뒤 며칠이 지났는지도 담겨요"                                                                                                                                                                                      |
 | `flowAndSession`       | main server      | on    | 3                    | `context_id` and `session_id` on a request's log lines (`LOG_POLICY` in `main-server/src/common/logger.ts`); no event                                             | 24: "SNU Now 서버는 이 두 번호를 그 요청의 서버 기록(로그)에도 적어요". Only for a request that names a session, of a User whose consent is version 3 with usage data chosen; 25 holds, since a User who chose no sends no session |
@@ -67,9 +69,9 @@ the events of the Practice can be told from real use:
 - In a PostHog insight, add the filter "`practice` is not set" to every app event the chart counts. `practice` is
   never `false`: an event outside the Practice has no such property, so "`practice` ≠ true" also works and
   "`practice` = false" matches nothing.
-- The mark exists only for a User whose consent is version 3 or later. An event of a version 2 User in the Practice
-  has no mark and cannot be left out this way: for a chart that must be exact, also filter the Users to those with an
-  event that carries a gate's value, or start the chart at the day version 3 became the app's.
+- Every app event sent while `CONSENT_VERSION` is 3 is of a User whose consent is version 3, so each one sent in the
+  Practice has the mark. An event sent before version 3 became the app's has none and cannot be left out this way:
+  for a chart that must be exact, start the chart at the day version 3 became the app's.
 - `tour_started`, `tour_step_reached` and `tour_ended` are the Tour's own and are sent around the Practice as well as
   in it: do not filter them by `practice`.
 - Main server events never carry `practice`: nothing in the Practice reaches the main server.
@@ -634,7 +636,7 @@ No property of its own.
 
 ### `quest_change_requested`
 
-- When: Before a request that changes a Quest the User holds, wherever a screen asks for it: its circle, its settings, a step, its Plan, leaving it, ending it, removing a member, handing it over. Not in the Tour's Practice, and not for the requests the party form makes to fill in a Quest that attending a 행사 just made (`whileMaking`): those are part of `party_creation_*`.
+- When: Before a request that changes a Quest the User holds, wherever a screen asks for it: its circle, its settings, a step, its Plan, leaving it, ending it, removing a member, handing it over. Not in the Tour's Practice, and not for the requests the party form makes to fill in a Quest that attending a 행사 just made (`whileMaking`, for that Quest only): those are part of `party_creation_*`.
 - Metric: Quests completed, changed and dropped; O2 whether a plan made from an answer is kept
 - Gate: `questLifecycle`, on, from consent version 3
 - Held: A change of `member_removed` or `handed_over` waits behind `questMembers` too, which is off: none of its three stages is sent, and its request carries no flow.
@@ -721,10 +723,11 @@ No property of its own.
 - When: An event's party button was pressed: 파티 찾기 (a row or the detail sheet), 파티 만들기, or the User's own 파티 of the event opened.
 - Metric: O3 events lead to 파티
 - Gate: `tabs`, on, from consent version 3
+- Held: A press with `what` `own` waits behind `partyStanding` too, which is off: it is not sent.
 
-| Property | Type | Values                | What it is                   | Gate |
-| -------- | ---- | --------------------- | ---------------------------- | ---- |
-| `what`   | word | `find`, `make`, `own` | Which thing, in a fixed word |      |
+| Property | Type | Values                | What it is                   | Gate                                    |
+| -------- | ---- | --------------------- | ---------------------------- | --------------------------------------- |
+| `what`   | word | `find`, `make`, `own` | Which thing, in a fixed word | `own`: `tabs` and `partyStanding` (off) |
 
 ### `party_post_viewed`
 
@@ -732,11 +735,11 @@ No property of its own.
 - Metric: O3 view to join conversion (with `party_join_*` of the same session)
 - Gate: `tabs`, on, from consent version 3
 
-| Property | Type | Values                                                                                                | What it is                               | Gate |
-| -------- | ---- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- | ---- |
-| `how`    | word | `sheet`, `screen`                                                                                     | 찾기's sheet, or the 모집글's own screen |      |
-| `entry`  | word | `assistant`, `push`, `invite_link`, `guide`, `map`, `party_board`, `events`, `today`, `me`, `unknown` | Where the action began                   |      |
-| `viewer` | word | `leader`, `member`, `asked`, `none`                                                                   | What the viewer is to the 파티           |      |
+| Property | Type                   | Values                                                                                                | What it is                               | Gate                             |
+| -------- | ---------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------- |
+| `how`    | word                   | `sheet`, `screen`                                                                                     | 찾기's sheet, or the 모집글's own screen |                                  |
+| `entry`  | word                   | `assistant`, `push`, `invite_link`, `guide`, `map`, `party_board`, `events`, `today`, `me`, `unknown` | Where the action began                   |                                  |
+| `viewer` | word (may be left out) | `leader`, `member`, `asked`, `none`                                                                   | What the viewer is to the 파티           | `tabs` and `partyStanding` (off) |
 
 ### `party_form_opened`
 

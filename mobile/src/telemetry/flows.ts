@@ -243,20 +243,28 @@ export function withContextId<T>(
 
 // A Quest is being made in several requests (P08 ticket 22): attending a Global Event makes the Quest, and the form
 // then sets its recruiting and adds its steps. Those requests are part of the making and no change to a Quest the
-// User holds, so they send no `quest_change_*`, and the main server is told to send no `quest_changed` for them.
-let making = 0;
+// User holds, so they send no `quest_change_*`, and the main server is told to send no `quest_changed` for them. The
+// mark is of the Quest being made, by its id (pull request 1049's review): a change to another Quest in the meantime
+// is a change as any other. A count for each, as two makings of one Quest may overlap.
+const making = new Map<string, number>();
 
-export async function whileMaking<T>(run: () => Promise<T>): Promise<T> {
-  making += 1;
+export async function whileMaking<T>(questId: string, run: () => Promise<T>): Promise<T> {
+  making.set(questId, (making.get(questId) ?? 0) + 1);
   try {
     return await run();
   } finally {
-    making -= 1;
+    const left = (making.get(questId) ?? 1) - 1;
+    if (left > 0) {
+      making.set(questId, left);
+    } else {
+      making.delete(questId);
+    }
   }
 }
 
-export function makingNow(): boolean {
-  return making > 0;
+// Whether the Quest is being made now.
+export function makingNow(questId: string): boolean {
+  return making.has(questId);
 }
 
 // The request being made now, for its `X-Context-Id` and its answer's `X-Request-Id`, or null.
