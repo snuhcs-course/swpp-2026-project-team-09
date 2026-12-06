@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,7 +13,7 @@ import { endPractice } from '@/api/practice';
 import { createQueryClient } from '@/api/query-client';
 import { myUserId } from '@/auth/sign-in';
 import { keepTour, readTour } from '@/storage/tour';
-import { noteOnboardingStep } from '@/telemetry';
+import { noteOnboardingStep, noteTourMove } from '@/telemetry';
 import { TourAnchorsProvider } from './anchors';
 import {
   holdsScreen,
@@ -50,6 +51,7 @@ const TOUR_KEY = 'tour';
 // The Tour after Onboarding left, for the set-up's steps (P08 ticket 18): under the step the tour of the tabs had, so
 // that the beta's counts go on. A replay from 내 정보 is not a set-up step.
 function noteLeft(phase: TourPhase, event: TourEvent, next: TourPhase): void {
+  noteTourMove(phase, next);
   const replayed = phase.kind === 'running' && phase.replay;
   if (replayed || next.kind !== 'idle') {
     return;

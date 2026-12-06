@@ -6,7 +6,16 @@
  ******************************************************************************/
 
 import { newIdempotencyKey as randomUUID } from '@/api/idempotency-key';
-import { type AnswerKind, type DroppedReason, type Entry, type Flow, POLICY, type Started } from './events';
+import {
+  type AnswerKind,
+  type DroppedReason,
+  type Entry,
+  type Flow,
+  POLICY,
+  type Started,
+  type Topic,
+  type Topics,
+} from './events';
 import { track } from './usage';
 
 // What ties the events of one flow together (P08 ticket 18): the Assistant's conversation, with its turns, and the
@@ -30,6 +39,7 @@ interface Conversation {
 
 interface Pressed {
   answerKind: AnswerKind;
+  topic: Topic;
   contextId: string;
   turn: number;
   at: number;
@@ -45,6 +55,9 @@ let conversation: Conversation = { contextId: randomUUID(), turn: 0 };
 let pressed: Pressed | null = null;
 // The kind of the latest answer that came, which a button pressed under it is counted for.
 let latestKind: AnswerKind = 'text';
+// Its topics (P08 ticket 21).
+const NO_TOPICS: Required<Topics> = { topic: 'other', topics: ['other'] };
+let latestTopics: Required<Topics> = NO_TOPICS;
 // The context of the request being started, read by the main server's client as the request is made.
 let starting: Starting | null = null;
 // A tapped notification the next action began from, and when it was tapped.
@@ -54,6 +67,7 @@ let arrival: { entry: 'push'; at: number } | null = null;
 export function newConversation(): void {
   conversation = { contextId: randomUUID(), turn: 0 };
   latestKind = 'text';
+  latestTopics = NO_TOPICS;
 }
 
 // The conversation's next question: its id and the turn's number, from 1.
@@ -67,9 +81,15 @@ export function currentTurn(): { context_id: string; turn: number } {
   return { context_id: conversation.contextId, turn: conversation.turn };
 }
 
-// An answer came: buttons pressed after it are counted for its kind.
-export function answerCame(answerKind: AnswerKind): void {
+// An answer came: buttons pressed after it are counted for its kind and its topics.
+export function answerCame(answerKind: AnswerKind, topics: Required<Topics> = NO_TOPICS): void {
   latestKind = answerKind;
+  latestTopics = topics;
+}
+
+// The topics of the latest answer that came.
+export function latestAnswerTopics(): Required<Topics> {
+  return latestTopics;
 }
 
 // The kind of the latest answer that came.
@@ -78,8 +98,8 @@ export function latestAnswerKind(): AnswerKind {
 }
 
 // A button under an answer was pressed: its kind, conversation and turn are the origin of the next action.
-export function keepOrigin(answerKind: AnswerKind, now = Date.now()): void {
-  pressed = { answerKind, contextId: conversation.contextId, turn: conversation.turn, at: now };
+export function keepOrigin(answerKind: AnswerKind, now = Date.now(), topic: Topic = latestTopics.topic): void {
+  pressed = { answerKind, topic, contextId: conversation.contextId, turn: conversation.turn, at: now };
 }
 
 // A kept origin no action took (P08 ticket 19): one event with why, whatever PostHog does.
@@ -89,6 +109,7 @@ function dropped(kept: Pressed, reason: DroppedReason): void {
       context_id: kept.contextId,
       turns: kept.turn,
       origin: kept.answerKind,
+      ...originTopic(kept),
       reason,
     });
   } catch {
@@ -158,12 +179,46 @@ export function takeOrigin(now = Date.now(), entry?: Entry): Flow {
   pressed = null;
   if (kept !== null && now - kept.at <= ORIGIN_MS) {
     arrival = null;
-    return { origin: kept.answerKind, context_id: kept.contextId, turns: kept.turn, entry: 'assistant' };
+    return originOf(kept);
   }
   if (kept !== null) {
     dropped(kept, 'expired');
   }
   return { origin: 'none', context_id: randomUUID(), entry: entry ?? entryNow(now) };
+}
+
+// The kept answer's topic as an event carries it: nothing while the policy does not name it.
+function originTopic(kept: Pressed): { origin_topic?: Topic } {
+  return POLICY.answerTopic ? { origin_topic: kept.topic } : {};
+}
+
+function originOf(kept: Pressed): Flow {
+  return {
+    origin: kept.answerKind,
+    ...originTopic(kept),
+    context_id: kept.contextId,
+    turns: kept.turn,
+    entry: 'assistant',
+  };
+}
+
+// Where an event that is no action was sent from, when its caller does not say (P08 ticket 21): the notification
+// tapped or the tab, read and left as it is for the action that may follow.
+export function entryHere(now = Date.now()): Entry {
+  if (arrival !== null && now - arrival.at <= ORIGIN_MS) {
+    return arrival.entry;
+  }
+  return (tab === null ? undefined : TABS.get(tab)) ?? 'unknown';
+}
+
+// The flow of a change to a Quest the User already holds (P08 ticket 21): the answer whose button was pressed, while
+// it is still kept, or `none` with a context of its own. Nothing is taken: a kept origin stays for the action its
+// button starts, and a tapped notification for the action after it.
+export function readOrigin(now = Date.now(), entry?: Entry): Flow {
+  if (pressed !== null && now - pressed.at <= ORIGIN_MS) {
+    return originOf(pressed);
+  }
+  return { origin: 'none', context_id: randomUUID(), entry: entry ?? entryHere(now) };
 }
 
 // The flow of an action that never starts from an answer, a friendship or a timetable import: where it began. A kept

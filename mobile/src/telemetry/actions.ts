@@ -10,6 +10,7 @@ import { ApiError } from '@/api/errors';
 import {
   type ActionButton,
   type Answered,
+  type AnswerFacts,
   type AnswerKind,
   type CancelHow,
   type Entry,
@@ -17,11 +18,12 @@ import {
   type Flow,
   type FriendshipHow,
   type JoinHow,
-  type Method,
   POLICY,
   type ServerCode,
   type Started,
-  scrubbedRoute,
+  type Timed,
+  type Topic,
+  type Topics,
   uuidOrNull,
   type Visibility,
 } from './events';
@@ -30,12 +32,13 @@ import {
   currentTurn,
   keepOrigin,
   latestAnswerKind,
+  latestAnswerTopics,
   nextTurn,
   startFlow,
   takeOrigin,
   withContextId,
 } from './flows';
-import { libraryFailure, serverFailure } from './failures';
+import { serverFailure } from './failures';
 import { track } from './usage';
 
 // The five actions' three stages, and `api_request_failed` (README.md, "Usage data"). An action sends
@@ -52,36 +55,46 @@ export type ServerAction =
   | { action: 'solo_plan_creation'; entry?: Entry }
   | { action: 'friendship_creation'; how: FriendshipHow; entry?: Entry };
 
-// What the Assistant's reply was, for its `_completed` (`answerKind` and the bubble's buttons).
-export interface ReplyShape {
+// What the Assistant's reply was, for its `_completed` (`answerKind` and the bubble's buttons), with its topics and
+// what it held beyond them (P08 ticket 21; all three are sent only while `POLICY.answerTopic` is on). A shape that names
+// no topic is `other`.
+export interface ReplyShape extends Topics {
   answer_kind: AnswerKind;
   has_action: boolean;
   steps: number;
+  facts?: AnswerFacts;
 }
 
 // A reply whose shape the caller does not read.
 const TEXT_REPLY: ReplyShape = { answer_kind: 'text', has_action: false, steps: 0 };
 
-// A stage of an action: `completed` and `failed` with the main server's id of the request, `failed` with why.
+// A stage of an action: `completed` and `failed` with the main server's id of the request and how long it took,
+// `failed` with why.
 type Stage =
   | { stage: 'requested' }
-  | { stage: 'completed'; answered: Answered }
-  | { stage: 'failed'; answered: Answered; failure: Failure<ServerCode> };
+  | { stage: 'completed'; answered: Answered & Timed }
+  | { stage: 'failed'; answered: Answered & Timed; failure: Failure<ServerCode> };
+
+// How long a request took as an action's stage carries it (P08 ticket 21): nothing while the privacy policy does not
+// name it (`POLICY.performance`).
+export function timed(started: number): Timed {
+  return POLICY.performance ? { duration_ms: Math.max(0, Date.now() - started) } : {};
+}
 
 // The main server's id of a request as an event carries it (P08 ticket 19): nothing while the privacy policy does not
 // name it (`POLICY.requestId`), and nothing for an id that is not a UUID.
-function answeredBy(requestId: string | null): Answered {
+export function answeredBy(requestId: string | null): Answered {
   const id = POLICY.requestId ? uuidOrNull(requestId) : null;
   return id === null ? {} : { request_id: id };
 }
 
 // The id of the request a thrown refusal answered, or null.
-function requestIdOf(error: unknown): string | null {
+export function requestIdOf(error: unknown): string | null {
   return error instanceof ApiError ? error.requestId : null;
 }
 
 // Sends an event without letting anything PostHog throws reach the action.
-function safely(send: () => void): void {
+export function safely(send: () => void): void {
   try {
     send();
   } catch {
@@ -145,16 +158,17 @@ function sendFriendshipStage(how: FriendshipHow, started: Started, stage: Stage)
 // Runs `request` between `stages`, and gives back what the request gave or throws what it threw. A request its caller
 // gave up sends no `_failed`. The request, made at once, carries `contextId` to the main server (`X-Context-Id`), and
 // its `_completed` and `_failed` are told the main server's id of it.
-async function between<Answer>(
+export async function between<Answer>(
   contextId: string | undefined,
   stages: {
     requested: () => void;
-    completed: (answer: Answer, answered: Answered) => void;
-    failed: (failure: Failure<ServerCode>, answered: Answered) => void;
+    completed: (answer: Answer, answered: Answered & Timed) => void;
+    failed: (failure: Failure<ServerCode>, answered: Answered & Timed) => void;
   },
   request: () => Promise<Answer>,
 ): Promise<Answer> {
   safely(stages.requested);
+  const started = Date.now();
   let requestId: string | null = null;
   let answer: Answer;
   try {
@@ -165,13 +179,13 @@ async function between<Answer>(
     const failure = serverFailure(error);
     if (failure !== null) {
       safely(() => {
-        stages.failed(failure, answeredBy(requestIdOf(error) ?? requestId));
+        stages.failed(failure, { ...answeredBy(requestIdOf(error) ?? requestId), ...timed(started) });
       });
     }
     throw error;
   }
   safely(() => {
-    stages.completed(answer, answeredBy(requestId));
+    stages.completed(answer, { ...answeredBy(requestId), ...timed(started) });
   });
   return answer;
 }
@@ -237,12 +251,18 @@ export function trackReply<Answer>(
         track('assistant_reply_requested', turn);
       },
       completed: (answer, answered) => {
-        const shaped = shape(answer);
-        answerCame(shaped.answer_kind);
-        track('assistant_reply_completed', { ...turn, ...shaped, ...answered, duration_ms: took() });
+        const { facts, topic = 'other', topics = [topic], ...shaped } = shape(answer);
+        answerCame(shaped.answer_kind, { topic, topics });
+        track('assistant_reply_completed', {
+          ...turn,
+          ...shaped,
+          ...(POLICY.answerTopic ? { topic, topics, ...facts } : {}),
+          ...answered,
+          duration_ms: took(),
+        });
       },
       failed: (failure, answered) => {
-        track('assistant_reply_failed', { ...turn, ...answered, duration_ms: took(), ...failure });
+        track('assistant_reply_failed', { ...turn, ...answered, ...failure, duration_ms: took() });
       },
     },
     request,
@@ -265,7 +285,7 @@ export function trackAnswer<Answer>(request: () => Promise<Answer>): Promise<Ans
         track('assistant_answer_completed', { ...turn, ...answered, duration_ms: took() });
       },
       failed: (failure, answered) => {
-        track('assistant_answer_failed', { ...turn, ...answered, duration_ms: took(), ...failure });
+        track('assistant_answer_failed', { ...turn, ...answered, ...failure, duration_ms: took() });
       },
     },
     request,
@@ -280,66 +300,18 @@ export function replyCancelled(how: CancelHow): void {
   });
 }
 
-// A button under an answer was pressed: sent with the answer's kind (the latest answer's, unless given), which the action it starts takes as its origin.
-export function actionPressed(button: ActionButton, answer_kind: AnswerKind = latestAnswerKind()): void {
+// A button under an answer was pressed: sent with the answer's kind (the latest answer's, unless given), which the
+// action it starts takes as its origin, and with the answer's topics. `topic`: the button's own, when its caller knows
+// which of the answer's requests it belongs to (P08 ticket 21); else the answer's first.
+export function actionPressed(button: ActionButton, answer_kind: AnswerKind = latestAnswerKind(), topic?: Topic): void {
+  const latest = latestAnswerTopics();
+  const own = topic ?? latest.topic;
+  const topics = latest.topics.includes(own) ? latest.topics : [own, ...latest.topics];
+  const named = POLICY.answerTopic ? { topic: own, topics } : {};
   safely(() => {
-    track('assistant_action_pressed', { ...currentTurn(), button, answer_kind });
+    track('assistant_action_pressed', { ...currentTurn(), button, answer_kind, ...named });
   });
   if (button !== 'route') {
-    keepOrigin(answer_kind);
+    keepOrigin(answer_kind, Date.now(), own);
   }
-}
-
-// A seat's booking, whose outcome the caller decides: the library may answer without a booking, and only a read of
-// the seats after it tells a seat just taken. `seatBooking()` sends `seat_booking_requested` at once, just before
-// `library.book`.
-export interface SeatBookingStages {
-  booked: () => void;
-  // The library answered without a booking: `seat_taken` when the seat is no longer free, `not_allowed` otherwise.
-  notBooked: (code: 'seat_taken' | 'not_allowed') => void;
-  // The call threw.
-  threw: (error: unknown) => void;
-}
-
-export function seatBooking(): SeatBookingStages {
-  // The seat card is an answer's, whether or not its button's origin is still kept.
-  const flow = takeOrigin(Date.now(), 'assistant');
-  safely(() => {
-    track('seat_booking_requested', flow);
-  });
-  return {
-    booked: () => {
-      safely(() => {
-        track('seat_booking_completed', flow);
-      });
-    },
-    notBooked: (code) => {
-      safely(() => {
-        track('seat_booking_failed', { ...flow, reason: 'refused', code });
-      });
-    },
-    threw: (error) => {
-      safely(() => {
-        track('seat_booking_failed', { ...flow, ...libraryFailure(error) });
-      });
-    },
-  };
-}
-
-// A request to the main server failed for good, as `call` throws it: after the Session followed a refusal, so that a
-// 401 a renewal mended is no failure. A request its caller gave up sends nothing. `route` is the request's path by the
-// layer's scrubbing, never its query.
-export function requestFailed(method: Method, path: string, error: unknown): void {
-  const failure = serverFailure(error);
-  if (failure === null) {
-    return;
-  }
-  safely(() => {
-    track('api_request_failed', {
-      route: scrubbedRoute(path),
-      method,
-      reason: failure.reason,
-      ...answeredBy(requestIdOf(error)),
-    });
-  });
 }

@@ -6,7 +6,8 @@
  * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { allowUsage, GUIDE_KEYS, identifyUser } from '@/telemetry';
+import { allowUsage, GUIDE_KEYS, identifyUser, TOPICS } from '@/telemetry';
+import { type Check, COUNT, ENTRY, FACTS, featureEvents, FLAG, oneOf, shaped, TOPICS_OF, UUID } from './usage-features';
 import type { Captured, FakeClient } from './posthog';
 import { fakePostHog } from './posthog';
 
@@ -29,6 +30,7 @@ const COMMON = new Set([
   'schema_version',
   'session_id',
   'screen',
+  'practice',
 ]);
 
 // Each event of the registry (`src/telemetry/events.ts`) with the properties it may carry, and the fixed words each
@@ -38,16 +40,6 @@ const LIBRARY_CODES = ['seat_taken', 'not_allowed', 'session_ended', 'no_session
 const ROUTE = /^(?:\/(?:[a-z][a-z-]*|:id))*\/?$/u;
 const SERVER_CODE = /^[A-Z][A-Z\d_]*$/u;
 
-type Check = (value: unknown) => boolean;
-const oneOf =
-  (...words: string[]): Check =>
-  (value) =>
-    typeof value === 'string' && words.includes(value);
-const shaped =
-  (pattern: RegExp): Check =>
-  (value) =>
-    typeof value === 'string' && pattern.test(value);
-
 const VISIBILITY = oneOf('public', 'private');
 const JOIN_HOW = oneOf('invitation_accepted', 'joined_directly', 'request_accepted');
 const FRIENDSHIP_HOW = oneOf('request_accepted', 'invite_link_accepted');
@@ -55,35 +47,22 @@ const REASON = oneOf(...REASONS);
 const SERVER_FAILURE = { reason: REASON, code: shaped(SERVER_CODE) };
 const LIBRARY_FAILURE = { reason: REASON, code: oneOf(...LIBRARY_CODES) };
 
-const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/u;
-const COUNT: Check = (value) => typeof value === 'number' && Number.isInteger(value) && value >= 0;
-const FLAG: Check = (value) => typeof value === 'boolean';
 const ANSWER_KIND = oneOf('plan', 'party', 'event', 'lookup', 'study', 'library', 'fresh_guide', 'text');
 // A conversation's turn (P08 ticket 18), and the flow an action carries.
 const TURN = { context_id: shaped(UUID), turn: COUNT };
 // Where an action began (P08 ticket 19), and the main server's id of the request that answered.
-const ENTRY = oneOf(
-  'assistant',
-  'push',
-  'invite_link',
-  'guide',
-  'map',
-  'party_board',
-  'events',
-  'today',
-  'me',
-  'unknown',
-);
 const STARTED = { context_id: shaped(UUID), entry: ENTRY };
 const ANSWERED = { request_id: shaped(UUID) };
 const FLOW = {
   origin: oneOf('none', 'plan', 'party', 'event', 'lookup', 'study', 'library', 'fresh_guide', 'text'),
+  origin_topic: oneOf(...TOPICS),
   turns: COUNT,
   ...STARTED,
 };
 const TOOK = { duration_ms: COUNT };
 
-const REGISTRY: Readonly<Record<string, Readonly<Record<string, Check>>>> = {
+export const REGISTRY: Readonly<Record<string, Readonly<Record<string, Check>>>> = {
+  ...featureEvents({ flow: FLOW, took: TOOK, answered: ANSWERED, failure: SERVER_FAILURE }),
   app_opened: {},
   screen_viewed: { route: shaped(ROUTE) },
   assistant_reply_requested: TURN,
@@ -94,6 +73,8 @@ const REGISTRY: Readonly<Record<string, Readonly<Record<string, Check>>>> = {
     answer_kind: ANSWER_KIND,
     has_action: FLAG,
     steps: COUNT,
+    ...TOPICS_OF,
+    ...FACTS,
   },
   assistant_reply_failed: { ...TURN, ...TOOK, ...ANSWERED, ...SERVER_FAILURE },
   assistant_answer_requested: TURN,
@@ -103,6 +84,7 @@ const REGISTRY: Readonly<Record<string, Readonly<Record<string, Check>>>> = {
     context_id: shaped(UUID),
     turns: COUNT,
     origin: ANSWER_KIND,
+    origin_topic: oneOf(...TOPICS),
     reason: oneOf('expired', 'tab_changed'),
   },
   assistant_reply_cancelled: { ...TURN, how: oneOf('stopped', 'new_conversation', 'sent_again') },
@@ -110,22 +92,23 @@ const REGISTRY: Readonly<Record<string, Readonly<Record<string, Check>>>> = {
     ...TURN,
     button: oneOf('create', 'save', 'join', 'book', 'route'),
     answer_kind: ANSWER_KIND,
+    ...TOPICS_OF,
   },
   party_creation_requested: { visibility: VISIBILITY, ...FLOW },
-  party_creation_completed: { visibility: VISIBILITY, ...FLOW, ...ANSWERED },
-  party_creation_failed: { visibility: VISIBILITY, ...FLOW, ...ANSWERED, ...SERVER_FAILURE },
+  party_creation_completed: { visibility: VISIBILITY, ...FLOW, ...ANSWERED, ...TOOK },
+  party_creation_failed: { visibility: VISIBILITY, ...FLOW, ...ANSWERED, ...TOOK, ...SERVER_FAILURE },
   party_join_requested: { how: JOIN_HOW, ...FLOW },
-  party_join_completed: { how: JOIN_HOW, ...FLOW, ...ANSWERED },
-  party_join_failed: { how: JOIN_HOW, ...FLOW, ...ANSWERED, ...SERVER_FAILURE },
+  party_join_completed: { how: JOIN_HOW, ...FLOW, ...ANSWERED, ...TOOK },
+  party_join_failed: { how: JOIN_HOW, ...FLOW, ...ANSWERED, ...TOOK, ...SERVER_FAILURE },
   solo_plan_creation_requested: FLOW,
-  solo_plan_creation_completed: { ...FLOW, ...ANSWERED },
-  solo_plan_creation_failed: { ...FLOW, ...ANSWERED, ...SERVER_FAILURE },
+  solo_plan_creation_completed: { ...FLOW, ...ANSWERED, ...TOOK },
+  solo_plan_creation_failed: { ...FLOW, ...ANSWERED, ...TOOK, ...SERVER_FAILURE },
   friendship_creation_requested: { how: FRIENDSHIP_HOW, ...STARTED },
-  friendship_creation_completed: { how: FRIENDSHIP_HOW, ...STARTED, ...ANSWERED },
-  friendship_creation_failed: { how: FRIENDSHIP_HOW, ...STARTED, ...ANSWERED, ...SERVER_FAILURE },
+  friendship_creation_completed: { how: FRIENDSHIP_HOW, ...STARTED, ...ANSWERED, ...TOOK },
+  friendship_creation_failed: { how: FRIENDSHIP_HOW, ...STARTED, ...ANSWERED, ...TOOK, ...SERVER_FAILURE },
   seat_booking_requested: FLOW,
-  seat_booking_completed: FLOW,
-  seat_booking_failed: { ...FLOW, ...LIBRARY_FAILURE },
+  seat_booking_completed: { ...FLOW, ...TOOK },
+  seat_booking_failed: { ...FLOW, ...TOOK, ...LIBRARY_FAILURE },
   friend_panel_opened: {},
   timetable_import_requested: STARTED,
   timetable_import_completed: {
@@ -141,7 +124,10 @@ const REGISTRY: Readonly<Record<string, Readonly<Record<string, Check>>>> = {
   timetable_class_added: { from_last_import: FLAG },
   timetable_class_changed: { from_last_import: FLAG },
   timetable_class_deleted: { from_last_import: FLAG },
-  push_opened: { kind: oneOf('invitation', 'join_request', 'holder_note', 'party_news', 'other') },
+  push_opened: {
+    kind: oneOf('invitation', 'join_request', 'holder_note', 'party_news', 'other'),
+    push_id: shaped(UUID),
+  },
   assistant_opened: { how: oneOf('input_focused', 'sheet_raised') },
   onboarding_step: { step: oneOf('onboarding_form', 'interests', 'first_run_question', 'tab_tour'), skipped: FLAG },
   guide_viewed: { guide: oneOf('list', ...GUIDE_KEYS) },
@@ -219,7 +205,7 @@ export function sentOf(client: FakeClient | null, name: string): Record<string, 
 }
 
 // What ties a flow's events together (P08 ticket 18), left out by `actionEvents`: `flowEvents` reads it.
-const FLOW_NAMES = new Set(['origin', 'context_id', 'turn', 'turns', 'duration_ms']);
+const FLOW_NAMES = new Set(['origin', 'origin_topic', 'context_id', 'turn', 'turns', 'duration_ms']);
 
 // Where an action began and which request answered it (P08 ticket 19), left out by both: `entryEvents` reads them.
 const TIE_NAMES = new Set(['entry', 'request_id']);
@@ -265,7 +251,11 @@ export function flowEvents(client: FakeClient | null): [string, Record<string, u
     .filter(({ event }) => !REACH.has(event) && !BESIDE_ACTIONS.has(event))
     .map(({ event, properties }) => [
       event,
-      Object.fromEntries(Object.entries(properties).filter(([name]) => FLOW_NAMES.has(name) && name !== 'duration_ms')),
+      Object.fromEntries(
+        Object.entries(properties).filter(
+          ([name]) => FLOW_NAMES.has(name) && name !== 'duration_ms' && name !== 'origin_topic',
+        ),
+      ),
     ]);
 }
 

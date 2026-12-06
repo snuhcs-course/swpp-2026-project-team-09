@@ -2510,7 +2510,7 @@ fixed word or a number.
 | `session_id`     | the PostHog SDK's own session, read with `getSessionId()`: the same value the SDK puts on the event as `$session_id`, a UUID that 30 minutes without an event, 24 hours, or a `reset()` (a sign-out) replaces. The layer makes no session of its own, so PostHog's session tables and ours agree. Left out while the SDK has none to give (before it has read its storage) |
 | `screen`         | the scrubbed route of the screen showing, as `RouteBreadcrumb` last told it (`/room/:id`); left out before the first                                                                                                                                                                                                                                                       |
 | `ota_update_id`  | the over-the-air update the JavaScript came from (`expo-updates`), `none` in a build that has none                                                                                                                                                                                                                                                                         |
-| `schema_version` | `2` (`SCHEMA_VERSION` in `src/telemetry/events.ts`): raise it when an existing property changes its meaning                                                                                                                                                                                                                                                                |
+| `schema_version` | `3` (`SCHEMA_VERSION` in `src/telemetry/events.ts`): raise it when an existing property changes its meaning                                                                                                                                                                                                                                                                |
 
 When the app goes to the background the layer flushes the SDK's queue, since the app may be closed before it runs
 again.
@@ -2540,7 +2540,7 @@ background does not stretch a session over the hours the app was away.
 **Not sent yet: a `context_id` for a friendship and a timetable import.** The privacy policy's part "사용 기록" names
 a flow number for "AI 어시스턴트와의 대화 하나와 그 답에서 시작한 기능" only. So the two actions that had no
 `context_id` before ticket 19 (`friendship_creation_*`, `timetable_import_*`) still have none on their events and send
-no `X-Context-Id`, while `POLICY.flowOutsideAssistant` in `src/telemetry/events.ts` is `false`. Turned on, each has a
+no `X-Context-Id`, while `POLICY.flowOutsideAssistant` in `src/telemetry/policy.ts` is `false`. Turned on, each has a
 `context_id` of its own (`startFlow`) and its request carries it. `entry` is sent either way. What ticket 18 sends is
 unchanged: an `origin: none` 파티, plan or seat's booking keeps its fresh `context_id`, on its events and its request.
 
@@ -2568,9 +2568,44 @@ conversation's `context_id` and `turn`. It is no question, so the turn does not 
 **Not sent yet: `request_id`.** `call` reads the answer's `X-Request-Id` and keeps it on the `ApiError` it throws
 (`requestId`); the stages `_completed` and `_failed` and `api_request_failed` would carry it as `request_id`. They do
 not: the privacy policy's part "사용 기록" names the account id, the session number and the flow number, and no number
-for a request, so `POLICY.requestId` in `src/telemetry/events.ts` is `false`. The main server's log lines do not
+for a request, so `POLICY.requestId` in `src/telemetry/policy.ts` is `false`. The main server's log lines do not
 carry the flow or the session either (its `LOG_POLICY`), so until the policy's wording is decided a request is found
 from an event by the User id and the time.
+
+### Feature coverage
+
+Ticket 21 of P08 adds what the beta needs to judge each feature, and [`docs/usage-events.md`](../docs/usage-events.md)
+is the dictionary of every event of both sides: when it is sent, each property with its words, the plan's metric and
+its gate. `__tests__/telemetry/usage-dictionary.unit.test.ts` reads the registry through the compiler and fails when
+the dictionary and `UsageEvents` disagree on an event or a property, either way.
+
+Everything it adds waits behind a gate of `POLICY` (`src/telemetry/policy.ts`), all `false`: the privacy policy on the
+main line does not name these values yet. While a gate is off its events are not sent and its properties are left
+out, so the only change to what is sent is `schema_version` 3. The gates are named by the paragraph of "사용 기록" they
+wait for, so that one change turns them on once that policy is the published one and its consent version is asked.
+
+| Gate             | What it turns on                                                                                                                                                  | Where the screens say it                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `answerTopic`    | `topic`, `topics` and an answer's `plans_offered`, `people`, `with_friends`, `no_plan`, `refusal_kind`; `origin_topic` on the action after it                     | `replyShape` (`src/features/assistant/answer-kind.ts`), `pressedAs(button, onPress, topic)`                  |
+| `questLifecycle` | `quest_change_requested`, `_completed`, `_failed`, with the flow as `X-Context-Id` on the request                                                                 | `questChange` in `src/api/tracked-quest-change.ts`, around the client's Quest methods                        |
+| `tabs`           | `event_starred`, `events_filter_chosen`, `event_party_pressed`, `party_post_viewed`, `party_form_opened`, `today_pressed`, `notice_pressed`, `map_marker_pressed` | the `note…` functions of `src/telemetry/noted.ts`                                                            |
+| `pushSent`       | `push_id` on `push_opened`, the id the main server put in the push                                                                                                | `pushIdOf` in `src/push/use-notification-links.ts`                                                           |
+| `tour`           | `tour_started`, `tour_step_reached`, `tour_ended`, `tab_tour_shown`, `tab_tour_ended`, and `practice: true` on an event sent in Practice                          | `noteTourMove` in `use-tour.tsx`'s `noteLeft`; `noteTabTourShown`, `noteTabTourEnded` in `use-tab-tours.tsx` |
+| `performance`    | `app_start_measured`, `map_ready_measured`, and `duration_ms` on the actions that had none                                                                        | `src/telemetry/usage.ts`, `use-main-map.ts`, `between` in `actions.ts`                                       |
+
+- **Only fixed words.** A topic is one of `TOPICS`, read from the reply's shape (`answerTopics`), never from its
+  words; a press is a word of a closed list (`feature-events.ts`); the Tour's events hold chapter and step numbers. No
+  title, name, Place or coordinate has a type that would take it.
+- **A change to a Quest** reads the answer it started from without taking it (`readOrigin`), so the action the button
+  starts still has its origin. It is skipped in the Tour's Practice, whose data is Practice's own, and for a User who
+  did not choose usage data, whose request then carries no flow, as on the main line.
+- **Start time** is from the bundle's start (`__BUNDLE_START_TIME__`, React Native's own mark) to the first screen, in
+  JavaScript alone: the native part before the bundle is not in it. **Map ready** is from the main screen's first draw
+  to the map camera's first rest. Each is sent once per start of the app.
+- **The Tour's Practice.** The actions' events are sent in Practice as anywhere, with no event of the main server
+  beside them, since Practice asks it nothing. `practice: true` (behind `tour`) marks them, so that a chart can leave
+  them out.
+- The survey card and the bug report button the revised policy names are not in the app, so they have no event.
 
 ### The settings
 

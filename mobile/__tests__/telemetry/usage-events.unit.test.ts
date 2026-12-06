@@ -100,7 +100,7 @@ describe('every event', () => {
       runtime_version: 'fingerprint-hash',
       platform: 'ios',
       ota_update_id: '0193A5C1-UPDATE',
-      schema_version: 2,
+      schema_version: 3,
       session_id: client.getSessionId(),
     };
     const captured = client.queue.filter(({ event }) => event !== '$identify');

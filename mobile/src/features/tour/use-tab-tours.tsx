@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -9,6 +10,7 @@ import { router, useIsFocused } from 'expo-router';
 import { createContext, type ReactElement, type ReactNode, use, useEffect, useEffectEvent, useState } from 'react';
 import { myUserId } from '@/auth/sign-in';
 import { keepSeenTabs, readSeenTabs } from '@/storage/tab-tours';
+import { noteTabTourEnded, noteTabTourShown } from '@/telemetry';
 import { useAnchors } from './anchors';
 import type { TourKept } from './rules';
 import type { AnchorName } from './script';
@@ -74,12 +76,14 @@ export function TabToursProvider({ kept, idle, children }: ProviderProps): React
       const at = run === null && wanted(tab) ? nextStepOn(tab, -1, names) : null;
       if (at !== null) {
         setAsked(null);
+        noteTabTourShown(tab, at);
         setRun({ tab, at });
       }
     },
     next: (names) => {
       const at = run === null ? null : nextStepOn(run.tab, run.at, names);
       if (run !== null && at !== null) {
+        noteTabTourShown(run.tab, at);
         setRun({ tab: run.tab, at });
       } else {
         tours.end();
@@ -87,6 +91,7 @@ export function TabToursProvider({ kept, idle, children }: ProviderProps): React
     },
     end: () => {
       if (run !== null) {
+        noteTabTourEnded(run.tab, run.at);
         see(run.tab);
       }
       setRun(null);

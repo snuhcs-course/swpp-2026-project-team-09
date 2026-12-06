@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -25,7 +26,7 @@ import { usePost } from '@/features/party/use-party';
 import type { Ask } from '../room/confirm-sheet';
 import { PostContent, PostHead } from './post-content';
 import { PostFooter } from './post-footer';
-import { noteSheet, useOpened } from '@/telemetry';
+import { notePostViewed, noteSheet, postViewer, useOpened } from '@/telemetry';
 
 interface PostSheetProps {
   // The post shown, or null while the sheet is closed.
@@ -46,6 +47,12 @@ function SheetHead({ questId }: { questId: string }): ReactElement | null {
 function SheetBody({ questId, onJoin, onAsk }: Omit<PostSheetProps, 'onClose'> & { questId: string }): ReactElement {
   const { data: detail, isPending, refetch } = usePost(questId);
   const floor = useMoreBelow();
+  // The post shown with its content, once per opening (P08 ticket 21).
+  useOpened(detail !== undefined && detail !== null, () => {
+    if (detail !== undefined && detail !== null) {
+      notePostViewed('sheet', postViewer(detail.post.role));
+    }
+  });
   if (detail === undefined) {
     return isPending ? <LoadingState /> : <ErrorState onRetry={refetch} />;
   }
