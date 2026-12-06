@@ -3,12 +3,21 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import PostHog, { type PostHogOptions, PostHogPersistedProperty } from 'posthog-react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import { buildTags } from './build';
-import { type CommonProperties, type EventName, type PropertiesOf, scrubbedRoute } from './events';
+import {
+  type CommonProperties,
+  type EventName,
+  type PropertiesOf,
+  SCHEMA_VERSION,
+  type ScrubbedRoute,
+  scrubbedRoute,
+  uuidOrNull,
+} from './events';
 
 // The one place that hands usage data to PostHog (README.md, "Usage data"). Nothing is sent, or queued, unless the
 // build has `EXPO_PUBLIC_POSTHOG_TOKEN`, a signed-in User is identified, and the phone's copy of the account's consent
@@ -62,17 +71,93 @@ let identifiedAs: string | null = null;
 let changes = 0;
 let appState: AppStateStatus = AppState.currentState;
 let watching = false;
+// The scrubbed route of the screen showing, as the root layout last told it.
+let screen: ScrubbedRoute | null = null;
 
 function projectToken(): string {
   return (process.env.EXPO_PUBLIC_POSTHOG_TOKEN ?? '').trim();
 }
 
-function common(): CommonProperties {
-  const { release_tag, release_commit, runtime_version, app_version, platform } = buildTags();
-  return { source: 'app', app_version, release_tag, release_commit, runtime_version, platform };
+// The PostHog SDK's own session, which it puts on every event as `$session_id` (posthog-react-native 4.87.3,
+// `getSessionId()`): a UUID that 30 minutes without an event, 24 hours, or a `reset()` replaces. Null while nothing is
+// sent, so that nothing of a User who did not choose usage data carries a session, and before the SDK read its
+// storage, when it gives ''. `getSessionId()` is not a plain read: each call also writes the session's last time
+// (@posthog/core 1.69.2, `posthog-core.js`), so it counts as activity. It is called for an event only, where the
+// SDK's own capture calls it too.
+function sessionId(): string | null {
+  if (!sending || client === null) {
+    return null;
+  }
+  try {
+    return uuidOrNull(client.getSessionId());
+  } catch {
+    return null;
+  }
 }
 
-// Sends an event of the registry with exactly its properties, and the six every event carries. Nothing while sending
+// The SDK's two limits of a session, as `getSessionId()` applies them in @posthog/core 1.69.2: 30 minutes since the
+// last event (`sessionExpirationTimeSeconds`, which the layer does not set) and 24 hours since its start
+// (`_sessionMaxLengthSeconds`). To be read again when the SDK is upgraded.
+export const SESSION_IDLE_MS = 30 * 60 * 1000;
+export const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
+
+function storedTime(held: PostHog, key: PostHogPersistedProperty): number {
+  const value = held.getPersistedProperty<unknown>(key);
+  return typeof value === 'number' ? value : 0;
+}
+
+// The session a request names in `X-Session-Id`: the one the SDK holds, read from its storage and nothing written, so
+// that a request does not keep a session alive (every 30 seconds one goes out while Location Sharing runs in the
+// background). Null once the session is past one of the SDK's limits: the next event starts a new one, and until
+// then a request names none.
+function sessionForRequest(now = Date.now()): string | null {
+  if (!sending || client === null) {
+    return null;
+  }
+  try {
+    const id = uuidOrNull(client.getPersistedProperty<unknown>(PostHogPersistedProperty.SessionId));
+    const last = storedTime(client, PostHogPersistedProperty.SessionLastTimestamp);
+    const started = storedTime(client, PostHogPersistedProperty.SessionStartTimestamp);
+    return id === null || now - last > SESSION_IDLE_MS || now - started > SESSION_MAX_MS ? null : id;
+  } catch {
+    return null;
+  }
+}
+
+function common(): CommonProperties {
+  const { release_tag, release_commit, runtime_version, app_version, platform, ota_update_id } = buildTags();
+  const session = sessionId();
+  return {
+    source: 'app',
+    app_version,
+    release_tag,
+    release_commit,
+    runtime_version,
+    platform,
+    ota_update_id,
+    schema_version: SCHEMA_VERSION,
+    ...(session === null ? {} : { session_id: session }),
+    ...(screen === null ? {} : { screen }),
+  };
+}
+
+// What a request to the main server carries of the usage data (P08 ticket 19): the session, while there is one, and
+// the Release the JavaScript came from, when the build has one. The main server puts them on the events the request
+// sends. Both are null while nothing is sent: a request of a User who did not choose usage data carries what it
+// carried before ticket 19.
+export function requestTies(): { sessionId: string | null; release: string | null } {
+  if (!sending || client === null) {
+    return { sessionId: null, release: null };
+  }
+  try {
+    const { release_tag } = buildTags();
+    return { sessionId: sessionForRequest(), release: release_tag === 'none' ? null : release_tag };
+  } catch {
+    return { sessionId: null, release: null };
+  }
+}
+
+// Sends an event of the registry with exactly its properties, and those every event carries. Nothing while sending
 // is not allowed.
 export function track<Name extends EventName>(name: Name, ...properties: PropertiesOf<Name>): void {
   if (!sending || client === null) {
@@ -83,10 +168,13 @@ export function track<Name extends EventName>(name: Name, ...properties: Propert
 
 // At each change of screen, from the root layout: expo-router's pattern, "/room/[questId]", is sent as "/room/:id".
 export function noteScreen(pattern: string): void {
-  track('screen_viewed', { route: scrubbedRoute(pattern) });
+  const route = scrubbedRoute(pattern);
+  screen = route;
+  track('screen_viewed', { route });
 }
 
-// The app coming back to the foreground is an `app_opened`.
+// The app coming back to the foreground is an `app_opened`. At a move to the background what is queued is sent, since
+// the app may not run again before it is closed (P08 ticket 19).
 function watchAppState(): void {
   if (watching) {
     return;
@@ -98,6 +186,11 @@ function watchAppState(): void {
     appState = next;
     if (next === 'active' && (before === 'background' || before === 'inactive')) {
       track('app_opened');
+    }
+    if (next === 'background' && sending && client !== null) {
+      void client.flush().catch(() => {
+        // A flush that fails keeps the queue for the next one.
+      });
     }
   });
 }

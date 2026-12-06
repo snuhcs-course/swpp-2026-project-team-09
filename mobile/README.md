@@ -2362,6 +2362,9 @@ an import anywhere else (`__tests__/telemetry/sentry-import-boundary.unit.test.t
 - `scrubbedRoute(path)` and `serverCode(code)`, the only ways to make a `route` and a main server's `code`.
 - `trackAction(action, request)` and `seatBooking()`, the five actions' stages, and `requestFailed(method, path, error)`,
   which `call` uses for `api_request_failed` ("The events", below).
+- `trackAnswer(request)`, a recalculated answer's stages; `startFlow(entry)` and `withContextId(contextId, start)`, the
+  flow of an action the layer does not wrap (the timetable import); `arrivedBy('push')`, a tapped notification; and
+  `requestTies()`, the session and the Release `call` puts on a request while usage data is sent ("Correlation", below).
 
 The client is made the first time a User is identified while usage is allowed, never before. Nothing is sent or
 queued until then, nothing for a User who chose no, and nothing after `forgetUser()` until the next User is
@@ -2491,8 +2494,83 @@ A return to the front is React Native's `AppState` going from `background` or `i
 sent as `/room/:id`. The crash reports' breadcrumb keeps its own form, `/room/[questId]`.
 
 Every event also carries `source: 'app'`, `app_version` (from `expo-constants`), `release_tag`, `release_commit`,
-`runtime_version` and `platform`, read as the crash reports' tags are (`src/telemetry/build.ts`). PostHog's own
-`$identify`, which `identify` sends, carries the User id and the anonymous id it replaces.
+`runtime_version` and `platform`, read as the crash reports' tags are (`src/telemetry/build.ts`), and the envelope of
+"Correlation" below. PostHog's own `$identify`, which `identify` sends, carries the User id and the anonymous id it
+replaces.
+
+### Correlation
+
+What joins the app's events with each other and with the main server's (P08 ticket 19). Every value is a random id, a
+fixed word or a number.
+
+**The envelope**, on every event beside the build's six:
+
+| Property         | What it is                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `session_id`     | the PostHog SDK's own session, read with `getSessionId()`: the same value the SDK puts on the event as `$session_id`, a UUID that 30 minutes without an event, 24 hours, or a `reset()` (a sign-out) replaces. The layer makes no session of its own, so PostHog's session tables and ours agree. Left out while the SDK has none to give (before it has read its storage) |
+| `screen`         | the scrubbed route of the screen showing, as `RouteBreadcrumb` last told it (`/room/:id`); left out before the first                                                                                                                                                                                                                                                       |
+| `ota_update_id`  | the over-the-air update the JavaScript came from (`expo-updates`), `none` in a build that has none                                                                                                                                                                                                                                                                         |
+| `schema_version` | `2` (`SCHEMA_VERSION` in `src/telemetry/events.ts`): raise it when an existing property changes its meaning                                                                                                                                                                                                                                                                |
+
+When the app goes to the background the layer flushes the SDK's queue, since the app may be closed before it runs
+again.
+
+**The headers.** `call` in `src/api/server/http.ts` puts on a request to the main server:
+
+| Header          | Value                                                                                                                           | When                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `X-Session-Id`  | the `session_id` above, read from the SDK's storage with nothing written; none once the session is past one of the SDK's limits | while usage data is sent, so never for a User who chose no                          |
+| `X-App-Release` | the Release tag (`EXPO_PUBLIC_RELEASE_TAG`), such as `snunow/app/26.12.06-1`                                                    | in a build that has one, while usage data is sent, so never for a User who chose no |
+| `X-Context-Id`  | the flow's `context_id`                                                                                                         | a request made inside a flow that has one                                           |
+
+The main server puts them on the events that request sends. A main server that does not know a header ignores it.
+
+A request of a User who did not choose usage data carries what it carried before ticket 19: neither `X-Session-Id`
+nor `X-App-Release`, and `X-Context-Id` inside a flow as since ticket 18, whatever the choice.
+
+**A request does not keep the session alive.** In the installed @posthog/core 1.69.2 (posthog-react-native 4.87.3),
+`getSessionId()` is not a plain read: every call writes the session's last time, so it counts as activity. The layer
+calls it for an event only, where the SDK's own capture calls it too. For `X-Session-Id` it reads the SDK's storage
+(`getPersistedProperty`: the session's id, its start and its last time) and writes nothing, and names no session once
+the stored one is past 30 minutes since the last event or 24 hours since its start (`SESSION_IDLE_MS`,
+`SESSION_MAX_MS` in `src/telemetry/usage.ts`, the SDK's two limits, to be read again when the SDK is upgraded): the
+next event starts a new session. So the position upload that Location Sharing makes every 30 seconds in the
+background does not stretch a session over the hours the app was away.
+
+**Not sent yet: a `context_id` for a friendship and a timetable import.** The privacy policy's part "사용 기록" names
+a flow number for "AI 어시스턴트와의 대화 하나와 그 답에서 시작한 기능" only. So the two actions that had no
+`context_id` before ticket 19 (`friendship_creation_*`, `timetable_import_*`) still have none on their events and send
+no `X-Context-Id`, while `POLICY.flowOutsideAssistant` in `src/telemetry/events.ts` is `false`. Turned on, each has a
+`context_id` of its own (`startFlow`) and its request carries it. `entry` is sent either way. What ticket 18 sends is
+unchanged: an `origin: none` 파티, plan or seat's booking keeps its fresh `context_id`, on its events and its request.
+
+**`entry`**, where an action began, on every stage of `party_creation_*`, `party_join_*`, `solo_plan_creation_*`,
+`seat_booking_*`, `friendship_creation_*` and `timetable_import_*`. `origin` is unchanged.
+
+| `entry`                                       | When                                                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `assistant`                                   | a button under an answer started it (a kept `origin`); a Plan sent from the chat; a seat's booking     |
+| `push`                                        | the first action after a tapped notification (`arrivedBy`), until another tab opens or 10 minutes pass |
+| `invite_link`                                 | a friendship by an Invite Link                                                                         |
+| `guide`                                       | the 새내기 가이드's 퀘스트에 넣기                                                                      |
+| `map`, `party_board`, `events`, `today`, `me` | none of the above: the tab the action started under (`/main`, `/party`, `/events`, `/today`, `/me`)    |
+| `unknown`                                     | before any tab opened                                                                                  |
+
+**`assistant_origin_dropped`.** A pressed button's answer that no action took sends one, with the conversation's
+`context_id`, the answer's turn as `turns`, its kind as `origin`, and `reason`: `tab_changed` when another tab opened
+first, `expired` when its 10 minutes had passed (told at the next action or change of tab). A second press replaces
+the first without one.
+
+**`assistant_answer_*`.** An answer recalculated from its changed conditions (`POST /assistant/answers`, `trackAnswer`
+in `use-shown-answer.ts`) sends `_requested`, then `_completed` or `_failed` with `duration_ms`, with the
+conversation's `context_id` and `turn`. It is no question, so the turn does not move.
+
+**Not sent yet: `request_id`.** `call` reads the answer's `X-Request-Id` and keeps it on the `ApiError` it throws
+(`requestId`); the stages `_completed` and `_failed` and `api_request_failed` would carry it as `request_id`. They do
+not: the privacy policy's part "사용 기록" names the account id, the session number and the flow number, and no number
+for a request, so `POLICY.requestId` in `src/telemetry/events.ts` is `false`. The main server's log lines do not
+carry the flow or the session either (its `LOG_POLICY`), so until the policy's wording is decided a request is found
+from an event by the User id and the time.
 
 ### The settings
 
@@ -2515,7 +2593,12 @@ nothing, `optOut()` and `reset()` keep the queue, and `flush()` sends it. `__tes
 `__tests__/telemetry/actions.unit.test.ts` (each failure's `reason` and `code`) and `__tests__/api/http-usage.unit.test.ts`
 (the timer, the caller's abort, a mended 401), and the `usage-*.integration.test.tsx` files over the fake main server
 and the library's stand-in, each of which checks every recorded event against the registry (`outsideRegistry` in
-`__tests__/support/usage-actions.ts`).
+`__tests__/support/usage-actions.ts`). Correlation: `__tests__/telemetry/usage-events.unit.test.ts` (the envelope, the
+flush), `__tests__/telemetry/usage-session.unit.test.ts` (a request reads the session and does not keep it alive), `__tests__/telemetry/entries.unit.test.ts` (`entry`, a dropped origin, a recalculated answer, and every
+action's `context_id` once its gate is on), `__tests__/telemetry/flow-policy.unit.test.ts` (no `context_id` for a
+friendship or an import while the gate is off, and an `origin: none` 파티 unchanged), `__tests__/api/http-ties.unit.test.ts` (the headers, `X-Request-Id`), and
+`__tests__/usage-correlation.integration.test.tsx`, which asks, presses and makes a 파티 over the fake main server and
+finds one session and one context on the events and on the requests' headers (`FakeServer.ties`).
 
 ## 관정도서관 (P06)
 

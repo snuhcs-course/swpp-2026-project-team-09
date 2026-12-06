@@ -7,6 +7,7 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -16,7 +17,7 @@ import { openCard } from './asked-card';
 import { showFriendSheet } from '@/features/friends/friend-sheet-asked';
 import { readCardAddress, roomAddress } from './card-address';
 import { clearLastPushTap, lastPushTap, onPushTap } from './device';
-import { track } from '@/telemetry';
+import { arrivedBy, track } from '@/telemetry';
 import { pushKind } from './push-kind';
 
 // A tapped push opens the address in its data once the User is here, as Invite Links do: the tap that started the
@@ -39,6 +40,8 @@ export function useNotificationLinks(here: boolean): void {
       handled.current = identifier;
       clearLastPushTap();
       track('push_opened', { kind: pushKind(content.data?.kind) });
+      // The action that follows began from this notification (P08 ticket 19).
+      arrivedBy('push');
       // A 파티's own news opens its room over where the User is, in one move: through the map's `card` it would show
       // the map first and then slide the room in (P06 ticket 37).
       if (address.kind === 'room') {

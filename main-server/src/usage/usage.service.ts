@@ -3,17 +3,19 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PostHog, type PostHogOptions } from 'posthog-node';
-import { contextIdFor } from '../common/request-context.js';
+import { type RequestTies, tiesFor } from '../common/request-context.js';
 import { Settings } from '../common/settings.js';
 import { UsersService } from '../users/users.service.js';
 import { type JoinPolicy } from '../generated/prisma/client.js';
 import {
   type FriendshipHow,
+  POLICY,
   type UsageEvent,
   type UsageEvents,
   type UsageValue,
@@ -111,12 +113,12 @@ export class UsageService implements OnApplicationShutdown {
 
   // As `sent`, with properties read from the database only once the account is known to allow the event, as the counts
   // of a 파티's members. A failed read drops the event with a warning.
-  // An event sent while a request is handled carries the app's `context_id` of it, if the app named one and the event
-  // is the signed-in User's own (P08 ticket 18); another User's event sent during it, and one of the minute's check,
-  // carry none.
+  // An event sent while a request is handled carries the request's ties, if the event is the signed-in User's own:
+  // the app's `context_id` (P08 ticket 18), its `session_id` and `app_release` (ticket 19), each when the app named
+  // one. Another User's event sent during it, and one of the minute's check, carry none.
   sentReading<E extends UsageEvent>(userId: string, event: E, read: () => Promise<UsageEvents[E]>): void {
     if (this.client !== null) {
-      void this.send(this.client, userId, event, read, contextIdFor(userId));
+      void this.send(this.client, userId, event, read, tiesFor(userId));
     }
   }
 
@@ -134,7 +136,7 @@ export class UsageService implements OnApplicationShutdown {
     userId: string,
     event: E,
     read: () => Promise<UsageEvents[E]>,
-    contextId: string | undefined,
+    ties: RequestTies | undefined,
   ): Promise<void> {
     let chosen: boolean;
     try {
@@ -157,20 +159,56 @@ export class UsageService implements OnApplicationShutdown {
       );
       return;
     }
+    const age = await this.accountAge(userId);
     try {
-      const sentProperties: Record<string, UsageValue> = { ...properties, source: 'server' };
-      if (contextId !== undefined) {
-        sentProperties.context_id = contextId;
-      }
-      await client.capture({ distinctId: userId, event, properties: sentProperties });
+      await client.capture({
+        distinctId: userId,
+        event,
+        properties: { ...properties, source: 'server', ...tied(ties), ...age },
+      });
     } catch (error) {
       this.failed(error);
+    }
+  }
+
+  // `account_age_days`, the whole days since the event's own User first signed in: read only while
+  // `POLICY.accountAge` is on, so that nothing is read for a value that is not sent. Left out for a User with no
+  // sign-in, and when the read fails: the event is sent without it.
+  private async accountAge(userId: string): Promise<{ account_age_days?: number }> {
+    if (!POLICY.accountAge) {
+      return {};
+    }
+    try {
+      const madeAt = await this.users.accountMadeAt(userId);
+      return madeAt === null ? {} : { account_age_days: wholeDaysSince(madeAt, Date.now()) };
+    } catch {
+      return {};
     }
   }
 
   private failed(error: unknown): void {
     this.logger.warn(`A usage event was not sent to PostHog: ${typeOf(error)}`);
   }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// The whole days from `since` to `now`, never below 0.
+export function wholeDaysSince(since: Date, now: number): number {
+  return Math.max(0, Math.floor((now - since.getTime()) / DAY_MS));
+}
+
+// The request's ties as an event carries them. `request_id` waits for the policy's wording (POLICY.requestId).
+function tied(ties: RequestTies | undefined): Record<string, string> {
+  if (ties === undefined) {
+    return {};
+  }
+  return {
+    ...(ties.contextId === undefined ? {} : { context_id: ties.contextId }),
+    ...(ties.sessionId === undefined ? {} : { session_id: ties.sessionId }),
+    ...(ties.appRelease === undefined ? {} : { app_release: ties.appRelease }),
+    ...(POLICY.requestId ? { request_id: ties.requestId } : {}),
+  };
 }
 
 // What a 파티 made was made with: the Friends the same request invited, and whether it is a Global Event's.
