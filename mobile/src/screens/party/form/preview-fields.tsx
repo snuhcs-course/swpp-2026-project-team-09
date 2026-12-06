@@ -11,7 +11,7 @@ import type { ReactElement, Ref } from 'react';
 import { StyleSheet, type TextStyle, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { Avatar, color, font, Icon, space, TextEntry } from '@/design-system';
-import { MarkLine, markStyles, Required, RequiredTag } from './mark';
+import { MarkLine, markStyles, RequiredTag } from './mark';
 
 // The top of the 파티 form, as its 모집글 will show: the title and the text, typed where they will stand, and the poster
 // between them.
@@ -27,9 +27,9 @@ interface InPlaceProps {
   frameRef: Ref<View>;
 }
 
-// The placeholder, grey with a red asterisk where it is required, drawn under the empty field: a field's own
-// placeholder takes one colour only. The field keeps its own, unseen, for a screen reader.
-function Placeholder({ words, required, style }: { words: string; required: boolean; style: TextStyle }): ReactElement {
+// The placeholder, grey, drawn under the empty field, where the field's own words will stand. The field keeps its
+// own, unseen, for a screen reader. What is required says 필수 at the line's end, not here.
+function Placeholder({ words, style }: { words: string; style: TextStyle }): ReactElement {
   return (
     <Text
       accessibilityElementsHidden
@@ -38,7 +38,6 @@ function Placeholder({ words, required, style }: { words: string; required: bool
       style={[style, styles.placeholder]}
     >
       {words}
-      {required ? <Required /> : null}
     </Text>
   );
 }
@@ -51,7 +50,7 @@ export function TitleInPlace({ value, onChange, marked, frameRef }: InPlaceProps
       <View ref={frameRef} style={[markStyles.frame, marked && markStyles.marked]} testID="title-box">
         <View style={styles.line}>
           <View style={styles.grow}>
-            {value === '' ? <Placeholder required style={styles.title} words="제목을 입력하세요" /> : null}
+            {value === '' ? <Placeholder style={styles.title} words="제목을 입력하세요" /> : null}
             <TextEntry
               accessibilityLabel="제목"
               maxLength={TITLE_MOST}
@@ -88,7 +87,7 @@ export function TextInPlace({
       <View ref={frameRef} style={[markStyles.frame, marked && markStyles.marked]} testID="text-box">
         <View style={styles.line}>
           <View style={styles.grow}>
-            {value === '' ? <Placeholder required={required} style={styles.text} words={HINT} /> : null}
+            {value === '' ? <Placeholder style={styles.text} words={HINT} /> : null}
             <TextEntry
               accessibilityLabel="본문"
               maxLength={TEXT_MOST}

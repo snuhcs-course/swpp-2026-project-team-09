@@ -43,7 +43,7 @@ import { BoardRow, CapacityRow, FriendsRow, VisibilityRows } from './party-form-
 import { FormSectionTitle, FormSteps } from './form-steps';
 import { clearDay, EventDayRows } from './plan-box';
 import { wordsOf } from './form-words';
-import { footerHeight, FormFooter } from './mark';
+import { FormFooter, useFooterLine } from './mark';
 import { PosterRow, TextInPlace, TitleInPlace } from './preview-fields';
 import { proposalStart } from './proposal-start';
 import { eventOfQuest, type FormProps, type FormState, useFormState } from './use-form-state';
@@ -196,7 +196,8 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   const body = useRef<View>(null);
   const frames: Frames = useRef({});
   const kept = useKeptHeight();
-  useToastAbove(noticePlace({ kind: 'footer', height: footerHeight(state.missing) }, 0).bottom, useIsFocused());
+  const floor = useFooterLine(state.missing);
+  useToastAbove(noticePlace({ kind: 'footer', height: floor.height }, 0).bottom, useIsFocused());
   const words = wordsOf(props.quest, state.form.visibility === 'public', state.alone);
   const submit = (): void => {
     dismissKeyboard();
@@ -208,7 +209,7 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   const main = { label: words.submit, onPress: submit, busy: state.saving, disabled: state.editing && !state.changed };
   return (
     <FullScreenPanel
-      footer={<FormFooter main={main} missing={state.missing} />}
+      footer={<FormFooter line={floor.line} main={main} />}
       footerHidesForKeyboard
       leave={{ kind: 'back', onPress: router.back }}
       scrollRef={scroll}

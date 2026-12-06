@@ -17,6 +17,9 @@ Three testers pressed the button with required fields left empty. A required fie
 
 - [x] A grey line over the form's button names the required fields still empty, in the page's order: "제목, 본문, 게시판이 필요해요". It lists only the missing ones and goes when none is missing.
 - [x] The title, the text (under 공개) and 게시판 carry a red "필수" that stays while something is typed.
+- [x] "필수" is the form's one mark of a required field: the placeholders carry no asterisk.
+- [x] The line is at least 16 high and grows with the phone's font size, and the toast over the form follows its drawn height.
+- [x] The room's 설정 sheet draws the same 게시판 row: there "필수" shows only for a 비공개 Quest being turned 공개, the one case in which the sheet asks for a board.
 - [x] The button stays pressable, and a press still outlines each empty required field in red, with its line, and scrolls to the first.
 
 ### 2. 모집 중인 파티: a row says when joining needs approval
@@ -57,3 +60,7 @@ No before or after pictures were taken. The emulator's app loaded the branch's b
 
 - Agent time: about 2 hours 30 minutes in one session, most of it waiting for the loaded machine (the bundle, `tsc`, jest); an estimate.
 - Tokens (an estimate; no subagents): input about 9 M, of which cache reads about 8.6 M and cache writes about 300 k; output about 60 k.
+
+### The review's three threads (2026-12-06)
+
+The line over the button had a fixed height of 16 and a margin that, with the footer floor's gap, made 32 where the footer's height counted 24. It is now at least 16 high with no margin, and the footer's height follows the line as drawn. `BoardRow` takes `required`, which the room's 설정 sheet gives only when it asks for a board. The title and the text carried both an asterisk and "필수"; the asterisk is gone. The picture of the form in the PR shows the earlier marks.

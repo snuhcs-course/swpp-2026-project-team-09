@@ -144,13 +144,16 @@ export function VisibilityRows({ form, onChange }: { form: PartyForm; onChange: 
 
 interface BoardProps {
   board: Board | null;
+  // Whether its owner asks for a board: always in the form under 공개, and in the room's 설정 sheet only for a Quest
+  // that turns 공개.
+  required?: boolean;
   marked: boolean;
   frameRef: Ref<View>;
   onChange: Change;
 }
 
 // `게시판`, required under 공개: the four boards at once as pills, in 찾기's filter look.
-export function BoardRow({ board, marked, frameRef, onChange }: BoardProps): ReactElement {
+export function BoardRow({ board, required = true, marked, frameRef, onChange }: BoardProps): ReactElement {
   return (
     <View style={styles.block}>
       <View
@@ -158,7 +161,7 @@ export function BoardRow({ board, marked, frameRef, onChange }: BoardProps): Rea
         style={[markStyles.frame, marked && markStyles.marked, styles.boardFrame]}
         testID="board-box"
       >
-        <Row icon="clipboard" label="게시판" required>
+        <Row icon="clipboard" label="게시판" required={required}>
           {marked ? <MarkLine missing="board" /> : null}
         </Row>
         <View accessibilityLabel="게시판" accessibilityRole="radiogroup" style={styles.pills}>
