@@ -1416,10 +1416,11 @@ The three legal documents open from the consent screen on a screen of their own,
 `/legal/location` (`src/app/legal/[document].tsx`). It belongs to no place of the flow, so anyone may open it, and it
 closes back to the screen it was opened from. `?part=` opens a document at one of its parts:
 `/legal/privacy?part=error-reports` scrolls to the privacy policy's part "오류 보고", and `?part=usage` to "사용 기록".
-The three documents hold their whole text (`src/screens/legal-documents.ts`, P08 ticket 20). The consent screen
-names the privacy policy's part on error reports in a sentence under the rows and links to the part on usage data
-from its row. Text in square brackets (`[운영자 이름]`, `[문의 이메일]` and the like) is the owner's to fill in before
-a public release. A changed text raises `CONSENT_VERSION`, which asks every User again.
+The three documents hold their whole text (`src/screens/legal-texts/`, one file each, P08 ticket 20). The consent
+screen names the privacy policy's part on error reports in a sentence under the rows and links to the part on usage
+data from its row. The operator, the contact addresses and the day the documents take effect are constants in
+`src/screens/legal-documents.ts`, which every place in the text refers to; no text holds a square bracket, and
+`legal-documents.unit.test.ts` checks it. A changed text raises `CONSENT_VERSION`, which asks every User again.
 
 **The update check** (`src/update/`) runs once at every start: `UpdateCheck`, in the root layout beside the stack,
 fetches `app-version.json` from the `app-version` Release on GitHub with a 5-second timeout, without holding back the
