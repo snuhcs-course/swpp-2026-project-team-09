@@ -20,7 +20,7 @@ import { SIGN_IN } from './support/live';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, LOBBY, PHONE_NOW, TOKENS } from './support/server';
-import { allBox, consentBox, tickAll, tickRequired } from './support/consent';
+import { allBox, consentBox, startWithoutUsage, tickAll, tickRequired } from './support/consent';
 import { askGoogle } from '@/auth/google';
 import { dropHeldTokens } from '@/auth/tokens';
 import { CONSENT_HINT, CONSENT_NOT_SAVED } from '@/screens/consent-screen';
@@ -172,7 +172,8 @@ describe('the usage row', () => {
     expect(allBox()).not.toBeChecked();
     expect(screen.getByRole('button', { name: AGREE })).toBeEnabled();
     expect(screen.queryByText(CONSENT_HINT)).toBeNull();
-    await press(user, AGREE);
+    await startWithoutUsage(user);
+    await pass(1000);
 
     expect(consentSent()).toEqual([{ version: 3, usage: false }]);
     expect(screen.getByRole('tab', { name: '지도' })).toBeVisible();
@@ -241,7 +242,8 @@ describe('a failed "동의하고 시작"', () => {
     const user = await signInWith(NO_CONSENT);
 
     await tickRequired(user);
-    await press(user, AGREE);
+    await startWithoutUsage(user);
+    await pass(1000);
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
     expect(screen.getByText(CONSENT_NOT_SAVED)).toBeOnTheScreen();
     expect((await readKept()).consent).toEqual(NO_CONSENT);

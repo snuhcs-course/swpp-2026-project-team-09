@@ -17,7 +17,7 @@ import { pass, screen, startApp } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { ONBOARDING, saveOnboarding } from './support/onboarding';
-import { tickRequired } from './support/consent';
+import { startWithoutUsage, tickRequired } from './support/consent';
 import { mockFriendships } from '@/api/mock/friendships';
 import { keep, readKept } from '@/storage/kept';
 
@@ -126,7 +126,7 @@ describe('an Invite Link that starts the stopped app on Android', () => {
     await user.press(screen.getByRole('button', { name: SIGN_IN }));
     await pass(400);
     await tickRequired(user);
-    await user.press(screen.getByRole('button', { name: '동의하고 시작' }));
+    await startWithoutUsage(user);
     await pass(400);
     expect(screen.getByRole('header', { name: ONBOARDING })).toBeVisible();
     expect(screen.queryByRole('header', { name: INVITE })).toBeNull();

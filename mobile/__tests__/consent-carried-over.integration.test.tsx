@@ -18,7 +18,7 @@ import { SIGN_IN } from './support/live';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, LOBBY, PHONE_NOW, TOKENS } from './support/server';
-import { tickRequired } from './support/consent';
+import { startWithoutUsage, tickRequired } from './support/consent';
 import { askGoogle } from '@/auth/google';
 import { keep, readKept } from '@/storage/kept';
 
@@ -96,7 +96,7 @@ it('sets the kept flag false once the User agrees to version 3', async () => {
   server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 3, usage: false } } });
 
   await tickRequired(user);
-  await user.press(screen.getByRole('button', { name: '동의하고 시작' }));
+  await startWithoutUsage(user);
   await pass(1000);
 
   expect(consentSent()).toEqual([{ version: 3, usage: false }]);
