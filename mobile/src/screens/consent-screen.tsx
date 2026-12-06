@@ -87,6 +87,7 @@ interface TickProps {
 function AllRow({ checked, disabled, onPress }: TickProps): ReactElement {
   return (
     <Pressable
+      accessibilityHint={CONSENT_ALL.sentence}
       accessibilityLabel={CONSENT_ALL.title}
       accessibilityRole="checkbox"
       accessibilityState={{ checked, disabled }}
@@ -104,12 +105,14 @@ function AllRow({ checked, disabled, onPress }: TickProps): ReactElement {
 }
 
 // One row: a checkbox with the row's tag and title, and beside it "보기", which opens the row's document. The item on
-// usage data has its sentence under the title.
+// usage data has its sentence under the title. A checkbox's label stands in for its words to a screen reader, so the
+// sentence under a title is its hint, read after the label ("전체 동의" has one too).
 function ItemRow({ item, checked, disabled, onPress }: TickProps & { item: ConsentItem }): ReactElement {
   const optional = item === 'usage';
   return (
     <View style={styles.row}>
       <Pressable
+        accessibilityHint={optional ? USAGE_ITEM.sentence : undefined}
         accessibilityLabel={consentItemLabel(item)}
         accessibilityRole="checkbox"
         accessibilityState={{ checked, disabled }}

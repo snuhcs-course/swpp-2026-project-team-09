@@ -96,6 +96,20 @@ describe('"동의하고 시작"', () => {
   });
 });
 
+describe('a screen reader', () => {
+  // A checkbox's label is read in place of the words inside it, so the sentence under a title is the box's hint.
+  it('is told the sentence under "전체 동의" and under the usage row, and nothing more under a required row', async () => {
+    await signInFresh();
+
+    expect(allBox().props.accessibilityHint).toBe(CONSENT_ALL.sentence);
+    expect(consentBox('usage').props.accessibilityHint).toBe(USAGE_ITEM.sentence);
+    expect(USAGE_ITEM.sentence).toContain('PostHog(미국)');
+    for (const item of REQUIRED_ITEMS) {
+      expect(consentBox(item).props.accessibilityHint).toBeUndefined();
+    }
+  });
+});
+
 describe('the required rows', () => {
   it('let "동의하고 시작" take a press once the last of them is ticked, and the hint goes', async () => {
     const user = await signInFresh();

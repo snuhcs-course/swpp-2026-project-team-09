@@ -154,3 +154,39 @@ Each in a clean login shell (`zsh -lc`), on the branch's last code:
 - Tokens (estimate, summed from the session's records before the pull request was opened): input about 22 million,
   nearly all of it cache reads, with about 0.45 million cache writes and under a thousand uncached; output about
   115 thousand. No subagents.
+
+### Review of pull request 1046 (2026-12-06)
+
+Fixes pushed to the same branch, with `main` merged in (the two conflicts were the AI-generated boxes' rows).
+
+- **The flow's number, said once.** The version-2 sentence that gave it to "AI 어시스턴트와의 대화 하나와 그 답에서
+  시작한 기능" is gone; the paragraph that gives it to every tracked feature stays. A unit test fails when two
+  paragraphs of "사용 기록" name it.
+- **"사용 기록" read against pull request 1045 once more.** Added: a run of the Assistant that gave no answer (how it
+  ended, and its time); an answer recalculated; where an action began (`entry`) and a pressed button that no action
+  followed (`assistant_origin_dropped`); the update the app took and the screen an event was sent on; and that the
+  flow's number goes with a request whatever the choice, while the main server neither sends it as usage data nor logs
+  it for a User who chose no.
+- **The kinds of usage data that follow version 3.** Named ahead of the code, as 1045's are, so that nobody is asked a
+  fourth time: what an answer was about and its shape, a Quest's life, the Events' and the 파티 tab's presses, a push
+  sent and the number tying it to its opening, what kind of thing was pressed on 오늘 and the map, the Tour, the
+  times of the app's start, a screen and a request, and the survey card and the bug report button. The app has no
+  survey card or bug report button now; the sentence is true with or without them.
+- **What an Administrator can do.** Read from the admin site and the main server's `admin/*` controllers: the site
+  lists every User (name, email address, department, friend ID, whether onboarded, count of Friends), shows a User's
+  list of Friends (name, email address, department, friend ID, since when), makes two onboarded Users Friends with no
+  Friend Request, no acceptance and no notification, and ends a friendship. Its other pages hold no User's data
+  (Global Events and their collection, Places, settings, Administrators). The three documents now say so; the server's
+  behaviour is unchanged.
+- **Screen readers.** A checkbox's label is read in place of the words inside it, so the sentence under "전체 동의" and
+  under the usage row is now each box's `accessibilityHint`, with a test.
+- **The version stays 3**: version 3 has not been released, so nobody agreed to the earlier words.
+- **Checked.** App: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`; the whole unit level; 20 integration files on
+  the consent, the legal screens, the sign-in, Onboarding and the Tour. Not run: the whole integration level (CI runs
+  it), the Maestro flow, a phone.
+
+### Agent usage (2026-12-06, the review)
+
+- Agent time: about 1 hour (estimate), one agent in one worktree, about half of it waiting on Jest.
+- Tokens (estimate, not read from the session's records): input about 6 million, nearly all cache reads, with about
+  0.3 million cache writes; output about 40 thousand. No subagents.

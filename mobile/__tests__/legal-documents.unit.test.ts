@@ -102,3 +102,27 @@ describe("the privacy policy's parts that links open", () => {
     }
   });
 });
+
+describe('"사용 기록"', () => {
+  // The review of pull request 1046: a sentence kept from version 2 gave the flow's number to the Assistant's
+  // conversation only, beside the paragraph that gives it to every tracked feature.
+  it("says what carries the flow's number in one paragraph only", () => {
+    const usage = LEGAL_TEXTS.privacy.find(({ part }) => part === USAGE_PART)?.paragraphs ?? [];
+    expect(usage.filter((paragraph) => paragraph.includes('흐름마다 붙는 무작위 번호'))).toHaveLength(1);
+    expect(usage.filter((paragraph) => /흐름\(/u.test(paragraph))).toEqual([]);
+  });
+});
+
+describe('what an Administrator can do to a friendship', () => {
+  // The admin site makes two Users Friends with no Friend Request (`POST /admin/friendships`), which decides who sees
+  // a timetable and a place, so each document a User agrees to says so.
+  it.each(DOCUMENTS)('is said in %s: two Users made Friends with no request and no notification', (document) => {
+    const said = wordsOf(document).filter((paragraph) => paragraph.includes('두 사용자를 친구로 맺'));
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatch(/친구 신청과 수락을 거치지 않고 알림도/u);
+  });
+
+  it('is said with what the admin site shows of a User: the list of Friends, not only their count', () => {
+    expect(wordsOf('privacy').filter((paragraph) => paragraph.includes('사용자마다 친구 목록'))).toHaveLength(1);
+  });
+});

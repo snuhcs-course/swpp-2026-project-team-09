@@ -181,12 +181,31 @@ describe("the privacy policy's part on usage data, since version 3", () => {
       /^앱이 서버에 보낸 요청 하나하나에 서버가 붙이는 무작위 번호도 사용 기록에 담겨요\./u,
       /^계정을 만든 뒤 며칠이 지났는지도 담겨요\./u,
       /^사용 기록 보내기를 켠 동안에는 앱이 서버에 요청을 보낼 때 세션 번호와 흐름 번호를 함께 보내고/u,
-      /^사용 기록 보내기를 꺼 두면 앱은 세션 번호를 보내지 않아요\.$/u,
+      /^사용 기록 보내기를 꺼 두면 앱은 세션 번호를 보내지 않아요\. 흐름 번호는 .*서버 기록에 적지도 않아요\.$/u,
     ]) {
       expect(screen.getByText(words)).toBeVisible();
     }
     const usage = LEGAL_TEXTS.privacy.find(({ part }) => part === USAGE_PART);
-    expect(usage?.paragraphs).toHaveLength(19);
+    expect(usage?.paragraphs).toHaveLength(28);
+  });
+
+  // The review of pull request 1046, and the kinds of usage data that follow version 3 without a new version.
+  it('names where an action began, a run that gave no answer, and the kinds of records that follow', async () => {
+    await startApp('/legal/privacy');
+
+    for (const words of [
+      /^AI 어시스턴트가 답을 만들지 못하고 끝난 때에도 SNU Now 서버는 어떻게 끝났는지.*같은 방식으로 보내요\.$/u,
+      /^기능을 어디에서 시작했는지도 담겨요\..*다른 탭으로 옮긴 것도 담겨요\.$/u,
+      /^AI 어시스턴트의 답이 무엇에 대한 것이었는지도 정해진 낱말 하나로 담겨요.*수와 예·아니요로 담겨요\.$/u,
+      /^일정과 파티를 만든 것, 완료한 것과 완료를 취소한 것, .*얼마나 지나서였는지도 담겨요\.$/u,
+      /^행사에서는 상세 화면을 연 것, .*어느 친구인지와 어디인지는 담기지 않아요\.$/u,
+      /^SNU Now 서버는 푸시 알림을 보낸 것도 같은 방식으로 보내요.*알림의 제목과 내용은 담기지 않아요\.$/u,
+      /^앱 둘러보기를 시작한 것, .*짧은 둘러보기를 본 것도 담겨요\.$/u,
+      /^앱이 켜지는 데 걸린 시간, 화면이 보이기까지 걸린 시간, 서버에 보낸 요청이 걸린 시간도 담겨요\.$/u,
+      /^설문 카드와 버그 제보 버튼은 쓴 것뿐 아니라 .*화면의 이름\(주소에서 id를 지운 것\)도 담겨요\.$/u,
+    ]) {
+      expect(screen.getByText(words)).toBeVisible();
+    }
   });
 });
 
