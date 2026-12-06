@@ -3,6 +3,7 @@
  *
  * 2026-11-24  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -121,7 +122,7 @@ it('reports no test error once turned off, and closes Sentry', async () => {
 
   await turnOff();
   expect(screen.getByRole('switch', { name: SWITCH })).not.toBeChecked();
-  await user.longPress(screen.getByText(/^앱 /u));
+  await user.longPress(screen.getByText(/^앱 \d/u));
   await user.press(screen.getByRole('button', { name: '보내기' }));
 
   expect(fakeSentry().close).toHaveBeenCalledTimes(1);
