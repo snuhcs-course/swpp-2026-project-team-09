@@ -3,9 +3,10 @@
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useIsFocused } from 'expo-router';
 import {
   createContext,
@@ -18,6 +19,7 @@ import {
   useState,
 } from 'react';
 import { myUserId } from '@/auth/sign-in';
+import { versionsBusy, whenVersionsSettle } from '@/features/timetable/versions';
 import { keepSeenSteps, readSeenSteps } from '@/storage/tab-tours';
 import { noteTabTourEnded, noteTabTourShown } from '@/telemetry';
 import type { TourKept } from './rules';
@@ -74,11 +76,35 @@ function useSeen(): { seen: ReadonlySet<AnchorName> | undefined; see: (steps: re
   return { seen: read === undefined ? undefined : new Set([...read, ...added]), see };
 }
 
-// Practice, as the Tour's provider starts and ends it: the screens drawn anew over example data, and over the real
-// cache again with every real list fetched anew.
+// Practice, as the Tour's provider starts and ends it. Started in place, it draws no screen anew by itself: its cache
+// is put under the tab whose tour runs (`TabTourGround`), and the other screens keep what they hold. At its end every
+// real list is fetched anew.
 export interface TabPractice {
-  start: () => void;
+  start: (inPlace: boolean) => void;
   end: () => void;
+  // Practice's own query cache while it lasts, and its count, which changes with each Practice.
+  cache: QueryClient | null;
+  round: number;
+}
+
+// The tab drawn over Practice's cache, and that cache.
+const TabGroundContext = createContext<{ tab: TourTab; cache: QueryClient; round: number } | null>(null);
+
+// Around a tab's screen: while the tab's own tour runs, the screen is drawn anew over Practice's cache, and over the
+// real one again when the tour ends. Nothing else is drawn anew: the map keeps its conversations, an answer on its
+// way and its own state through another tab's tour.
+export function TabTourGround({ tab, children }: { tab: TourTab; children: ReactNode }): ReactElement {
+  const ground = use(TabGroundContext);
+  const real = useQueryClient();
+  const practised = ground !== null && ground.tab === tab ? ground : null;
+  return (
+    <QueryClientProvider
+      client={practised?.cache ?? real}
+      key={practised === null ? 'real' : `practice-${String(practised.round)}`}
+    >
+      {children}
+    </QueryClientProvider>
+  );
 }
 
 interface ProviderProps {
@@ -111,7 +137,7 @@ export function TabToursProvider({ kept, idle, practice, children }: ProviderPro
       }
       if (starts) {
         // Practice first, so that the step's usage event is marked as sent in Practice.
-        practice.start();
+        practice.start(true);
         show({ tab, at: 0 });
       }
     },
@@ -137,7 +163,27 @@ export function TabToursProvider({ kept, idle, practice, children }: ProviderPro
       router.navigate(`/${tab}`);
     },
   };
-  return <TabToursContext value={tours}>{children}</TabToursContext>;
+  return <Provided practice={practice} tours={tours} children={children} />;
+}
+
+// The tours for the screens, and Practice's cache for the tab whose tour runs.
+function Provided({
+  tours,
+  practice,
+  children,
+}: {
+  tours: TabTours;
+  practice: TabPractice;
+  children: ReactNode;
+}): ReactElement {
+  const { run } = tours;
+  const ground =
+    run === null || practice.cache === null ? null : { tab: run.tab, cache: practice.cache, round: practice.round };
+  return (
+    <TabToursContext value={tours}>
+      <TabGroundContext value={ground}>{children}</TabGroundContext>
+    </TabToursContext>
+  );
 }
 
 export function useTabTours(): TabTours | null {
@@ -145,10 +191,14 @@ export function useTabTours(): TabTours | null {
 }
 
 // A tab's tour on its visit: as soon as the tab is in front, if the tour is wanted, before the tab's own lists are
-// drawn, so that nothing of the User's own shows on the way to "예시 화면". Leaving the tab ends its tour.
+// drawn, so that nothing of the User's own shows on the way to "예시 화면". Leaving the tab ends its tour. While a
+// change of timetable versions is queued or running, the tour waits for it: the rest of such a change would be
+// written to Practice, not to the main server.
 export function useTabTour(tab: TourTab): void {
   const tours = useTabTours();
   const focused = useIsFocused();
+  // Counts the waits for the timetable versions that ended, to look again.
+  const [settled, setSettled] = useState(0);
   const wanted = tours?.wanted(tab) ?? false;
   const asks = tours?.asks ?? 0;
   const visit = useEffectEvent((): void => {
@@ -164,10 +214,23 @@ export function useTabTour(tab: TourTab): void {
       left();
     }
   }, [focused]);
-  useLayoutEffect(() => {
-    if (focused && wanted) {
-      visit();
+  useLayoutEffect((): (() => void) | void => {
+    if (!focused || !wanted) {
+      return;
     }
+    if (!versionsBusy()) {
+      visit();
+      return;
+    }
+    let waiting = true;
+    void whenVersionsSettle().then(() => {
+      if (waiting) {
+        setSettled((count) => count + 1);
+      }
+    });
+    return (): void => {
+      waiting = false;
+    };
     // `asks`: an ask from 내 정보 for the tab in front changes neither the focus nor, with a step unseen, `wanted`.
-  }, [focused, wanted, asks]);
+  }, [focused, wanted, asks, settled]);
 }

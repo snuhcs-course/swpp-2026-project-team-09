@@ -2,21 +2,32 @@
  * AI-generated with Claude
  *
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { act, render, renderHook, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, type ReactNode, useEffect } from 'react';
 import { tabSteps } from '@/features/tour/tab-tours';
-import { type TabTours, TabToursProvider, useTabTours } from '@/features/tour/use-tab-tours';
+import { versionsBusy, whenVersionsSettle } from '@/features/timetable/versions';
+import type { TourTab } from '@/features/tour/tab-tours';
+import {
+  type TabPractice,
+  TabTourGround,
+  type TabTours,
+  TabToursProvider,
+  useTabTour,
+  useTabTours,
+} from '@/features/tour/use-tab-tours';
 import { readSeenSteps } from '@/storage/tab-tours';
 import { noteTabTourEnded, noteTabTourShown } from '@/telemetry';
 
 // A tab's own tour and Practice (P09 ticket 11), with stand-ins for Practice, the router and the usage events: the
 // tour starts Practice before its first step and ends it with its end, is one pass over the tab's steps, and is seen
-// once it ends, however it ends.
+// once it ends, however it ends. Only the tab whose tour runs is drawn anew, over Practice's cache; and a tour waits
+// for a change of timetable versions.
 
 jest.mock('expo-router', () => ({
   router: { navigate: jest.fn() },
@@ -24,21 +35,30 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('@/auth/sign-in', () => ({ myUserId: (): string => 'u1' }));
 jest.mock('@/telemetry', () => ({ noteTabTourShown: jest.fn(), noteTabTourEnded: jest.fn() }));
+jest.mock('@/features/timetable/versions', () => ({ versionsBusy: jest.fn(), whenVersionsSettle: jest.fn() }));
 
 // What happened, in order: Practice's start and end, and the usage events.
 let told: string[] = [];
-const practice = {
-  start: (): void => {
-    told.push('practice on');
+const practice: TabPractice = {
+  cache: null,
+  round: 0,
+  start: (inPlace): void => {
+    told.push(inPlace ? 'practice on' : 'practice on, every screen anew');
+    practice.cache = new QueryClient();
+    practice.round += 1;
   },
   end: (): void => {
     told.push('practice off');
+    practice.cache = null;
   },
 };
 
 beforeEach(async () => {
   await AsyncStorage.clear();
   told = [];
+  practice.cache = null;
+  jest.mocked(versionsBusy).mockReturnValue(false);
+  jest.mocked(whenVersionsSettle).mockResolvedValue();
   jest.mocked(router.navigate).mockClear();
   jest.mocked(noteTabTourShown).mockImplementation((tab, step) => {
     told.push(`shown ${tab} ${String(step)}`);
@@ -191,5 +211,104 @@ describe('a replay from 내 정보', () => {
       result.current.end();
     });
     expect(result.current.wanted('today')).toBe(false);
+  });
+});
+
+// How often each stand-in screen was drawn anew, and the query cache each stands over.
+let drawn: Record<string, number> = {};
+let over: Record<string, QueryClient> = {};
+
+function Screen({ name, tour }: { name: string; tour?: TourTab }): ReactElement | null {
+  over[name] = useQueryClient();
+  useEffect(() => {
+    drawn[name] = (drawn[name] ?? 0) + 1;
+  }, [name]);
+  return tour === undefined ? null : <Touring tab={tour} />;
+}
+
+function Touring({ tab }: { tab: TourTab }): null {
+  useTabTour(tab);
+  return null;
+}
+
+// The tours as a screen under the provider reads them.
+let read: TabTours | null = null;
+
+function Reader(): null {
+  read = useTabTours();
+  return null;
+}
+
+async function tabs(): Promise<void> {
+  drawn = {};
+  over = {};
+  const Wrapper = within(true);
+  await render(
+    <Wrapper>
+      <Reader />
+      <Screen name="map" />
+      <TabTourGround tab="party">
+        <Screen name="party" tour="party" />
+      </TabTourGround>
+      <TabTourGround tab="events">
+        <Screen name="events" />
+      </TabTourGround>
+    </Wrapper>,
+  );
+}
+
+describe('the screens during a tab’s own tour', () => {
+  it('draws only the tour’s tab anew, over Practice’s cache, and again over the real one at its end', async () => {
+    await tabs();
+    await waitFor(() => {
+      expect(told).toEqual(['practice on', 'shown party 0']);
+    });
+    const real = over.map;
+
+    expect(drawn).toEqual({ map: 1, party: 2, events: 1 });
+    expect(over.party).toBe(practice.cache);
+    expect(over.events).toBe(real);
+    expect(over.map).toBe(real);
+
+    await press(() => {
+      read?.end();
+    });
+    expect(drawn).toEqual({ map: 1, party: 3, events: 1 });
+    expect(over.party).toBe(real);
+    expect(told.at(-1)).toBe('practice off');
+  });
+});
+
+// A change of timetable versions that lasts until `end`.
+function held(): { done: Promise<void>; end: () => void } {
+  const ends: (() => void)[] = [];
+  const done = new Promise<void>((resolve) => {
+    ends.push(resolve);
+  });
+  return {
+    done,
+    end: (): void => {
+      ends[0]?.();
+    },
+  };
+}
+
+describe('a tab’s own tour while the timetable versions change', () => {
+  it('waits for the change, then starts', async () => {
+    const change = held();
+    jest.mocked(versionsBusy).mockReturnValue(true);
+    jest.mocked(whenVersionsSettle).mockReturnValue(change.done);
+    await tabs();
+    await waitFor(() => {
+      expect(read?.wanted('party')).toBe(true);
+    });
+    expect(told).toEqual([]);
+    expect(drawn.party).toBe(1);
+
+    jest.mocked(versionsBusy).mockReturnValue(false);
+    await press(change.end);
+    await waitFor(() => {
+      expect(told).toEqual(['practice on', 'shown party 0']);
+    });
   });
 });
