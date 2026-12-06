@@ -502,21 +502,23 @@ User agreed to and the choice on usage data (the main server's README, "Consent"
 `consent: { version, usage }` in `src/storage/kept.ts`, written through `keepConsent` (`src/consent/kept-consent.ts`)
 from the sign-in's answer, each Lobby, the consent's answer and the switch "사용 기록 보내기", and emptied at a
 sign-out and at a Session's end. A missing field in an answer reads as null. The screen shows after a sign-in, or
-after the loading screen with a kept Session, when the copy's version is null or lower than `CONSENT_VERSION` (2,
+after the loading screen with a kept Session, when the copy's version is null or lower than `CONSENT_VERSION` (3,
 raised together with the main server's); the start decides from the copy, without the network. The Session remembers
 where the User goes next.
 
 The phone's old `consented: true` stood for version 1 only, so it no longer carries over: a phone with it is asked
 like any other.
 
-The screen lists the three documents and the sentence on error reports, and below them, in a soft box, the optional
-item (선택) on usage data: its title "사용 기록을 앱 개선에 이용해요", one sentence, a link to the privacy policy's part
-"사용 기록", and two answers side by side, X on the left and 확인 on the right, a radio group with neither chosen at
-first (P08 ticket 17). The item is optional, since either answer starts the app, but an answer is required: until
-one is chosen "동의하고 시작" takes no press and a line under it says "사용 기록을 고르면 시작할 수 있어요".
-"동의하고 시작" sends `PUT /users/me/consent` with `CONSENT_VERSION` and the answer, keeps the account's answer on the
-phone and calls `agree`; a failed send keeps the User on the screen with a toast, keeps nothing, and the button sends
-again. "로그아웃" signs out, with an answer or without.
+The screen asks the way sign-ups usually do (P08 ticket 20): "전체 동의" on a soft ground, a divider, and under it
+four rows, each a checkbox with a tag and a title and, beside it, "보기", which opens the row's text: "[필수] 이용약관",
+"[필수] 개인정보 처리방침", "[필수] 위치정보 이용약관", and the optional "[선택] 사용 기록을 앱 개선에 이용" with one
+sentence under it and a link to the privacy policy's part "사용 기록". Under the rows stands the sentence on error
+reports. No row is ticked at first. "전체 동의" ticks every row, the optional one included, and clears them all when
+all are ticked. Until the three required rows are ticked "동의하고 시작" takes no press and a line under it says "필수
+항목에 모두 동의하면 시작할 수 있어요". "동의하고 시작" sends `PUT /users/me/consent` with `CONSENT_VERSION` and the
+usage row as it stands, not ticked being the answer no and stored as a choice made; it keeps the account's answer on
+the phone and calls `agree`. A failed send keeps the User on the screen with a toast, keeps nothing, and the button
+sends again. "로그아웃" signs out, with rows ticked or without.
 
 In the mock build the phone keeps the account's consent too, as `mockAccountConsent`, which a sign-out leaves and the
 mock's sign-in copies, so the screen asks once on the phone; the mock's Lobby leaves the copy as it is.
@@ -1414,10 +1416,11 @@ The three legal documents open from the consent screen on a screen of their own,
 `/legal/location` (`src/app/legal/[document].tsx`). It belongs to no place of the flow, so anyone may open it, and it
 closes back to the screen it was opened from. `?part=` opens a document at one of its parts:
 `/legal/privacy?part=error-reports` scrolls to the privacy policy's part "오류 보고", and `?part=usage` to "사용 기록".
-Of the privacy policy four parts are written (학번, 학적상 이름, 소속; 도서관 로그인; 오류 보고; 사용 기록), and the
-consent screen names the part on error reports in a sentence under the documents and links to the part on usage data
-from its item; the other two documents are placeholders. A changed text raises `CONSENT_VERSION`, which asks every
-User again.
+The three documents hold their whole text (`src/screens/legal-texts/`, one file each, P08 ticket 20). The consent
+screen names the privacy policy's part on error reports in a sentence under the rows and links to the part on usage
+data from its row. The operator, the contact addresses and the day the documents take effect are constants in
+`src/screens/legal-documents.ts`, which every place in the text refers to; no text holds a square bracket, and
+`legal-documents.unit.test.ts` checks it. A changed text raises `CONSENT_VERSION`, which asks every User again.
 
 **The update check** (`src/update/`) runs once at every start: `UpdateCheck`, in the root layout beside the stack,
 fetches `app-version.json` from the `app-version` Release on GitHub with a 5-second timeout, without holding back the

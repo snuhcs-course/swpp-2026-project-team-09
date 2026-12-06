@@ -4,6 +4,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -17,8 +18,8 @@ import { SIGN_IN } from './support/live';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, LOBBY, PHONE_NOW, TOKENS } from './support/server';
+import { tickRequired } from './support/consent';
 import { askGoogle } from '@/auth/google';
-import { USAGE_ITEM } from '@/screens/consent-screen';
 import { keep, readKept } from '@/storage/kept';
 
 // A User who agreed on this phone before the account kept a consent (`consented: true`) was carried over quietly to
@@ -75,6 +76,7 @@ function consentSent(): unknown[] {
 it.each([
   ['no version', NO_CONSENT],
   ['version 1', { version: 1, usage: false }],
+  ['version 2', { version: 2, usage: false }],
 ])(
   'is asked at a start with a kept Session when the account holds %s, and nothing is sent for it',
   async (_case, consent) => {
@@ -87,18 +89,18 @@ it.each([
   },
 );
 
-it('sets the kept flag false once the User agrees to version 2', async () => {
+it('sets the kept flag false once the User agrees to version 3', async () => {
   await startOldPhone({ version: 1, usage: false });
   const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
   // The account as it holds the consent from then on.
-  server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 2, usage: false } } });
+  server.on('POST /lobby', { status: 200, body: { ...LOBBY, consent: { version: 3, usage: false } } });
 
-  await user.press(screen.getByRole('radio', { name: USAGE_ITEM.noLabel }));
+  await tickRequired(user);
   await user.press(screen.getByRole('button', { name: '동의하고 시작' }));
   await pass(1000);
 
-  expect(consentSent()).toEqual([{ version: 2, usage: false }]);
-  expect(await readKept()).toMatchObject({ consented: false, consent: { version: 2, usage: false } });
+  expect(consentSent()).toEqual([{ version: 3, usage: false }]);
+  expect(await readKept()).toMatchObject({ consented: false, consent: { version: 3, usage: false } });
 });
 
 it("is asked after a sign-in into an account that holds no version: the kept flag may be another User's", async () => {

@@ -3,6 +3,7 @@
  *
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent } from '@testing-library/react-native';
@@ -26,7 +27,7 @@ jest.mock('@/hooks/use-reduce-motion', () => ({
   useReduceMotionSetting: (): boolean => true,
 }));
 
-const CHOSEN = { version: 2, usage: true } as const;
+const CHOSEN = { version: 3, usage: true } as const;
 
 beforeEach(async () => {
   jest.useFakeTimers();

@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -83,16 +84,27 @@ describe('PUT /users/me/consent', () => {
   });
 });
 
-describe('PUT /users/me/consent from an account at version 1', () => {
-  it('keeps version 1 in the Lobby until the account agrees to version 2, which it then stores with its choice', async () => {
+describe('PUT /users/me/consent from an account at an earlier version', () => {
+  it.each([1, 2])(
+    'keeps version %d in the Lobby until the account agrees to the current version, which it then stores with its choice',
+    async (earlier) => {
+      const { sub, accessToken } = await signedIn();
+      await putConsent(app, accessToken, { version: earlier, usage: true }).expect(204);
+      expect(await lobbyConsentOf(app, accessToken)).toEqual({ version: earlier, usage: true });
+
+      expect((await putConsent(app, accessToken, { version: CONSENT_VERSION, usage: false })).status).toBe(204);
+
+      expect(await storedConsentOf(prisma, sub)).toMatchObject({ consentVersion: 3, usageConsent: false });
+      expect(await lobbyConsentOf(app, accessToken)).toEqual({ version: 3, usage: false });
+    },
+  );
+
+  it('takes version 2 from an app released before version 3, for an account that agreed to none', async () => {
     const { sub, accessToken } = await signedIn();
-    await putConsent(app, accessToken, { version: 1, usage: true }).expect(204);
-    expect(await lobbyConsentOf(app, accessToken)).toEqual({ version: 1, usage: true });
 
-    expect((await putConsent(app, accessToken, { version: 2, usage: false })).status).toBe(204);
+    expect((await putConsent(app, accessToken, { version: 2, usage: true })).status).toBe(204);
 
-    expect(await storedConsentOf(prisma, sub)).toMatchObject({ consentVersion: 2, usageConsent: false });
-    expect(await lobbyConsentOf(app, accessToken)).toEqual({ version: 2, usage: false });
+    expect(await storedConsentOf(prisma, sub)).toMatchObject({ consentVersion: 2, usageConsent: true });
   });
 });
 

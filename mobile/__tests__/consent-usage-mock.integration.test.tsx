@@ -5,12 +5,14 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, userEvent } from '@testing-library/react-native';
 import { pass, screen, startApp } from './support/app';
 import { startFresh } from './support/mocks';
 import { ONBOARDING } from './support/onboarding';
+import { allBox, consentBox, tickAll, tickRequired } from './support/consent';
 import { CONSENT_NOT_SAVED, USAGE_ITEM } from '@/screens/consent-screen';
 import { keep, readKept } from '@/storage/kept';
 
@@ -66,20 +68,19 @@ afterEach(() => {
 });
 
 describe('the item on usage data', () => {
-  it('offers usage data below the documents as two answers, neither chosen, and one at a time', async () => {
+  it('is a row below the documents with a checkbox, not ticked at first, its sentence and its link', async () => {
     const user = await signInFresh();
 
-    expect(screen.getByLabelText(USAGE_ITEM.title)).toHaveProp('accessibilityRole', 'radiogroup');
-    expect(screen.getByRole('radio', { name: USAGE_ITEM.yesLabel })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: USAGE_ITEM.noLabel })).not.toBeChecked();
+    expect(consentBox('usage')).not.toBeChecked();
     expect(screen.getByText(USAGE_ITEM.sentence)).toBeVisible();
     expect(screen.getByRole('link', { name: USAGE_ITEM.link })).toBeVisible();
 
-    await user.press(screen.getByRole('radio', { name: USAGE_ITEM.yesLabel }));
-    expect(screen.getByRole('radio', { name: USAGE_ITEM.yesLabel })).toBeChecked();
-    await user.press(screen.getByRole('radio', { name: USAGE_ITEM.noLabel }));
-    expect(screen.getByRole('radio', { name: USAGE_ITEM.noLabel })).toBeChecked();
-    expect(screen.getByRole('radio', { name: USAGE_ITEM.yesLabel })).not.toBeChecked();
+    await user.press(consentBox('usage'));
+    expect(consentBox('usage')).toBeChecked();
+    await user.press(consentBox('usage'));
+    expect(consentBox('usage')).not.toBeChecked();
+    await user.press(allBox());
+    expect(consentBox('usage')).toBeChecked();
   });
 });
 
@@ -98,12 +99,12 @@ describe('when the screen asks', () => {
     expect(await readKept()).toMatchObject({ consented: true, consent: { version: null, usage: null } });
   });
 
-  it('is asked at a start when the copy holds version 1', async () => {
+  it.each([1, 2])('is asked at a start when the copy holds version %d', async (version) => {
     await keep({
       signedIn: true,
       onboardingCompleted: true,
       answers: { name: '홍길동', department: '컴퓨터공학부', admissionYear: 2022, hashtags: [], gender: null },
-      consent: { version: 1, usage: true },
+      consent: { version, usage: true },
     });
     await startApp();
     await pass(1000);
@@ -111,12 +112,12 @@ describe('when the screen asks', () => {
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
   });
 
-  it('is not asked at a start when the copy holds version 2', async () => {
+  it('is not asked at a start when the copy holds version 3', async () => {
     await keep({
       signedIn: true,
       onboardingCompleted: true,
       answers: { name: '홍길동', department: '컴퓨터공학부', admissionYear: 2022, hashtags: [], gender: null },
-      consent: { version: 2, usage: false },
+      consent: { version: 3, usage: false },
     });
     await startApp();
     await pass(1000);
@@ -127,21 +128,21 @@ describe('when the screen asks', () => {
 });
 
 describe('the mock build', () => {
-  it('keeps the consent with 확인 on the phone in place of the account', async () => {
+  it('keeps the consent with every row ticked on the phone in place of the account', async () => {
     const user = await signInFresh();
-    await user.press(screen.getByRole('radio', { name: USAGE_ITEM.yesLabel }));
+    await tickAll(user);
     await press(user, AGREE);
 
     expect(await readKept()).toMatchObject({
-      consent: { version: 2, usage: true },
-      mockAccountConsent: { version: 2, usage: true },
+      consent: { version: 3, usage: true },
+      mockAccountConsent: { version: 3, usage: true },
     });
   });
 
   it('keeps the User on the screen when the consent was not kept, and agrees on a second press', async () => {
     process.env.EXPO_PUBLIC_MOCK_FAIL = 'agreeToConsent';
     const user = await signInFresh();
-    await user.press(screen.getByRole('radio', { name: USAGE_ITEM.noLabel }));
+    await tickRequired(user);
     await press(user, AGREE);
 
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
@@ -158,7 +159,7 @@ describe("the mock build's switch in 내 정보", () => {
   it('keeps the choice of "사용 기록 보내기" on the phone, and it holds after a sign-out and a sign-in', async () => {
     await keep({ onboardingCompleted: true });
     const user = await signInFresh();
-    await user.press(screen.getByRole('radio', { name: USAGE_ITEM.yesLabel }));
+    await tickAll(user);
     await press(user, AGREE, 1000);
     await user.press(screen.getByRole('tab', { name: '내 정보' }));
     await pass(500);
@@ -168,8 +169,8 @@ describe("the mock build's switch in 내 정보", () => {
     await pass(400);
     expect(screen.getByRole('switch', { name: SWITCH })).not.toBeChecked();
     expect(await readKept()).toMatchObject({
-      consent: { version: 2, usage: false },
-      mockAccountConsent: { version: 2, usage: false },
+      consent: { version: 3, usage: false },
+      mockAccountConsent: { version: 3, usage: false },
     });
 
     await signOutOnMe(user);
