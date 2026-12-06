@@ -4,11 +4,13 @@
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-07  Opus 5.5   prompted by Jaehyun0320
  ******************************************************************************/
 
 import { useSegments } from 'expo-router';
-import { type ReactElement, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { type ReactElement, type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { BackHandler, Platform, StyleSheet, View } from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
 import { Overlay } from '@/design-system';
 import { useAskedFriendSheet } from '@/features/friends/friend-sheet-asked';
 import { type Anchors, type Rect, useAnchors } from '@/features/tour/anchors';
@@ -27,7 +29,8 @@ import { TypedWords } from './typed-words';
 // The Tour's layer (P09), over every screen and sheet: the start sheet, Practice's "예시 화면", the lit hole and the
 // guide's bubble for each step, the chapter label, and the end sheet. A step's thing is found by its anchor; while it is not on
 // screen yet, as an answer on its way, the hole closes to a point and the bubble waits. One not found in time is
-// left out of the light: its bubble shows in the middle with nothing lit, and the Tour goes on.
+// left out of the light: its bubble shows in the middle with nothing lit and with 다음, also on a step that waits for a
+// press, and the Tour goes on.
 
 const GAP = 12;
 
@@ -164,7 +167,7 @@ function StepLayer({ tour, anchors, at, layer, reduceMotion }: StepProps): React
           index={indexOf(placed.item, SHAPE)}
           line={shownStep.says}
           onHeight={setBubbleHeight}
-          onNext={shownStep.press === undefined ? tour.next : null}
+          onNext={shownStep.press === undefined || placed.hole === null ? tour.next : null}
           onSkip={tour.skip}
           reduceMotion={reduceMotion}
           top={bubbleTop(placed.hole, bubbleHeight, layer.height > 0 ? layer : { ...layer, height: 10000 })}
@@ -199,6 +202,13 @@ function TourSheets({ tour, reduceMotion }: { tour: Tour; reduceMotion: boolean 
   );
 }
 
+// Over every screen, also those iOS presents natively above the app's own views, as the Quest list on the map (a
+// `transparentModal`), which would hide a layer drawn among those views. Android's screens are the app's own views, which
+// the overlays are drawn over already.
+function AboveScreens({ children }: { children: ReactNode }): ReactNode {
+  return Platform.OS === 'ios' ? <FullWindowOverlay>{children}</FullWindowOverlay> : children;
+}
+
 // The Tour's layer, drawn above every other overlay of the app.
 export function TourLayer(): ReactElement | null {
   const tour = useTour();
@@ -219,23 +229,25 @@ export function TourLayer(): ReactElement | null {
   }
   return (
     <Overlay above>
-      <View
-        collapsable={false}
-        onLayout={() => {
-          root.current?.measureInWindow((x, y, width, height) => {
-            setLayer({ x, y, width, height });
-          });
-        }}
-        pointerEvents="box-none"
-        ref={root}
-        style={StyleSheet.absoluteFill}
-        testID="tour"
-      >
-        {phase.kind === 'running' ? (
-          <StepLayer anchors={anchors} at={phase.at} layer={layer} reduceMotion={reduceMotion} tour={tour} />
-        ) : null}
-        <TourSheets reduceMotion={reduceMotion} tour={tour} />
-      </View>
+      <AboveScreens>
+        <View
+          collapsable={false}
+          onLayout={() => {
+            root.current?.measureInWindow((x, y, width, height) => {
+              setLayer({ x, y, width, height });
+            });
+          }}
+          pointerEvents="box-none"
+          ref={root}
+          style={StyleSheet.absoluteFill}
+          testID="tour"
+        >
+          {phase.kind === 'running' ? (
+            <StepLayer anchors={anchors} at={phase.at} layer={layer} reduceMotion={reduceMotion} tour={tour} />
+          ) : null}
+          <TourSheets reduceMotion={reduceMotion} tour={tour} />
+        </View>
+      </AboveScreens>
     </Overlay>
   );
 }
