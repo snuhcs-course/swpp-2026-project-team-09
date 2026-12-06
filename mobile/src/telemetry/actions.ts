@@ -18,7 +18,6 @@ import {
   type Flow,
   type FriendshipHow,
   type JoinHow,
-  POLICY,
   type ServerCode,
   type Started,
   type Timed,
@@ -39,7 +38,7 @@ import {
   withContextId,
 } from './flows';
 import { serverFailure } from './failures';
-import { track } from './usage';
+import { released, track } from './usage';
 
 // The five actions' three stages, and `api_request_failed` (README.md, "Usage data"). An action sends
 // `<action>_requested` before its request, then `<action>_completed` once the answer reached the phone, or
@@ -78,13 +77,13 @@ type Stage =
 // How long a request took as an action's stage carries it (P08 ticket 21): nothing while the privacy policy does not
 // name it (`POLICY.performance`).
 export function timed(started: number): Timed {
-  return POLICY.performance ? { duration_ms: Math.max(0, Date.now() - started) } : {};
+  return released('performance') ? { duration_ms: Math.max(0, Date.now() - started) } : {};
 }
 
 // The main server's id of a request as an event carries it (P08 ticket 19): nothing while the privacy policy does not
 // name it (`POLICY.requestId`), and nothing for an id that is not a UUID.
 export function answeredBy(requestId: string | null): Answered {
-  const id = POLICY.requestId ? uuidOrNull(requestId) : null;
+  const id = released('requestId') ? uuidOrNull(requestId) : null;
   return id === null ? {} : { request_id: id };
 }
 
@@ -234,6 +233,33 @@ export function trackAction<Answer>(action: ServerAction, request: () => Promise
   );
 }
 
+// An answer's topics as an event carries them (P08 tickets 21 and 22): its one topic while `answerTopic` releases it,
+// and every topic of it only while `answerDetail` does too, since the privacy policy names one word for an answer.
+function namedTopics(topic: Topic, topics: Topic[]): Topics {
+  if (!released('answerTopic')) {
+    return {};
+  }
+  return released('answerDetail') ? { topic, topics } : { topic };
+}
+
+// What an answer held beyond its kind as an event carries it: its counts and its yes/no while `answerTopic` releases
+// them, and its two words (why it has no Plan, a refusal's kind) only while `answerDetail` does too, since the privacy
+// policy names an answer's shape in counts and yes/no.
+function namedFacts(facts: AnswerFacts | undefined): AnswerFacts {
+  if (facts === undefined || !released('answerTopic')) {
+    return {};
+  }
+  if (released('answerDetail')) {
+    return facts;
+  }
+  const { plans_offered, people, with_friends } = facts;
+  return {
+    ...(plans_offered === undefined ? {} : { plans_offered }),
+    ...(people === undefined ? {} : { people }),
+    ...(with_friends === undefined ? {} : { with_friends }),
+  };
+}
+
 // Asks the Assistant between its stages (P08 ticket 18): each question is the conversation's next turn, carries the
 // conversation's `context_id` to the main server, and its `_completed` and `_failed` carry how long it took. `shape`
 // reads the reply's kind and buttons.
@@ -256,7 +282,8 @@ export function trackReply<Answer>(
         track('assistant_reply_completed', {
           ...turn,
           ...shaped,
-          ...(POLICY.answerTopic ? { topic, topics, ...facts } : {}),
+          ...namedTopics(topic, topics),
+          ...namedFacts(facts),
           ...answered,
           duration_ms: took(),
         });
@@ -307,7 +334,7 @@ export function actionPressed(button: ActionButton, answer_kind: AnswerKind = la
   const latest = latestAnswerTopics();
   const own = topic ?? latest.topic;
   const topics = latest.topics.includes(own) ? latest.topics : [own, ...latest.topics];
-  const named = POLICY.answerTopic ? { topic: own, topics } : {};
+  const named = namedTopics(own, topics);
   safely(() => {
     track('assistant_action_pressed', { ...currentTurn(), button, answer_kind, ...named });
   });

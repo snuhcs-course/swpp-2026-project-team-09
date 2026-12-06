@@ -11,7 +11,6 @@
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { act, within } from '@testing-library/react-native';
-import { color } from '@/design-system';
 import { router } from 'expo-router';
 import type { Friend } from '@/api/types';
 import { type FakeServer } from './support/fake-server';
@@ -91,10 +90,6 @@ describe("The Friends' levels on 위치 공유 while the Master Switch is off", 
     const user = await open('/me/location-sharing');
 
     expect(screen.getByText(OFF_LINE)).toBeVisible();
-    // P06 ticket 222: 켜기 is a small outlined button after the sentence, not a blue word.
-    const turnOn = screen.getByRole('button', { name: '전체 위치 공유 켜기' });
-    expect(turnOn).toHaveTextContent('켜기');
-    expect(turnOn).toHaveStyle({ borderWidth: 1, borderColor: color.borderStrong });
     expect(levels(MIN_SU.name).getByRole('radio', { name: '정확한 위치' })).toBeChecked();
     expect(levels(JI_EUN.name).getByRole('radio', { name: '지금 있는 건물' })).toBeChecked();
     for (const name of [MIN_SU.name, JI_EUN.name]) {

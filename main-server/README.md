@@ -256,11 +256,25 @@ its shape, and `UsageService` puts them on the same events as `context_id`, by t
 | `X-Session-Id`  | a UUID: the app's PostHog session, sent only for a User who chose usage data                                           | `session_id`    | not logged (`session_id` once gated on)                                              |
 | `X-App-Release` | at most 64 characters of letters, digits, `.`, `_`, `/` and `-`; the app sends it only for a User who chose usage data | `app_release`   | not logged                                                                           |
 
+**The gates and the consent version (P08 ticket 22).** The values tickets 19 and 21 built wait behind the gates of
+`POLICY` (`src/usage/usage-events.ts`) and `LOG_POLICY` (`src/common/logger.ts`). A gate is on once the privacy policy
+of consent version 3 names its values, and a gate that is on releases them only for a User whose stored consent is
+version 3 or later with usage data chosen (`POLICY_CONSENT_VERSION`; `released` and `releasedProperties`, applied in
+`UsageService.send`, the one place every event passes). `CONSENT_VERSION` is 3, so for a User whose consent is below
+version 3 the main server sends nothing at all, of the gates or of anything else, until the account agrees again
+(`usageMayBeSent`). On: `requestId`, `tokens`, `toolNames`, `runModel`, `runSteps`, `accountAge`, `questLifecycle`,
+`pushSent`, and `LOG_POLICY.flowAndSession`. Off, for a value no version of the policy names: `questMembers`
+(`quest_changed` with `change: removed`) and `pushDevices` (`devices` on `push_sent`).
+[`docs/usage-events.md`](../docs/usage-events.md) lists each gate with the policy's sentence. The tests start with
+every gate off (`test/gates-off.ts`, `test/start-app.ts`) and turn on what they test for a User whose
+consent is version 3 (`test/gates.ts`), so they hold whether the code's `CONSENT_VERSION` is 2 or 3;
+`test/usage-gates.unit.test.ts` and `test/usage-consent-version.integration.test.ts` run the gates as shipped.
+
 An app that sends none of them (every app before ticket 19) is answered as before, and its events carry what they
-carried. The request's own id, `req_id`, is not on an event: the privacy policy's part "사용 기록" names no number for
-a request, so `POLICY.requestId` in `src/usage/usage-events.ts` is `false`, and `request_id` is sent only once it is
-turned on. The two ids are not on a log line either ("Logging", below), so until the policy's wording is decided an
-event is matched with its request's lines by the User id and the time.
+carried. The request's own id, `req_id`, is on an event as `request_id` behind `POLICY.requestId`, and the flow and
+the session are on the request's log lines behind `LOG_POLICY.flowAndSession` ("Logging", below): both for a User
+whose consent is version 3. For a User whose consent is version 2 an event is matched with its request's lines by the
+User id and the time.
 
 The app decides which requests carry `X-Context-Id` (the Assistant's conversation, and a 파티, a plan or a seat's
 booking; not yet a friendship or a timetable import, the app README's "Correlation"); the main server puts on an event
@@ -268,11 +282,14 @@ whatever valid id the request carried.
 
 **A User who chose no usage data.** The app sends `X-Context-Id` whatever the choice, as it has since ticket 18, and
 `X-Session-Id` and `X-App-Release` only for a User who chose usage data. Of a request with no session the main server
-keeps nothing new: no event (the consent is read for each), no `context_id` or `session_id` on a log line even once
+keeps nothing new: no event (the consent is read for each), no `context_id` or `session_id` on a log line though
 `LOG_POLICY.flowAndSession` is on, and no line of the run (below). Its log lines are what they were before ticket 19.
 
-**`account_age_days`, not sent.** The whole days since the event's own User first signed in, on every event, once
-`POLICY.accountAge` is on; it is `false`, and while it is the first sign-in is not read. A User's row keeps no date of
+**`account_age_days`.** The whole days since the event's own User first signed in, on every event of a User the
+`accountAge` gate releases it for; for any other User the first sign-in is not read. The date is read once for each
+User and then kept in the process's memory (`UsageService`, at most 10,000 Users, the oldest dropped first), since it
+never changes: one read of a User's Sessions, not one for each event. A User with no Session and a failed read are not
+kept, and are read again at the next event. A User's row keeps no date of
 its making, so the date is the User's first Session's (`UsersService.accountMadeAt`; a sign-in makes the User and then
 a Session, and Sessions are never deleted): no column and no migration. The app holds no such date. Left out for a User
 with no Session, and when the read fails.
@@ -295,11 +312,11 @@ a new event beside `assistant_reply_completed`, which still counts answers with 
 | `tools`                                                                    | once `POLICY.toolNames` is on | the names of the chat's own tools that were called, each once, in the alphabet's order; a name the model made up is left out                                        |
 | `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens` | once `POLICY.tokens` is on    | the run's token counts, summed over its steps                                                                                                                       |
 
-Every gate is `false`. The privacy policy's part "사용 기록" names the Assistant's answer with its result ("완료, 또는
-실패와 그 이유"), the time the answer took ("답이 오기까지 걸린 시간") and which question of the flow it was ("그
-흐름에서 몇 번째 질문인지"): `outcome`, `total_ms` and `user_messages`. It names no model, no provider, no count of
-steps or tool calls, no time inside tools and no finish reason, so each of those is built and waits for the policy's
-wording, as `request_id` does.
+Every one of these gates is on, for a User whose consent is version 3. The privacy policy of consent version 2 names
+the Assistant's answer with its result ("완료, 또는 실패와 그 이유"), the time the answer took ("답이 오기까지 걸린
+시간") and which question of the flow it was ("그 흐름에서 몇 번째 질문인지"): `outcome`, `total_ms` and
+`user_messages`, which every User who chose usage data sends. The model, the provider, the counts of steps and tool
+calls, the time inside tools, the finish reason, the tools' names and the token counts are named from version 3 on.
 
 Each run has a record of its own (`src/assistant/run-record.ts`), a `RunObserver` (`src/assistant/run-observer.ts`)
 that `AssistantService` makes for the run and that also tells the benchmark's observer when one is bound: one shared observer could not tell two runs at
@@ -336,19 +353,23 @@ is a constant. The token is a write-only client token, but it is kept out of the
 all the same. In Production it is the parameter `posthog-project-token` (`infra/production/README.md`: Usage data in
 PostHog).
 
-**A Quest's changes and the pushes sent (P08 ticket 21).** Two more events, built and not sent: each waits behind a
-gate of `POLICY` (`src/usage/usage-events.ts`) that is `false` until the privacy policy names it.
+**A Quest's changes and the pushes sent (P08 ticket 21).** Two more events, each behind a gate of `POLICY`
+(`src/usage/usage-events.ts`) that is on, for a User whose consent is version 3. A removal (`change: removed`) waits
+behind `questMembers` too and `devices` behind `pushDevices`, both off: the policy names neither.
 
 - `quest_changed` (`POLICY.questLifecycle`), for the User who changed a Quest they hold, once the change is committed:
   `change` (`done`, `undone`, `settings`, `step_added`, `step_edited`, `step_cancelled`, `left`, `ended`, or `removed`
-  for the member a Leader removed), `party` (another held it then), and for a mark of done, a leaving, an ending and a
+  for the Leader who removed a member, never for the member; no `settings` or `step_added` for a request the app
+  marks `X-Usage-Part: making`, which fills in a Quest it is making), `party` (another held it then), and for a mark of done, a leaving, an ending and a
   removal `hours_since_made`, whole hours. The Quest's `createdAt` is read only while the gate is on
   (`src/quests/quest-made-at.ts`).
 - `push_sent` (`POLICY.pushSent`), one for each User of a push handed to Expo: `kind` in the five words of the app's
   `push_opened` (`pushWord`), `devices`, `delivered` (Expo took it for at least one device), and `push_id`, a random
   UUID made for that User's push. The push carries the same id in its data (`pushId`), and the app's `push_opened`
   echoes it, so the pushes opened divide by the pushes sent. The id is added by the service beside the registry's
-  properties, which may hold no id. While the gate is off no id is made and the push's data is what it was.
+  properties, which may hold no id. An id is made only for a User the gate releases the event for
+  (`UsageService.releasedFor`, one read of the push's Users' consents): the push of any other User carries what it
+  carried, and no id is made while the gate is off.
 
 Both read the account's consent as every event does. [`docs/usage-events.md`](../docs/usage-events.md) is the
 dictionary of every event of the app and of this server; `test/usage-dictionary.unit.test.ts` reads the registry
@@ -4508,11 +4529,13 @@ line, whichever class logs it, carries it as `req_id`, and, once a guard has let
 their ID as `user_id`. Fluent Bit keeps `req_id` on a Slack post, so the request's other lines can be found with it
 (the infra README's "Server logs in Slack"). The text format prints neither.
 
-The app's flow and session (`X-Context-Id`, `X-Session-Id`; "Usage data", above) are not on a log line: the privacy
-policy's part "사용 기록" says usage data's ids are kept at PostHog and names no log of this server, so
-`LOG_POLICY.flowAndSession` in `src/common/logger.ts` is `false` (P08 ticket 19), and they are never logged. Turned
-on, a request that names a session has it and its flow on every JSON line as `session_id` and `context_id`, so that a
-usage event leads to its request's lines and their `req_id`. A request that names no session gets neither, also then:
+The app's flow and session (`X-Context-Id`, `X-Session-Id`; "Usage data", above) are on a log line only behind
+`LOG_POLICY.flowAndSession` in `src/common/logger.ts`, which is on (P08 tickets 19 and 22): the privacy policy of
+consent version 3 says this server writes the two numbers in a request's log. A request that names a session, of a
+User whose consent is version 3 with usage data chosen (`AccessTokenGuard` tells the request's context, from the
+Session it reads anyway), has both on every JSON line as `session_id` and `context_id`, so that a usage event leads to
+its request's lines and their `req_id`. Fluent Bit keeps neither on a Slack post. A request that names no session
+gets neither:
 the app sends `X-Session-Id` only for a User who chose usage data and `X-Context-Id` whatever the choice, so the flow
 of a User who chose no is never on a log line.
 

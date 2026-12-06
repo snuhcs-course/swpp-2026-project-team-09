@@ -10,13 +10,12 @@ import {
   type EventsFilter,
   type MapThing,
   type NoticeWord,
-  POLICY,
   type PostViewer,
   type TodayPress,
   uuidOrNull,
 } from './events';
 import { entryHere } from './flows';
-import { track } from './usage';
+import { released, track } from './usage';
 
 // What the tabs send that is no request (P08 ticket 21): a press or an opening, told in a fixed word, never which
 // Friend, which 파티, which event or where. Each sends nothing while the privacy policy does not name it (its `POLICY`
@@ -34,7 +33,7 @@ function safely(send: () => void): void {
 
 // A Global Event's ☆ pressed, to on or off.
 export function noteEventStarred(on: boolean): void {
-  if (POLICY.tabs) {
+  if (released('tabs')) {
     safely(() => {
       track('event_starred', { on });
     });
@@ -43,16 +42,18 @@ export function noteEventStarred(on: boolean): void {
 
 // A filter of the 행사 tab chosen, or its ☆ (별표한 행사만 보기) turned on or off.
 export function noteEventsFilter(filter: EventsFilter): void {
-  if (POLICY.tabs) {
+  if (released('tabs')) {
     safely(() => {
       track('events_filter_chosen', { filter });
     });
   }
 }
 
-// An event's party button pressed: 파티 찾기, 파티 만들기, or the User's own 파티 of it.
+// An event's party button pressed: 파티 찾기, 파티 만들기, or the User's own 파티 of it. The press that opens the
+// User's own 파티 says the User holds one for the event, which the privacy policy does not name: it sends nothing
+// while `partyStanding` does not release it, so that no event tells it from a press that was not made.
 export function noteEventParty(what: EventPartyPress): void {
-  if (POLICY.tabs) {
+  if (released('tabs') && (what !== 'own' || released('partyStanding'))) {
     safely(() => {
       track('event_party_pressed', { what });
     });
@@ -74,18 +75,20 @@ export function postViewer(
   return role.kind === 'approval' && role.requestId !== null ? 'asked' : 'none';
 }
 
-// A 모집글 shown with its content, once per opening: a join after it is a `party_join_*` of the same session.
+// A 모집글 shown with its content, once per opening: a join after it is a `party_join_*` of the same session. What
+// its viewer is to the 파티 is left out while `partyStanding` does not release it: the privacy policy names a 모집글
+// opened, and not how the User stands to its 파티.
 export function notePostViewed(how: 'sheet' | 'screen', viewer: PostViewer, entry: Entry = entryHere()): void {
-  if (POLICY.tabs) {
+  if (released('tabs')) {
     safely(() => {
-      track('party_post_viewed', { how, entry, viewer });
+      track('party_post_viewed', { how, entry, ...(released('partyStanding') ? { viewer } : {}) });
     });
   }
 }
 
 // The 파티 form opened: for a new 파티, for one of a Global Event, or to change one.
 export function notePartyForm(mode: 'new' | 'edit' | 'event', entry: Entry = entryHere()): void {
-  if (POLICY.tabs) {
+  if (released('tabs')) {
     safely(() => {
       track('party_form_opened', { mode, entry });
     });
@@ -113,7 +116,7 @@ export function noticeWord(kind: string): NoticeWord {
 
 // A row of 알림 pressed, on the 오늘 tab or in the list: the envelope's `screen` says which.
 export function noteNoticePressed(kind: string): void {
-  if (POLICY.tabs) {
+  if (released('tabs')) {
     safely(() => {
       track('notice_pressed', { kind: noticeWord(kind) });
     });
@@ -121,7 +124,7 @@ export function noteNoticePressed(kind: string): void {
 }
 
 export function noteTodayPressed(what: TodayPress): void {
-  if (POLICY.tabs) {
+  if (released('tabs')) {
     safely(() => {
       track('today_pressed', { what });
     });
@@ -150,7 +153,7 @@ const MAP_THINGS: Readonly<Record<string, MapThing>> = {
 // know sends nothing.
 export function noteMapPressed(kind: string): void {
   const what = MAP_THINGS[kind];
-  if (POLICY.tabs && what !== undefined) {
+  if (released('tabs') && what !== undefined) {
     safely(() => {
       track('map_marker_pressed', { what });
     });
@@ -162,7 +165,7 @@ export function noteMapPressed(kind: string): void {
 // The random id the main server put in a push's data, as `push_opened` echoes it: nothing while the policy does not
 // name it, and nothing for a value that is not a UUID.
 export function pushIdOf(value: unknown): { push_id?: string } {
-  const id = POLICY.pushSent ? uuidOrNull(value) : null;
+  const id = released('pushSent') ? uuidOrNull(value) : null;
   return id === null ? {} : { push_id: id };
 }
 
@@ -172,7 +175,7 @@ export function pushIdOf(value: unknown): { push_id?: string } {
 let mapReadySent = false;
 
 export function noteMapReady(ms: number): void {
-  if (!POLICY.performance || mapReadySent || !Number.isFinite(ms)) {
+  if (!released('performance') || mapReadySent || !Number.isFinite(ms)) {
     return;
   }
   mapReadySent = true;

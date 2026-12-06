@@ -10,6 +10,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -61,7 +62,9 @@ describe("the main screen's friend list", () => {
     expect(screen.getByTestId('friend-count')).toHaveTextContent('12');
     expect(screen.getAllByRole('button', { name: / 지도에서 보기$/u })).toHaveLength(12);
     expect(button(FRIEND_ROW)).toHaveTextContent('김민준위치 켜짐');
-    expect(button(FRIEND_ROW_OFF)).toHaveTextContent('서지우위치 꺼짐');
+    // The mock's Master Switch starts off, so a Friend who cannot be seen is hidden by the User's own switch (P06
+    // ticket 223).
+    expect(button(FRIEND_ROW_OFF)).toHaveTextContent('서지우내 위치 공유 꺼짐');
   });
 
   it("draws a row's dot in the colour of the Friend's location, on or off", async () => {

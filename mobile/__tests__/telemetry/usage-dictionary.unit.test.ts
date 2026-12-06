@@ -5,6 +5,7 @@
  ******************************************************************************/
 
 import * as ts from 'typescript';
+import type * as Policy from '@/telemetry/policy';
 
 // The event dictionary (`docs/usage-events.md`) against the app's registry (P08 ticket 21): every event of
 // `UsageEvents` with every property it may carry is in the dictionary's "App events", and the dictionary names nothing
@@ -98,3 +99,37 @@ function rowsOf(heading: string): string[] {
   const section = rest.slice(0, rest.indexOf('\n## ', 1));
   return [...section.matchAll(/^\| `(?<name>[a-z_]+)`\s/gmu)].map((row) => row.groups?.name ?? '').toSorted(byName);
 }
+
+// The Gates table's rows of the app's side: the gate, whether it is on, and the consent version it releases from.
+function gateRows(): Record<string, [on: boolean, from: string]> {
+  const text = readFileSync(DICTIONARY, 'utf8');
+  const rest = text.slice(text.indexOf('\n## Gates\n') + 1);
+  const rows = rest
+    .slice(0, rest.indexOf('\n## ', 1))
+    .matchAll(/^\| `(?<gate>[A-Za-z]+)`\s*\| (?<side>[^|]+)\| (?<state>on|off)\s*\| (?<from>[^|]+?)\s*\|/gmu);
+  return Object.fromEntries(
+    [...rows]
+      .filter((row) => /\bapp\b/u.test(row.groups?.side ?? ''))
+      .map((row) => [row.groups?.gate ?? '', [row.groups?.state === 'on', row.groups?.from ?? '']]),
+  );
+}
+
+// P08 ticket 22: the dictionary says of each gate whether it is on, as the code ships it, and that a gate that is on
+// releases its values from the version of the consent the code names.
+describe("The dictionary's gates", () => {
+  it("states each of the app's gates as the code ships it, on from the policy's consent version or off", () => {
+    // The module loaded anew: every test starts with the gates turned off (jest-setup.ts).
+    let shipped: typeof Policy | undefined;
+    jest.isolateModules(() => {
+      shipped = jest.requireActual<typeof Policy>('@/telemetry/policy');
+    });
+    if (shipped === undefined) {
+      throw new Error('The policy did not load');
+    }
+    const from = String(shipped.POLICY_CONSENT.version);
+
+    expect(gateRows()).toEqual(
+      Object.fromEntries(Object.entries(shipped.POLICY).map(([gate, on]) => [gate, [on, on ? from : 'none yet']])),
+    );
+  });
+});

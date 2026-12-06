@@ -49,7 +49,7 @@ import type { Lookup, Tapped } from './lookup-types';
 import type { LocationMissing } from './refusal-types';
 import type { ServerTimetableReading } from './timetable-reading-types';
 import { mockClient } from './mock/client';
-import { practiceClient, startPractice } from './practice';
+import { practiceClient, type PracticeWho, startPractice } from './practice';
 import { questChange } from './tracked-quest-change';
 import { tellAskLevels } from './plan-asks';
 import { serverClient } from './server/client';
@@ -301,9 +301,10 @@ function chosen(): ShownClient {
   return practiceClient() ?? chosenOutsidePractice();
 }
 
-// Practice from now on, until `endPractice` (`./practice.ts`).
-export function startPracticeClient(me: string): void {
-  startPractice(chosenOutsidePractice, me);
+// Practice from now on, until `endPractice` (`./practice.ts`), for the signed-in User `me`, named as `who` when the
+// app knows the profile.
+export function startPracticeClient(me: string, who?: PracticeWho): void {
+  startPractice(chosenOutsidePractice, me, who);
 }
 
 // The one client of the app. The screens ask it and never know which of the two answers.
@@ -356,18 +357,18 @@ export const apiClient: ShownClient = {
   listShuttleVehicles: () => chosen().listShuttleVehicles(),
   listStudySpaces: () => chosen().listStudySpaces(),
   getQuest: (questId) => chosen().getQuest(questId),
-  dropQuest: (questId) => questChange('left', () => chosen().dropQuest(questId)),
-  addSubQuest: (questId, content, key) => questChange('step_added', () => chosen().addSubQuest(questId, content, key)),
+  dropQuest: (questId) => questChange('left', questId, () => chosen().dropQuest(questId)),
+  addSubQuest: (id, content, key) => questChange('step_added', id, () => chosen().addSubQuest(id, content, key)),
   editSubQuest: (questId, subQuestId, content) =>
-    questChange('step_edited', () => chosen().editSubQuest(questId, subQuestId, content)),
+    questChange('step_edited', questId, () => chosen().editSubQuest(questId, subQuestId, content)),
   cancelSubQuest: (questId, subQuestId) =>
-    questChange('step_cancelled', () => chosen().cancelSubQuest(questId, subQuestId)),
-  markQuestDone: (questId) => questChange('done', () => chosen().markQuestDone(questId)),
-  unmarkQuestDone: (questId) => questChange('undone', () => chosen().unmarkQuestDone(questId)),
-  handOverQuest: (questId, userId) => questChange('handed_over', () => chosen().handOverQuest(questId, userId)),
-  removeHolder: (questId, userId) => questChange('member_removed', () => chosen().removeHolder(questId, userId)),
+    questChange('step_cancelled', questId, () => chosen().cancelSubQuest(questId, subQuestId)),
+  markQuestDone: (questId) => questChange('done', questId, () => chosen().markQuestDone(questId)),
+  unmarkQuestDone: (questId) => questChange('undone', questId, () => chosen().unmarkQuestDone(questId)),
+  handOverQuest: (id, userId) => questChange('handed_over', id, () => chosen().handOverQuest(id, userId)),
+  removeHolder: (id, userId) => questChange('member_removed', id, () => chosen().removeHolder(id, userId)),
   writeHolderNote: (questId, words) => chosen().writeHolderNote(questId, words),
-  endQuest: (questId) => questChange('ended', () => chosen().endQuest(questId)),
+  endQuest: (questId) => questChange('ended', questId, () => chosen().endQuest(questId)),
   acceptJoinRequest: (questId, requestId) => chosen().acceptJoinRequest(questId, requestId),
   declineJoinRequest: (questId, requestId) => chosen().declineJoinRequest(questId, requestId),
   listSentInvitations: (questId) => chosen().listSentInvitations(questId),
@@ -387,7 +388,7 @@ export const apiClient: ShownClient = {
   withdrawJoinRequest: (requestId) => chosen().withdrawJoinRequest(requestId),
   makeQuest: (making, key) => chosen().makeQuest(making, key),
   attendGlobalEvent: (globalEventId, title, alone) => chosen().attendGlobalEvent(globalEventId, title, alone),
-  changeQuest: (questId, change) => questChange('settings', () => chosen().changeQuest(questId, change)),
+  changeQuest: (questId, change) => questChange('settings', questId, () => chosen().changeQuest(questId, change)),
   inviteToQuest: (questId, userId) => chosen().inviteToQuest(questId, userId),
   acceptInvitation: (invitationId) => chosen().acceptInvitation(invitationId),
   declineInvitation: (invitationId) => chosen().declineInvitation(invitationId),
@@ -411,7 +412,7 @@ export const apiClient: ShownClient = {
   },
   makeSeatStay: (stay, key) => chosen().makeSeatStay(stay, key),
   getBetterPlan: (questId, location, missing) => chosen().getBetterPlan(questId, location, missing),
-  changePlanQuest: (questId, making) => questChange('replanned', () => chosen().changePlanQuest(questId, making)),
+  changePlanQuest: (id, making) => questChange('replanned', id, () => chosen().changePlanQuest(id, making)),
   getInvitationCard: (invitationId, location) => chosen().getInvitationCard(invitationId, location),
   reportLate: (questId, minutes, location) => chosen().reportLate(questId, minutes, location),
   getTutorial: () => chosen().getTutorial(),

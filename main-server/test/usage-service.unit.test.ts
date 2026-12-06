@@ -12,7 +12,9 @@ import { requestContext, type RequestContextValues } from '../src/common/request
 import { type Settings } from '../src/common/settings.js';
 import { POLICY } from '../src/usage/usage-events.js';
 import { SHUTDOWN_TIMEOUT_MS, UsageService } from '../src/usage/usage.service.js';
+import { type StoredConsent } from '../src/users/consent.js';
 import { type UsersService } from '../src/users/users.service.js';
+import { AGREED } from './gates.js';
 import { PostHogStub, POSTHOG_TOKEN } from './usage.js';
 
 // UsageService with a stand-in client and a stand-in account: no token makes no client; the consent is read for each
@@ -25,15 +27,16 @@ function settingsWith(token: string): ConfigService<Settings, true> {
   return { get: () => token } as unknown as ConfigService<Settings, true>;
 }
 
-// The account's consent as `usageMayBeSent` answers it, one answer for each read, and the Users it was read for.
+// The account's consent as the service reads it, one answer for each read, and the Users it was read for: usage chosen
+// or not, under the documents that name the gates' values (`AGREED`).
 function usersAnswering(...answers: (boolean | Error)[]): UsersService & { reads: string[] } {
   const reads: string[] = [];
   const users = {
     reads,
-    usageMayBeSent: (id: string): Promise<boolean> => {
+    storedConsent: (id: string): Promise<StoredConsent> => {
       reads.push(id);
       const answer = answers.shift() ?? true;
-      return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer);
+      return answer instanceof Error ? Promise.reject(answer) : Promise.resolve({ ...AGREED, usageConsent: answer });
     },
   };
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a stand-in with the one method the service calls

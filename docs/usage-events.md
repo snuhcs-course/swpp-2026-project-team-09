@@ -1,11 +1,12 @@
 # Usage events
 
 Every event SNU Now sends to PostHog, from the app and from the main server: its name, when it is sent, each property
-with its type and the words it may hold, the beta plan's metric it serves, and the gate it waits behind, if any. The
-two registries are the source: `mobile/src/telemetry/events.ts` (with `feature-events.ts`) and
-`main-server/src/usage/usage-events.ts`. A unit test on each side fails when a registry and this file disagree on an
-event's name or on a property's (`mobile/__tests__/telemetry/usage-dictionary.unit.test.ts`,
-`main-server/test/usage-dictionary.unit.test.ts`), so a change to an event is a change to this file too.
+with its type and the words it may hold, the beta plan's metric it serves, and the gate it waits behind, if any, with
+whether that gate is on and from which version of the consent. The two registries are the source:
+`mobile/src/telemetry/events.ts` (with `feature-events.ts`) and `main-server/src/usage/usage-events.ts`. A unit test on
+each side fails when a registry and this file disagree on an event's name or on a property's, or when the Gates table
+and the code disagree on whether a gate is on (`mobile/__tests__/telemetry/usage-dictionary.unit.test.ts`,
+`main-server/test/usage-dictionary.unit.test.ts`), so a change to an event or to a gate is a change to this file too.
 
 ## Rules
 
@@ -13,29 +14,67 @@ event's name or on a property's (`mobile/__tests__/telemetry/usage-dictionary.un
   choice and nothing after it is turned off; the main server reads the account's consent for each event.
 - A property is a count, a yes/no, a time (milliseconds, whole minutes or whole hours), a random id, or a word of a
   closed list. Never a name, a title, a note, a Place, a coordinate, a question or an answer.
-- **Gate.** A value the privacy policy on the main line does not name yet is built and not sent: it waits behind a
-  switch of `POLICY`, off, in `mobile/src/telemetry/policy.ts` or `main-server/src/usage/usage-events.ts`. An event
-  with a gate is not sent at all while the gate is off; a property with a gate is left out. No gate means sent today.
+- **Gate.** A value the privacy policy of consent version 2 does not name waits behind a switch of `POLICY`, in
+  `mobile/src/telemetry/policy.ts` or `main-server/src/usage/usage-events.ts`. An event with a gate is not sent at all
+  while the gate holds it; a property with a gate is left out. "Gate: none" means sent for every User who chose usage
+  data, as before the gates. A property table names each property's gate; the Gates table tells whether it is on.
+- **Consent version.** A gate that is on releases its values only for a User whose stored consent is version 3 or
+  later with usage data chosen: version 3 is the first whose privacy policy names them (`POLICY_CONSENT` in the app,
+  `POLICY_CONSENT_VERSION` on the main server). The app reads the phone's copy of the consent (`released` in
+  `mobile/src/telemetry/usage.ts`), the main server the account's row (`released` and `releasedProperties` in
+  `usage-events.ts`, applied in `UsageService.send`). The code's `CONSENT_VERSION` is 3, so for a User whose
+  consent is version 2 neither side sends anything, of the gates or of anything else, until the account agrees again:
+  the app's `usageChosen` asks for the current version, and the main server's `usageMayBeSent` for 3 or later.
+- A gate that is off holds a value no version of the policy names. It is turned on only after the policy gains the
+  sentence the Gates table asks for and `POLICY_CONSENT` is raised to that version.
 - **Metric.** O1, O2, O3 and the sections are the Beta Testing Plan's, as the P08 spec's "Beta additions" lists them.
 - `schema_version` is 3 (`SCHEMA_VERSION`): 2 since every app event carries the envelope, 3 since the events of P08
   ticket 21.
 
 ## Gates
 
-| Gate                                          | Side             | What waits behind it                                                                                                                                              | The revised policy's paragraph of "사용 기록" that names it                   |
-| --------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `requestId`                                   | app, main server | `request_id` on an event                                                                                                                                          | "앱이 서버에 보낸 요청 하나하나에 서버가 붙이는 무작위 번호…"                 |
-| `flowOutsideAssistant`                        | app              | `context_id` of a friendship and a timetable import                                                                                                               | "기능 하나를 쓰는 흐름마다 붙는 무작위 번호…"                                 |
-| `answerTopic`                                 | app              | `topic`, `topics`, `origin_topic`, and an answer's `plans_offered`, `people`, `with_friends`, `no_plan`, `refusal_kind`                                           | 7: "AI 어시스턴트의 답이 무엇에 대한 것이었는지도 정해진 낱말 하나로 담겨요…" |
-| `questLifecycle`                              | app, main server | `quest_change_*` (app), `quest_changed` (main server)                                                                                                             | 8: "일정과 파티를 만든 것, 완료한 것과 완료를 취소한 것, 고친 것…"            |
-| `tabs`                                        | app              | `event_starred`, `events_filter_chosen`, `event_party_pressed`, `party_post_viewed`, `party_form_opened`, `today_pressed`, `notice_pressed`, `map_marker_pressed` | 9: "행사에서는 상세 화면을 연 것, 별표를 누른 것…"                            |
-| `pushSent`                                    | app, main server | `push_sent` and the id in a push's data (main server), `push_id` on `push_opened` (app)                                                                           | 10: "SNU Now 서버는 푸시 알림을 보낸 것도 같은 방식으로 보내요…"              |
-| `tour`                                        | app              | `tour_*`, `tab_tour_*`, and `practice` on an event sent in the Tour's Practice                                                                                    | 11: "앱 둘러보기를 시작한 것, 어느 단계까지 갔는지…"                          |
-| `performance`                                 | app              | `app_start_measured`, `map_ready_measured`, and `duration_ms` on the actions that had none                                                                        | 12: "앱이 켜지는 데 걸린 시간, 화면이 보이기까지 걸린 시간…"                  |
-| `tokens`, `toolNames`, `runModel`, `runSteps` | main server      | a run's token counts, tool names, model and provider, steps and tool calls                                                                                        | the paragraphs on what the Assistant looked up, the model and the size        |
-| `accountAge`                                  | main server      | `account_age_days` on every main server event                                                                                                                     | "계정을 만든 뒤 며칠이 지났는지도 담겨요…"                                    |
+The paragraphs are those of the privacy policy's "사용 기록" part in consent version 3, counted from 1.
 
-The survey card and the bug report button the policy names do not exist in the app, so they have no event.
+| Gate                   | Side             | State | From consent version | What it releases                                                                                                                                                  | The policy's sentence                                                                                                                                                                                                              |
+| ---------------------- | ---------------- | ----- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requestId`            | app, main server | on    | 3                    | `request_id` on an event                                                                                                                                          | 22: "앱이 서버에 보낸 요청 하나하나에 서버가 붙이는 무작위 번호도 사용 기록에 담겨요"                                                                                                                                              |
+| `flowOutsideAssistant` | app              | on    | 3                    | `context_id` of a friendship and a timetable import, on the events and on their requests                                                                          | 20: "기능 하나를 쓰는 흐름마다 붙는 무작위 번호도 담겨요"                                                                                                                                                                          |
+| `answerTopic`          | app              | on    | 3                    | `topic`, `origin_topic`, and an answer's `plans_offered`, `people`, `with_friends`                                                                                | 7: "AI 어시스턴트의 답이 무엇에 대한 것이었는지도 정해진 낱말 하나로 담겨요", with the answer's shape "수와 예·아니요로"                                                                                                           |
+| `answerDetail`         | app              | off   | none yet             | `topics` (every topic of an answer, a list), `no_plan`, `refusal_kind` (two words)                                                                                | None. Paragraph 7 names one word for an answer, and its shape in counts and yes/no. Needs a sentence that an answer's every topic, the reason it has no plan and the kind of a refusal are sent as fixed words                     |
+| `questLifecycle`       | app, main server | on    | 3                    | `quest_change_*` (app), `quest_changed` (main server), but for what `questMembers` holds                                                                          | 8: "일정과 파티를 만든 것, 완료한 것과 완료를 취소한 것, 고친 것, 지우거나 취소한 것, 파티에서 나간 것, 그리고 그것이 만든 뒤 얼마나 지나서였는지도 담겨요"                                                                        |
+| `questMembers`         | app, main server | off   | none yet             | `quest_change_*` with `change` `member_removed` or `handed_over` (app), `quest_changed` with `change` `removed` (main server)                                     | None. Paragraph 8 names a leaving, not a removal or a handing over. Needs a sentence that the Leader's removing a member and handing the Quest over are sent                                                                       |
+| `tabs`                 | app              | on    | 3                    | `event_starred`, `events_filter_chosen`, `event_party_pressed`, `party_post_viewed`, `party_form_opened`, `today_pressed`, `notice_pressed`, `map_marker_pressed` | 9: "행사에서는 상세 화면을 연 것, 별표를 누른 것…"; `notice_pressed` also 16                                                                                                                                                       |
+| `partyStanding`        | app              | off   | none yet             | `viewer` on `party_post_viewed`, and `event_party_pressed` with `what` `own`                                                                                      | None. Paragraph 9 names 같이 갈 사람 찾기 pressed and a 모집글 opened. Needs a sentence that what the User is to a 파티 they open, and opening their own 파티 of an event, are sent                                                |
+| `pushSent`             | app, main server | on    | 3                    | `push_sent` and the random id in a push's data (main server), `push_id` on `push_opened` (app)                                                                    | 10: "알림의 종류와 보내기에 성공했는지예요. 보낸 알림과 그 알림을 눌러 연 것을 잇는 무작위 번호도 담겨요"                                                                                                                          |
+| `pushDevices`          | main server      | off   | none yet             | `devices` on `push_sent`                                                                                                                                          | None. Paragraph 10 names the kind and whether sending worked. Needs a sentence that the number of phones a push was sent to is sent                                                                                                |
+| `tour`                 | app              | on    | 3                    | `tour_*`, `tab_tour_*`, and `practice` on an event sent in the Tour's Practice                                                                                    | 11: "앱 둘러보기를 시작한 것, 어느 단계까지 갔는지…"                                                                                                                                                                               |
+| `performance`          | app              | on    | 3                    | `app_start_measured`, `map_ready_measured`, and `duration_ms` on the actions that had none                                                                        | 12: "앱이 켜지는 데 걸린 시간, 화면이 보이기까지 걸린 시간…"                                                                                                                                                                       |
+| `toolNames`            | main server      | on    | 3                    | `tools` of a run                                                                                                                                                  | 13: "AI 어시스턴트가 답을 만들려고 무엇을 찾아봤는지의 종류도 담겨요 … 종류의 이름만 담기고"                                                                                                                                       |
+| `runModel`             | main server      | on    | 3                    | `model`, `via` of a run                                                                                                                                           | 14: "어느 AI 모델이 어느 제공사를 거쳐 답했는지도 담겨요"; the model's name also 13                                                                                                                                                |
+| `runSteps`             | main server      | on    | 3                    | `steps`, `tool_calls`, `tool_errors`, `tool_ms`, `finish` of a run                                                                                                | 14: "답 하나를 만드는 데 AI 모델을 몇 번 불렀는지, 몇 번 찾아봤고 그중 몇 번이 실패했는지"                                                                                                                                         |
+| `tokens`               | main server      | on    | 3                    | a run's token counts                                                                                                                                              | 15: "AI 어시스턴트에게 보낸 내용과 받은 답의 크기도 담겨요 … 토큰의 개수로, 숫자 하나씩이에요"                                                                                                                                     |
+| `accountAge`           | main server      | on    | 3                    | `account_age_days` on every main server event                                                                                                                     | 23: "계정을 만든 뒤 며칠이 지났는지도 담겨요"                                                                                                                                                                                      |
+| `flowAndSession`       | main server      | on    | 3                    | `context_id` and `session_id` on a request's log lines (`LOG_POLICY` in `main-server/src/common/logger.ts`); no event                                             | 24: "SNU Now 서버는 이 두 번호를 그 요청의 서버 기록(로그)에도 적어요". Only for a request that names a session, of a User whose consent is version 3 with usage data chosen; 25 holds, since a User who chose no sends no session |
+
+The survey card and the bug report button the policy names (16, 17) do not exist in the app, so they have no event.
+
+While `pushDevices` is off, `delivered: false` on `push_sent` tells both a push Expo refused and a User with no device.
+
+## Leaving the Tour's Practice out of a chart
+
+The Tour's Practice runs the app on its own made-up data, and the main server hears none of it. Every app event sent
+while the Practice is on carries `practice: true`, whatever the event (`common()` in `usage.ts`; the `tour` gate), so
+the events of the Practice can be told from real use:
+
+- In a PostHog insight, add the filter "`practice` is not set" to every app event the chart counts. `practice` is
+  never `false`: an event outside the Practice has no such property, so "`practice` ≠ true" also works and
+  "`practice` = false" matches nothing.
+- Every app event sent while `CONSENT_VERSION` is 3 is of a User whose consent is version 3, so each one sent in the
+  Practice has the mark. An event sent before version 3 became the app's has none and cannot be left out this way:
+  for a chart that must be exact, start the chart at the day version 3 became the app's.
+- `tour_started`, `tour_step_reached` and `tour_ended` are the Tour's own and are sent around the Practice as well as
+  in it: do not filter them by `practice`.
+- Main server events never carry `practice`: nothing in the Practice reaches the main server.
 
 ## Every app event carries
 
@@ -78,7 +117,7 @@ Source: the app (`source: app`).
 
 - When: Sending starts for a signed-in User who chose usage data, and each time the app comes back to the foreground.
 - Metric: O1 reach; active Users per day
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 No property of its own.
 
@@ -86,7 +125,7 @@ No property of its own.
 
 - When: The screen showing changes (the root layout tells its route), and a sheet that is no route opens: the 행사 detail and 파티 찾기 sheets, 찾기's 모집글 and join sheets.
 - Metric: O1 tab reach 60%
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property | Type | Values                                                           | What it is         | Gate |
 | -------- | ---- | ---------------------------------------------------------------- | ------------------ | ---- |
@@ -96,7 +135,7 @@ No property of its own.
 
 - When: Before POST /assistant/messages.
 - Metric: O2 delivery rate and answer time; section 4
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property     | Type      | Values | What it is                                 | Gate |
 | ------------ | --------- | ------ | ------------------------------------------ | ---- |
@@ -107,30 +146,30 @@ No property of its own.
 
 - When: The Assistant's reply reached the phone.
 - Metric: O2 actionable answers; answer time by kind and by topic
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
-| Property        | Type                            | Values                                                                                                                                                                                                                                                      | What it is                                                | Gate          |
-| --------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------- |
-| `context_id`    | random id                       |                                                                                                                                                                                                                                                             | The flow's random id, made on the phone                   |               |
-| `turn`          | number                          |                                                                                                                                                                                                                                                             | Which question of the conversation, from 1                |               |
-| `request_id`    | random id (may be left out)     |                                                                                                                                                                                                                                                             | The main server's id of the request that answered         | `requestId`   |
-| `topic`         | word (may be left out)          | `meal`, `meet`, `study`, `library_seat`, `library_room`, `library_bookings`, `party_find`, `party_new`, `event`, `guide`, `lookup_way`, `lookup_friend`, `lookup_menu`, `lookup_place`, `lookup_day`, `lookup_tutorial`, `lookup_study`, `refusal`, `other` | The answer's first topic, from its shape                  | `answerTopic` |
-| `topics`        | list of words (may be left out) | `meal`, `meet`, `study`, `library_seat`, `library_room`, `library_bookings`, `party_find`, `party_new`, `event`, `guide`, `lookup_way`, `lookup_friend`, `lookup_menu`, `lookup_place`, `lookup_day`, `lookup_tutorial`, `lookup_study`, `refusal`, `other` | All its topics in the reply's order, each once            | `answerTopic` |
-| `plans_offered` | number (may be left out)        |                                                                                                                                                                                                                                                             | The Plans of the reply's first answer                     | `answerTopic` |
-| `people`        | number (may be left out)        |                                                                                                                                                                                                                                                             | The people those Plans are for, the asker among them      | `answerTopic` |
-| `with_friends`  | yes/no (may be left out)        |                                                                                                                                                                                                                                                             | `people` is more than the asker                           | `answerTopic` |
-| `no_plan`       | word (may be left out)          | `no_menu`, `no_shared_time`, `no_fit`                                                                                                                                                                                                                       | Why the answer has no Plan                                | `answerTopic` |
-| `refusal_kind`  | word (may be left out)          | `off-campus`, `general-work`, `vague`, `not-a-friend`, `past-location`, `who-looked`, `others-sharing`, `not-understood`, `not-watched-friend`, `not-watched-shuttle`, `which-friend`, `course-and-room`, `other-library`, `for-someone-else`               | The kind of a refusal, the main server's word             | `answerTopic` |
-| `answer_kind`   | word                            | `plan`, `party`, `event`, `lookup`, `study`, `library`, `fresh_guide`, `text`                                                                                                                                                                               | The answer's kind, from its shape                         |               |
-| `has_action`    | yes/no                          |                                                                                                                                                                                                                                                             | The bubble shows a button that starts something           |               |
-| `steps`         | number                          |                                                                                                                                                                                                                                                             | The requests of a reply that asked for several; 0 for one |               |
-| `duration_ms`   | milliseconds                    |                                                                                                                                                                                                                                                             | How long the request took                                 |               |
+| Property        | Type                            | Values                                                                                                                                                                                                                                                      | What it is                                                | Gate                                   |
+| --------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------- |
+| `context_id`    | random id                       |                                                                                                                                                                                                                                                             | The flow's random id, made on the phone                   |                                        |
+| `turn`          | number                          |                                                                                                                                                                                                                                                             | Which question of the conversation, from 1                |                                        |
+| `request_id`    | random id (may be left out)     |                                                                                                                                                                                                                                                             | The main server's id of the request that answered         | `requestId`                            |
+| `topic`         | word (may be left out)          | `meal`, `meet`, `study`, `library_seat`, `library_room`, `library_bookings`, `party_find`, `party_new`, `event`, `guide`, `lookup_way`, `lookup_friend`, `lookup_menu`, `lookup_place`, `lookup_day`, `lookup_tutorial`, `lookup_study`, `refusal`, `other` | The answer's first topic, from its shape                  | `answerTopic`                          |
+| `topics`        | list of words (may be left out) | `meal`, `meet`, `study`, `library_seat`, `library_room`, `library_bookings`, `party_find`, `party_new`, `event`, `guide`, `lookup_way`, `lookup_friend`, `lookup_menu`, `lookup_place`, `lookup_day`, `lookup_tutorial`, `lookup_study`, `refusal`, `other` | All its topics in the reply's order, each once            | `answerTopic` and `answerDetail` (off) |
+| `plans_offered` | number (may be left out)        |                                                                                                                                                                                                                                                             | The Plans of the reply's first answer                     | `answerTopic`                          |
+| `people`        | number (may be left out)        |                                                                                                                                                                                                                                                             | The people those Plans are for, the asker among them      | `answerTopic`                          |
+| `with_friends`  | yes/no (may be left out)        |                                                                                                                                                                                                                                                             | `people` is more than the asker                           | `answerTopic`                          |
+| `no_plan`       | word (may be left out)          | `no_menu`, `no_shared_time`, `no_fit`                                                                                                                                                                                                                       | Why the answer has no Plan                                | `answerTopic` and `answerDetail` (off) |
+| `refusal_kind`  | word (may be left out)          | `off-campus`, `general-work`, `vague`, `not-a-friend`, `past-location`, `who-looked`, `others-sharing`, `not-understood`, `not-watched-friend`, `not-watched-shuttle`, `which-friend`, `course-and-room`, `other-library`, `for-someone-else`               | The kind of a refusal, the main server's word             | `answerTopic` and `answerDetail` (off) |
+| `answer_kind`   | word                            | `plan`, `party`, `event`, `lookup`, `study`, `library`, `fresh_guide`, `text`                                                                                                                                                                               | The answer's kind, from its shape                         |                                        |
+| `has_action`    | yes/no                          |                                                                                                                                                                                                                                                             | The bubble shows a button that starts something           |                                        |
+| `steps`         | number                          |                                                                                                                                                                                                                                                             | The requests of a reply that asked for several; 0 for one |                                        |
+| `duration_ms`   | milliseconds                    |                                                                                                                                                                                                                                                             | How long the request took                                 |                                        |
 
 ### `assistant_reply_failed`
 
 - When: The request for a reply failed for good.
 - Metric: O2 delivery rate and answer time; section 4
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property      | Type                        | Values                                                                                            | What it is                                        | Gate        |
 | ------------- | --------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------- |
@@ -145,7 +184,7 @@ No property of its own.
 
 - When: Before POST /assistant/answers, an answer recalculated from its changed conditions, with no model.
 - Metric: O2 answers changed after they came
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property     | Type      | Values | What it is                                 | Gate |
 | ------------ | --------- | ------ | ------------------------------------------ | ---- |
@@ -156,7 +195,7 @@ No property of its own.
 
 - When: The recalculated answer reached the phone.
 - Metric: O2 answers changed after they came
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property      | Type                        | Values | What it is                                        | Gate        |
 | ------------- | --------------------------- | ------ | ------------------------------------------------- | ----------- |
@@ -169,7 +208,7 @@ No property of its own.
 
 - When: The recalculation failed for good.
 - Metric: O2 answers changed after they came
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property      | Type                        | Values                                                                                            | What it is                                        | Gate        |
 | ------------- | --------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----------- |
@@ -184,7 +223,7 @@ No property of its own.
 
 - When: A pressed button's answer stopped being the origin of the next action, which never came: 10 minutes passed, or another tab opened.
 - Metric: O2 pressed but not finished
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                   | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -198,7 +237,7 @@ No property of its own.
 
 - When: A reply awaited was let go: 그만, 새 대화, or a new message.
 - Metric: O2 delivery rate (a cancel is no failure)
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property     | Type      | Values                                      | What it is                                 | Gate |
 | ------------ | --------- | ------------------------------------------- | ------------------------------------------ | ---- |
@@ -210,22 +249,22 @@ No property of its own.
 
 - When: A button under an answer was pressed.
 - Metric: O2 in-app action 25%; task success by button
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
-| Property      | Type                            | Values                                                                                                                                                                                                                                                      | What it is                                                | Gate          |
-| ------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------- |
-| `context_id`  | random id                       |                                                                                                                                                                                                                                                             | The flow's random id, made on the phone                   |               |
-| `turn`        | number                          |                                                                                                                                                                                                                                                             | Which question of the conversation, from 1                |               |
-| `topic`       | word (may be left out)          | `meal`, `meet`, `study`, `library_seat`, `library_room`, `library_bookings`, `party_find`, `party_new`, `event`, `guide`, `lookup_way`, `lookup_friend`, `lookup_menu`, `lookup_place`, `lookup_day`, `lookup_tutorial`, `lookup_study`, `refusal`, `other` | The answer's first topic, from its shape                  | `answerTopic` |
-| `topics`      | list of words (may be left out) | `meal`, `meet`, `study`, `library_seat`, `library_room`, `library_bookings`, `party_find`, `party_new`, `event`, `guide`, `lookup_way`, `lookup_friend`, `lookup_menu`, `lookup_place`, `lookup_day`, `lookup_tutorial`, `lookup_study`, `refusal`, `other` | All its topics in the reply's order, each once            | `answerTopic` |
-| `button`      | word                            | `create`, `save`, `join`, `book`, `route`                                                                                                                                                                                                                   | The task the button starts; `route` (가는 길) starts none |               |
-| `answer_kind` | word                            | `plan`, `party`, `event`, `lookup`, `study`, `library`, `fresh_guide`, `text`                                                                                                                                                                               | The answer's kind, from its shape                         |               |
+| Property      | Type                            | Values                                                                                                                                                                                                                                                      | What it is                                                | Gate                                   |
+| ------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------- |
+| `context_id`  | random id                       |                                                                                                                                                                                                                                                             | The flow's random id, made on the phone                   |                                        |
+| `turn`        | number                          |                                                                                                                                                                                                                                                             | Which question of the conversation, from 1                |                                        |
+| `topic`       | word (may be left out)          | `meal`, `meet`, `study`, `library_seat`, `library_room`, `library_bookings`, `party_find`, `party_new`, `event`, `guide`, `lookup_way`, `lookup_friend`, `lookup_menu`, `lookup_place`, `lookup_day`, `lookup_tutorial`, `lookup_study`, `refusal`, `other` | The answer's first topic, from its shape                  | `answerTopic`                          |
+| `topics`      | list of words (may be left out) | `meal`, `meet`, `study`, `library_seat`, `library_room`, `library_bookings`, `party_find`, `party_new`, `event`, `guide`, `lookup_way`, `lookup_friend`, `lookup_menu`, `lookup_place`, `lookup_day`, `lookup_tutorial`, `lookup_study`, `refusal`, `other` | All its topics in the reply's order, each once            | `answerTopic` and `answerDetail` (off) |
+| `button`      | word                            | `create`, `save`, `join`, `book`, `route`                                                                                                                                                                                                                   | The task the button starts; `route` (가는 길) starts none |                                        |
+| `answer_kind` | word                            | `plan`, `party`, `event`, `lookup`, `study`, `library`, `fresh_guide`, `text`                                                                                                                                                                               | The answer's kind, from its shape                         |                                        |
 
 ### `party_creation_requested`
 
 - When: Before the request that makes a 파티 with others (the form, a Plan with Friends, a Proposal, a Global Event's 파티).
 - Metric: O2 task success; O3 parties made
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                        | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -240,7 +279,7 @@ No property of its own.
 
 - When: The request answered.
 - Metric: O2 task success; O3 parties made
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                           | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -257,7 +296,7 @@ No property of its own.
 
 - When: The request failed for good.
 - Metric: O2 task success
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                           | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -276,7 +315,7 @@ No property of its own.
 
 - When: Before the request that makes the User a Holder: a join, an invitation accepted, or the Leader's approval of a request.
 - Metric: O3 joins; view to join conversion with `party_post_viewed`
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                        | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -291,7 +330,7 @@ No property of its own.
 
 - When: The request answered.
 - Metric: O3 joins
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                           | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -308,7 +347,7 @@ No property of its own.
 
 - When: The request failed for good.
 - Metric: O3 joins refused, by `code`
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                           | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -327,7 +366,7 @@ No property of its own.
 
 - When: Before the request that keeps a Plan alone: 여기로, 퀘스트에 넣기, the form's 혼자, a guide's quest.
 - Metric: O2 in-app action
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                        | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -341,7 +380,7 @@ No property of its own.
 
 - When: The request answered.
 - Metric: O2 in-app action
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                           | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -357,7 +396,7 @@ No property of its own.
 
 - When: The request failed for good.
 - Metric: O2 in-app action
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                           | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -375,7 +414,7 @@ No property of its own.
 
 - When: Before the request that accepts a friend request or an invite link.
 - Metric: O1 core feature reach: Friends
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property     | Type                        | Values                                                                                                | What it is                              | Gate                   |
 | ------------ | --------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------------------- |
@@ -387,7 +426,7 @@ No property of its own.
 
 - When: The request answered.
 - Metric: O1 core feature reach: Friends
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property      | Type                           | Values                                                                                                | What it is                                        | Gate                   |
 | ------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------- |
@@ -401,7 +440,7 @@ No property of its own.
 
 - When: The request failed for good.
 - Metric: O1 core feature reach: Friends
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property      | Type                           | Values                                                                                                | What it is                                        | Gate                   |
 | ------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------- |
@@ -417,7 +456,7 @@ No property of its own.
 
 - When: Just before the library is asked for a seat or a room.
 - Metric: O2 task success: 좌석 예약
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                        | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -431,7 +470,7 @@ No property of its own.
 
 - When: The library answered with a booking.
 - Metric: O2 task success: 좌석 예약
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                           | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -446,7 +485,7 @@ No property of its own.
 
 - When: The library answered without a booking, or the call threw.
 - Metric: O2 task success: 좌석 예약
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property       | Type                           | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -463,7 +502,7 @@ No property of its own.
 
 - When: Any request to the main server failed for good, after the Session followed a refusal.
 - Metric: Section 5 errors by route
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property     | Type                        | Values                                                           | What it is                                        | Gate        |
 | ------------ | --------------------------- | ---------------------------------------------------------------- | ------------------------------------------------- | ----------- |
@@ -476,7 +515,7 @@ No property of its own.
 
 - When: The Friends panel opened.
 - Metric: O1 core feature reach: Friends
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 No property of its own.
 
@@ -484,7 +523,7 @@ No property of its own.
 
 - When: The Assistant's input took the focus, or the bar's middle raised it; once per opening.
 - Metric: O1 core feature reach: AI
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property | Type | Values                          | What it is                                              | Gate |
 | -------- | ---- | ------------------------------- | ------------------------------------------------------- | ---- |
@@ -494,7 +533,7 @@ No property of its own.
 
 - When: A set-up step was left, finished or skipped.
 - Metric: O1 where set-up stops
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property  | Type   | Values                                                           | What it is           | Gate |
 | --------- | ------ | ---------------------------------------------------------------- | -------------------- | ---- |
@@ -505,7 +544,7 @@ No property of its own.
 
 - When: Before a timetable picture is sent to be read.
 - Metric: Section 4 timetable reading
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property     | Type                        | Values                                                                                                | What it is                              | Gate                   |
 | ------------ | --------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------------------- |
@@ -516,7 +555,7 @@ No property of its own.
 
 - When: The reading came back and its classes were kept.
 - Metric: Section 4 timetable reading
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property              | Type                        | Values                                                                                                | What it is                                        | Gate                   |
 | --------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------- |
@@ -533,7 +572,7 @@ No property of its own.
 
 - When: The reading failed for good.
 - Metric: Section 4 timetable reading
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property      | Type                        | Values                                                                                                | What it is                                        | Gate                   |
 | ------------- | --------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------- |
@@ -548,7 +587,7 @@ No property of its own.
 
 - When: A class was added by hand.
 - Metric: Section 4 misread and missed classes
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property           | Type   | Values | What it is                          | Gate |
 | ------------------ | ------ | ------ | ----------------------------------- | ---- |
@@ -558,7 +597,7 @@ No property of its own.
 
 - When: A class was changed by hand.
 - Metric: Section 4 misread and missed classes
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property           | Type   | Values | What it is                          | Gate |
 | ------------------ | ------ | ------ | ----------------------------------- | ---- |
@@ -568,7 +607,7 @@ No property of its own.
 
 - When: A class was deleted by hand.
 - Metric: Section 4 misread and missed classes
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property           | Type   | Values | What it is                          | Gate |
 | ------------------ | ------ | ------ | ----------------------------------- | ---- |
@@ -578,7 +617,7 @@ No property of its own.
 
 - When: A push was tapped and its address opened.
 - Metric: Notifications bring Users back; open rate with the main server's `push_sent`
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property  | Type                        | Values                                                             | What it is                                                | Gate       |
 | --------- | --------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------- | ---------- |
@@ -589,7 +628,7 @@ No property of its own.
 
 - When: The 새내기 가이드's list, or one of its guides, was shown.
 - Metric: Freshmen use the guide
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property | Type | Values                                                                                                                                                                                                                                                              | What it is                              | Gate |
 | -------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---- |
@@ -597,9 +636,10 @@ No property of its own.
 
 ### `quest_change_requested`
 
-- When: Before a request that changes a Quest the User holds, wherever a screen asks for it: its circle, its settings, a step, its Plan, leaving it, ending it, removing a member, handing it over. Not in the Tour's Practice.
+- When: Before a request that changes a Quest the User holds, wherever a screen asks for it: its circle, its settings, a step, its Plan, leaving it, ending it, removing a member, handing it over. Not in the Tour's Practice, and not for the requests the party form makes to fill in a Quest that attending a 행사 just made (`whileMaking`, for that Quest only): those are part of `party_creation_*`.
 - Metric: Quests completed, changed and dropped; O2 whether a plan made from an answer is kept
-- Gate: `questLifecycle`
+- Gate: `questLifecycle`, on, from consent version 3
+- Held: A change of `member_removed` or `handed_over` waits behind `questMembers` too, which is off: none of its three stages is sent, and its request carries no flow.
 
 | Property       | Type                        | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -614,7 +654,8 @@ No property of its own.
 
 - When: The request answered.
 - Metric: Quests completed, changed and dropped
-- Gate: `questLifecycle`
+- Gate: `questLifecycle`, on, from consent version 3
+- Held: A change of `member_removed` or `handed_over` waits behind `questMembers` too, which is off: none of its three stages is sent, and its request carries no flow.
 
 | Property       | Type                           | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -631,7 +672,8 @@ No property of its own.
 
 - When: The request failed for good.
 - Metric: Quests completed, changed and dropped
-- Gate: `questLifecycle`
+- Gate: `questLifecycle`, on, from consent version 3
+- Held: A change of `member_removed` or `handed_over` waits behind `questMembers` too, which is off: none of its three stages is sent, and its request carries no flow.
 
 | Property       | Type                           | Values                                                                                                                                                                                                                                                      | What it is                                                               | Gate          |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------- |
@@ -650,7 +692,7 @@ No property of its own.
 
 - When: A row of 알림 was pressed, on the 오늘 tab or in the list of every Notification (`screen` says which).
 - Metric: Notifications bring Users back, inside the app
-- Gate: `tabs`
+- Gate: `tabs`, on, from consent version 3
 
 | Property | Type | Values                                                                               | What it is     | Gate |
 | -------- | ---- | ------------------------------------------------------------------------------------ | -------------- | ---- |
@@ -660,7 +702,7 @@ No property of its own.
 
 - When: A Global Event's ☆ was pressed, in its row, its sheet, a chat card or a map card.
 - Metric: 행사 tab use: interest in events
-- Gate: `tabs`
+- Gate: `tabs`, on, from consent version 3
 
 | Property | Type   | Values | What it is                     | Gate |
 | -------- | ------ | ------ | ------------------------------ | ---- |
@@ -670,7 +712,7 @@ No property of its own.
 
 - When: A filter of the 행사 tab was chosen, or its ☆ (별표한 행사만 보기) turned.
 - Metric: 행사 tab use: which filters matter
-- Gate: `tabs`
+- Gate: `tabs`, on, from consent version 3
 
 | Property | Type | Values                                                            | What it is                                   | Gate |
 | -------- | ---- | ----------------------------------------------------------------- | -------------------------------------------- | ---- |
@@ -680,29 +722,30 @@ No property of its own.
 
 - When: An event's party button was pressed: 파티 찾기 (a row or the detail sheet), 파티 만들기, or the User's own 파티 of the event opened.
 - Metric: O3 events lead to 파티
-- Gate: `tabs`
+- Gate: `tabs`, on, from consent version 3
+- Held: A press with `what` `own` waits behind `partyStanding` too, which is off: it is not sent.
 
-| Property | Type | Values                | What it is                   | Gate |
-| -------- | ---- | --------------------- | ---------------------------- | ---- |
-| `what`   | word | `find`, `make`, `own` | Which thing, in a fixed word |      |
+| Property | Type | Values                | What it is                   | Gate                                    |
+| -------- | ---- | --------------------- | ---------------------------- | --------------------------------------- |
+| `what`   | word | `find`, `make`, `own` | Which thing, in a fixed word | `own`: `tabs` and `partyStanding` (off) |
 
 ### `party_post_viewed`
 
 - When: A 모집글 was shown with its content, once per opening, in 찾기's sheet or on its own screen.
 - Metric: O3 view to join conversion (with `party_join_*` of the same session)
-- Gate: `tabs`
+- Gate: `tabs`, on, from consent version 3
 
-| Property | Type | Values                                                                                                | What it is                               | Gate |
-| -------- | ---- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- | ---- |
-| `how`    | word | `sheet`, `screen`                                                                                     | 찾기's sheet, or the 모집글's own screen |      |
-| `entry`  | word | `assistant`, `push`, `invite_link`, `guide`, `map`, `party_board`, `events`, `today`, `me`, `unknown` | Where the action began                   |      |
-| `viewer` | word | `leader`, `member`, `asked`, `none`                                                                   | What the viewer is to the 파티           |      |
+| Property | Type                   | Values                                                                                                | What it is                               | Gate                             |
+| -------- | ---------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------- |
+| `how`    | word                   | `sheet`, `screen`                                                                                     | 찾기's sheet, or the 모집글's own screen |                                  |
+| `entry`  | word                   | `assistant`, `push`, `invite_link`, `guide`, `map`, `party_board`, `events`, `today`, `me`, `unknown` | Where the action began                   |                                  |
+| `viewer` | word (may be left out) | `leader`, `member`, `asked`, `none`                                                                   | What the viewer is to the 파티           | `tabs` and `partyStanding` (off) |
 
 ### `party_form_opened`
 
 - When: The 파티 form opened.
 - Metric: O3 form opened to 파티 made (with `party_creation_*`)
-- Gate: `tabs`
+- Gate: `tabs`, on, from consent version 3
 
 | Property | Type | Values                                                                                                | What it is                                             | Gate |
 | -------- | ---- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---- |
@@ -713,7 +756,7 @@ No property of its own.
 
 - When: A row of the 오늘 tab was pressed.
 - Metric: 오늘 tab use
-- Gate: `tabs`
+- Gate: `tabs`, on, from consent version 3
 
 | Property | Type | Values                                                            | What it is                   | Gate |
 | -------- | ---- | ----------------------------------------------------------------- | ---------------------------- | ---- |
@@ -721,9 +764,9 @@ No property of its own.
 
 ### `map_marker_pressed`
 
-- When: A thing on the main map was pressed: a mark, the User's own dot, or a building.
+- When: A thing on the main map itself was pressed: a mark, the User's own dot, or a building. Not when a card's row, a Friend's face in a card, the made Quest's line or the context chip opens the same card: only the map's own press handlers say it.
 - Metric: Map use: which things are opened
-- Gate: `tabs`
+- Gate: `tabs`, on, from consent version 3
 
 | Property | Type | Values                                                                                                                                                                                        | What it is                   | Gate |
 | -------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---- |
@@ -733,7 +776,7 @@ No property of its own.
 
 - When: The Tour's first step came up: offered after set-up and accepted, offered again from the chapter reached, or 앱 둘러보기 in 내 정보.
 - Metric: O1 guidance: Tour taken
-- Gate: `tour`
+- Gate: `tour`, on, from consent version 3
 
 | Property  | Type   | Values                            | What it is                 | Gate |
 | --------- | ------ | --------------------------------- | -------------------------- | ---- |
@@ -744,7 +787,7 @@ No property of its own.
 
 - When: A step of the Tour came up, the first included.
 - Metric: O1 guidance: where the Tour stops
-- Gate: `tour`
+- Gate: `tour`, on, from consent version 3
 
 | Property  | Type   | Values | What it is                              | Gate |
 | --------- | ------ | ------ | --------------------------------------- | ---- |
@@ -756,7 +799,7 @@ No property of its own.
 
 - When: The Tour ended: its last step passed, 건너뛰기 on its offer, or 그만하기 at a step.
 - Metric: O1 guidance: Tour finished or skipped
-- Gate: `tour`
+- Gate: `tour`, on, from consent version 3
 
 | Property  | Type                     | Values                           | What it is                                         | Gate |
 | --------- | ------------------------ | -------------------------------- | -------------------------------------------------- | ---- |
@@ -769,7 +812,7 @@ No property of its own.
 
 - When: A step of a tab's own tour came up.
 - Metric: O1 guidance: tab tours seen
-- Gate: `tour`
+- Gate: `tour`, on, from consent version 3
 
 | Property | Type   | Values                           | What it is                                     | Gate |
 | -------- | ------ | -------------------------------- | ---------------------------------------------- | ---- |
@@ -780,7 +823,7 @@ No property of its own.
 
 - When: A tab's own tour ended: its last 다음, a press of the lit thing, the back button, or leaving the tab.
 - Metric: O1 guidance: tab tours seen to the end
-- Gate: `tour`
+- Gate: `tour`, on, from consent version 3
 
 | Property | Type   | Values                           | What it is              | Gate |
 | -------- | ------ | -------------------------------- | ----------------------- | ---- |
@@ -791,7 +834,7 @@ No property of its own.
 
 - When: Once per start of the app: at its first screen, or when sending starts if that is later.
 - Metric: Performance: start time
-- Gate: `performance`
+- Gate: `performance`, on, from consent version 3
 
 | Property | Type         | Values | What it is   | Gate |
 | -------- | ------------ | ------ | ------------ | ---- |
@@ -801,7 +844,7 @@ No property of its own.
 
 - When: Once per start of the app: the main map's camera first came to rest.
 - Metric: Performance: map ready
-- Gate: `performance`
+- Gate: `performance`, on, from consent version 3
 
 | Property | Type         | Values | What it is   | Gate |
 | -------- | ------------ | ------ | ------------ | ---- |
@@ -815,7 +858,7 @@ Source: the main server (`source: server`).
 
 - When: POST /assistant/messages answered 200.
 - Metric: O2 delivery rate, against the app's
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 No property of its own.
 
@@ -823,7 +866,7 @@ No property of its own.
 
 - When: A run of the model for POST /assistant/messages ended, answered or not.
 - Metric: Section 4 AI quality: outcomes, time, cost
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property             | Type                            | Values                                                                                    | What it is                                                  | Gate        |
 | -------------------- | ------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----------- |
@@ -847,7 +890,7 @@ No property of its own.
 
 - When: A 파티 was stored: the form's Quest, a Global Event's, or a Plan's that is not taken alone.
 - Metric: O3 parties among Friends only
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property        | Type   | Values              | What it is                                                         | Gate |
 | --------------- | ------ | ------------------- | ------------------------------------------------------------------ | ---- |
@@ -859,7 +902,7 @@ No property of its own.
 
 - When: The User was stored as a Holder.
 - Metric: O3 connected parties
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property             | Type   | Values                                                       | What it is                                     | Gate |
 | -------------------- | ------ | ------------------------------------------------------------ | ---------------------------------------------- | ---- |
@@ -872,7 +915,7 @@ No property of its own.
 
 - When: A join request was stored, for the User who asked. The app's first stage of a join has the same name: filter on `source`.
 - Metric: O3 join requests answered
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property            | Type   | Values | What it is                       | Gate |
 | ------------------- | ------ | ------ | -------------------------------- | ---- |
@@ -882,7 +925,7 @@ No property of its own.
 
 - When: The Leader answered a join request, for the Leader.
 - Metric: O3 join requests answered, and how fast
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property  | Type   | Values                 | What it is                                   | Gate |
 | --------- | ------ | ---------------------- | -------------------------------------------- | ---- |
@@ -893,7 +936,7 @@ No property of its own.
 
 - When: A 파티 closed, once, for one of its Holders who chose usage data: its time ended (a minute's check) or it was deleted.
 - Metric: O3 composition kept before the 파티 goes
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property               | Type                     | Values                 | What it is                                                         | Gate |
 | ---------------------- | ------------------------ | ---------------------- | ------------------------------------------------------------------ | ---- |
@@ -909,7 +952,7 @@ No property of its own.
 
 - When: A friendship was stored; once for each of the two Users.
 - Metric: O3 new Friends through 파티
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property     | Type   | Values                                                         | What it is             | Gate |
 | ------------ | ------ | -------------------------------------------------------------- | ---------------------- | ---- |
@@ -920,7 +963,7 @@ No property of its own.
 
 - When: The User changed Location Sharing to another value: the Master Switch, a Friend's level, or the Party's switch.
 - Metric: O1 core feature reach: Location Sharing
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property | Type                   | Values                           | What it is                                                 | Gate |
 | -------- | ---------------------- | -------------------------------- | ---------------------------------------------------------- | ---- |
@@ -932,7 +975,7 @@ No property of its own.
 
 - When: A Party (활성 파티) was opened, for its opener.
 - Metric: O3 met on the day
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property    | Type   | Values | What it is                                 | Gate |
 | ----------- | ------ | ------ | ------------------------------------------ | ---- |
@@ -943,7 +986,7 @@ No property of its own.
 
 - When: A User entered a Party after its opener.
 - Metric: O3 met on the day
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property              | Type   | Values | What it is                                 | Gate |
 | --------------------- | ------ | ------ | ------------------------------------------ | ---- |
@@ -953,7 +996,7 @@ No property of its own.
 
 - When: A Holder saved a 한마디; a cleared one sends nothing.
 - Metric: O3 한마디 between strangers
-- Gate: none
+- Gate: none, sent for every User who chose usage data
 
 | Property             | Type   | Values              | What it is                                                         | Gate |
 | -------------------- | ------ | ------------------- | ------------------------------------------------------------------ | ---- |
@@ -962,9 +1005,11 @@ No property of its own.
 
 ### `quest_changed`
 
-- When: The User changed a Quest they hold, once the change is committed: a mark of done or its clearing, the settings, a step added, changed or cancelled, a leaving, the Leader's ending. For a member the Leader removed, the member's own event.
+- When: The User changed a Quest they hold, once the change is committed: a mark of done or its clearing, the settings, a step added, changed or cancelled, a leaving, the Leader's ending. A member's removal is the Leader's event, never the removed member's. Not for the settings and the steps the app fills in while it makes a Quest (a request with `X-Usage-Part: making`, as the party form sends after attending a 행사 made the Quest): those are part of the making.
 - Metric: Quests completed, changed and dropped, and how long after they were made
-- Gate: `questLifecycle`
+- Gate: `questLifecycle`, on, from consent version 3
+- Held: A change of `removed` waits behind `questMembers` too, which is off: it is not sent.
+- Charts: "changed after it was made" needs no filter for the 파티 made from a 행사, whose first settings and steps are not sent.
 
 | Property           | Type                     | Values                                                                                                  | What it is                                                                                  | Gate |
 | ------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---- |
@@ -974,15 +1019,17 @@ No property of its own.
 
 ### `push_sent`
 
-- When: A push was handed to Expo's push service, one event for each User of it, also for a User with no device registered (`devices` 0).
+- When: A push was handed to Expo's push service, one event for each User of it, also for a User with no device registered.
 - Metric: Push open rate: the app's `push_opened` over this, kind by kind
-- Gate: `pushSent`
+- Gate: `pushSent`, on, from consent version 3
 
-| Property    | Type      | Values                                                             | What it is                                               | Gate |
-| ----------- | --------- | ------------------------------------------------------------------ | -------------------------------------------------------- | ---- |
-| `kind`      | word      | `invitation`, `join_request`, `holder_note`, `party_news`, `other` | The push's kind, in the words of the app's `push_opened` |      |
-| `devices`   | number    |                                                                    | The devices the push was sent to                         |      |
-| `delivered` | yes/no    |                                                                    | Expo's push service took it for at least one device      |      |
-| `push_id`   | random id |                                                                    | The random id the main server put in the push            |      |
+| Property    | Type                     | Values                                                             | What it is                                               | Gate                |
+| ----------- | ------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------- | ------------------- |
+| `kind`      | word                     | `invitation`, `join_request`, `holder_note`, `party_news`, `other` | The push's kind, in the words of the app's `push_opened` |                     |
+| `devices`   | number (may be left out) |                                                                    | The devices the push was sent to                         | `pushDevices` (off) |
+| `delivered` | yes/no                   |                                                                    | Expo's push service took it for at least one device      |                     |
+| `push_id`   | random id                |                                                                    | The random id the main server put in the push            |                     |
 
 `push_id` is added by the service beside the registry's properties: the same id the push carries in its data, which the app's `push_opened` echoes. One id for each User of a push, never shared by two Users.
+
+Only a User the `pushSent` gate releases the event for (consent version 3, usage data chosen) gets an id in the push; the push of any other User carries none, as before the gate.

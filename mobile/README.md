@@ -621,9 +621,15 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   brings the map to the User at the larger of the current zoom and the `close` level; off campus it says "캠퍼스 밖에
   있어요" and shows the whole campus; without the permission it shows the explanation; with the permission and no
   position yet it says "위치를 찾는 중이에요" and starts the phone's watch again if that had failed.
-- The explanation, "내 위치를 지도에 표시할까요?", appears by itself once on a phone: the first time the screen opens
-  to a User whom the system never asked. "계속" leads to the system's prompt, "나중에" closes it, the phone keeps
-  that it was answered, and from then on it comes only on "내 위치로 이동".
+- The explanation, "내 위치를 지도에 표시할까요?", appears by itself once on a phone, to a User whom the system never
+  asked, once the first-run ask to turn the Master Switch on is settled and the Tour's sheets and steps are down. A
+  User who answered that ask, which says the same, is not shown it by itself. "계속" leads to the system's prompt,
+  "나중에" closes it, the phone keeps that it was answered, and from then on it comes only on "내 위치로 이동".
+- The first-run ask to turn the Master Switch on (`src/screens/sharing-ask.tsx`, P06 ticket 223): the sheet "친구와
+  서로 어디 있는지 볼까요?", shown once an account on a phone to a User whose Master Switch is off, before the Tour's
+  start sheet. "위치 공유 켜기" does what 내 정보's switch does, with the system's prompt right after it and no
+  explanation between; "나중에", the scrim and Android's back leave it off. A User whose switch was already on, or
+  who turned it off after the question before it (`masterOffAsked`), is not asked.
 - When the system no longer prompts (the permission is `blocked`), the explanation says that the location is turned
   off for the app in the phone's settings, and its button is "설정 열기", which opens them. The permission is read
   again when the app returns to the front.
@@ -657,7 +663,8 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
     than 374, what the Quest column leaves (`friendsWidth`), 146 at 360, so the two never share a point.
   - A Friend's row has the dot in the colour of the location on or off (`presence`), the name and the line: the
     Place nearest the Friend from `GET /positions`'s `nearPlace` ("중앙도서관 본관", or "위치 켜짐" while it is not
-    known) or "위치 꺼짐", with "· N분 전 위치" after an old position. The Friend's card has the walk from
+    known) or "위치 꺼짐", or "내 위치 공유 꺼짐" for a Friend who cannot be seen while the User's own Master
+    Switch is off, with "· N분 전 위치" after an old position. The Friend's card has the walk from
     `walkMinutes`: "도보 N분", "근처" for the same Place, and nothing while the User's own position is unknown. A press brings the map to the Friend at the `close` level and opens their card; for a Friend whose
     position is not known it opens the same card without moving the map.
   - A Quest's row has the round with its icon, the kicker, the title and the time with the place, and the rail joins
@@ -979,13 +986,15 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
 screen, on the glass layer's `inner` level over the map; while it is open, what floats over the map and the tab bar
 give way, so that only the map shows through: "친구 {N}" and ✕ "닫기"; the search "친구 검색", by name only as `matchesWords` matches, with
 "결과 없음" when nobody is found; the chips 전체, 위치 켜짐 and 위치 꺼짐 with their counts, those of 0
-hidden but 전체; and the Friends grouped by presence ("위치 켜짐 · 10"), each row with the Avatar and its status, the name
+hidden but 전체, and all of them left out while the User's own Master Switch is off and no Friend can be seen; and the Friends grouped by presence ("위치 켜짐 · 10"), each row with the Avatar and its status, the name
 and the department, the line, and the round glass calendar button
 "{이름}님과 파티 만들기". Its footer, with no ground of its own, has "공유 설정" on the right, which closes the panel and shows 내
 정보 at `/me?show=sharing`, and the glass button "+ 친구 추가", which closes the panel and opens 친구 추가. The scrim ("친구 패널
 닫기"), ✕ and Android's back button close it.
 A Friend is under "위치 꺼짐" whenever the main server says the User cannot see them (`visible`), whatever the app's
-own status says.
+own status says. While the User's own Master Switch is off, one line at the panel's top says "전체 위치 공유가 꺼져 있어
+친구가 있는 곳이 보이지 않아요" with the button 켜기, which does what 내 정보's switch does, and the face of a Friend
+who cannot be seen has no status dot (P06 ticket 223).
 
 **The friend screens** (`src/screens/friends/`, the `Friends` and `FriendsAdd` frames) are screens above the tabs that
 slide in from the right, each a `FullScreenPanel` whose "뒤로" goes back to where it was opened from:
@@ -1009,7 +1018,8 @@ slide in from the right, each a `FullScreenPanel` whose "뒤로" goes back to wh
   become Friends on this phone (an Invite Link, a request accepted, two requests crossed, a 파티 member's request):
   the two faces coming together once (0.6 s, still where the phone asks for less motion), "{name}님과 친구가 됐어요",
   "{name}님에게 보이는 나" as the three levels of 위치 공유 changed in place, what shows now, and "확인". While the Master
-  Switch is off it says only the Timetable shows, with "켜기 ›" through the explanation before the location prompt.
+  Switch is off it says only the Timetable shows and what turning it on would show the two, with the button "위치 공유 켜기"
+  through the explanation before the location prompt.
   오늘's record of the new friendship (`friends-made`, `/main?card=friend:<userId>`) and its push open it again.
 
 Only the friend panel's "+ 친구 추가" opens one of them in the app so far: 내 정보 and its 알림 lead to the others when
@@ -2449,8 +2459,8 @@ until the keyboard goes down or the focus goes), `sheet_raised` when the bar's m
 `onboarding_step` is sent as each set-up step is left, with `skipped`: `onboarding_form` saved (or left by signing out,
 skipped), `interests` with the form (skipped when none was chosen), `first_run_question` for each first run card that
 waited (나중에 skips it; an answer, also one given elsewhere, finishes it), and `tab_tour` for the Tour after
-Onboarding, under the name the tour of the tabs had (진짜로 시작하기 on its end sheet finishes it; 건너뛰기, 그만하기 and
-Android's back skip it; a replay from 내 정보 sends none). `guide_viewed` is sent with `list` as the
+Onboarding, under the name the tour of the tabs had (진짜로 시작하기 on its end sheet finishes it; 건너뛰기, on its start sheet
+or in the guide's bubble, and Android's back skip it; a replay from 내 정보 sends none). `guide_viewed` is sent with `list` as the
 새내기 가이드's list opens and with a guide's key as its guide or window opens; the 12 keys (`GUIDE_KEYS` in
 `src/telemetry/events.ts`) are the main server's content's, and a key outside them sends nothing.
 
@@ -2540,10 +2550,38 @@ the stored one is past 30 minutes since the last event or 24 hours since its sta
 next event starts a new session. So the position upload that Location Sharing makes every 30 seconds in the
 background does not stretch a session over the hours the app was away.
 
-**Not sent yet: a `context_id` for a friendship and a timetable import.** The privacy policy's part "사용 기록" names
-a flow number for "AI 어시스턴트와의 대화 하나와 그 답에서 시작한 기능" only. So the two actions that had no
-`context_id` before ticket 19 (`friendship_creation_*`, `timetable_import_*`) still have none on their events and send
-no `X-Context-Id`, while `POLICY.flowOutsideAssistant` in `src/telemetry/policy.ts` is `false`. Turned on, each has a
+**The gates and the consent version (P08 ticket 22).** The values tickets 19 and 21 built wait behind the gates of
+`POLICY` (`src/telemetry/policy.ts`). A gate is on once the privacy policy of consent version 3 names its values, and
+a gate that is on releases them only while usage data is being sent and the phone's copy of the consent holds version 3
+or later (`POLICY_CONSENT`; `released(gate)` in `src/telemetry/usage.ts`, the one place every read of a gate goes
+through, told the version by `allowUsage(chosen, version)`). `CONSENT_VERSION` is 3, so a copy that holds version 2
+sends nothing at all, of the gates or of anything else, until the account agrees again (`usageChosen` asks for the
+current version). On: `requestId`, `flowOutsideAssistant`,
+`answerTopic`, `questLifecycle`, `tabs`, `pushSent`, `tour`, `performance`. Off, for a value no version of the policy
+names: `answerDetail` (`topics`, `no_plan`, `refusal_kind`), `questMembers` (a member removed, a Quest handed
+over) and `partyStanding` (`viewer` on `party_post_viewed`, and `event_party_pressed` with `what: own`).
+[`docs/usage-events.md`](../docs/usage-events.md) lists each gate with the policy's sentence, and how to leave the
+Tour's Practice out of a chart (`practice: true` on every event sent in it). The tests start with every gate off
+(`__tests__/support/jest-setup.ts`, `policy-gates.ts`) and turn on what they test, so they hold whether
+`CONSENT_VERSION` is 2 or 3; `__tests__/telemetry/consent-version.unit.test.ts` runs the gates as shipped for a consent
+of version 3, of version 2 and with no usage chosen.
+
+**Only the map's own press is `map_marker_pressed`, and filling in a new 파티 is no change.** `select` and
+`selectPlace` of the main screen's selection note a press only when their caller says `'map'` (`pressOnMap`, the
+building tap): a card's row, a Friend's face, the made Quest's line and the context chip select without it. The party
+form fills in the Quest that attending a 행사 made inside `whileMaking(questId, …)`: its `changeQuest` and
+`addSubQuest` send no `quest_change_*`, and their requests carry `X-Usage-Part: making` for a User the gate releases
+those events for, so that the main server sends no `quest_changed` either. The mark is of that Quest only (the id in
+the request's path, `/quests/:id…`): a change to another Quest in the meantime is sent as any other.
+
+**A request names no session until the PostHog client is ready.** `requestTies` reads the session from the SDK's
+storage, which still holds the last run's session until the SDK has started itself; the layer waits for the client's
+`ready()` before a request names a session (`sessionForRequest`), so the last run's is never sent.
+
+**A `context_id` for a friendship and a timetable import, from consent version 3.** The privacy policy of consent
+version 2 names a flow number for "AI 어시스턴트와의 대화 하나와 그 답에서 시작한 기능" only. So the two actions that
+had no `context_id` before ticket 19 (`friendship_creation_*`, `timetable_import_*`) have none on their events and send
+no `X-Context-Id` unless `flowOutsideAssistant` releases it for the User. Released, each has a
 `context_id` of its own (`startFlow`) and its request carries it. `entry` is sent either way. What ticket 18 sends is
 unchanged: an `origin: none` 파티, plan or seat's booking keeps its fresh `context_id`, on its events and its request.
 
@@ -2568,12 +2606,11 @@ the first without one.
 in `use-shown-answer.ts`) sends `_requested`, then `_completed` or `_failed` with `duration_ms`, with the
 conversation's `context_id` and `turn`. It is no question, so the turn does not move.
 
-**Not sent yet: `request_id`.** `call` reads the answer's `X-Request-Id` and keeps it on the `ApiError` it throws
-(`requestId`); the stages `_completed` and `_failed` and `api_request_failed` would carry it as `request_id`. They do
-not: the privacy policy's part "사용 기록" names the account id, the session number and the flow number, and no number
-for a request, so `POLICY.requestId` in `src/telemetry/policy.ts` is `false`. The main server's log lines do not
-carry the flow or the session either (its `LOG_POLICY`), so until the policy's wording is decided a request is found
-from an event by the User id and the time.
+**`request_id`, from consent version 3.** `call` reads the answer's `X-Request-Id` and keeps it on the `ApiError` it
+throws (`requestId`); the stages `_completed` and `_failed` and `api_request_failed` carry it as `request_id` for a
+User the `requestId` gate releases it for. The privacy policy of consent version 2 names the account id, the session
+number and the flow number, and no number for a request, so for a User of that version a request is found from an
+event by the User id and the time.
 
 ### Feature coverage
 
@@ -2582,19 +2619,19 @@ is the dictionary of every event of both sides: when it is sent, each property w
 its gate. `__tests__/telemetry/usage-dictionary.unit.test.ts` reads the registry through the compiler and fails when
 the dictionary and `UsageEvents` disagree on an event or a property, either way.
 
-Everything it adds waits behind a gate of `POLICY` (`src/telemetry/policy.ts`), all `false`: the privacy policy on the
-main line does not name these values yet. While a gate is off its events are not sent and its properties are left
-out, so the only change to what is sent is `schema_version` 3. The gates are named by the paragraph of "사용 기록" they
-wait for, so that one change turns them on once that policy is the published one and its consent version is asked.
+Everything it adds waits behind a gate of `POLICY` (`src/telemetry/policy.ts`), on since ticket 22 but for
+`answerDetail`, `questMembers` and `partyStanding` ("The gates and the consent version", above). While a gate does
+not release its values for a User, its events are not sent and its properties are left out, and for a User whose
+consent is version 2 nothing is sent until the account agrees again.
 
-| Gate             | What it turns on                                                                                                                                                  | Where the screens say it                                                                                     |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `answerTopic`    | `topic`, `topics` and an answer's `plans_offered`, `people`, `with_friends`, `no_plan`, `refusal_kind`; `origin_topic` on the action after it                     | `replyShape` (`src/features/assistant/answer-kind.ts`), `pressedAs(button, onPress, topic)`                  |
-| `questLifecycle` | `quest_change_requested`, `_completed`, `_failed`, with the flow as `X-Context-Id` on the request                                                                 | `questChange` in `src/api/tracked-quest-change.ts`, around the client's Quest methods                        |
-| `tabs`           | `event_starred`, `events_filter_chosen`, `event_party_pressed`, `party_post_viewed`, `party_form_opened`, `today_pressed`, `notice_pressed`, `map_marker_pressed` | the `note…` functions of `src/telemetry/noted.ts`                                                            |
-| `pushSent`       | `push_id` on `push_opened`, the id the main server put in the push                                                                                                | `pushIdOf` in `src/push/use-notification-links.ts`                                                           |
-| `tour`           | `tour_started`, `tour_step_reached`, `tour_ended`, `tab_tour_shown`, `tab_tour_ended`, and `practice: true` on an event sent in Practice                          | `noteTourMove` in `use-tour.tsx`'s `noteLeft`; `noteTabTourShown`, `noteTabTourEnded` in `use-tab-tours.tsx` |
-| `performance`    | `app_start_measured`, `map_ready_measured`, and `duration_ms` on the actions that had none                                                                        | `src/telemetry/usage.ts`, `use-main-map.ts`, `between` in `actions.ts`                                       |
+| Gate             | What it turns on                                                                                                                                                                                                      | Where the screens say it                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `answerTopic`    | `topic` and an answer's `plans_offered`, `people`, `with_friends`; `origin_topic` on the action after it; with `answerDetail` also `topics`, `no_plan`, `refusal_kind`                                                | `replyShape` (`src/features/assistant/answer-kind.ts`), `pressedAs(button, onPress, topic)`                  |
+| `questLifecycle` | `quest_change_requested`, `_completed`, `_failed`, with the flow as `X-Context-Id` on the request                                                                                                                     | `questChange` in `src/api/tracked-quest-change.ts`, around the client's Quest methods                        |
+| `tabs`           | `event_starred`, `events_filter_chosen`, `event_party_pressed`, `party_post_viewed`, `party_form_opened`, `today_pressed`, `notice_pressed`, `map_marker_pressed`; with `partyStanding` also `viewer` and `what: own` | the `note…` functions of `src/telemetry/noted.ts`                                                            |
+| `pushSent`       | `push_id` on `push_opened`, the id the main server put in the push                                                                                                                                                    | `pushIdOf` in `src/push/use-notification-links.ts`                                                           |
+| `tour`           | `tour_started`, `tour_step_reached`, `tour_ended`, `tab_tour_shown`, `tab_tour_ended`, and `practice: true` on an event sent in Practice                                                                              | `noteTourMove` in `use-tour.tsx`'s `noteLeft`; `noteTabTourShown`, `noteTabTourEnded` in `use-tab-tours.tsx` |
+| `performance`    | `app_start_measured`, `map_ready_measured`, and `duration_ms` on the actions that had none                                                                                                                            | `src/telemetry/usage.ts`, `use-main-map.ts`, `between` in `actions.ts`                                       |
 
 - **Only fixed words.** A topic is one of `TOPICS`, read from the reply's shape (`answerTopics`), never from its
   words; a press is a word of a closed list (`feature-events.ts`); the Tour's events hold chapter and step numbers. No

@@ -17,7 +17,6 @@ import { closeFriendSheet, useAskedFriendSheet } from '@/features/friends/friend
 import { seenLevels } from '@/features/friends/seen-of-me';
 import { useMasterSwitch } from '@/features/sharing/use-master-switch';
 import { LocationExplanation } from '../main/location-explanation';
-import { MasterOnButton } from '../master-on-button';
 import { type SharingSwitch, useSharingSwitch } from '../me/use-sharing-switch';
 import { LevelTrack } from './level-track';
 import { MomentFaces, RisingIn } from './moment-motion';
@@ -44,8 +43,23 @@ export function MomentHead({ name, masterOn }: { name: string; masterOn: boolean
   );
 }
 
-// What shows of the User now: the lower of the two ends, or the Timetable while the Master Switch is off, which 켜기
-// turns on through the explanation before the location prompt.
+// What turning the Master Switch on shows the two of each other, by the User's own end; the Friend's end is not known
+// while it is off, so the words say that both must have it on. Nothing for "시간표만", which turning it on leaves.
+const WOULD_SEE: Readonly<Record<FriendLevel, string | null>> = {
+  timetable: null,
+  building: '지금 있는 건물까지',
+  exact: '정확한 위치까지',
+};
+
+// The benefit of 켜기 at the moment a Friend is made (P06 ticket 223).
+export function turnOnWords(name: string, level: FriendLevel): string {
+  const would = WOULD_SEE[level];
+  const off = '지금은 전체 위치 공유가 꺼져 있어 서로 시간표만 보여요.';
+  return would === null ? off : `${off} 켜면 ${name}님도 켜 둔 동안 서로 ${would} 볼 수 있어요.`;
+}
+
+// What shows of the User now: the lower of the two ends, or the Timetable while the Master Switch is off, which
+// "위치 공유 켜기", a button, turns on through the explanation before the location prompt.
 function SeenNow({
   friend,
   level,
@@ -64,12 +78,17 @@ function SeenNow({
         </Text>
       ) : (
         <View style={styles.off}>
-          <Text style={styles.offWords}>지금은 전체 위치 공유가 꺼져 있어 시간표만 보여요.</Text>
-          <MasterOnButton
+          <Text style={styles.words}>{turnOnWords(friend.name, level)}</Text>
+          <Button
+            full
+            label="전체 위치 공유 켜기"
             onPress={() => {
               sharing.change(true);
             }}
-          />
+            variant="secondary"
+          >
+            위치 공유 켜기
+          </Button>
         </View>
       )}
       <LocationExplanation
@@ -169,7 +188,5 @@ const styles = StyleSheet.create({
   label: { ...text.label, color: color.inkMuted },
   words: { ...text.caption, color: color.inkMuted },
   strong: { fontFamily: font.semiBold, color: color.ink },
-  off: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  // The sentence takes the room 켜기 leaves and wraps there, the button staying on its line.
-  offWords: { ...text.caption, flex: 1, color: color.inkMuted },
+  off: { gap: space[2] },
 });
