@@ -140,7 +140,7 @@ function common(): CommonProperties {
     schema_version: SCHEMA_VERSION,
     ...(session === null ? {} : { session_id: session }),
     ...(screen === null ? {} : { screen }),
-    ...(practiceOn() ? { practice: true as const } : {}),
+    ...(POLICY.tour && practiceOn() ? { practice: true as const } : {}),
   };
 }
 
@@ -158,6 +158,11 @@ export function requestTies(): { sessionId: string | null; release: string | nul
   } catch {
     return { sessionId: null, release: null };
   }
+}
+
+// Whether events are sent now: a User identified who chose usage data.
+export function sendingNow(): boolean {
+  return sending && client !== null;
 }
 
 // Sends an event of the registry with exactly its properties, and those every event carries. Nothing while sending
@@ -181,6 +186,7 @@ export function noteScreen(pattern: string): void {
 // `__BUNDLE_START_TIME__` on the clock of `performance.now()`, to its first screen. Measured once for each start of the
 // app, and sent once, when sending starts or at the first screen, whichever is later. Only while `POLICY.performance`
 // is on.
+const BUNDLE_START = '__BUNDLE_START_TIME__';
 let startMs: number | null = null;
 let startSent = false;
 
@@ -190,8 +196,7 @@ function firstScreenShown(): void {
 }
 
 function sinceBundleStart(): number {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- React Native's own global, absent under the tests
-  const began = (globalThis as { __BUNDLE_START_TIME__?: unknown }).__BUNDLE_START_TIME__;
+  const began: unknown = Reflect.get(globalThis, BUNDLE_START);
   return typeof began === 'number' ? Math.max(0, Math.round(performance.now() - began)) : -1;
 }
 

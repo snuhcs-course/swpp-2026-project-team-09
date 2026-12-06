@@ -56,8 +56,8 @@ let pressed: Pressed | null = null;
 // The kind of the latest answer that came, which a button pressed under it is counted for.
 let latestKind: AnswerKind = 'text';
 // Its topics (P08 ticket 21).
-const NO_TOPICS: Topics = { topic: 'other', topics: ['other'] };
-let latestTopics: Topics = NO_TOPICS;
+const NO_TOPICS: Required<Topics> = { topic: 'other', topics: ['other'] };
+let latestTopics: Required<Topics> = NO_TOPICS;
 // The context of the request being started, read by the main server's client as the request is made.
 let starting: Starting | null = null;
 // A tapped notification the next action began from, and when it was tapped.
@@ -82,13 +82,13 @@ export function currentTurn(): { context_id: string; turn: number } {
 }
 
 // An answer came: buttons pressed after it are counted for its kind and its topics.
-export function answerCame(answerKind: AnswerKind, topics: Topics = NO_TOPICS): void {
+export function answerCame(answerKind: AnswerKind, topics: Required<Topics> = NO_TOPICS): void {
   latestKind = answerKind;
   latestTopics = topics;
 }
 
 // The topics of the latest answer that came.
-export function latestAnswerTopics(): Topics {
+export function latestAnswerTopics(): Required<Topics> {
   return latestTopics;
 }
 
@@ -109,7 +109,7 @@ function dropped(kept: Pressed, reason: DroppedReason): void {
       context_id: kept.contextId,
       turns: kept.turn,
       origin: kept.answerKind,
-      origin_topic: kept.topic,
+      ...originTopic(kept),
       reason,
     });
   } catch {
@@ -187,10 +187,15 @@ export function takeOrigin(now = Date.now(), entry?: Entry): Flow {
   return { origin: 'none', context_id: randomUUID(), entry: entry ?? entryNow(now) };
 }
 
+// The kept answer's topic as an event carries it: nothing while the policy does not name it.
+function originTopic(kept: Pressed): { origin_topic?: Topic } {
+  return POLICY.answerTopic ? { origin_topic: kept.topic } : {};
+}
+
 function originOf(kept: Pressed): Flow {
   return {
     origin: kept.answerKind,
-    origin_topic: kept.topic,
+    ...originTopic(kept),
     context_id: kept.contextId,
     turns: kept.turn,
     entry: 'assistant',

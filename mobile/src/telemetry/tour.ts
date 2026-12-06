@@ -4,7 +4,7 @@
  * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import type { TourTab } from './events';
+import { POLICY, type TourTab } from './events';
 import { track } from './usage';
 
 // The Tour's usage events (P08 ticket 21), worked out here from each move of its state machine, so that the Tour's own
@@ -23,7 +23,11 @@ export type TourPhaseShape =
   | { kind: 'running'; at: At; replay: boolean }
   | { kind: 'ended' };
 
+// Nothing while the privacy policy does not name the Tour (`POLICY.tour`), and nothing PostHog throws reaches it.
 function safely(send: () => void): void {
+  if (!POLICY.tour) {
+    return;
+  }
   try {
     send();
   } catch {

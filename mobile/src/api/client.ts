@@ -50,7 +50,7 @@ import type { LocationMissing } from './refusal-types';
 import type { ServerTimetableReading } from './timetable-reading-types';
 import { mockClient } from './mock/client';
 import { practiceClient, startPractice } from './practice';
-import { type QuestChange as QuestChangeWord, trackQuestChange } from '@/telemetry';
+import { questChange } from './tracked-quest-change';
 import { tellAskLevels } from './plan-asks';
 import { serverClient } from './server/client';
 import type { ShownClient } from './quest-parts-types';
@@ -304,12 +304,6 @@ function chosen(): ShownClient {
 // Practice from now on, until `endPractice` (`./practice.ts`).
 export function startPracticeClient(me: string): void {
   startPractice(chosenOutsidePractice, me);
-}
-
-// A change to a Quest the User holds, between the usage data's stages (P08 ticket 21), wherever a screen asks for it.
-// A change made in Practice is on Practice's own data and is no change of the User's.
-function questChange<T>(change: QuestChangeWord, request: () => Promise<T>): Promise<T> {
-  return practiceClient() === null ? trackQuestChange(change, request) : request();
 }
 
 // The one client of the app. The screens ask it and never know which of the two answers.

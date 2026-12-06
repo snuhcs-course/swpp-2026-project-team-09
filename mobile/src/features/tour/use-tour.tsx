@@ -51,6 +51,7 @@ const TOUR_KEY = 'tour';
 // The Tour after Onboarding left, for the set-up's steps (P08 ticket 18): under the step the tour of the tabs had, so
 // that the beta's counts go on. A replay from 내 정보 is not a set-up step.
 function noteLeft(phase: TourPhase, event: TourEvent, next: TourPhase): void {
+  noteTourMove(phase, next);
   const replayed = phase.kind === 'running' && phase.replay;
   if (replayed || next.kind !== 'idle') {
     return;
@@ -163,7 +164,6 @@ export function TourProvider({ children, outside }: { children: ReactNode; outsi
       return;
     }
     noteLeft(phase, event, move.phase);
-    noteTourMove(phase, move.phase);
     const was = practising(phase);
     const now = practising(move.phase);
     if (now && !was) {

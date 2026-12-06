@@ -9,6 +9,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { SignalsService } from '../common/signals.service.js';
 import { CLOCK, type Clock } from './clock.js';
+import { questMadeAt } from './quest-made-at.js';
 import { QuestsService } from './quests.service.js';
 
 // A mark of done on a whole Quest (P06 ticket 190): always the presser's own, on their Holder row, Leader or member,
@@ -28,7 +29,7 @@ export class QuestDoneService {
         return null;
       }
       await tx.questHolder.update({ where: { id: holder.id }, data: { doneAt: done ? this.clock.now() : null } });
-      return { madeAt: done ? await this.quests.madeAt(questId, tx) : null };
+      return { madeAt: done ? await questMadeAt(questId, tx) : null };
     });
     if (changed !== null) {
       this.signals.send([userId], 'quests-changed');

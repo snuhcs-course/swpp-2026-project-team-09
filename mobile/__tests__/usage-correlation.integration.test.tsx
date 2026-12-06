@@ -107,7 +107,7 @@ it('ties a question, its button and the 파티 it makes: one session, one contex
       session_id: session,
       context_id: context,
       screen: '/main',
-      schema_version: 2,
+      schema_version: 3,
       release_tag: 'snunow/app/26.12.06-1',
     });
     expect(properties).toHaveProperty('ota_update_id');

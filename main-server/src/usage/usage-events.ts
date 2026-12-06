@@ -75,15 +75,7 @@ export interface UsageEvents {
 // What the User did to a Quest they hold: marked it done or cleared the mark, changed its settings, added, changed or
 // cancelled a step, left it, ended it for everyone, or was removed from it by its Leader.
 export type QuestChange =
-  | 'done'
-  | 'undone'
-  | 'settings'
-  | 'step_added'
-  | 'step_edited'
-  | 'step_cancelled'
-  | 'left'
-  | 'ended'
-  | 'removed';
+  'done' | 'undone' | 'settings' | 'step_added' | 'step_edited' | 'step_cancelled' | 'left' | 'ended' | 'removed';
 
 // A push's kind in the five words of the app's `push_opened` (`mobile/src/push/push-kind.ts`, the same rule), so that
 // the pushes opened divide by the pushes sent, kind by kind.

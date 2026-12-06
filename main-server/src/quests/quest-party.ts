@@ -19,6 +19,7 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import { UsersService } from '../users/users.service.js';
 import { CLOCK, type Clock } from './clock.js';
 import { newLeaderTold, tellNewLeader } from './new-leader.js';
+import { questMadeAt } from './quest-made-at.js';
 import { QuestsService } from './quests.service.js';
 
 // The Party running for a Quest (its activation), as the Quest's changes reach it, and the one rule of a member's way
@@ -49,7 +50,7 @@ export class QuestParty {
       this.quests.changeShared(userId, questId, async (tx) => {
         const holders = (await this.quests.holderIds(questId, tx)).length;
         const last = holders === 1;
-        const madeAt = await this.quests.madeAt(questId, tx);
+        const madeAt = await questMadeAt(questId, tx);
         const closed = last ? await this.close(questId, tx) : [];
         const leaderId = await this.quests.removeHolder(questId, userId, tx);
         // The Quest and the Leader's row stay: one who leads now means others hold it.

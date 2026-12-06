@@ -18,8 +18,9 @@ import {
 import { entryHere } from './flows';
 import { track } from './usage';
 
-// What the tabs send that is no request (P08 ticket 21): a press or an opening, told in a fixed word. Each sends
-// nothing while the privacy policy does not name it (its `POLICY` gate), and nothing PostHog throws reaches the screen.
+// What the tabs send that is no request (P08 ticket 21): a press or an opening, told in a fixed word, never which
+// Friend, which 파티, which event or where. Each sends nothing while the privacy policy does not name it (its `POLICY`
+// gate), and nothing PostHog throws reaches the screen.
 
 function safely(send: () => void): void {
   try {
@@ -33,7 +34,7 @@ function safely(send: () => void): void {
 
 // A Global Event's ☆ pressed, to on or off.
 export function noteEventStarred(on: boolean): void {
-  if (POLICY.eventsTab) {
+  if (POLICY.tabs) {
     safely(() => {
       track('event_starred', { on });
     });
@@ -42,7 +43,7 @@ export function noteEventStarred(on: boolean): void {
 
 // A filter of the 행사 tab chosen, or its ☆ (별표한 행사만 보기) turned on or off.
 export function noteEventsFilter(filter: EventsFilter): void {
-  if (POLICY.eventsTab) {
+  if (POLICY.tabs) {
     safely(() => {
       track('events_filter_chosen', { filter });
     });
@@ -51,7 +52,7 @@ export function noteEventsFilter(filter: EventsFilter): void {
 
 // An event's party button pressed: 파티 찾기, 파티 만들기, or the User's own 파티 of it.
 export function noteEventParty(what: EventPartyPress): void {
-  if (POLICY.eventsTab) {
+  if (POLICY.tabs) {
     safely(() => {
       track('event_party_pressed', { what });
     });
@@ -61,7 +62,9 @@ export function noteEventParty(what: EventPartyPress): void {
 // --- The 파티 board ---
 
 // How a 모집글 reads to its viewer (`PostRole` of `features/party/posts.ts`), in the usage data's words.
-export function postViewer(role: { kind: 'leader' | 'holder' | 'open' } | { kind: 'approval'; requestId: string | null }): PostViewer {
+export function postViewer(
+  role: { kind: 'leader' | 'holder' | 'open' } | { kind: 'approval'; requestId: string | null },
+): PostViewer {
   if (role.kind === 'leader') {
     return 'leader';
   }
@@ -72,18 +75,21 @@ export function postViewer(role: { kind: 'leader' | 'holder' | 'open' } | { kind
 }
 
 // A 모집글 shown with its content, once per opening: a join after it is a `party_join_*` of the same session.
-// `viewer` waits for the policy's wording.
 export function notePostViewed(how: 'sheet' | 'screen', viewer: PostViewer, entry: Entry = entryHere()): void {
-  safely(() => {
-    track('party_post_viewed', { how, entry, ...(POLICY.partyPost ? { viewer } : {}) });
-  });
+  if (POLICY.tabs) {
+    safely(() => {
+      track('party_post_viewed', { how, entry, viewer });
+    });
+  }
 }
 
 // The 파티 form opened: for a new 파티, for one of a Global Event, or to change one.
 export function notePartyForm(mode: 'new' | 'edit' | 'event', entry: Entry = entryHere()): void {
-  safely(() => {
-    track('party_form_opened', { mode, entry });
-  });
+  if (POLICY.tabs) {
+    safely(() => {
+      track('party_form_opened', { mode, entry });
+    });
+  }
 }
 
 // --- 알림, the 오늘 tab and the map ---
@@ -107,13 +113,15 @@ export function noticeWord(kind: string): NoticeWord {
 
 // A row of 알림 pressed, on the 오늘 tab or in the list: the envelope's `screen` says which.
 export function noteNoticePressed(kind: string): void {
-  safely(() => {
-    track('notice_pressed', { kind: noticeWord(kind) });
-  });
+  if (POLICY.tabs) {
+    safely(() => {
+      track('notice_pressed', { kind: noticeWord(kind) });
+    });
+  }
 }
 
 export function noteTodayPressed(what: TodayPress): void {
-  if (POLICY.todayAndMap) {
+  if (POLICY.tabs) {
     safely(() => {
       track('today_pressed', { what });
     });
@@ -142,7 +150,7 @@ const MAP_THINGS: Readonly<Record<string, MapThing>> = {
 // know sends nothing.
 export function noteMapPressed(kind: string): void {
   const what = MAP_THINGS[kind];
-  if (POLICY.todayAndMap && what !== undefined) {
+  if (POLICY.tabs && what !== undefined) {
     safely(() => {
       track('map_marker_pressed', { what });
     });
@@ -154,7 +162,7 @@ export function noteMapPressed(kind: string): void {
 // The random id the main server put in a push's data, as `push_opened` echoes it: nothing while the policy does not
 // name it, and nothing for a value that is not a UUID.
 export function pushIdOf(value: unknown): { push_id?: string } {
-  const id = POLICY.pushId ? uuidOrNull(value) : null;
+  const id = POLICY.pushSent ? uuidOrNull(value) : null;
   return id === null ? {} : { push_id: id };
 }
 

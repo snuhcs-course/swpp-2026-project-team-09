@@ -40,7 +40,7 @@ import {
 } from '../generated/prisma/client.js';
 import { RoomRequestSync } from '../library/room-request-sync.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
-import { POLICY, type QuestChange } from '../usage/usage-events.js';
+import { type QuestChange } from '../usage/usage-events.js';
 import { partyMade, questChanged, UsageService } from '../usage/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { ClassQuestsService } from './class-quests.service.js';
@@ -262,14 +262,6 @@ export class QuestsService {
   // before it, and `madeAt` for the hours a mark of done, a leaving or an ending came after the Quest was made.
   changed(userId: string, change: QuestChange, facts: { holders: number; madeAt?: Date | null }): void {
     questChanged(this.usage, userId, change, { ...facts, now: this.clock.now() });
-  }
-
-  // When the Quest was made, read only while its usage event is sent (POLICY.questLifecycle), else null.
-  async madeAt(questId: string, tx: Prisma.TransactionClient): Promise<Date | null> {
-    if (!POLICY.questLifecycle) {
-      return null;
-    }
-    return (await tx.quest.findUnique({ where: { id: questId }, select: { createdAt: true } }))?.createdAt ?? null;
   }
 
   // In the order they entered.

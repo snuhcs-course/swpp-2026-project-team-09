@@ -122,9 +122,8 @@ function Sheets({ opened, onOpen, sheets, quests }: SheetsProps): ReactElement {
         action={{
           kind: 'party',
           onPress: (event) => {
-            noteEventParty('find');
             onOpen(null);
-            sheets.setRecruitEvent(event);
+            finding(sheets.setRecruitEvent)(event);
           },
         }}
       />
@@ -142,6 +141,29 @@ interface EventsScreenProps {
 // The app bar's search: its words, or null while the title shows; ✕ also sets the filters back to 전체.
 function searchOf(words: string | null, onWords: (words: string | null) => void): TabSearch {
   return { label: '행사 검색', field: '행사 검색어', placeholder: EVENT_SEARCH_HINT, words, onWords };
+}
+
+// The tab's presses as the usage data hears them (P08 ticket 21), each then doing what it did: a filter chosen, the ☆
+// turned, and 파티 찾기 on a row or in the detail sheet.
+function choosing(setFilter: (filter: EventFilter) => void): (filter: EventFilter) => void {
+  return (chosen) => {
+    noteEventsFilter(chosen);
+    setFilter(chosen);
+  };
+}
+
+function turnStarred(starred: { on: boolean; turn: () => void }): () => void {
+  return () => {
+    noteEventsFilter(starred.on ? 'starred_off' : 'starred_on');
+    starred.turn();
+  };
+}
+
+function finding<Event>(open: (event: Event) => void): (event: Event) => void {
+  return (event) => {
+    noteEventParty('find');
+    open(event);
+  };
 }
 
 // The 행사 tab, the `Events` frame: the published Global Events, one row each, and their 파티. A row opens the
@@ -171,26 +193,11 @@ export function EventsScreen({ focus, onFocused }: EventsScreenProps): ReactElem
         }
       })}
       title="행사"
-      toggle={{
-        icon: 'star',
-        label: '별표한 행사만 보기',
-        on: starred.on,
-        onToggle: () => {
-          noteEventsFilter(starred.on ? 'starred_off' : 'starred_on');
-          starred.turn();
-        },
-      }}
+      toggle={{ icon: 'star', label: '별표한 행사만 보기', on: starred.on, onToggle: turnStarred(starred) }}
     >
       <View style={styles.ground}>
         <TourAnchor name="events.filters">
-          <ChipRow
-            chips={FILTERS}
-            onSelect={(chosen) => {
-              noteEventsFilter(chosen);
-              setFilter(chosen);
-            }}
-            selected={filter}
-          />
+          <ChipRow chips={FILTERS} onSelect={choosing(setFilter)} selected={filter} />
         </TourAnchor>
         {data === undefined && isPending ? <LoadingState /> : null}
         {data === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
@@ -200,10 +207,7 @@ export function EventsScreen({ focus, onFocused }: EventsScreenProps): ReactElem
             filter={filter}
             kept={starred.kept}
             onOpen={setOpened}
-            onParty={(event) => {
-              noteEventParty('find');
-              sheets.setRecruitEvent(event);
-            }}
+            onParty={finding(sheets.setRecruitEvent)}
             search={search ?? ''}
             sources={data}
           />

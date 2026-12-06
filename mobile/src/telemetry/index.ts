@@ -14,15 +14,12 @@ export {
   actionPressed,
   type ReplyShape,
   replyCancelled,
-  requestFailed,
-  type SeatBookingStages,
   type ServerAction,
-  seatBooking,
   trackAction,
   trackAnswer,
-  trackQuestChange,
   trackReply,
 } from './actions';
+export { requestFailed, type SeatBookingStages, seatBooking, trackQuestChange } from './more-actions';
 export {
   arrivedBy,
   currentTurn,

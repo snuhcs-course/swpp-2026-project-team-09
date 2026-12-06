@@ -214,7 +214,7 @@ const HOUR_MS = 60 * 60 * 1000;
 // Quest's Holders before the change, the User among them. `madeAt`: when the Quest was made, for the hours to a mark of
 // done, a leaving or an ending; left out for the other changes.
 export function questChanged(
-  usage: UsageService,
+  usage: Pick<UsageService, 'sent'>,
   userId: string,
   change: QuestChange,
   { holders, madeAt, now }: { holders: number; madeAt?: Date | null; now?: Date },

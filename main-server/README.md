@@ -336,6 +336,24 @@ is a constant. The token is a write-only client token, but it is kept out of the
 all the same. In Production it is the parameter `posthog-project-token` (`infra/production/README.md`: Usage data in
 PostHog).
 
+**A Quest's changes and the pushes sent (P08 ticket 21).** Two more events, built and not sent: each waits behind a
+gate of `POLICY` (`src/usage/usage-events.ts`) that is `false` until the privacy policy names it.
+
+- `quest_changed` (`POLICY.questLifecycle`), for the User who changed a Quest they hold, once the change is committed:
+  `change` (`done`, `undone`, `settings`, `step_added`, `step_edited`, `step_cancelled`, `left`, `ended`, or `removed`
+  for the member a Leader removed), `party` (another held it then), and for a mark of done, a leaving, an ending and a
+  removal `hours_since_made`, whole hours. The Quest's `createdAt` is read only while the gate is on
+  (`src/quests/quest-made-at.ts`).
+- `push_sent` (`POLICY.pushSent`), one for each User of a push handed to Expo: `kind` in the five words of the app's
+  `push_opened` (`pushWord`), `devices`, `delivered` (Expo took it for at least one device), and `push_id`, a random
+  UUID made for that User's push. The push carries the same id in its data (`pushId`), and the app's `push_opened`
+  echoes it, so the pushes opened divide by the pushes sent. The id is added by the service beside the registry's
+  properties, which may hold no id. While the gate is off no id is made and the push's data is what it was.
+
+Both read the account's consent as every event does. [`docs/usage-events.md`](../docs/usage-events.md) is the
+dictionary of every event of the app and of this server; `test/usage-dictionary.unit.test.ts` reads the registry
+through the compiler and fails when the two disagree on an event or a property, either way.
+
 In a test, `test/usage.ts` gives a placeholder token and `PostHogStub`, which stands in for PostHog's client and keeps
 each event: `startApp(…, { posthog: stub.clients })`. No test reaches PostHog.
 
