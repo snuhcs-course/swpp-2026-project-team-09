@@ -102,9 +102,13 @@ Checked against the code, and against the owner's values for what the drafts lef
   Address, phone and business-registration lines are dropped.
 - Kept although the code does not do it by itself: an account is deleted on request by email, within 10 days. It is
   a promise of the operators, done by hand.
-- **Ahead of the code:** the seven sentences added to "사용 기록" describe values that ticket 19 sends
-  (`origin/fyoon46/p08-19-telemetry-correlation`), which is not on `main` yet. Ticket 11's text went ahead of its
-  code in the same way. If ticket 19 does not ship, those sentences come out and the version is raised.
+- **Ahead of the code:** the eight paragraphs added to "사용 기록" describe values that ticket 19 sends (#1045),
+  which is not on `main` yet: the request's number, the flow's number on every tracked feature, the session's and
+  the flow's numbers in the main server's own logs, the kinds of lookups, token counts, days since the account was
+  made, which model answered through which provider, and the counts of model calls and lookups, the failed lookups,
+  the lookups' time and why the model stopped. Ticket 11's text went ahead of its code in the same way. This branch
+  turns on none of ticket 19's policy gates. If ticket 19 does not ship, those paragraphs come out and the version is
+  raised.
 
 ### Releases
 

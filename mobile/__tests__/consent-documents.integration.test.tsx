@@ -175,6 +175,7 @@ describe("the privacy policy's part on usage data, since version 3", () => {
 
     for (const words of [
       /^AI 어시스턴트가 답을 만들려고 무엇을 찾아봤는지의 종류도 담겨요.*답의 내용\)는 담기지 않아요\./u,
+      /^어느 AI 모델이 어느 제공사를 거쳐 답했는지도 담겨요\..*AI 모델이 답을 멈춘 이유.*질문과 답의 내용은 담기지 않아요\.$/u,
       /^AI 어시스턴트에게 보낸 내용과 받은 답의 크기도 담겨요\..*무슨 말을 썼는지는 알 수 없어요\.$/u,
       /^기능 하나를 쓰는 흐름마다 붙는 무작위 번호도 담겨요\..*두 사람의 기록을 서로 잇는 데에는 쓰지 않아요\.$/u,
       /^앱이 서버에 보낸 요청 하나하나에 서버가 붙이는 무작위 번호도 사용 기록에 담겨요\./u,
@@ -185,7 +186,7 @@ describe("the privacy policy's part on usage data, since version 3", () => {
       expect(screen.getByText(words)).toBeVisible();
     }
     const usage = LEGAL_TEXTS.privacy.find(({ part }) => part === USAGE_PART);
-    expect(usage?.paragraphs).toHaveLength(18);
+    expect(usage?.paragraphs).toHaveLength(19);
   });
 });
 
