@@ -14,6 +14,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { GlobalEvent, Quest } from '@/api/types';
@@ -213,6 +214,8 @@ export interface RecruitRowView {
   fill: string;
   meta: string;
   held: boolean;
+  // Another's Quest that takes a Holder only after its Leader's approval, which the row says; never the User's own.
+  approval: boolean;
 }
 
 // The User's own Quest as 파티 찾기/모집 and 관련 행사 고르기 mark it: "내 파티" or "참여 중", and "2/4명".
@@ -245,6 +248,7 @@ export function toRecruitRows(
         fill,
         meta: metaOf(leads ? where : [quest.leader?.name ?? '', ...where]),
         held: true,
+        approval: false,
       };
     });
   const others = recruiting.map((quest): RecruitRowView => ({
@@ -254,6 +258,7 @@ export function toRecruitRows(
     fill: `${quest.holderCount}/${quest.capacity}명`,
     meta: metaOf([whenWords(quest.nextSubQuest.startsAt, now), quest.nextSubQuest.place?.label ?? '']),
     held: false,
+    approval: quest.joinPolicy === 'approval',
   }));
   return [...own, ...others];
 }

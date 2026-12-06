@@ -3,11 +3,12 @@
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { type ReactElement, type ReactNode, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { friendsQuery } from '@/api/queries';
 import type { Friend, FriendLevel } from '@/api/types';
@@ -16,6 +17,7 @@ import { closeFriendSheet, useAskedFriendSheet } from '@/features/friends/friend
 import { seenLevels } from '@/features/friends/seen-of-me';
 import { useMasterSwitch } from '@/features/sharing/use-master-switch';
 import { LocationExplanation } from '../main/location-explanation';
+import { MasterOnButton } from '../master-on-button';
 import { type SharingSwitch, useSharingSwitch } from '../me/use-sharing-switch';
 import { LevelTrack } from './level-track';
 import { MomentFaces, RisingIn } from './moment-motion';
@@ -62,17 +64,12 @@ function SeenNow({
         </Text>
       ) : (
         <View style={styles.off}>
-          <Text style={styles.words}>지금은 전체 위치 공유가 꺼져 있어 시간표만 보여요. </Text>
-          <Pressable
-            accessibilityLabel="전체 위치 공유 켜기"
-            accessibilityRole="button"
-            hitSlop={space[3]}
+          <Text style={styles.offWords}>지금은 전체 위치 공유가 꺼져 있어 시간표만 보여요.</Text>
+          <MasterOnButton
             onPress={() => {
               sharing.change(true);
             }}
-          >
-            <Text style={styles.link}>켜기 ›</Text>
-          </Pressable>
+          />
         </View>
       )}
       <LocationExplanation
@@ -172,6 +169,7 @@ const styles = StyleSheet.create({
   label: { ...text.label, color: color.inkMuted },
   words: { ...text.caption, color: color.inkMuted },
   strong: { fontFamily: font.semiBold, color: color.ink },
-  off: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  link: { ...text.caption, fontFamily: font.semiBold, color: color.snuBlue },
+  off: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  // The sentence takes the room 켜기 leaves and wraps there, the button staying on its line.
+  offWords: { ...text.caption, flex: 1, color: color.inkMuted },
 });
