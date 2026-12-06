@@ -53,3 +53,8 @@ A trial of the Tour on a phone found five things:
 - ADR 0016 names neither the band nor 그만하기, so it stays as it is.
 - What Practice still shows of the mock on the Tour's 13 steps, seen on an emulator with the mock build: the mock's twelve Friends (invented names), the Quests 자료구조, "AI 커리어 설명회" and "저녁 약속", the dining halls of the answer, and 최유나's 모집글. No real organisation and no team member's name showed on those steps.
 - Left as it is, outside the 13 steps: the mock's own profile (`getProfile`) still answers with the mock's name in Practice, the mock's Assistant answers name their asker "유상" in data the screens draw as "나", and other 모집글 of the mock name "국악과" and "엄태현". The Tour lets no press reach those screens. The mock's data files are unchanged, since tests and the Assistant's stored answers depend on them.
+
+### Agent usage (2026-12-06)
+
+- Agent time: about 2 hours in one subagent session, including the waits for Jest and the emulator (an estimate).
+- Tokens: not readable from inside the subagent session; the session that started it holds the counts.
