@@ -9,7 +9,7 @@ import { type AskFacts, askOf } from '@/features/sharing/ask-rules';
 // The first-run ask to turn the Master Switch on (P06 ticket 223), with no screen: when its sheet is up, when the
 // Tour's start sheet and the map's explanation wait behind it, and when the phone keeps that it is not needed.
 
-const OFF: AskFacts = { kept: null, master: 'off', practising: false, waits: false, busy: false };
+const OFF: AskFacts = { kept: null, master: 'off', offAsked: false, practising: false, waits: false, busy: false };
 
 describe('askOf', () => {
   it('asks a User whose Master Switch is off and whom the phone keeps nothing of, and holds what comes after', () => {
@@ -37,6 +37,10 @@ describe('askOf', () => {
   it('keeps that a User whose Master Switch is already on is not asked, also after they turn it off', () => {
     expect(askOf({ ...OFF, master: 'on' })).toEqual({ asking: false, holds: false, marksOn: true });
     expect(askOf({ ...OFF, kept: 'on' })).toEqual({ asking: false, holds: false, marksOn: false });
+  });
+
+  it('does not ask a User who turned the Master Switch off after the question before it, and holds nothing', () => {
+    expect(askOf({ ...OFF, offAsked: true })).toEqual({ asking: false, holds: false, marksOn: false });
   });
 
   it('asks, keeps and holds nothing in Practice, whose Lobby is not the User’s own', () => {

@@ -100,11 +100,12 @@ describe('The first-run ask after Onboarding', () => {
 
     expect(askShown()).toBe(true);
     const sheet = within(screen.getByTestId('sharing-ask'));
-    expect(
-      sheet.getByText(
-        '위치 공유를 켜면 친구마다 정한 만큼만 보여요. 처음에는 지금 있는 건물까지이고, 정확한 위치는 내가 고른 친구에게만 보여요.',
-      ),
-    ).toBeVisible();
+    for (const line of [
+      '위치 공유를 켜면 친구에게는 친구마다 정한 만큼만 보여요. 처음에는 지금 있는 건물까지예요.',
+      '활성 파티에서는 그 파티의 위치 공유를 켠 멤버끼리 정확한 위치가 보여요. 친구가 아니어도요.',
+    ]) {
+      expect(sheet.getByText(line)).toBeVisible();
+    }
     expect(sheet.getByText('친구가 있는 곳은 나와 친구가 둘 다 켜 두었을 때만 보여요.')).toBeVisible();
     expect(sheet.getByText('내 정보에서 언제든 끌 수 있어요.')).toBeVisible();
     expect(sheet.getByText('켜면 휴대폰이 위치 권한을 물어봐요.')).toBeVisible();
@@ -207,6 +208,14 @@ describe('The ask where it is not needed or cannot prompt', () => {
 
     server.on('POST /lobby', { status: 200, body: { ...LOBBY, masterSwitch: false } });
     await restart();
+    expect(askShown()).toBe(false);
+  });
+
+  it('is not shown to one who turned the Master Switch off after the question before it', async () => {
+    server.on('POST /lobby', { status: 200, body: { ...LOBBY, masterSwitch: false, masterOffAsked: true } });
+    givePhone({ permission: 'granted', position: ON_CAMPUS });
+    await openMain();
+
     expect(askShown()).toBe(false);
   });
 

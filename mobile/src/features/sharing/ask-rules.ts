@@ -14,6 +14,9 @@ export interface AskFacts {
   kept: SharingAskKept | null | undefined;
   // The Master Switch as the Lobby holds it: `pending` while the Lobby is on its way, `unknown` when it did not come.
   master: 'on' | 'off' | 'pending' | 'unknown';
+  // The User answered the question before turning the Master Switch off (`masterOffAsked`), so it is off by their own
+  // choice: they are not asked.
+  offAsked: boolean;
   // The Tour is in Practice, whose Lobby is not the User's own: nothing is asked, kept or held.
   practising: boolean;
   // A screen outside the tabs is in front, or a new Friend's sheet is open, which has its own 켜기: the sheet waits.
@@ -35,7 +38,7 @@ export interface AskState {
 
 const NOTHING: AskState = { asking: false, holds: false, marksOn: false };
 
-export function askOf({ kept, master, practising, waits, busy }: AskFacts): AskState {
+export function askOf({ kept, master, offAsked, practising, waits, busy }: AskFacts): AskState {
   if (practising) {
     return NOTHING;
   }
@@ -49,7 +52,7 @@ export function askOf({ kept, master, practising, waits, busy }: AskFacts): AskS
     return { ...NOTHING, marksOn: true };
   }
   if (master === 'off') {
-    return { asking: !waits, holds: true, marksOn: false };
+    return offAsked ? NOTHING : { asking: !waits, holds: true, marksOn: false };
   }
   return { ...NOTHING, holds: master === 'pending' };
 }

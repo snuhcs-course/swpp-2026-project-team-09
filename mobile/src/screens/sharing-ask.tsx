@@ -26,18 +26,22 @@ import { useSharingSwitch } from './me/use-sharing-switch';
 // whose Master Switch is off, after Onboarding and to a User who had the app before it. It comes before the Tour's
 // start sheet, and "위치 공유 켜기" does what 내 정보's switch does, with the system's prompt right after it: the sheet
 // says what the explanation before the prompt says, so that one is not shown. "나중에", the scrim and Android's back
-// leave the switch off, and nothing asks again by itself.
+// leave the switch off, and nothing asks again by itself. Its lines hold for every User: a Friend sees as much as the
+// User set for them, and the members of a running 파티 the User shares with see the exact position, Friends or not,
+// which a User who turned the switch off during an activation gets back with it.
 
 export const ASK_TITLE = '친구와 서로 어디 있는지 볼까요?';
 export const ASK_LINES: readonly string[] = [
-  '위치 공유를 켜면 친구마다 정한 만큼만 보여요. 처음에는 지금 있는 건물까지이고, 정확한 위치는 내가 고른 친구에게만 보여요.',
+  '위치 공유를 켜면 친구에게는 친구마다 정한 만큼만 보여요. 처음에는 지금 있는 건물까지예요.',
+  '활성 파티에서는 그 파티의 위치 공유를 켠 멤버끼리 정확한 위치가 보여요. 친구가 아니어도요.',
   '친구가 있는 곳은 나와 친구가 둘 다 켜 두었을 때만 보여요.',
   '내 정보에서 언제든 끌 수 있어요.',
 ];
 export const ASK_PERMISSION = '켜면 휴대폰이 위치 권한을 물어봐요.';
 export const ASK_ON = '위치 공유 켜기';
 export const ASK_LATER = '나중에';
-export const ASK_DONE = '위치 공유를 켰어요 · 내 정보에서 언제든 끌 수 있어요';
+// Short enough for a toast's two lines at the largest font.
+export const ASK_DONE = '위치 공유를 켰어요';
 
 export interface SharingAsk {
   // The Tour's start sheet and the map's own explanation of the location wait: the ask is not settled yet.
@@ -65,17 +69,18 @@ function useKept(): { kept: SharingAskKept | null | undefined; keep: (kept: Shar
   return { kept, keep };
 }
 
-function masterSwitchOf(lobby: Lobby): boolean {
-  return lobby.masterSwitch;
+function switchOf({ masterSwitch, masterOffAsked }: Lobby): { on: boolean; offAsked: boolean } {
+  return { on: masterSwitch, offAsked: masterOffAsked };
 }
 
-// The Master Switch as the Lobby holds it, or why it is not known.
-function useMaster(): AskFacts['master'] {
-  const { data, isPending } = useQuery({ ...lobbyQuery, select: masterSwitchOf });
+// The Master Switch as the Lobby holds it, or why it is not known, and whether the User answered the question before
+// turning it off.
+function useMaster(): Pick<AskFacts, 'master' | 'offAsked'> {
+  const { data, isPending } = useQuery({ ...lobbyQuery, select: switchOf });
   if (data === undefined) {
-    return isPending ? 'pending' : 'unknown';
+    return { master: isPending ? 'pending' : 'unknown', offAsked: false };
   }
-  return data ? 'on' : 'off';
+  return { master: data.on ? 'on' : 'off', offAsked: data.offAsked };
 }
 
 interface SheetProps {
@@ -127,14 +132,14 @@ function useWaits(): boolean {
 // sheet and the map's explanation read of it.
 export function SharingAskProvider({ children }: { children: ReactNode }): ReactElement {
   const { kept, keep } = useKept();
-  const master = useMaster();
+  const { master, offAsked } = useMaster();
   const sharing = useSharingSwitch();
   const { permission } = usePosition();
   const { phase } = useTour();
   const waits = useWaits();
   const [turning, setTurning] = useState(false);
   const busy = turning || sharing.explaining;
-  const { asking, holds, marksOn } = askOf({ kept, master, practising: practising(phase), waits, busy });
+  const { asking, holds, marksOn } = askOf({ kept, master, offAsked, practising: practising(phase), waits, busy });
   const markOn = useEffectEvent(() => {
     keep('on');
   });

@@ -246,11 +246,13 @@ describe('Friends on the map', () => {
     expect(screen.queryByRole('button', { name: '김민준' })).toBeNull();
   });
 
-  it('shows no Avatar for a Friend who is not visible, and 위치 꺼짐 in the lists', async () => {
+  // The Lobby's Master Switch is off here, so the list says whose switch hides the Friend (P06 ticket 223).
+  it('shows no Avatar for a Friend who is not visible, and that the User’s own sharing is off in the list', async () => {
     await openMain();
 
     expect(screen.queryByRole('button', { name: '서지우' })).toBeNull();
-    expect(screen.getByText('위치 꺼짐')).toBeVisible();
+    expect(screen.queryByText('위치 꺼짐')).toBeNull();
+    expect(screen.getByText('내 위치 공유 꺼짐')).toBeVisible();
   });
 });
 
