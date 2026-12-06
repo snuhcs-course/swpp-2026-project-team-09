@@ -2,12 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 // Where the Tour (앱 둘러보기, P09) stands, decided from what the phone keeps and from the presses, with no screen.
 
 // What the phone keeps of the Tour for each signed-in User: offered after Onboarding on this phone, running with the
-// chapter reached, or left for good, finished or declined (건너뛰기, 그만하기).
+// chapter reached, or left for good, finished or declined (건너뛰기, on the start sheet or in
+// the guide's bubble).
 export type TourKept =
   { state: 'offered' } | { state: 'running'; chapter: number } | { state: 'finished' } | { state: 'declined' };
 
@@ -24,9 +26,9 @@ export type TourPhase =
   | { kind: 'running'; at: At; replay: boolean }
   | { kind: 'ended' };
 
-// The presses: "1분 둘러보기" or "이어서 둘러보기" (accept), "건너뛰기" (decline), 다음 or the lit thing (next), 그만하기
-// (stop), "진짜로 시작하기" (close), and "앱 둘러보기" in 내 정보 (replay).
-export type TourEvent = 'accept' | 'decline' | 'next' | 'stop' | 'close' | 'replay';
+// The presses: "1분 둘러보기" or "이어서 둘러보기" (accept), "건너뛰기" on the start sheet (decline), 다음 or the lit
+// thing (next), "건너뛰기" in the guide's bubble (skip), "진짜로 시작하기" (close), and "앱 둘러보기" in 내 정보 (replay).
+export type TourEvent = 'accept' | 'decline' | 'next' | 'skip' | 'close' | 'replay';
 
 export interface TourMove {
   phase: TourPhase;
@@ -106,7 +108,7 @@ export function moveOf(phase: TourPhase, event: TourEvent, shape: TourShape): To
     return event === 'decline' ? { phase: IDLE, keep: { state: 'declined' } } : { phase };
   }
   if (phase.kind === 'running') {
-    if (event === 'stop') {
+    if (event === 'skip') {
       return { phase: IDLE, keep: { state: 'declined' } };
     }
     const next = event === 'next' ? nextAt(phase.at, shape) : undefined;
@@ -126,7 +128,7 @@ export function holdsScreen(phase: TourPhase): boolean {
   return phase.kind !== 'idle';
 }
 
-// Whether Practice is on: the screens answer from the Practice client and show the band.
+// Whether Practice is on: the screens answer from the Practice client, under "예시 화면".
 export function practising(phase: TourPhase): boolean {
   return phase.kind === 'running' || phase.kind === 'ended';
 }

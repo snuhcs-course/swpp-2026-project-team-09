@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -17,8 +18,9 @@ import { usePlaced } from './placed';
 import { Spotlight } from './spotlight';
 import { bubbleTop } from './tour-layer';
 
-// A tab's own tour (P09 ticket 09) over the real screen: the dim with its hole, the guide's bubble and 다음, and no band. The
-// lit thing takes its own press, which ends the tour and opens what it opens.
+// A tab's own tour (P09 ticket 09) over the real screen: the dim with its hole, the guide's bubble with 다음 and 건너뛰기, and no
+// Practice, so no "예시 화면". The lit thing takes its own press, which ends the tour and opens what it opens; 건너뛰기
+// ends it too, and it is not shown by itself again.
 
 // The lit thing is scrolled into the upper part of a screen that scrolls, as 내 정보's, when it stands outside these.
 const TOP_ROOM = 120;
@@ -108,6 +110,7 @@ function TabStepLayer({ tours, run, anchors, layer, reduceMotion }: StepProps): 
           onNext={() => {
             tours.next(names);
           }}
+          onSkip={tours.end}
           reduceMotion={reduceMotion}
           top={bubbleTop(placed.hole, bubbleHeight, layer.height > 0 ? layer : { ...layer, height: 10000 })}
           visible={!waiting}

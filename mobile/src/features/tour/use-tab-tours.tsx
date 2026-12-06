@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -31,7 +32,8 @@ export interface TabTours {
   visit: (tab: TourTab, names: ReadonlySet<AnchorName>) => void;
   // 다음: the next step whose thing is on screen now, or the end. A thing that came while the tour ran is not missed.
   next: (names: ReadonlySet<AnchorName>) => void;
-  // The tour ends, by its last 다음, a press of the lit thing or the back button, and is not shown by itself again.
+  // The tour ends, by its last 다음, 건너뛰기, a press of the lit thing or the back button, and is not shown by itself
+  // again.
   end: () => void;
   // "앱 둘러보기" in 내 정보: the tab in front, and its tour whether or not it was seen.
   replay: (tab: TourTab) => void;

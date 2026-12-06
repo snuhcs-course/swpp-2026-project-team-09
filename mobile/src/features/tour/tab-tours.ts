@@ -2,12 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { TourKept } from './rules';
 import type { AnchorName } from './script';
 
-// The tabs' own short tours (P09 ticket 09): on the real screens, with no Practice and no band, each shown once, the
+// The tabs' own short tours (P09 ticket 09): on the real screens, with no Practice and no "예시 화면", each shown once, the
 // first time its tab is opened after the Tour ended or was skipped. The map has none: the Tour covers it.
 
 export type TourTab = 'party' | 'events' | 'today' | 'me';

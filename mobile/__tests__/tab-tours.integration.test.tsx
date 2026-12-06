@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, within } from '@testing-library/react-native';
@@ -17,7 +18,7 @@ import { startFresh, tabToursUnseen } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
 // The tabs' own tours (P09 ticket 09), against the fake main server: on the real screens after the Tour was skipped,
-// with no Practice and no band; once per tab; a step whose thing is missing left out; the lit thing's own press, which
+// with no Practice and no "예시 화면"; once per tab; a step whose thing is missing left out; the lit thing's own press, which
 // ends the tour; and the replay from 내 정보's "앱 둘러보기".
 
 jest.mock('expo-location');
@@ -66,12 +67,12 @@ async function openTab(path: '/party' | '/events' | '/today' | '/me' | '/main'):
   await pass(1000);
 }
 
-// The step on screen: the guide's line, lit in a hole on its thing, with no band.
+// The step on screen: the guide's line, lit in a hole on its thing, with no "예시 화면".
 function lineShown(): string {
   expect(screen.getByTestId('tab-tour')).toBeOnTheScreen();
   expect(screen.queryByTestId('tour-bubble-alone')).toBeNull();
   expect(screen.getByTestId('tour-hole')).toBeOnTheScreen();
-  expect(screen.queryByTestId('tour-band')).toBeNull();
+  expect(screen.queryByTestId('tour-example')).toBeNull();
   const line: unknown = screen.getByTestId('tour-line').props.accessibilityLabel;
   return typeof line === 'string' ? line : '';
 }
@@ -138,6 +139,23 @@ describe('a tab’s own tour', () => {
       '위치는 네가 켤 때만 나가. 친구마다 얼마나 보일지도 정할 수 있어.',
       '친구는 여기서 추가해. ID나 초대 링크로 돼.',
     ]);
+  });
+});
+
+describe('a tab’s own tour left with 건너뛰기', () => {
+  it('ends with 건너뛰기 in the guide’s bubble, and is not shown again', async () => {
+    const user = await openMain();
+    await openTab('/party');
+    expect(lineShown()).toBe('찾기는 모집 중인 파티, 내 파티는 내가 들어간 파티, 초대는 받은 초대야.');
+
+    await user.press(within(screen.getByTestId('tour-bubble')).getByRole('button', { name: '건너뛰기' }));
+    await pass(1000);
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
+    expect(shownAddress()).toBe('/party');
+
+    await openTab('/main');
+    await openTab('/party');
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
   });
 });
 

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -9,7 +10,9 @@ import { router } from 'expo-router';
 import { createContext, type ReactElement, type ReactNode, use, useEffect, useRef, useState } from 'react';
 import { startPracticeClient } from '@/api/client';
 import { endPractice } from '@/api/practice';
+import { LOBBY_KEY } from '@/api/queries';
 import { createQueryClient } from '@/api/query-client';
+import type { Lobby } from '@/api/types';
 import { myUserId } from '@/auth/sign-in';
 import { keepTour, readTour } from '@/storage/tour';
 import { noteOnboardingStep } from '@/telemetry';
@@ -35,8 +38,8 @@ export interface Tour {
   decline: () => void;
   // 다음, or a press of the lit thing.
   next: () => void;
-  // 그만하기, asked first: the Tour ends and Practice with it.
-  stop: () => void;
+  // "건너뛰기" in the guide's bubble: the Tour ends at once and Practice with it, and it is not offered again by itself.
+  skip: () => void;
   // "진짜로 시작하기" on the end sheet.
   close: () => void;
   // "앱 둘러보기" in 내 정보: the Tour from its first chapter, whatever the phone keeps.
@@ -54,7 +57,7 @@ function noteLeft(phase: TourPhase, event: TourEvent, next: TourPhase): void {
   if (replayed || next.kind !== 'idle') {
     return;
   }
-  if (event === 'decline' || event === 'stop') {
+  if (event === 'decline' || event === 'skip') {
     noteOnboardingStep('tab_tour', true);
   } else if (event === 'close') {
     noteOnboardingStep('tab_tour', false);
@@ -110,7 +113,9 @@ function usePracticeCache(): {
     cache,
     round: round.current,
     start: () => {
-      startPracticeClient(myUserId());
+      // The User's own name and department from the Lobby the real cache holds, for where Practice shows the User.
+      const profile = real.getQueryData<Lobby>(LOBBY_KEY)?.profile;
+      startPracticeClient(myUserId(), profile && { name: profile.name, department: profile.department });
       round.current += 1;
       setCache(createQueryClient());
     },
@@ -137,7 +142,7 @@ function tourOf(phase: TourPhase, dispatch: (event: TourEvent) => void): Tour {
     accept: press('accept'),
     decline: press('decline'),
     next: press('next'),
-    stop: press('stop'),
+    skip: press('skip'),
     close: press('close'),
     replay: press('replay'),
   };

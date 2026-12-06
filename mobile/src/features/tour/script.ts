@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { TourShape } from './rules';
@@ -111,8 +112,10 @@ export const CHAPTERS: readonly TourChapter[] = [
 
 export const SHAPE: TourShape = CHAPTERS.map(({ steps }) => steps.length);
 
-// The start sheet's words under its title.
-export const START_WORDS = '지도, AI, 퀘스트, 파티를 직접 눌러 보면서 익혀. 연습이라 아무것도 저장되지 않아.';
+// The start sheet's words under its title: what the Tour does, and that what shows during it is made up and is not
+// kept, which "예시 화면" recalls while Practice lasts.
+export const START_WORDS =
+  '지도, AI, 퀘스트, 파티를 직접 눌러 보면서 익혀. 둘러보는 동안 보이는 건 예시고, 아무것도 저장되지 않아.';
 
 // The chapters' names, for the start sheet and the chapter label.
 export const CHAPTER_NAMES: readonly string[] = CHAPTERS.map(({ name }) => name);

@@ -38,7 +38,7 @@ The Tour goes into the tabs one chapter at a time, in this order, which does not
    - That the Tour can be seen again here.
 
 The whole Tour runs in **Practice**: the app's real screens show made-up data that stays on the phone and is gone when the Tour ends. While Practice lasts:
-- A band "연습 중 · 실제로 저장되지 않아요" with 그만하기 stays on screen.
+- A small mark "예시 화면" stays at the top of the screen, and 샤샤's bubble has 건너뛰기 on every step (ticket 10; before it, a band "연습 중 · 실제로 저장되지 않아요" with 그만하기).
 - Only the thing a step points at can be pressed.
 
 **샤샤** guides the Tour. Its default picture stands beside each speech bubble, and it speaks in plain, unhurried 반말 ("이건 뭐야. 이렇게 할 수 있어."). It is quietly caring through a useful tip, and it is never sarcastic, grumpy or cute. Each bubble is one or two lines. Within Practice, 샤샤 is also the User's Friend. 관악이 is a stranger with a letter avatar. The app's own words (buttons, the band, the Assistant's "가능해요 / 못 해요" list) stay in 해요체.
@@ -68,9 +68,9 @@ Whether the Tour was finished or declined, and the chapter reached, are kept on 
 ### Practice
 
 10. As a User in the Tour, I want to see the app's real screens, so that what I learn is what I will use.
-11. As a User in the Tour, I want a band "연습 중 · 실제로 저장되지 않아요" on screen the whole time, so that I never mistake a Practice 파티 for a real one.
-12. As a User in the Tour, I want 그만하기 on that band, so that I can leave at any moment.
-13. As a User who pressed 그만하기, I want the Tour to end and my real screens to come back, so that nothing of Practice is left behind.
+11. As a User in the Tour, I want the mark "예시 화면" on screen the whole time, and the start sheet to say that nothing is saved, so that I never mistake a Practice 파티 for a real one.
+12. As a User in the Tour, I want 건너뛰기 in 샤샤's bubble on every step, so that I can leave at any moment.
+13. As a User who pressed 건너뛰기, I want the Tour to end at once and my real screens to come back, so that nothing of Practice is left behind.
 14. As a User in the Tour, I want nothing I do in Practice to reach anyone else, so that I can try things without worry.
 15. As a User in the Tour, I want my real Friends, Timetable, 파티 and location settings untouched and out of sight during Practice, so that I cannot change them by mistake.
 16. As a User in the Tour, I want only the thing the bubble points at to be pressable, so that I do not get lost off the guide.
@@ -192,7 +192,7 @@ A good test here drives the app as a User does, through the screens, and checks 
     - the start card after Onboarding;
     - the four chapters step by step, with each ★ step done by pressing what is lit;
     - the end, and the first run's cards after it;
-    - 건너뛰기, 그만하기, resuming after a restart at the start of the cut-off chapter;
+    - 건너뛰기 on the start sheet and in the bubble, resuming after a restart at the start of the cut-off chapter;
     - replaying from 내 정보;
     - the one-time offer to an existing User.
   - It asserts that the fake main server received no request from Practice: no 파티 made, joined, accepted or turned on, and no Assistant message.
