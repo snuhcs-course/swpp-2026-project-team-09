@@ -13,7 +13,7 @@ import { userEvent } from '@testing-library/react-native';
 import { pass, screen, startApp } from './support/app';
 import { startFresh } from './support/mocks';
 import { ONBOARDING, saveOnboarding } from './support/onboarding';
-import { tickRequired } from './support/consent';
+import { startWithoutUsage, tickRequired } from './support/consent';
 import { keep } from '@/storage/kept';
 
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -154,7 +154,7 @@ describe("a screen that is not the User's", () => {
     await user.press(screen.getByRole('button', { name: SIGN_IN }));
     await pass(400);
     await tickRequired(user);
-    await user.press(screen.getByRole('button', { name: '동의하고 시작' }));
+    await startWithoutUsage(user);
     await pass(400);
     expect(screen.getByRole('header', { name: ONBOARDING })).toBeVisible();
 

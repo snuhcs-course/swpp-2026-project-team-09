@@ -12,7 +12,7 @@ import { fireEvent, userEvent } from '@testing-library/react-native';
 import { pass, screen, startApp } from './support/app';
 import { startFresh } from './support/mocks';
 import { ONBOARDING } from './support/onboarding';
-import { allBox, consentBox, tickAll, tickRequired } from './support/consent';
+import { allBox, consentBox, startWithoutUsage, tickAll, tickRequired } from './support/consent';
 import { CONSENT_NOT_SAVED, USAGE_ITEM } from '@/screens/consent-screen';
 import { keep, readKept } from '@/storage/kept';
 
@@ -143,7 +143,8 @@ describe('the mock build', () => {
     process.env.EXPO_PUBLIC_MOCK_FAIL = 'agreeToConsent';
     const user = await signInFresh();
     await tickRequired(user);
-    await press(user, AGREE);
+    await startWithoutUsage(user);
+    await pass(400);
 
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
     expect(screen.getByText(CONSENT_NOT_SAVED)).toBeOnTheScreen();

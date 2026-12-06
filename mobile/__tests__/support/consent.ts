@@ -7,8 +7,17 @@
 import type { userEvent } from '@testing-library/react-native';
 import { screen } from './app';
 import { CONSENT_ALL, type ConsentItem, consentItemLabel } from '@/screens/consent-screen';
+import { USAGE_ASK } from '@/screens/consent-usage-ask';
 
-// The consent screen's rows (P08 ticket 20), as a User ticks them before "동의하고 시작".
+// The consent screen's rows (P08 ticket 20), as a User ticks them before "동의하고 시작", and the ask that follows a
+// press with the usage row not ticked (P08 ticket 23).
+
+// "동의하고 시작" with the usage row not ticked, and then the ask's "보내지 않고 시작": the User starts without usage
+// data.
+export async function startWithoutUsage(user: User): Promise<void> {
+  await user.press(screen.getByRole('button', { name: '동의하고 시작' }));
+  await user.press(screen.getByRole('button', { name: USAGE_ASK.startWithout }));
+}
 
 type User = ReturnType<typeof userEvent.setup>;
 type Box = ReturnType<typeof screen.getByRole>;

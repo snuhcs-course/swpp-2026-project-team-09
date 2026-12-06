@@ -26,6 +26,10 @@ appId: com.bonnieandclaude.snunow
 - tapOn: '\[필수\] 개인정보 처리방침'
 - tapOn: '\[필수\] 위치정보 이용약관'
 - tapOn: '동의하고 시작'
+# With the usage row not ticked the consent screen asks once whether to send usage data (P08 ticket 23); the flows
+# answer no.
+- assertVisible: '사용 기록을 보내 주실래요\?'
+- tapOn: '보내지 않고 시작'
 - assertVisible: '프로필 만들기'
 - assertVisible: '안진영'
 - takeScreenshot: ${SHOTS}-onboarding

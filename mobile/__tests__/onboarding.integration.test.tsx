@@ -14,7 +14,7 @@ import { fireEvent, userEvent } from '@testing-library/react-native';
 import { pass, screen, startApp } from './support/app';
 import { startFresh } from './support/mocks';
 import { arriveAtOnboarding, FROM_ACCOUNT, button, ONBOARDING, SAVE, saveOnboarding } from './support/onboarding';
-import { tickRequired } from './support/consent';
+import { startWithoutUsage, tickRequired } from './support/consent';
 import { readKept } from '@/storage/kept';
 
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -132,7 +132,7 @@ describe('around Onboarding', () => {
     await user.press(button(SIGN_IN));
     await pass(400);
     await tickRequired(user);
-    await user.press(button('동의하고 시작'));
+    await startWithoutUsage(user);
     await pass(400);
 
     expect(screen.getByRole('header', { name: ONBOARDING })).toBeVisible();
