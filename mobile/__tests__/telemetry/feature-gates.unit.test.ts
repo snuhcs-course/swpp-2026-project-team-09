@@ -107,7 +107,7 @@ async function ask(): Promise<void> {
 const save = (): Promise<unknown> =>
   trackAction({ action: 'solo_plan_creation' }, () => call('POST', '/quests/own', anything));
 
-const markDone = (): Promise<unknown> => trackQuestChange('done', () => call('PUT', '/quests/1/done', anything));
+const markDone = (): Promise<unknown> => trackQuestChange('done', '1', () => call('PUT', '/quests/1/done', anything));
 
 // Everything ticket 21 has the screens say, once each.
 async function useEverything(): Promise<void> {
@@ -220,7 +220,9 @@ describe('questLifecycle turned on', () => {
       Promise.resolve(new Response('{"code":"QUEST_NOT_FOUND","message":"x"}', { status: 404 })),
     );
 
-    await expect(trackQuestChange('left', () => call('DELETE', '/quests/1/holders/me', anything))).rejects.toThrow();
+    await expect(
+      trackQuestChange('left', '1', () => call('DELETE', '/quests/1/holders/me', anything)),
+    ).rejects.toThrow();
 
     expect(sentOf(client, 'quest_change_failed')[0]).toMatchObject({ change: 'left', reason: 'refused' });
   });

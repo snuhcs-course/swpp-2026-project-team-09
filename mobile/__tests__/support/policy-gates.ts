@@ -9,7 +9,7 @@ import { POLICY, POLICY_CONSENT } from '@/telemetry/policy';
 // The policy's gates in the tests (P08 ticket 22). Every test starts with every gate off (`jest-setup.ts`), whatever
 // the code ships. What the code ships is read from modules loaded afresh (`usage-session.unit.test.ts`).
 
-// The gates this pull request ships on, and the two it ships off for a value the policy does not name.
+// The gates the code ships on, and the three it ships off for a value the policy does not name.
 export const SHIPPED_ON = [
   'requestId',
   'flowOutsideAssistant',
@@ -20,7 +20,7 @@ export const SHIPPED_ON = [
   'tour',
   'performance',
 ] as const;
-export const SHIPPED_OFF = ['answerDetail', 'questMembers'] as const;
+export const SHIPPED_OFF = ['answerDetail', 'questMembers', 'partyStanding'] as const;
 
 export function gatesOff(): void {
   for (const gate of Object.keys(POLICY)) {

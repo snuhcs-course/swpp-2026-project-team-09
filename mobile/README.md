@@ -2544,12 +2544,14 @@ background does not stretch a session over the hours the app was away.
 `POLICY` (`src/telemetry/policy.ts`). A gate is on once the privacy policy of consent version 3 names its values, and
 a gate that is on releases them only while usage data is being sent and the phone's copy of the consent holds version 3
 or later (`POLICY_CONSENT`; `released(gate)` in `src/telemetry/usage.ts`, the one place every read of a gate goes
-through, told the version by `allowUsage(chosen, version)`). For a User whose copy holds version 2 the app sends what
-it sent before the gates; while `CONSENT_VERSION` is 2, that is every User. On: `requestId`, `flowOutsideAssistant`,
+through, told the version by `allowUsage(chosen, version)`). `CONSENT_VERSION` is 3, so a copy that holds version 2
+sends nothing at all, of the gates or of anything else, until the account agrees again (`usageChosen` asks for the
+current version). On: `requestId`, `flowOutsideAssistant`,
 `answerTopic`, `questLifecycle`, `tabs`, `pushSent`, `tour`, `performance`. Off, for a value no version of the policy
-names: `answerDetail` (`topics`, `no_plan`, `refusal_kind`) and `questMembers` (a member removed, a Quest handed
-over). [`docs/usage-events.md`](../docs/usage-events.md) lists each gate with the policy's sentence, and how to leave
-the Tour's Practice out of a chart (`practice: true` on every event sent in it). The tests start with every gate off
+names: `answerDetail` (`topics`, `no_plan`, `refusal_kind`), `questMembers` (a member removed, a Quest handed
+over) and `partyStanding` (`viewer` on `party_post_viewed`, and `event_party_pressed` with `what: own`).
+[`docs/usage-events.md`](../docs/usage-events.md) lists each gate with the policy's sentence, and how to leave the
+Tour's Practice out of a chart (`practice: true` on every event sent in it). The tests start with every gate off
 (`__tests__/support/jest-setup.ts`, `policy-gates.ts`) and turn on what they test, so they hold whether
 `CONSENT_VERSION` is 2 or 3; `__tests__/telemetry/consent-version.unit.test.ts` runs the gates as shipped for a consent
 of version 3, of version 2 and with no usage chosen.
@@ -2557,9 +2559,10 @@ of version 3, of version 2 and with no usage chosen.
 **Only the map's own press is `map_marker_pressed`, and filling in a new 파티 is no change.** `select` and
 `selectPlace` of the main screen's selection note a press only when their caller says `'map'` (`pressOnMap`, the
 building tap): a card's row, a Friend's face, the made Quest's line and the context chip select without it. The party
-form fills in the Quest that attending a 행사 made inside `whileMaking`: its `changeQuest` and `addSubQuest` send no
-`quest_change_*`, and their requests carry `X-Usage-Part: making` for a User the gate releases those events for, so
-that the main server sends no `quest_changed` either.
+form fills in the Quest that attending a 행사 made inside `whileMaking(questId, …)`: its `changeQuest` and
+`addSubQuest` send no `quest_change_*`, and their requests carry `X-Usage-Part: making` for a User the gate releases
+those events for, so that the main server sends no `quest_changed` either. The mark is of that Quest only (the id in
+the request's path, `/quests/:id…`): a change to another Quest in the meantime is sent as any other.
 
 **A request names no session until the PostHog client is ready.** `requestTies` reads the session from the SDK's
 storage, which still holds the last run's session until the SDK has started itself; the layer waits for the client's
@@ -2607,18 +2610,18 @@ its gate. `__tests__/telemetry/usage-dictionary.unit.test.ts` reads the registry
 the dictionary and `UsageEvents` disagree on an event or a property, either way.
 
 Everything it adds waits behind a gate of `POLICY` (`src/telemetry/policy.ts`), on since ticket 22 but for
-`answerDetail` and `questMembers` ("The gates and the consent version", above). While a gate does not release its
-values for a User, its events are not sent and its properties are left out, so for a User whose consent is version 2
-the only change to what is sent is `schema_version` 3.
+`answerDetail`, `questMembers` and `partyStanding` ("The gates and the consent version", above). While a gate does
+not release its values for a User, its events are not sent and its properties are left out, and for a User whose
+consent is version 2 nothing is sent until the account agrees again.
 
-| Gate             | What it turns on                                                                                                                                                       | Where the screens say it                                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `answerTopic`    | `topic` and an answer's `plans_offered`, `people`, `with_friends`; `origin_topic` on the action after it; with `answerDetail` also `topics`, `no_plan`, `refusal_kind` | `replyShape` (`src/features/assistant/answer-kind.ts`), `pressedAs(button, onPress, topic)`                  |
-| `questLifecycle` | `quest_change_requested`, `_completed`, `_failed`, with the flow as `X-Context-Id` on the request                                                                      | `questChange` in `src/api/tracked-quest-change.ts`, around the client's Quest methods                        |
-| `tabs`           | `event_starred`, `events_filter_chosen`, `event_party_pressed`, `party_post_viewed`, `party_form_opened`, `today_pressed`, `notice_pressed`, `map_marker_pressed`      | the `note…` functions of `src/telemetry/noted.ts`                                                            |
-| `pushSent`       | `push_id` on `push_opened`, the id the main server put in the push                                                                                                     | `pushIdOf` in `src/push/use-notification-links.ts`                                                           |
-| `tour`           | `tour_started`, `tour_step_reached`, `tour_ended`, `tab_tour_shown`, `tab_tour_ended`, and `practice: true` on an event sent in Practice                               | `noteTourMove` in `use-tour.tsx`'s `noteLeft`; `noteTabTourShown`, `noteTabTourEnded` in `use-tab-tours.tsx` |
-| `performance`    | `app_start_measured`, `map_ready_measured`, and `duration_ms` on the actions that had none                                                                             | `src/telemetry/usage.ts`, `use-main-map.ts`, `between` in `actions.ts`                                       |
+| Gate             | What it turns on                                                                                                                                                                                                      | Where the screens say it                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `answerTopic`    | `topic` and an answer's `plans_offered`, `people`, `with_friends`; `origin_topic` on the action after it; with `answerDetail` also `topics`, `no_plan`, `refusal_kind`                                                | `replyShape` (`src/features/assistant/answer-kind.ts`), `pressedAs(button, onPress, topic)`                  |
+| `questLifecycle` | `quest_change_requested`, `_completed`, `_failed`, with the flow as `X-Context-Id` on the request                                                                                                                     | `questChange` in `src/api/tracked-quest-change.ts`, around the client's Quest methods                        |
+| `tabs`           | `event_starred`, `events_filter_chosen`, `event_party_pressed`, `party_post_viewed`, `party_form_opened`, `today_pressed`, `notice_pressed`, `map_marker_pressed`; with `partyStanding` also `viewer` and `what: own` | the `note…` functions of `src/telemetry/noted.ts`                                                            |
+| `pushSent`       | `push_id` on `push_opened`, the id the main server put in the push                                                                                                                                                    | `pushIdOf` in `src/push/use-notification-links.ts`                                                           |
+| `tour`           | `tour_started`, `tour_step_reached`, `tour_ended`, `tab_tour_shown`, `tab_tour_ended`, and `practice: true` on an event sent in Practice                                                                              | `noteTourMove` in `use-tour.tsx`'s `noteLeft`; `noteTabTourShown`, `noteTabTourEnded` in `use-tab-tours.tsx` |
+| `performance`    | `app_start_measured`, `map_ready_measured`, and `duration_ms` on the actions that had none                                                                                                                            | `src/telemetry/usage.ts`, `use-main-map.ts`, `between` in `actions.ts`                                       |
 
 - **Only fixed words.** A topic is one of `TOPICS`, read from the reply's shape (`answerTopics`), never from its
   words; a press is a word of a closed list (`feature-events.ts`); the Tour's events hold chapter and step numbers. No

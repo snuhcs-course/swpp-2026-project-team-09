@@ -20,6 +20,9 @@
 //   and neither of these;
 // - `tabs`: the 행사 tab's star, filter and party button, a 모집글 and the 파티 form opened, and what was pressed on
 //   the 오늘 tab, in 알림 and on the map, by its kind;
+// - `partyStanding`, off: how the User stands to a 파티, which is `viewer` on `party_post_viewed` and the press of
+//   an event's party button that opens the User's own 파티 of it (`what: own`). The policy names a 모집글 opened and
+//   같이 갈 사람 찾기 pressed, and neither of these;
 // - `pushSent`: the random id of a tapped push, which the main server put in it;
 // - `tour`: the Tour's and the tabs' tours' events, and `practice` on an event sent in Practice;
 // - `performance`: how long the app took to start and the map to be ready, and `duration_ms` on the actions that had
@@ -35,6 +38,7 @@ export const POLICY: {
   questLifecycle: boolean;
   questMembers: boolean;
   tabs: boolean;
+  partyStanding: boolean;
   pushSent: boolean;
   tour: boolean;
   performance: boolean;
@@ -46,6 +50,7 @@ export const POLICY: {
   questLifecycle: true,
   questMembers: false,
   tabs: true,
+  partyStanding: false,
   pushSent: true,
   tour: true,
   performance: true,

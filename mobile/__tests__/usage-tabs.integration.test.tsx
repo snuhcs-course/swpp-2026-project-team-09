@@ -72,6 +72,7 @@ afterEach(() => {
     expect(outsideRegistry(recorded(client))).toEqual([]);
   }
   POLICY.tabs = false;
+  POLICY.partyStanding = false;
   delete process.env.EXPO_PUBLIC_POSTHOG_TOKEN;
   jest.useRealTimers();
   jest.restoreAllMocks();
@@ -134,6 +135,7 @@ it("sends the 행사 tab's filter, its ☆ and an event's ☆ in fixed words onc
 
 it("sends a 모집글 opened from 찾기 with the viewer's part in it, and never its title", async () => {
   POLICY.tabs = true;
+  POLICY.partyStanding = true;
   answerParty(server);
   const { user, client } = await openWithUsage(server, '/party');
 

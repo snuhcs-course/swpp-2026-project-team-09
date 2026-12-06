@@ -121,7 +121,7 @@ export const STEPS_NOT_SAVED = '일부 일정을 저장하지 못했어요';
 // the Quest alone, so the form's 일정 after the event's follow it one by one, in their order (P06 ticket 161).
 function finishAttended(attended: Quest, form: PartyForm, elsewhere: boolean): Promise<string | null> {
   // Part of making the 파티, for the usage data: no change to a Quest the User holds (P08 ticket 22).
-  return whileMaking(() => fillAttended(attended, form, elsewhere));
+  return whileMaking(attended.id, () => fillAttended(attended, form, elsewhere));
 }
 
 async function fillAttended(attended: Quest, form: PartyForm, elsewhere: boolean): Promise<string | null> {

@@ -96,11 +96,11 @@ const ask = (): Promise<unknown> =>
   );
 const save = (): Promise<unknown> =>
   trackAction({ action: 'solo_plan_creation' }, () => call('POST', '/quests/own', anything));
-const markDone = (): Promise<unknown> => trackQuestChange('done', () => call('PUT', '/quests/1/done', anything));
+const markDone = (): Promise<unknown> => trackQuestChange('done', '1', () => call('PUT', '/quests/1/done', anything));
 const remove = (): Promise<unknown> =>
-  trackQuestChange('member_removed', () => call('DELETE', '/quests/1/holders/2', anything));
+  trackQuestChange('member_removed', '1', () => call('DELETE', '/quests/1/holders/2', anything));
 const handOver = (): Promise<unknown> =>
-  trackQuestChange('handed_over', () => call('PUT', '/quests/1/leader', anything));
+  trackQuestChange('handed_over', '1', () => call('PUT', '/quests/1/leader', anything));
 
 // What the gates hold, once each, in the Tour's Practice.
 async function useTheApp(): Promise<void> {

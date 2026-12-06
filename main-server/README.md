@@ -260,12 +260,13 @@ its shape, and `UsageService` puts them on the same events as `context_id`, by t
 `POLICY` (`src/usage/usage-events.ts`) and `LOG_POLICY` (`src/common/logger.ts`). A gate is on once the privacy policy
 of consent version 3 names its values, and a gate that is on releases them only for a User whose stored consent is
 version 3 or later with usage data chosen (`POLICY_CONSENT_VERSION`; `released` and `releasedProperties`, applied in
-`UsageService.send`, the one place every event passes). For any other User who chose usage data an event is what it
-was before the gates, and an event that is itself gated is not sent. On: `requestId`, `tokens`, `toolNames`,
-`runModel`, `runSteps`, `accountAge`, `questLifecycle`, `pushSent`, and `LOG_POLICY.flowAndSession`. Off, for a value
-no version of the policy names: `questMembers` (`quest_changed` with `change: removed`) and `pushDevices` (`devices`
-on `push_sent`). [`docs/usage-events.md`](../docs/usage-events.md) lists each gate with the policy's sentence. The
-tests start with every gate off (`test/gates-off.ts`, `test/start-app.ts`) and turn on what they test for a User whose
+`UsageService.send`, the one place every event passes). `CONSENT_VERSION` is 3, so for a User whose consent is below
+version 3 the main server sends nothing at all, of the gates or of anything else, until the account agrees again
+(`usageMayBeSent`). On: `requestId`, `tokens`, `toolNames`, `runModel`, `runSteps`, `accountAge`, `questLifecycle`,
+`pushSent`, and `LOG_POLICY.flowAndSession`. Off, for a value no version of the policy names: `questMembers`
+(`quest_changed` with `change: removed`) and `pushDevices` (`devices` on `push_sent`).
+[`docs/usage-events.md`](../docs/usage-events.md) lists each gate with the policy's sentence. The tests start with
+every gate off (`test/gates-off.ts`, `test/start-app.ts`) and turn on what they test for a User whose
 consent is version 3 (`test/gates.ts`), so they hold whether the code's `CONSENT_VERSION` is 2 or 3;
 `test/usage-gates.unit.test.ts` and `test/usage-consent-version.integration.test.ts` run the gates as shipped.
 

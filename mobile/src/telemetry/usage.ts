@@ -157,8 +157,8 @@ function common(): CommonProperties {
 
 // The only rule for the gates' values (P08 ticket 22): a gate releases what it holds only while it is on, usage data
 // is being sent, and the phone's copy of the account's consent holds the version of the documents that name the value,
-// or a later one. For a User whose copy holds an older version the app sends what it sent before the gates, and
-// nothing of them; while the app's own `CONSENT_VERSION` is older, that is every User.
+// or a later one. Since the app's own `CONSENT_VERSION` is 3, that is every User events are sent for: a copy that holds
+// version 2 sends nothing at all (`usageChosen` asks for the current version) until the account agrees again.
 export function released(gate: Gate): boolean {
   return (
     POLICY[gate] && sending && client !== null && agreedVersion !== null && agreedVersion >= POLICY_CONSENT.version
