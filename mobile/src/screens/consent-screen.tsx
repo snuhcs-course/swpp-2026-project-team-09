@@ -221,22 +221,28 @@ export function ConsentScreen(): ReactElement {
   const insets = useSafeAreaInsets();
   const [ticks, setTicks] = useState<Ticks>(NONE);
   const { working, agreed, out } = useConsent();
-  const ask = useUsageAsk(ticks.usage, (usage) => {
+  const required = REQUIRED.every((item) => ticks[item]);
+  const ask = useUsageAsk(ticks.usage, required, (usage) => {
     setTicks({ ...ticks, usage });
     agreed(usage);
   });
+  const asking = ask.sheet.open;
   const [foot, setFoot] = useState(0);
   useToastAbove(noticePlace({ kind: 'footer', height: Math.max(0, foot - insets.bottom) }, insets.bottom).bottom);
-  const required = REQUIRED.every((item) => ticks[item]);
   return (
     <View style={styles.screen}>
-      <View style={styles.column}>
+      {/* Under the ask the screen is not read out, and its rows take no press. */}
+      <View
+        accessibilityElementsHidden={asking}
+        importantForAccessibility={asking ? 'no-hide-descendants' : 'auto'}
+        style={styles.column}
+      >
         <ScrollView bounces={false} contentContainerStyle={[styles.upper, { paddingTop: insets.top + space[10] }]}>
           <Text accessibilityRole="header" style={styles.title}>
             약관에 동의해 주세요
           </Text>
           <Text style={styles.sentence}>SNU Now를 쓰려면 아래 약관에 동의해야 해요.</Text>
-          <ConsentRows disabled={working} onAll={ask.settle} onChange={setTicks} ticks={ticks} />
+          <ConsentRows disabled={working || asking} onAll={ask.settle} onChange={setTicks} ticks={ticks} />
           <Text style={styles.note}>{CONSENT_ERROR_REPORTS}</Text>
         </ScrollView>
         <View

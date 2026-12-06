@@ -23,7 +23,7 @@ no change of the legal documents' text.
   - body, three sentences in 해요체:
     - "SNU Now는 지금 베타 테스트 중이에요. 사용 기록이 있으면 무엇을 고쳐야 할지 알 수 있어요."
     - "어떤 기능을 썼는지와 얼마나 걸렸는지를 PostHog(미국)에 보내요. 이름, 위치, 묻거나 쓴 내용은 보내지 않아요."
-    - "내 정보 › 사용 기록 보내기에서 언제든 끌 수 있어요."
+    - "보내지 않아도 모든 기능을 그대로 쓸 수 있어요. 내 정보 › 사용 기록 보내기에서 언제든 켜고 끌 수 있어요."
   - two buttons of the same width and height, one over the other, both always shown: "보내고 시작" (filled) and
     "보내지 않고 시작" (outlined). Neither is a text link.
 - **What each answer does.** "보내고 시작" ticks the usage row and agrees with `usage: true`. "보내지 않고 시작" agrees
@@ -92,7 +92,8 @@ Read against the part "사용 기록" of `mobile/src/screens/legal-texts/privacy
 - "이름, 위치, 묻거나 쓴 내용은 보내지 않아요": the policy says "이름, 이메일, 학번, 위치, … AI 어시스턴트에게 쓴 말과
   그 답, 그 밖에 입력한 내용은 보내지 않아요".
 - "PostHog(미국)": the policy says PostHog, Inc., on servers in the United States.
-- "내 정보 › 사용 기록 보내기에서 언제든 끌 수 있어요": the policy says the same.
+- "보내지 않아도 모든 기능을 그대로 쓸 수 있어요. 내 정보 › 사용 기록 보내기에서 언제든 켜고 끌 수 있어요": the policy
+  says "고르지 않아도 모든 기능을 그대로 쓸 수 있어요" and "내 정보 › 사용 기록 보내기에서 언제든 켜고 끌 수 있어요".
 - "베타 테스트 중" and "무엇을 고쳐야 할지 알 수 있어요": the policy's purpose is "어떻게 쓰는지 알고 고치기 위해".
   The policy does not use the word 베타; the sentence promises nothing.
 
@@ -116,3 +117,30 @@ sheet are missing.
   waiting on local Jest runs that were stopped.
 - Tokens (estimate, not read from the session's records): input about 6 million, nearly all cache reads, with about
   0.3 million cache writes; output about 45 thousand. No subagents.
+
+### Screens (2026-12-06, later)
+
+Another session took two pictures on the emulator, the consent screen and the sheet; they are in the pull request.
+The sheet's picture shows the third sentence as it was before the review.
+
+### Review of pull request 1051 (2026-12-06)
+
+- **The screen under the ask.** While the sheet is open the consent screen's column is hidden from a screen reader
+  (`accessibilityElementsHidden`, `importantForAccessibility="no-hide-descendants"`, as the 파티 form does under its
+  picker) and its rows take no press. `useUsageAsk` is given whether the three required rows are ticked: an answer
+  without them closes the sheet and sends nothing. The title is announced when the sheet opens. One more integration
+  case.
+- **The third sentence** now says first that nothing is lost by saying no, in the policy's words. No link to the
+  policy's part was added to the sheet: the row's "보기" stays the way to it. A link from the sheet would push the legal
+  screen over an open sheet, which was not tried on a device.
+- **Words kept whole.** The sheet's sentences carry `lineBreakStrategyIOS="hangul-word"`, the app's usual way. It is an
+  iOS setting; the app has no way for Android, where a line can still break inside a word.
+- **The terms' sentence** on when the agreement is recorded ("동의하고 시작"을 누르면 …) is left as it is, for the next
+  revision of the legal texts.
+- Checked locally: `pnpm lint`, `pnpm typecheck`, `pnpm format:check`. The integration tests run on GitHub.
+
+### Agent usage (2026-12-06, the review)
+
+- Agent time: about 25 minutes (estimate), one agent.
+- Tokens (estimate, not read from the session's records): input about 2 million, nearly all cache reads; output about
+  10 thousand. No subagents.

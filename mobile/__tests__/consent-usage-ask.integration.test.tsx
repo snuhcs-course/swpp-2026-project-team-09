@@ -18,7 +18,7 @@ import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, LOBBY, PHONE_NOW, TOKENS } from './support/server';
 import { askGoogle } from '@/auth/google';
-import { CONSENT_NOT_SAVED, USAGE_ITEM } from '@/screens/consent-screen';
+import { CONSENT_NOT_SAVED, type ConsentItem, consentItemLabel, USAGE_ITEM } from '@/screens/consent-screen';
 import { USAGE_ASK, USAGE_RECEIVER } from '@/screens/consent-usage-ask';
 import { keep, readKept } from '@/storage/kept';
 
@@ -100,6 +100,11 @@ function consentSent(): unknown[] {
   return server.received('PUT /users/me/consent').map(({ body }) => body);
 }
 
+// A row's checkbox while the ask is open, which hides the screen under it from a screen reader.
+function under(item: ConsentItem): ReturnType<typeof screen.getByRole> {
+  return screen.getByRole('checkbox', { name: consentItemLabel(item), includeHiddenElements: true });
+}
+
 function asked(): boolean {
   return screen.queryByRole('header', { name: USAGE_ASK.title }) !== null;
 }
@@ -120,8 +125,25 @@ describe('"동의하고 시작" with the usage row not ticked', () => {
     expect(screen.getByRole('button', { name: USAGE_ASK.send })).toBeEnabled();
     expect(screen.getByRole('button', { name: USAGE_ASK.startWithout })).toBeEnabled();
     expect(consentSent()).toHaveLength(0);
-    expect(consentBox('usage')).not.toBeChecked();
+    expect(under('usage')).not.toBeChecked();
     expect((await readKept()).consent).toEqual(NO_CONSENT);
+  });
+
+  it('keeps the screen under it from a screen reader and from a press, so a required row stays ticked', async () => {
+    server.on('PUT /users/me/consent', { status: 204 });
+    const user = await signInNew();
+
+    await tickRequired(user);
+    await press(user, AGREE);
+
+    expect(screen.queryByRole('checkbox', { name: consentItemLabel('terms') })).toBeNull();
+    expect(screen.queryByRole('button', { name: AGREE })).toBeNull();
+    expect(under('terms')).toBeDisabled();
+    await user.press(under('terms'));
+    expect(under('terms')).toBeChecked();
+
+    await press(user, USAGE_ASK.send);
+    expect(consentSent()).toEqual([{ version: 3, usage: true }]);
   });
 
   it('names the receiver as the usage row does', () => {
@@ -254,16 +276,19 @@ describe('no ask', () => {
   });
 });
 
-describe('no ask after a failed send', () => {
-  it('a second time, when the send failed after "보내지 않고 시작": the next press sends no at once', async () => {
+describe('no ask a second time, when the send failed', () => {
+  it.each([
+    ['보내고 시작', USAGE_ASK.send, true],
+    ['보내지 않고 시작', USAGE_ASK.startWithout, false],
+  ])('after "%s": the row shows the answer, and the next press sends it at once', async (_name, button, usage) => {
     server.on('PUT /users/me/consent', refusal(500));
     const user = await signInNew();
 
     await tickRequired(user);
     await press(user, AGREE);
-    await press(user, USAGE_ASK.startWithout);
+    await press(user, button);
     expect(screen.getByText(CONSENT_NOT_SAVED)).toBeOnTheScreen();
-    expect(consentBox('usage')).not.toBeChecked();
+    expect(consentBox('usage').props.accessibilityState).toMatchObject({ checked: usage });
 
     server.on('PUT /users/me/consent', { status: 204 });
     await user.press(screen.getByRole('button', { name: AGREE }));
@@ -271,29 +296,8 @@ describe('no ask after a failed send', () => {
     await pass(1000);
 
     expect(consentSent()).toEqual([
-      { version: 3, usage: false },
-      { version: 3, usage: false },
-    ]);
-  });
-
-  it('a second time, when the send failed after "보내고 시작": the row shows ticked, and the next press sends yes', async () => {
-    server.on('PUT /users/me/consent', refusal(500));
-    const user = await signInNew();
-
-    await tickRequired(user);
-    await press(user, AGREE);
-    await press(user, USAGE_ASK.send);
-    expect(screen.getByText(CONSENT_NOT_SAVED)).toBeOnTheScreen();
-    expect(consentBox('usage')).toBeChecked();
-
-    server.on('PUT /users/me/consent', { status: 204 });
-    await user.press(screen.getByRole('button', { name: AGREE }));
-    expect(asked()).toBe(false);
-    await pass(1000);
-
-    expect(consentSent()).toEqual([
-      { version: 3, usage: true },
-      { version: 3, usage: true },
+      { version: 3, usage },
+      { version: 3, usage },
     ]);
   });
 });

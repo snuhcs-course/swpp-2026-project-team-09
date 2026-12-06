@@ -525,7 +525,8 @@ With the usage row not ticked, "동의하고 시작" first opens a sheet (`conse
 the same size, "보내고 시작" (ticks the row and sends yes) and "보내지 않고 시작" (sends no). Closing the sheet by its
 scrim, its handle or Android's back sends nothing and leaves the rows as they were. The sheet does not open when the
 usage row is ticked, after "전체 동의" was pressed, or after "보내지 않고 시작" was answered once, as on the press that
-follows a failed send. No box is ticked for the User.
+follows a failed send. No box is ticked for the User. While the sheet is open the screen under it is hidden from a
+screen reader and its rows take no press, and an answer sends nothing unless the three required rows are ticked.
 
 In the mock build the phone keeps the account's consent too, as `mockAccountConsent`, which a sign-out leaves and the
 mock's sign-in copies, so the screen asks once on the phone; the mock's Lobby leaves the copy as it is.

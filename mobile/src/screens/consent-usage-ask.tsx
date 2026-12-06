@@ -4,8 +4,8 @@
  * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type ReactElement, useEffect, useState } from 'react';
+import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { BottomSheet, Button, color, FooterFloor, SheetTitle, space, text } from '@/design-system';
 import { Text } from '@/design-system/scaled-text';
 
@@ -19,7 +19,7 @@ export const USAGE_ASK = {
   body: [
     'SNU Now는 지금 베타 테스트 중이에요. 사용 기록이 있으면 무엇을 고쳐야 할지 알 수 있어요.',
     `어떤 기능을 썼는지와 얼마나 걸렸는지를 ${USAGE_RECEIVER}에 보내요. 이름, 위치, 묻거나 쓴 내용은 보내지 않아요.`,
-    '내 정보 › 사용 기록 보내기에서 언제든 끌 수 있어요.',
+    '보내지 않아도 모든 기능을 그대로 쓸 수 있어요. 내 정보 › 사용 기록 보내기에서 언제든 켜고 끌 수 있어요.',
   ],
   send: '보내고 시작',
   startWithout: '보내지 않고 시작',
@@ -39,18 +39,29 @@ interface UsageAskProps {
 // "보내고 시작" ticks the row and agrees, "보내지 않고 시작" agrees with the row as it stands, and closing it changes
 // nothing, so the next press asks again. It does not open with the row ticked, nor once it is settled: by "전체 동의"
 // (`settle`), after which a row not ticked is one the User saw ticked and cleared, or by an answer, so that the press
-// after a failed send goes straight on. `agree` is given the choice on usage data to send.
+// after a failed send goes straight on. `agree` is given the choice on usage data to send. `required` is whether the
+// three required rows are ticked: an answer given without them closes the ask and sends nothing, as "동의하고 시작"
+// takes no press without them. A screen reader is told the title when the ask opens, since the sheet moves no focus.
 export function useUsageAsk(
   usage: boolean,
+  required: boolean,
   agree: (usage: boolean) => void,
 ): { start: () => void; settle: () => void; sheet: UsageAskProps } {
   const [settled, setSettled] = useState(false);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (open) {
+      AccessibilityInfo.announceForAccessibility(USAGE_ASK.title);
+    }
+  }, [open]);
   const settle = (): void => {
     setSettled(true);
   };
   const answer = (chosen: boolean): void => {
     setOpen(false);
+    if (!required) {
+      return;
+    }
     settle();
     agree(chosen);
   };
@@ -92,7 +103,7 @@ export function UsageAsk({ open, onSend, onStartWithout, onClose }: UsageAskProp
     >
       <View style={styles.body}>
         {USAGE_ASK.body.map((sentence) => (
-          <Text key={sentence} style={styles.words}>
+          <Text key={sentence} lineBreakStrategyIOS="hangul-word" style={styles.words}>
             {sentence}
           </Text>
         ))}
