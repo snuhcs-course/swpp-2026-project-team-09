@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useEffect, useLayoutEffect } from 'react';
@@ -18,14 +19,13 @@ import Animated, {
 } from 'react-native-reanimated';
 import { color } from '@/design-system';
 import { GUIDE_NAME } from '@/features/tour/script';
-import guideCheerPicture from '../../../assets/images/tour/guide-cheer.png';
-import guidePicture from '../../../assets/images/tour/guide.png';
+import { GUIDE_CHEER_URI, GUIDE_URI } from './guide-pictures';
 
 // The Tour's guide (P09): its default pose beside every bubble and its cheering pose at the end. Both pictures
-// are bundled with the JavaScript.
+// are inside the JavaScript as data URIs (`guide-pictures.ts`), not asset files.
 
-export const GUIDE = guidePicture;
-export const GUIDE_CHEER = guideCheerPicture;
+export const GUIDE = { uri: GUIDE_URI };
+export const GUIDE_CHEER = { uri: GUIDE_CHEER_URI };
 
 // The pictures' width over their height.
 const GUIDE_RATIO = 303 / 360;
