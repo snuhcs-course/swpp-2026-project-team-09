@@ -3,6 +3,7 @@
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, within } from '@testing-library/react-native';
@@ -240,5 +241,22 @@ describe('the tabs’ own tours elsewhere', () => {
     await pass(1000);
     expect(shownAddress()).toBe('/events');
     expect(lineShown()).toBe('오늘, 이번 주, 파티 모집 중으로 골라 봐.');
+  });
+});
+
+describe('when a tab’s own tour starts', () => {
+  it('starts as soon as its first thing is on screen, before the tab has settled', async () => {
+    await openMain();
+    await act(() => {
+      router.navigate('/party');
+    });
+    await pass(200);
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
+
+    // 300 ms after the tab came to the front, with 찾기's tabs on screen; the step then finds its thing.
+    await pass(200);
+    expect(screen.getByTestId('tab-tour')).toBeOnTheScreen();
+    await pass(600);
+    expect(lineShown()).toBe('찾기는 모집 중인 파티, 내 파티는 내가 들어간 파티, 초대는 받은 초대야.');
   });
 });

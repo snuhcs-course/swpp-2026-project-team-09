@@ -39,6 +39,7 @@ The Tour goes into the tabs one chapter at a time, in this order, which does not
 
 The whole Tour runs in **Practice**: the app's real screens show made-up data that stays on the phone and is gone when the Tour ends. While Practice lasts:
 - A small mark "예시 화면" stays at the top of the screen, and 샤샤's bubble has 건너뛰기 on every step (ticket 10; before it, a band "연습 중 · 실제로 저장되지 않아요" with 그만하기).
+- **Chapter AI에게 묻기 says where a conversation goes (ticket 11).** After "+ 같이", one step lights the answer's header control (the question with the history mark) and says that closing the answer keeps the conversation, and that this control or the chip "이어서 · …" over the input shows it again.
 - Only the thing a step points at can be pressed.
 
 **샤샤** guides the Tour. Its default picture stands beside each speech bubble, and it speaks in plain, unhurried 반말 ("이건 뭐야. 이렇게 할 수 있어."). It is quietly caring through a useful tip, and it is never sarcastic, grumpy or cute. Each bubble is one or two lines. Within Practice, 샤샤 is also the User's Friend. 관악이 is a stranger with a letter avatar. The app's own words (buttons, the mark "예시 화면", the Assistant's "가능해요 / 못 해요" list) stay in 해요체.

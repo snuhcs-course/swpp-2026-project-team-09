@@ -3,6 +3,7 @@
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { TourKept } from './rules';
@@ -66,6 +67,12 @@ export function tabTourDue(
     return false;
   }
   return (kept.state === 'finished' || kept.state === 'declined') && tabSteps(tab).some((step) => !seen.has(step));
+}
+
+// The first step a visit of the tab wants: the first not in `seen`, or null with every step seen. Once its thing is on
+// screen the tab's tour starts, without waiting out the time the tab has to settle (ticket 11).
+export function firstStepWanted(tab: TourTab, seen: ReadonlySet<AnchorName> = NONE): AnchorName | null {
+  return tabSteps(tab).find((step) => !seen.has(step)) ?? null;
 }
 
 // The tab's steps after `after` that a tour would show now, in their order: those whose thing is on screen and that
