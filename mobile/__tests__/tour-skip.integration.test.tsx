@@ -20,7 +20,7 @@ import { answerMainScreen, askMainServer, ME_ID, PHONE_NOW } from './support/ser
 
 // 건너뛰기 in the guide's bubble (P09), against the fake main server: on every step of the Tour, also one that waits for a
 // press of the lit thing, it ends the Tour and Practice at once with no question, as Android's back button does, and
-// the Tour is not offered again by itself.
+// the Tour is not offered again by itself. While the bubble is away it stands alone at the top.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -118,6 +118,25 @@ describe('건너뛰기 in the guide’s bubble', () => {
 
     await pressInBubble(user, '건너뛰기');
     expectTourGone();
+  });
+});
+
+describe('건너뛰기 while the bubble is away', () => {
+  it('stands alone while a step waits for its thing, and ends the Tour', async () => {
+    const user = await startTour();
+    expect(screen.queryByTestId('tour-skip-alone')).toBeNull();
+    await pressInBubble(user, '다음');
+    await pressInBubble(user, '다음');
+    await pressInBubble(user, '다음');
+    // The press of the lit input asks 배고파; the next step's thing, the answer, is not on screen yet.
+    await user.press(screen.getByTestId('tour-press'));
+    await pass(600);
+    expect(within(screen.getByTestId('tour-bubble')).queryByRole('button', { name: '건너뛰기' })).not.toBeVisible();
+
+    await user.press(screen.getByTestId('tour-skip-alone'));
+    await pass(1000);
+    expectTourGone();
+    expect(await readTour(ME_ID)).toEqual({ state: 'declined' });
   });
 });
 

@@ -55,6 +55,14 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+// 내 정보's tour.
+const ME_LINES = [
+  '시간표를 넣어 두면 AI가 수업 사이 빈 시간에 맞춰 짜 줘.',
+  '직접 넣어도 되고, 시간표 사진 한 장이면 돼.',
+  '위치는 네가 켤 때만 나가. 친구마다 얼마나 보일지도 정할 수 있어.',
+  '친구는 여기서 추가해. ID나 초대 링크로 돼.',
+];
+
 // A friend of the mock's, which shows only in Practice.
 const MOCK_FRIEND = '강도윤';
 
@@ -134,12 +142,7 @@ describe('a tab’s own tour', () => {
   it('lights 내 정보’s four things, scrolling to them', async () => {
     const user = await openMain();
     await openTab('/me');
-    expect(await linesThrough(user)).toEqual([
-      '시간표를 넣어 두면 AI가 수업 사이 빈 시간에 맞춰 짜 줘.',
-      '직접 넣어도 되고, 시간표 사진 한 장이면 돼.',
-      '위치는 네가 켤 때만 나가. 친구마다 얼마나 보일지도 정할 수 있어.',
-      '친구는 여기서 추가해. ID나 초대 링크로 돼.',
-    ]);
+    expect(await linesThrough(user)).toEqual(ME_LINES);
   });
 });
 
@@ -180,6 +183,34 @@ describe('a tab’s own tour left with 건너뛰기', () => {
     await startApp();
     await pass(1000);
     await openTab('/party');
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
+  });
+});
+
+describe('a replay of the tab in front', () => {
+  it('shows 내 정보’s whole tour from 내 정보, after a touch of the lit thing cut its tour short', async () => {
+    const user = await openMain();
+    await openTab('/me');
+    await next(user);
+    await next(user);
+    expect(lineShown()).toBe(ME_LINES[2]);
+    // A touch of the lit 위치 공유 ends the tour on 내 정보, with 친구 관리's step not seen yet.
+    await fireEvent(screen.getAllByText('위치 공유')[0], 'touchStart');
+    await pass(1000);
+    expect(screen.queryByTestId('tab-tour')).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: '앱 둘러보기' }));
+    await pass(500);
+    await user.press(within(screen.getByTestId('tour-choices')).getByRole('button', { name: '내 정보 탭' }));
+    await pass(1000);
+    await pass(1000);
+    await pass(1000);
+    expect(shownAddress()).toBe('/me');
+    expect(await linesThrough(user)).toEqual(ME_LINES);
+
+    // The ask is over: a later visit shows nothing again.
+    await openTab('/main');
+    await openTab('/me');
     expect(screen.queryByTestId('tab-tour')).toBeNull();
   });
 });

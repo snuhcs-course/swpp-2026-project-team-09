@@ -13,7 +13,7 @@ import type { AnchorName } from '@/features/tour/script';
 import { type ScrollRoom, scrollToShow, stepsAhead, TAB_TOURS } from '@/features/tour/tab-tours';
 import { type TabTourRun, type TabTours, useTabTours } from '@/features/tour/use-tab-tours';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
-import { Bubble } from './bubble';
+import { Bubble, SkipAlone } from './bubble';
 import { usePlaced } from './placed';
 import { Spotlight } from './spotlight';
 import { bubbleTop } from './tour-layer';
@@ -123,6 +123,7 @@ function TabStepLayer({ tours, run, anchors, layer, reduceMotion }: StepProps): 
           visible={!waiting}
         />
       ) : null}
+      <SkipAlone away={placed === null || shown === undefined || waiting} onSkip={tours.skip} />
     </>
   );
 }

@@ -34,8 +34,11 @@ export interface TabTours {
   left: ReadonlySet<AnchorName>;
   // Whether a visit of the tab would start its tour: a step of it is not seen yet, or it is asked for from 내 정보.
   wanted: (tab: TourTab) => boolean;
+  // Counts the asks from 내 정보, so that one for the tab already in front starts its tour too.
+  asks: number;
   // The tab came to the front and settled: its tour starts at the first step not seen yet whose thing is on screen,
-  // if any. A step whose thing is missing stays unseen, and a later visit that finds it shows it.
+  // if any. A step whose thing is missing stays unseen, and a later visit that finds it shows it. An ask from 내 정보
+  // for the tab is over with this visit, whether or not a thing of it was on screen.
   visit: (tab: TourTab, names: ReadonlySet<AnchorName>) => void;
   // 다음: the next such step whose thing is on screen now, or the end. A thing that came while the tour ran is not
   // missed.
@@ -76,7 +79,7 @@ interface ProviderProps {
   children: ReactNode;
 }
 
-// What the run's step lights.
+// What the run's step lights: it counts as seen once the step comes on screen.
 function litBy({ tab, at }: TabTourRun): readonly AnchorName[] {
   const step = TAB_TOURS[tab][at];
   return step === undefined ? [] : [step.anchor];
@@ -85,10 +88,10 @@ function litBy({ tab, at }: TabTourRun): readonly AnchorName[] {
 export function TabToursProvider({ kept, idle, children }: ProviderProps): ReactElement {
   const { seen, see } = useSeen();
   const [run, setRun] = useState<TabTourRun | null>(null);
-  const [asked, setAsked] = useState<TourTab | null>(null);
+  // The tab asked for from 내 정보, until its visit, and how many asks there were.
+  const [{ asked, asks }, setAsk] = useState<{ asked: TourTab | null; asks: number }>({ asked: null, asks: 0 });
   const wanted = (tab: TourTab): boolean => idle && (asked === tab || tabTourDue(kept, seen, tab));
   const left = run === null || run.whole ? NONE : (seen ?? NONE);
-  // The run's step comes on screen, and counts as seen from now on.
   const show = (shown: TabTourRun): void => {
     see(litBy(shown));
     setRun(shown);
@@ -97,11 +100,12 @@ export function TabToursProvider({ kept, idle, children }: ProviderProps): React
     run,
     left,
     wanted,
+    asks,
     visit: (tab, names) => {
       const whole = asked === tab;
       const at = run === null && wanted(tab) ? nextStepOn(tab, -1, names, whole ? NONE : seen) : null;
+      setAsk({ asked: whole ? null : asked, asks });
       if (at !== null) {
-        setAsked(null);
         show({ tab, at, before: 0, whole });
       }
     },
@@ -124,7 +128,7 @@ export function TabToursProvider({ kept, idle, children }: ProviderProps): React
     },
     replay: (tab) => {
       setRun(null);
-      setAsked(tab);
+      setAsk({ asked: tab, asks: asks + 1 });
       router.navigate(`/${tab}`);
     },
   };
@@ -145,6 +149,7 @@ export function useTabTour(tab: TourTab): void {
   const anchors = useAnchors();
   const focused = useIsFocused();
   const wanted = tours?.wanted(tab) ?? false;
+  const asks = tours?.asks ?? 0;
   const visit = useEffectEvent((): void => {
     tours?.visit(tab, anchors?.names ?? new Set());
   });
@@ -166,5 +171,6 @@ export function useTabTour(tab: TourTab): void {
     return (): void => {
       clearTimeout(timer);
     };
-  }, [focused, wanted]);
+    // `asks`: an ask from 내 정보 for the tab in front changes neither the focus nor, with a step unseen, `wanted`.
+  }, [focused, wanted, asks]);
 }

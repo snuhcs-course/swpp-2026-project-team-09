@@ -16,7 +16,7 @@ import { type At, indexOf, practising, stepCount } from '@/features/tour/rules';
 import { CHAPTER_NAMES, SHAPE, START_WORDS } from '@/features/tour/script';
 import { type Tour, useTour } from '@/features/tour/use-tour';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
-import { Bubble } from './bubble';
+import { Bubble, SkipAlone } from './bubble';
 import { ChapterLabel, ExampleMark, MARK_ROOM } from './example-and-label';
 import { openScreen } from './openers';
 import { keyOf, stepAt, targetOf, usePlaced } from './placed';
@@ -144,6 +144,8 @@ function StepLayer({ tour, anchors, at, layer, reduceMotion }: StepProps): React
   const press = !waiting && current?.press !== undefined && typing === null ? pressLit : null;
   const chapter = at === null ? undefined : CHAPTER_NAMES[at.chapter];
   const typedHole = placed?.hole ?? null;
+  // The bubble shows: its step is placed, and no words are typed into the lit thing.
+  const bubbleShown = placed !== null && shownStep !== null && !waiting && typing === null;
   return (
     <>
       <Spotlight
@@ -166,9 +168,10 @@ function StepLayer({ tour, anchors, at, layer, reduceMotion }: StepProps): React
           onSkip={tour.skip}
           reduceMotion={reduceMotion}
           top={bubbleTop(placed.hole, bubbleHeight, layer.height > 0 ? layer : { ...layer, height: 10000 })}
-          visible={!waiting && typing === null}
+          visible={bubbleShown}
         />
       ) : null}
+      <SkipAlone away={!bubbleShown} onSkip={tour.skip} />
       {chapter === undefined || at === null ? null : (
         <ChapterLabel name={`${String(at.chapter + 1)} · ${chapter}`} reduceMotion={reduceMotion} />
       )}
