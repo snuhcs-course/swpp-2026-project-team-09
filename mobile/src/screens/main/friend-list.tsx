@@ -8,6 +8,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -37,6 +38,7 @@ import { friendsWidth, listRows, LISTS, listsTop, type Room } from './layout';
 import { CollapseButton, RowWindow } from './list-parts';
 import type { MainMap } from './use-main-map';
 import type { Selection } from './use-selection';
+import { TourAnchor } from '@/features/tour/anchors';
 
 interface FriendListProps {
   map: MainMap;
@@ -157,12 +159,14 @@ export function FriendList({ map, selection, room }: FriendListProps): ReactElem
   return (
     <View style={[styles.list, { top: listsTop(top), width: friendsWidth(room) }]} testID="friend-list">
       <View style={styles.header}>
-        <FriendPill
-          count={friends?.length ?? null}
-          onPress={() => {
-            setPanelOpen(true);
-          }}
-        />
+        <TourAnchor name="map.friends">
+          <FriendPill
+            count={friends?.length ?? null}
+            onPress={() => {
+              setPanelOpen(true);
+            }}
+          />
+        </TourAnchor>
         <CollapseButton
           list="친구 목록"
           onPress={() => {

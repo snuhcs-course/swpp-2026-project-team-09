@@ -5,6 +5,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -14,6 +15,7 @@ import { CAMPUS_CAMERA, Map, type MapCamera, type MapHandle } from '@/map';
 import { useNavCoverOnMain } from '../shell/main-tab-bar';
 import { AskingLayer, type MapRest, useMapRest } from './asking-layer';
 import { mapInset, type Room } from './layout';
+import { MapArea } from './map-area';
 import type { MapContents } from './use-answer-map';
 import type { MainMap } from './use-main-map';
 import type { MapTouches } from './use-pressed-place';
@@ -40,7 +42,7 @@ export function MainMapView({ map, contents, room, around, onPress, ...limits }:
   const inset = mapInset(room);
   const rest = useMapRest();
   const handle = useMovesTold(map.ref, rest);
-  const { moved, released, rested } = rest;
+  const { rested } = rest;
   const { onCameraIdle } = map;
   const idle = useCallback(
     (camera: MapCamera) => {
@@ -49,7 +51,35 @@ export function MainMapView({ map, contents, room, around, onPress, ...limits }:
     },
     [rested, onCameraIdle],
   );
-  const touches = {
+  const touches = touchesOf(around, rest);
+  return (
+    <>
+      <View style={[styles.map, { height }]} testID="main-map-touches" {...touches}>
+        <Map
+          avatars={contents.avatars}
+          {...CAMPUS_CAMERA}
+          inset={{ ...inset, bottom: inset.bottom + covered }}
+          markers={contents.markers}
+          {...limits}
+          onCameraIdle={idle}
+          onCreditPress={() => {
+            router.push('/map-sources');
+          }}
+          onFitZoom={map.onFitZoom}
+          onPress={onPress}
+          lines={contents.lines}
+          ref={handle}
+        />
+        <AskingLayer camera={map.camera} marks={contents.asking ?? []} moving={rest.moving} size={{ width, height }} />
+      </View>
+      <MapArea camera={map.camera} shown={rest.started} size={{ width, height }} />
+    </>
+  );
+}
+
+// The touches on the map, which also tell the halos that the map moves until the finger leaves it.
+function touchesOf(around: MapTouches, { moved, released }: MapRest): MapTouches & { onTouchMove: () => void } {
+  return {
     ...around,
     onTouchMove: moved,
     onTouchEnd: (event: Parameters<MapTouches['onTouchEnd']>[0]): void => {
@@ -61,26 +91,6 @@ export function MainMapView({ map, contents, room, around, onPress, ...limits }:
       around.onTouchCancel();
     },
   };
-  return (
-    <View style={[styles.map, { height }]} testID="main-map-touches" {...touches}>
-      <Map
-        avatars={contents.avatars}
-        {...CAMPUS_CAMERA}
-        inset={{ ...inset, bottom: inset.bottom + covered }}
-        markers={contents.markers}
-        {...limits}
-        onCameraIdle={idle}
-        onCreditPress={() => {
-          router.push('/map-sources');
-        }}
-        onFitZoom={map.onFitZoom}
-        onPress={onPress}
-        lines={contents.lines}
-        ref={handle}
-      />
-      <AskingLayer camera={map.camera} marks={contents.asking ?? []} moving={rest.moving} size={{ width, height }} />
-    </View>
-  );
 }
 
 // The map's handle as the screen's moves reach it, each telling the halos that the map moves before it is sent.

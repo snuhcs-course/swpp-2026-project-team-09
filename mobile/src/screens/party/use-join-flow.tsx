@@ -53,6 +53,8 @@ export interface JoinFlow {
   postOf: (quest: PostEntry) => PostView;
   stateOf: (post: PostView) => JoinButtonState;
   ask: (post: PostView) => void;
+  // Joins without the confirmation: the Tour's press of 참여하기 in Practice (P09).
+  joinNow: (post: PostView) => void;
   // The confirmation, for the screen to draw.
   sheet: ReactElement;
 }
@@ -115,5 +117,5 @@ export function useJoinFlow({
       post={asking}
     />
   );
-  return { postOf, stateOf, ask: setAsking, sheet };
+  return { postOf, stateOf, ask: setAsking, joinNow: (post) => void join(post), sheet };
 }

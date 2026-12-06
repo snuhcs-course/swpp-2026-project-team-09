@@ -15,11 +15,12 @@
 
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { EmptyState, ErrorState, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
 import type { PostView } from '@/features/party/posts';
 import { usePost } from '@/features/party/use-party';
 import { ROOM_WORDS } from '@/features/quests/room-words';
+import { TourAnchor } from '@/features/tour/anchors';
 import { type Ask, ConfirmSheet } from '../room/confirm-sheet';
 import { PostContent } from './post-content';
 import { PostFooter } from './post-footer';
@@ -42,6 +43,35 @@ function useOwnPostIsTheRoom(post: PostView | null | undefined): void {
   }, [own]);
 }
 
+// The post's footer, which the Tour lights and joins through without the question.
+function JoinFooter({
+  flow,
+  onAsk,
+  post,
+}: {
+  flow: ReturnType<typeof useJoinFlow>;
+  onAsk: (ask: Ask) => void;
+  post: PostView;
+}): ReactElement {
+  return (
+    <TourAnchor
+      name="post.join"
+      press={() => {
+        flow.joinNow(post);
+      }}
+    >
+      <PostFooter
+        onAsk={onAsk}
+        joinState={flow.stateOf(post)}
+        onJoin={() => {
+          flow.ask(post);
+        }}
+        post={post}
+      />
+    </TourAnchor>
+  );
+}
+
 // The 모집글, the frame's `PartyPost` under the head 퀘스트: a recruiting post, as 찾기's sheet shows it, and what its
 // reader can do with it. A join of an Open 파티 opens its room in the post's place (demo backlog row 8): the post leaves
 // the recruiting list once joined, and the screen said "파티를 찾을 수 없어요". A request to an Approval 파티 stays.
@@ -58,18 +88,7 @@ export function PostScreen({ questId }: { questId: string }): ReactElement {
   useOwnPostIsTheRoom(post);
   return (
     <FullScreenPanel
-      footer={
-        post === undefined || post === null ? undefined : (
-          <PostFooter
-            onAsk={setAsk}
-            joinState={flow.stateOf(post)}
-            onJoin={() => {
-              flow.ask(post);
-            }}
-            post={post}
-          />
-        )
-      }
+      footer={post === undefined || post === null ? undefined : <JoinFooter flow={flow} onAsk={setAsk} post={post} />}
       leave={{ kind: 'back', onPress: router.back }}
       title={ROOM_WORDS.title}
     >
@@ -77,9 +96,9 @@ export function PostScreen({ questId }: { questId: string }): ReactElement {
       {post === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
       {post === null ? <EmptyState words="파티를 찾을 수 없어요" /> : null}
       {detail === undefined || detail === null ? null : (
-        <View style={styles.body}>
+        <TourAnchor name="post.body" style={styles.body}>
           <PostContent post={detail.post} overlap={detail.overlap} />
-        </View>
+        </TourAnchor>
       )}
       {flow.sheet}
       <ConfirmSheet

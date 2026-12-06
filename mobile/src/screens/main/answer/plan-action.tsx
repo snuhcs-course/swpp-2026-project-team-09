@@ -11,6 +11,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -22,6 +23,7 @@ import { ButtonRow, type RowAction } from '@/design-system';
 import { addingWordsOf } from '@/features/assistant/adding-words';
 import { peopleOf, schedulesAlone } from '@/features/assistant/plan-input';
 import { type SetQuest, setQuestOf } from '@/features/assistant/set-quest';
+import { TourAnchor } from '@/features/tour/anchors';
 import type { ChatSheetControl } from '../chat-sheet';
 import { CHANGE_WORDS, type ProposalMaking } from '../chat-proposal-card';
 import { leaveActionOf } from './leave-button';
@@ -145,16 +147,26 @@ function setQuestAction(set: SetQuest, { invitation, answer }: ChatSheetControl,
 // Every answer's actions stand in the one row over the input (P05 ticket 116), whichever card told them.
 export function PlanActionButton({ action }: { action: PlanAction }): ReactElement {
   const { words, label, onPress, disabled, busy, danger, secondary, back } = action;
+  // The Tour (P09) lights the row, and its press of it runs the main button's.
   return (
-    <AnswerRow
-      back={back}
-      main={{ label: words, accessibilityLabel: label, onPress, disabled, busy, danger }}
-      other={
-        secondary === undefined
-          ? undefined
-          : { label: secondary.words, onPress: secondary.onPress, disabled: secondary.disabled }
-      }
-    />
+    <TourAnchor
+      name="answer.main"
+      press={() => {
+        if (!disabled && busy !== true) {
+          onPress();
+        }
+      }}
+    >
+      <AnswerRow
+        back={back}
+        main={{ label: words, accessibilityLabel: label, onPress, disabled, busy, danger }}
+        other={
+          secondary === undefined
+            ? undefined
+            : { label: secondary.words, onPress: secondary.onPress, disabled: secondary.disabled }
+        }
+      />
+    </TourAnchor>
   );
 }
 

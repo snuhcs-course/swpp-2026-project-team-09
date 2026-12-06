@@ -17,6 +17,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -28,6 +29,8 @@ import { lobbyQuery } from '@/api/queries';
 import type { Profile } from '@/api/types';
 import { signOut } from '@/auth/sign-in';
 import { Avatar, Badge, Button, cardStyles, color, Dialog, font, radius, space, text } from '@/design-system';
+import { TourScroll, useTourScroll } from '@/features/tour/anchors';
+import { useTabTour } from '@/features/tour/use-tab-tours';
 import { stopBackground, useSending } from '@/position';
 import { useSession } from '@/session/session';
 import { OffQuestion } from '../friends/off-question';
@@ -38,7 +41,7 @@ import { ActivityCard } from './activity-card';
 import { BuildLine } from './build-line';
 import { SendingCard } from './sending-card';
 import { SharingCard } from './sharing-card';
-import { TabTourRow } from './tab-tour-row';
+import { TourRow } from './tour-row';
 import { useSharingSwitch } from './use-sharing-switch';
 import { LibraryCard } from './library-card';
 import { WeekCard } from './week-card';
@@ -149,30 +152,39 @@ interface MeScreenProps {
 }
 
 // The 내 정보 tab, the `Profile` frame: the User's profile, the week, the Master Switch, the ways to
-// the User's Friends, Parties, Quests, and interests, the tour of the tabs again, the library's login, the switch for
+// the User's Friends, Parties, Quests, and interests, the Tour again (앱 둘러보기), the library's login, the switch for
 // error reports, the sign-out, and below it the build and update the phone runs.
 export function MeScreen({ showSharing, onSharingShown }: MeScreenProps): ReactElement {
   const profile = useQuery(lobbyQuery).data?.profile;
   const sharing = useSharingSwitch();
   const { scroll, setTop } = useShowSharing(showSharing, onSharingShown);
+  const tourScroll = useTourScroll(scroll);
+  useTabTour('me');
   return (
     <TabScreen title="내 정보">
-      <ScrollView contentContainerStyle={styles.body} ref={scroll}>
-        {profile === undefined ? null : <ProfileCard profile={profile} />}
-        <WeekCard />
-        <SharingCard
-          onLayout={(event) => {
-            setTop(event.nativeEvent.layout.y);
-          }}
-          outlined={showSharing}
-          sharing={sharing}
-        />
-        <ActivityCard />
-        <TabTourRow />
-        <LibraryCard />
-        <SendingCard />
-        <SignOut />
-        <BuildLine />
+      <ScrollView
+        contentContainerStyle={styles.body}
+        onScroll={tourScroll.onScroll}
+        ref={scroll}
+        scrollEventThrottle={100}
+      >
+        <TourScroll by={tourScroll.by}>
+          {profile === undefined ? null : <ProfileCard profile={profile} />}
+          <WeekCard />
+          <SharingCard
+            onLayout={(event) => {
+              setTop(event.nativeEvent.layout.y);
+            }}
+            outlined={showSharing}
+            sharing={sharing}
+          />
+          <ActivityCard />
+          <TourRow />
+          <LibraryCard />
+          <SendingCard />
+          <SignOut />
+          <BuildLine />
+        </TourScroll>
       </ScrollView>
       <LocationExplanation
         blocked={sharing.blocked}
