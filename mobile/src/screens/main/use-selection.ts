@@ -8,9 +8,11 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useState } from 'react';
+import { noteMapPressed } from '@/telemetry';
 import type { Place } from '@/api/types';
 import type { CardView } from '@/features/map/adapter';
 import { cardAtPlace, openingId, type PlaceTabs, shownCardOf } from '@/features/map/place-tabs';
@@ -129,6 +131,7 @@ function useSelects(
   const select = useCallback(
     (id: string) => {
       if (has(cards, id) || (id === ME_AVATAR_ID && meShown)) {
+        noteMapPressed(cards.find((card) => card.id === id)?.kind ?? 'me');
         only(id);
       }
     },
@@ -143,6 +146,7 @@ function useSelects(
   const selectPlace = useCallback(
     (chosen: Place) => {
       const at = cardAtPlace(cards, chosen);
+      noteMapPressed(at?.kind ?? 'building');
       if (at !== undefined) {
         only(at.id);
         return;

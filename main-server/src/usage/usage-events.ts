@@ -62,6 +62,44 @@ export interface UsageEvents {
   // A Holder saved a 한마디 (a cleared one sends nothing): the Quest's visibility and whether any other Holder is not
   // the writer's Friend. Never the note.
   holder_note_saved: { visibility: PartyVisibility; strangers_in_party: boolean };
+  // A Quest the User holds changed by the User (P08 ticket 21): what changed, whether another held it then, and for a
+  // mark of done, a leaving and an ending the whole hours since the Quest was made. For a member the Leader removed
+  // the event is the member's, `removed`. Sent only while POLICY.questLifecycle is on.
+  quest_changed: { change: QuestChange; party: boolean; hours_since_made?: number };
+  // A push handed to Expo's push service for the User (P08 ticket 21), one event per User and push: its kind in the
+  // app's five words, the devices it was sent to, and whether Expo took it for at least one. The service adds the
+  // push's random id as `push_id`, the same the push carries. Sent only while POLICY.pushSent is on.
+  push_sent: { kind: PushWord; devices: number; delivered: boolean };
+}
+
+// What the User did to a Quest they hold: marked it done or cleared the mark, changed its settings, added, changed or
+// cancelled a step, left it, ended it for everyone, or was removed from it by its Leader.
+export type QuestChange =
+  | 'done'
+  | 'undone'
+  | 'settings'
+  | 'step_added'
+  | 'step_edited'
+  | 'step_cancelled'
+  | 'left'
+  | 'ended'
+  | 'removed';
+
+// A push's kind in the five words of the app's `push_opened` (`mobile/src/push/push-kind.ts`, the same rule), so that
+// the pushes opened divide by the pushes sent, kind by kind.
+export type PushWord = 'invitation' | 'join_request' | 'holder_note' | 'party_news' | 'other';
+
+export function pushWord(kind: string): PushWord {
+  if (kind === 'invitation') {
+    return 'invitation';
+  }
+  if (kind === 'join-asked') {
+    return 'join_request';
+  }
+  if (kind === 'holder-note') {
+    return 'holder_note';
+  }
+  return kind.startsWith('party-') ? 'party_news' : 'other';
 }
 
 // The model's own word for why a step ended, and `none` for a run that ended before its first step did.
@@ -112,7 +150,9 @@ export interface RunProperties {
 // - `runModel`: the model that ran and its provider;
 // - `runSteps`: a run's step and tool-call counts, its time inside tools and the model's finish reason (the policy
 //   names the answer's time and whether it came, not how the model got there);
-// - `accountAge`: `account_age_days` on every event, the whole days since the User's first sign-in.
+// - `accountAge`: `account_age_days` on every event, the whole days since the User's first sign-in;
+// - `questLifecycle` (ticket 21): `quest_changed`, a Quest marked done or not, changed, left or ended;
+// - `pushSent` (ticket 21): `push_sent`, and the random id a push carries for the app's `push_opened` to echo.
 export const POLICY: {
   requestId: boolean;
   tokens: boolean;
@@ -120,6 +160,8 @@ export const POLICY: {
   runModel: boolean;
   runSteps: boolean;
   accountAge: boolean;
+  questLifecycle: boolean;
+  pushSent: boolean;
 } = {
   requestId: false,
   tokens: false,
@@ -127,6 +169,8 @@ export const POLICY: {
   runModel: false,
   runSteps: false,
   accountAge: false,
+  questLifecycle: false,
+  pushSent: false,
 };
 
 export function modelWord(provider: LlmProvider): RegisteredWord {

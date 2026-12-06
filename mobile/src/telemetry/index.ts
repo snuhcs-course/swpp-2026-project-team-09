@@ -20,15 +20,18 @@ export {
   seatBooking,
   trackAction,
   trackAnswer,
+  trackQuestChange,
   trackReply,
 } from './actions';
 export {
   arrivedBy,
   currentTurn,
+  entryHere,
   forgetOrigin,
   keepOrigin,
   newConversation,
   ORIGIN_MS,
+  readOrigin,
   startFlow,
   startingContextId,
   startingRequest,
@@ -37,9 +40,23 @@ export {
 } from './flows';
 export { libraryFailure, serverFailure } from './failures';
 export type * from './events';
-export { GUIDE_KEYS, POLICY, SCHEMA_VERSION, scrubbedRoute, serverCode, uuidOrNull } from './events';
+export { GUIDE_KEYS, POLICY, SCHEMA_VERSION, scrubbedRoute, serverCode, TOPICS, uuidOrNull } from './events';
+export {
+  noteEventParty,
+  noteEventsFilter,
+  noteEventStarred,
+  noteMapPressed,
+  noteMapReady,
+  noteNoticePressed,
+  notePartyForm,
+  notePostViewed,
+  noteTodayPressed,
+  postViewer,
+  pushIdOf,
+} from './noted';
 export { noteAssistantOpened, noteGuide, noteOnboardingStep, noteSheet, type SheetRoute, useOpened } from './opened';
 export { RouteBreadcrumb } from './route-breadcrumb';
+export { noteTabTourEnded, noteTabTourShown, noteTourMove } from './tour';
 export { reportError, setSending, startTelemetry, type Where } from './sentry';
 export { allowUsage, holdUsage, requestTies, track } from './usage';
 export { forgetUser, identifyUser } from './user';

@@ -11,9 +11,11 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useState } from 'react';
+import { noteEventParty, noteEventsFilter } from '@/telemetry';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ChipRow, color, EmptyState, ErrorState, LoadingState, NO_RESULTS, type RowChip, space } from '@/design-system';
 import { TourAnchor } from '@/features/tour/anchors';
@@ -120,6 +122,7 @@ function Sheets({ opened, onOpen, sheets, quests }: SheetsProps): ReactElement {
         action={{
           kind: 'party',
           onPress: (event) => {
+            noteEventParty('find');
             onOpen(null);
             sheets.setRecruitEvent(event);
           },
@@ -168,11 +171,26 @@ export function EventsScreen({ focus, onFocused }: EventsScreenProps): ReactElem
         }
       })}
       title="행사"
-      toggle={{ icon: 'star', label: '별표한 행사만 보기', on: starred.on, onToggle: starred.turn }}
+      toggle={{
+        icon: 'star',
+        label: '별표한 행사만 보기',
+        on: starred.on,
+        onToggle: () => {
+          noteEventsFilter(starred.on ? 'starred_off' : 'starred_on');
+          starred.turn();
+        },
+      }}
     >
       <View style={styles.ground}>
         <TourAnchor name="events.filters">
-          <ChipRow chips={FILTERS} onSelect={setFilter} selected={filter} />
+          <ChipRow
+            chips={FILTERS}
+            onSelect={(chosen) => {
+              noteEventsFilter(chosen);
+              setFilter(chosen);
+            }}
+            selected={filter}
+          />
         </TourAnchor>
         {data === undefined && isPending ? <LoadingState /> : null}
         {data === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
@@ -182,7 +200,10 @@ export function EventsScreen({ focus, onFocused }: EventsScreenProps): ReactElem
             filter={filter}
             kept={starred.kept}
             onOpen={setOpened}
-            onParty={sheets.setRecruitEvent}
+            onParty={(event) => {
+              noteEventParty('find');
+              sheets.setRecruitEvent(event);
+            }}
             search={search ?? ''}
             sources={data}
           />

@@ -17,7 +17,7 @@ import { openCard } from './asked-card';
 import { showFriendSheet } from '@/features/friends/friend-sheet-asked';
 import { readCardAddress, roomAddress } from './card-address';
 import { clearLastPushTap, lastPushTap, onPushTap } from './device';
-import { arrivedBy, track } from '@/telemetry';
+import { arrivedBy, pushIdOf, track } from '@/telemetry';
 import { pushKind } from './push-kind';
 
 // A tapped push opens the address in its data once the User is here, as Invite Links do: the tap that started the
@@ -39,7 +39,7 @@ export function useNotificationLinks(here: boolean): void {
       }
       handled.current = identifier;
       clearLastPushTap();
-      track('push_opened', { kind: pushKind(content.data?.kind) });
+      track('push_opened', { kind: pushKind(content.data?.kind), ...pushIdOf(content.data?.pushId) });
       // The action that follows began from this notification (P08 ticket 19).
       arrivedBy('push');
       // A 파티's own news opens its room over where the User is, in one move: through the map's `card` it would show

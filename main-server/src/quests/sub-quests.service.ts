@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -46,7 +47,7 @@ export class SubQuestsService {
   ) {}
 
   add(userId: string, questId: string, content: SubQuestContentDto): Promise<SubQuestDto> {
-    return this.changeStep(userId, questId, async (tx) => {
+    return this.changeStep(userId, questId, 'step_added', async (tx) => {
       const subQuest = await tx.subQuest.create({
         data: { questId, ...(await columnsOf(content, tx)) },
         include: SUB_QUEST_INCLUDE,
@@ -57,7 +58,7 @@ export class SubQuestsService {
   }
 
   edit(userId: string, questId: string, subQuestId: string, content: SubQuestContentDto): Promise<SubQuestDto> {
-    return this.changeStep(userId, questId, async (tx) => {
+    return this.changeStep(userId, questId, 'step_edited', async (tx) => {
       const stored = await this.added(questId, subQuestId, tx);
       const subQuest = await tx.subQuest.update({
         where: { id: subQuestId },
@@ -70,7 +71,7 @@ export class SubQuestsService {
   }
 
   async cancel(userId: string, questId: string, subQuestId: string): Promise<void> {
-    await this.changeStep(userId, questId, async (tx) => {
+    await this.changeStep(userId, questId, 'step_cancelled', async (tx) => {
       await this.added(questId, subQuestId, tx);
       if ((await tx.subQuest.count({ where: { questId } })) === 1) {
         throw conflict('LAST_SUB_QUEST', 'The only Sub Quest of a Quest cannot be cancelled.');
@@ -85,6 +86,7 @@ export class SubQuestsService {
   private async changeStep<T>(
     userId: string,
     questId: string,
+    word: 'step_added' | 'step_edited' | 'step_cancelled',
     change: (tx: Prisma.TransactionClient) => Promise<StepChange<T>>,
   ): Promise<T> {
     const { result, holderIds } = await this.quests.inQuest(userId, questId, async (tx) => {
@@ -94,6 +96,7 @@ export class SubQuestsService {
       return { ...changed, byName: name, questTitle: title };
     });
     this.signals.send(holderIds, 'quests-changed');
+    this.quests.changed(userId, word, { holders: holderIds.length });
     const { step, cancelled, byName, questTitle } = result;
     if (!step.ended) {
       const startsAt = step.startsAt === null ? null : new Date(step.startsAt);

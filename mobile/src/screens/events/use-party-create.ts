@@ -5,11 +5,13 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
+import { noteEventParty } from '@/telemetry';
 import { questsQuery } from '@/api/queries';
 import { useToast } from '@/design-system';
 import { OWN_PARTY_WORDS, type OwnParty, ownPartyFor, ownPartyHref } from '@/features/events/own-party';
@@ -38,6 +40,7 @@ export function useOpenPartyCreate({ readsAgain = true }: { readsAgain?: boolean
   return useCallback(
     (eventId: string) => {
       const own = ownPartyFor(quests, eventId);
+      noteEventParty(own === null ? 'make' : 'own');
       if (own === null) {
         router.push({ pathname: '/party-form', params: { eventId } });
       } else {

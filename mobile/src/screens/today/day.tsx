@@ -7,10 +7,12 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
+import { noteTodayPressed } from '@/telemetry';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, useFontScale } from '@/design-system/scaled-text';
 import { now } from '@/clock';
@@ -28,6 +30,7 @@ import { KIND_WORDS } from '@/features/quests/kind-words';
 // room request is out to that answer, each by the main screen's address, so that the map is in front in one move; any
 // other row opens the Quest's room above the tabs.
 function pressRow(row: QuestRowView): void {
+  noteTodayPressed(row.kind === 'class' ? 'class_row' : 'quest_row');
   if (row.kind === 'class') {
     router.navigate({ pathname: '/main', params: { quest: row.id } });
   } else if (row.reopens === true) {

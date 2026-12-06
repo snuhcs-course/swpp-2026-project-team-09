@@ -23,6 +23,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { busySteps } from '../assistant/events/event-times.js';
@@ -39,7 +40,8 @@ import {
 } from '../generated/prisma/client.js';
 import { RoomRequestSync } from '../library/room-request-sync.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
-import { partyMade, UsageService } from '../usage/usage.service.js';
+import { POLICY, type QuestChange } from '../usage/usage-events.js';
+import { partyMade, questChanged, UsageService } from '../usage/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { ClassQuestsService } from './class-quests.service.js';
 import { CLOCK, type Clock } from './clock.js';
@@ -254,6 +256,20 @@ export class QuestsService {
     }
     const data = { leaderId: earliest };
     return (await tx.quest.updateMany({ where: { id: questId, leaderId: userId }, data })).count > 0 ? earliest : null;
+  }
+
+  // The usage event of a change the User made to a Quest (P08 ticket 21), once the change is committed: `holders`
+  // before it, and `madeAt` for the hours a mark of done, a leaving or an ending came after the Quest was made.
+  changed(userId: string, change: QuestChange, facts: { holders: number; madeAt?: Date | null }): void {
+    questChanged(this.usage, userId, change, { ...facts, now: this.clock.now() });
+  }
+
+  // When the Quest was made, read only while its usage event is sent (POLICY.questLifecycle), else null.
+  async madeAt(questId: string, tx: Prisma.TransactionClient): Promise<Date | null> {
+    if (!POLICY.questLifecycle) {
+      return null;
+    }
+    return (await tx.quest.findUnique({ where: { id: questId }, select: { createdAt: true } }))?.createdAt ?? null;
   }
 
   // In the order they entered.

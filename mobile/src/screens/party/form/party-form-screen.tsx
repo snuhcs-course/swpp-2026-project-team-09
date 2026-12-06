@@ -15,11 +15,13 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, type RefObject, useRef, useState } from 'react';
+import { notePartyForm, useOpened } from '@/telemetry';
 import { Pressable, type ScrollView, StyleSheet, View } from 'react-native';
 import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import {
@@ -275,6 +277,10 @@ export function PartyFormScreen({
   fromProposal: boolean;
   alone?: boolean;
 }): ReactElement {
+  // The form opened, once (P08 ticket 21): to change a 파티, for a Global Event's, or for a new one.
+  useOpened(true, () => {
+    notePartyForm(questId === null ? (eventId === null ? 'new' : 'event') : 'edit');
+  });
   if (questId !== null) {
     return <EditedForm questId={questId} />;
   }

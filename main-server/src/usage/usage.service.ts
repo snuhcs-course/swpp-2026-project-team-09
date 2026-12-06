@@ -16,6 +16,7 @@ import { type JoinPolicy } from '../generated/prisma/client.js';
 import {
   type FriendshipHow,
   POLICY,
+  type QuestChange,
   type UsageEvent,
   type UsageEvents,
   type UsageValue,
@@ -107,8 +108,11 @@ export class UsageService implements OnApplicationShutdown {
 
   // Call once the work is committed, outside any transaction. It returns at once: the consent's read and the send
   // happen after, and the caller's answer waits for neither.
-  sent<E extends UsageEvent>(userId: string, event: E, properties: UsageEvents[E]): void {
-    this.sentReading(userId, event, () => Promise.resolve(properties));
+  // `ids`: a random id the event carries beside its properties, a push's own (P08 ticket 21).
+  sent<E extends UsageEvent>(userId: string, event: E, properties: UsageEvents[E], ids: EventIds = {}): void {
+    if (this.client !== null) {
+      void this.send(this.client, userId, event, () => Promise.resolve(properties), tiesFor(userId), ids);
+    }
   }
 
   // As `sent`, with properties read from the database only once the account is known to allow the event, as the counts
@@ -118,7 +122,7 @@ export class UsageService implements OnApplicationShutdown {
   // one. Another User's event sent during it, and one of the minute's check, carry none.
   sentReading<E extends UsageEvent>(userId: string, event: E, read: () => Promise<UsageEvents[E]>): void {
     if (this.client !== null) {
-      void this.send(this.client, userId, event, read, tiesFor(userId));
+      void this.send(this.client, userId, event, read, tiesFor(userId), {});
     }
   }
 
@@ -137,6 +141,7 @@ export class UsageService implements OnApplicationShutdown {
     event: E,
     read: () => Promise<UsageEvents[E]>,
     ties: RequestTies | undefined,
+    ids: EventIds,
   ): Promise<void> {
     let chosen: boolean;
     try {
@@ -164,7 +169,13 @@ export class UsageService implements OnApplicationShutdown {
       await client.capture({
         distinctId: userId,
         event,
-        properties: { ...properties, source: 'server', ...tied(ties), ...age },
+        properties: {
+          ...properties,
+          source: 'server',
+          ...tied(ties),
+          ...age,
+          ...(ids.pushId === undefined ? {} : { push_id: ids.pushId }),
+        },
       });
     } catch (error) {
       this.failed(error);
@@ -191,7 +202,32 @@ export class UsageService implements OnApplicationShutdown {
   }
 }
 
+// A random id an event carries beside its registry properties, which hold none: the id of a push.
+export interface EventIds {
+  pushId?: string;
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+
+// A Quest changed by the User, for the User (P08 ticket 21): nothing while the policy does not name it. `holders`: the
+// Quest's Holders before the change, the User among them. `madeAt`: when the Quest was made, for the hours to a mark of
+// done, a leaving or an ending; left out for the other changes.
+export function questChanged(
+  usage: UsageService,
+  userId: string,
+  change: QuestChange,
+  { holders, madeAt, now }: { holders: number; madeAt?: Date | null; now?: Date },
+): void {
+  if (!POLICY.questLifecycle) {
+    return;
+  }
+  const hours =
+    madeAt === undefined || madeAt === null
+      ? {}
+      : { hours_since_made: Math.max(0, Math.floor(((now ?? new Date()).getTime() - madeAt.getTime()) / HOUR_MS)) };
+  usage.sent(userId, 'quest_changed', { change, party: holders > 1, ...hours });
+}
 
 // The whole days from `since` to `now`, never below 0.
 export function wholeDaysSince(since: Date, now: number): number {

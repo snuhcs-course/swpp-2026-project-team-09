@@ -33,6 +33,7 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -49,6 +50,7 @@ import type { LocationMissing } from './refusal-types';
 import type { ServerTimetableReading } from './timetable-reading-types';
 import { mockClient } from './mock/client';
 import { practiceClient, startPractice } from './practice';
+import { type QuestChange as QuestChangeWord, trackQuestChange } from '@/telemetry';
 import { tellAskLevels } from './plan-asks';
 import { serverClient } from './server/client';
 import type { ShownClient } from './quest-parts-types';
@@ -304,6 +306,12 @@ export function startPracticeClient(me: string): void {
   startPractice(chosenOutsidePractice, me);
 }
 
+// A change to a Quest the User holds, between the usage data's stages (P08 ticket 21), wherever a screen asks for it.
+// A change made in Practice is on Practice's own data and is no change of the User's.
+function questChange<T>(change: QuestChangeWord, request: () => Promise<T>): Promise<T> {
+  return practiceClient() === null ? trackQuestChange(change, request) : request();
+}
+
 // The one client of the app. The screens ask it and never know which of the two answers.
 export const apiClient: ShownClient = {
   completeOnboarding: (answers) => chosen().completeOnboarding(answers),
@@ -354,16 +362,18 @@ export const apiClient: ShownClient = {
   listShuttleVehicles: () => chosen().listShuttleVehicles(),
   listStudySpaces: () => chosen().listStudySpaces(),
   getQuest: (questId) => chosen().getQuest(questId),
-  dropQuest: (questId) => chosen().dropQuest(questId),
-  addSubQuest: (questId, content, key) => chosen().addSubQuest(questId, content, key),
-  editSubQuest: (questId, subQuestId, content) => chosen().editSubQuest(questId, subQuestId, content),
-  cancelSubQuest: (questId, subQuestId) => chosen().cancelSubQuest(questId, subQuestId),
-  markQuestDone: (questId) => chosen().markQuestDone(questId),
-  unmarkQuestDone: (questId) => chosen().unmarkQuestDone(questId),
-  handOverQuest: (questId, userId) => chosen().handOverQuest(questId, userId),
-  removeHolder: (questId, userId) => chosen().removeHolder(questId, userId),
+  dropQuest: (questId) => questChange('left', () => chosen().dropQuest(questId)),
+  addSubQuest: (questId, content, key) => questChange('step_added', () => chosen().addSubQuest(questId, content, key)),
+  editSubQuest: (questId, subQuestId, content) =>
+    questChange('step_edited', () => chosen().editSubQuest(questId, subQuestId, content)),
+  cancelSubQuest: (questId, subQuestId) =>
+    questChange('step_cancelled', () => chosen().cancelSubQuest(questId, subQuestId)),
+  markQuestDone: (questId) => questChange('done', () => chosen().markQuestDone(questId)),
+  unmarkQuestDone: (questId) => questChange('undone', () => chosen().unmarkQuestDone(questId)),
+  handOverQuest: (questId, userId) => questChange('handed_over', () => chosen().handOverQuest(questId, userId)),
+  removeHolder: (questId, userId) => questChange('member_removed', () => chosen().removeHolder(questId, userId)),
   writeHolderNote: (questId, words) => chosen().writeHolderNote(questId, words),
-  endQuest: (questId) => chosen().endQuest(questId),
+  endQuest: (questId) => questChange('ended', () => chosen().endQuest(questId)),
   acceptJoinRequest: (questId, requestId) => chosen().acceptJoinRequest(questId, requestId),
   declineJoinRequest: (questId, requestId) => chosen().declineJoinRequest(questId, requestId),
   listSentInvitations: (questId) => chosen().listSentInvitations(questId),
@@ -383,7 +393,7 @@ export const apiClient: ShownClient = {
   withdrawJoinRequest: (requestId) => chosen().withdrawJoinRequest(requestId),
   makeQuest: (making, key) => chosen().makeQuest(making, key),
   attendGlobalEvent: (globalEventId, title, alone) => chosen().attendGlobalEvent(globalEventId, title, alone),
-  changeQuest: (questId, change) => chosen().changeQuest(questId, change),
+  changeQuest: (questId, change) => questChange('settings', () => chosen().changeQuest(questId, change)),
   inviteToQuest: (questId, userId) => chosen().inviteToQuest(questId, userId),
   acceptInvitation: (invitationId) => chosen().acceptInvitation(invitationId),
   declineInvitation: (invitationId) => chosen().declineInvitation(invitationId),
@@ -407,7 +417,7 @@ export const apiClient: ShownClient = {
   },
   makeSeatStay: (stay, key) => chosen().makeSeatStay(stay, key),
   getBetterPlan: (questId, location, missing) => chosen().getBetterPlan(questId, location, missing),
-  changePlanQuest: (questId, making) => chosen().changePlanQuest(questId, making),
+  changePlanQuest: (questId, making) => questChange('replanned', () => chosen().changePlanQuest(questId, making)),
   getInvitationCard: (invitationId, location) => chosen().getInvitationCard(invitationId, location),
   reportLate: (questId, minutes, location) => chosen().reportLate(questId, minutes, location),
   getTutorial: () => chosen().getTutorial(),

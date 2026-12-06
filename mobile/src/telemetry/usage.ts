@@ -8,10 +8,12 @@
 
 import PostHog, { type PostHogOptions, PostHogPersistedProperty } from 'posthog-react-native';
 import { AppState, type AppStateStatus } from 'react-native';
+import { practiceOn } from '@/api/practice-on';
 import { buildTags } from './build';
 import {
   type CommonProperties,
   type EventName,
+  POLICY,
   type PropertiesOf,
   SCHEMA_VERSION,
   type ScrubbedRoute,
@@ -138,6 +140,7 @@ function common(): CommonProperties {
     schema_version: SCHEMA_VERSION,
     ...(session === null ? {} : { session_id: session }),
     ...(screen === null ? {} : { screen }),
+    ...(practiceOn() ? { practice: true as const } : {}),
   };
 }
 
@@ -171,6 +174,35 @@ export function noteScreen(pattern: string): void {
   const route = scrubbedRoute(pattern);
   screen = route;
   track('screen_viewed', { route });
+  firstScreenShown();
+}
+
+// How long the app took to start (P08 ticket 21): from the start of its JavaScript, which React Native keeps as
+// `__BUNDLE_START_TIME__` on the clock of `performance.now()`, to its first screen. Measured once for each start of the
+// app, and sent once, when sending starts or at the first screen, whichever is later. Only while `POLICY.performance`
+// is on.
+let startMs: number | null = null;
+let startSent = false;
+
+function firstScreenShown(): void {
+  startMs ??= sinceBundleStart();
+  sendStart();
+}
+
+function sinceBundleStart(): number {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- React Native's own global, absent under the tests
+  const began = (globalThis as { __BUNDLE_START_TIME__?: unknown }).__BUNDLE_START_TIME__;
+  return typeof began === 'number' ? Math.max(0, Math.round(performance.now() - began)) : -1;
+}
+
+function sendStart(): void {
+  if (startSent || startMs === null || !sending || !POLICY.performance) {
+    return;
+  }
+  startSent = true;
+  if (startMs >= 0) {
+    track('app_start_measured', { ms: startMs });
+  }
 }
 
 // The app coming back to the foreground is an `app_opened`. At a move to the background what is queued is sent, since
@@ -218,6 +250,7 @@ function startSending(token: string, id: string): void {
   identifiedAs = id;
   sending = true;
   track('app_opened');
+  sendStart();
 }
 
 // The switch off: nothing new is captured, and nothing captured before is sent. The User stays identified on the

@@ -11,10 +11,12 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
 import { type ReactElement, useEffect, useState } from 'react';
+import { notePostViewed, postViewer, useOpened } from '@/telemetry';
 import { StyleSheet } from 'react-native';
 import { EmptyState, ErrorState, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
 import type { PostView } from '@/features/party/posts';
@@ -86,6 +88,12 @@ export function PostScreen({ questId }: { questId: string }): ReactElement {
   const [ask, setAsk] = useState<Ask | null>(null);
   useToastAbove(noticePlace({ kind: 'footer', height: FOOTER }, 0).bottom, useIsFocused());
   useOwnPostIsTheRoom(post);
+  // The post shown with its content, once per opening (P08 ticket 21).
+  useOpened(post !== undefined && post !== null, () => {
+    if (post !== undefined && post !== null) {
+      notePostViewed('screen', postViewer(post.role));
+    }
+  });
   return (
     <FullScreenPanel
       footer={post === undefined || post === null ? undefined : <JoinFooter flow={flow} onAsk={setAsk} post={post} />}

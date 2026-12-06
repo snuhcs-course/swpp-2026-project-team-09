@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,7 +13,7 @@ import { endPractice } from '@/api/practice';
 import { createQueryClient } from '@/api/query-client';
 import { myUserId } from '@/auth/sign-in';
 import { keepTour, readTour } from '@/storage/tour';
-import { noteOnboardingStep } from '@/telemetry';
+import { noteOnboardingStep, noteTourMove } from '@/telemetry';
 import { TourAnchorsProvider } from './anchors';
 import {
   holdsScreen,
@@ -162,6 +163,7 @@ export function TourProvider({ children, outside }: { children: ReactNode; outsi
       return;
     }
     noteLeft(phase, event, move.phase);
+    noteTourMove(phase, move.phase);
     const was = practising(phase);
     const now = practising(move.phase);
     if (now && !was) {
