@@ -224,7 +224,7 @@ The 앱 둘러보기: a guide to how to use SNU Now, going into the tabs one at 
 _Avoid_: Tutorial (the Tutorial is about campus life), tab tour, coach marks
 
 **Practice**:
-The part of the Tour where the User tries things on the app's real screens with made-up data that stays on the phone and is gone when the Tour ends. Nothing done in Practice reaches anyone else.
+The part of the Tour where the User tries things on the app's real screens with made-up data that stays on the phone and is gone when the Tour ends. Nothing done in Practice reaches anyone else. The short tour each tab has of its own runs in Practice too, and shows the tab filled with examples.
 _Avoid_: Demo Data (Demo Data is real data on the Dev Server), sandbox, mock
 
 **Practice Person**:

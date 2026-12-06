@@ -117,7 +117,7 @@ export type MapThing =
 // How the Tour began: offered after set-up, offered again from the chapter reached, or 앱 둘러보기 in 내 정보.
 export type TourStart = 'first_offer' | 'resume' | 'replay';
 
-// How the Tour ended: its last step passed, 건너뛰기 on its offer, or 그만하기 at a step.
+// How the Tour ended: its last step passed, 건너뛰기 on its offer, or 건너뛰기 at a step.
 export type TourEnd = 'finished' | 'skipped' | 'stopped';
 
 // The events of ticket 21. `UsageEvents` of `events.ts` holds them with the others.

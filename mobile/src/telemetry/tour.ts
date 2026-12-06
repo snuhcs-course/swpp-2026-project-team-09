@@ -37,7 +37,7 @@ function safely(send: () => void): void {
 
 // One move of the Tour, from `phase` to `next`: its start (offered after set-up, offered again from the chapter
 // reached, or replayed from 내 정보), each step reached, and its end (the last step passed, 건너뛰기 on the offer, or
-// 그만하기 at a step). A move that changes neither sends nothing.
+// 건너뛰기 at a step). A move that changes neither sends nothing.
 export function noteTourMove(phase: TourPhaseShape, next: TourPhaseShape): void {
   safely(() => {
     if (next.kind === 'running') {
@@ -56,15 +56,17 @@ export function noteTourMove(phase: TourPhaseShape, next: TourPhaseShape): void 
   });
 }
 
-// A step of a tab's own tour shown, by its place among the tab's steps, from 0.
+// A step of a tab's own tour shown, by its place among the tab's steps, from 0. A tab's tour runs in Practice, so the
+// event carries `practice` as the Tour's do. A tab's tour runs in Practice, so the
+// event carries `practice` as the Tour's do.
 export function noteTabTourShown(tab: TourTab, step: number): void {
   safely(() => {
     track('tab_tour_shown', { tab, step });
   });
 }
 
-// A tab's own tour ended, at the step it showed last: by its last 다음, a press of the lit thing, the back button, or
-// leaving the tab.
+// A tab's own tour ended, at the step it showed last: by its last 다음, 건너뛰기, a press of the lit thing, the back
+// button, or leaving the tab. Noted before its Practice ends.
 export function noteTabTourEnded(tab: TourTab, step: number): void {
   safely(() => {
     track('tab_tour_ended', { tab, step });

@@ -3,6 +3,7 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { createContext, type ReactElement, type ReactNode, type RefObject, use } from 'react';
@@ -31,7 +32,7 @@ interface FloatingActionProps {
   label: string;
   onPress: () => void;
   // Handed to the button's view, as a guide that points at it registers it.
-  anchor?: { ref: RefObject<View | null>; onLayout: () => void; onTouchStart: () => void };
+  anchor?: { ref: RefObject<View | null>; onLayout: () => void };
 }
 
 // The one thing to make on a screen of lists, floating over them at the bottom right: a navy rounded square of 56

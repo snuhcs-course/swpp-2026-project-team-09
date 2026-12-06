@@ -13,6 +13,8 @@ import { noteTodayPressed } from '@/telemetry';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { ArmedAct } from '@/api/library-card-types';
+import { exampleBookings } from '@/api/mock/library-transport';
+import { practiceOn } from '@/api/practice-on';
 import { now } from '@/clock';
 import { Button, cardStyles, color, SectionHeader, space, text } from '@/design-system';
 import { koreaDateKey } from '@/korea-time';
@@ -74,7 +76,9 @@ export function useTodayBookings(): TodayBookings {
   const end = siteDate(dayAfter(today, DAYS_ON));
   // Booked or in use, soonest first, as 내 예약 shows them.
   const { loaded, reload } = useLibraryLoad(
-    async () => shownBookings(await library.myBookings(start, end), { until: null }, today),
+    // In Practice (ADR 0016) the examples, never the User's own bookings under "예시 화면".
+    async () =>
+      shownBookings(practiceOn() ? exampleBookings() : await library.myBookings(start, end), { until: null }, today),
     `${start}-${end}`,
   );
   const hiddenStays = useHiddenStays(loaded.state === 'ready' ? loaded.value : null);

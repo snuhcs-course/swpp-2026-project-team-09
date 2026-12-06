@@ -110,10 +110,13 @@ function usePracticeCache(): {
   const real = useQueryClient();
   const [cache, setCache] = useState<QueryClient | null>(null);
   const round = useRef(0);
+  // When Practice started, by the query cache's own clock.
+  const since = useRef(0);
   return {
     cache,
     round: round.current,
     start: () => {
+      since.current = Date.now();
       // The User's own name and department from the Lobby the real cache holds, for where Practice shows the User.
       const profile = real.getQueryData<Lobby>(LOBBY_KEY)?.profile;
       startPracticeClient(myUserId(), profile && { name: profile.name, department: profile.department });
@@ -124,6 +127,15 @@ function usePracticeCache(): {
       endPractice();
       cache?.clear();
       setCache(null);
+      // A real list the screens asked for as Practice started, as a tab's tour starts while its tab is drawn, was
+      // answered by Practice: it is dropped, so that no example shows without "예시 화면" while the list is fetched.
+      // The screens are not drawn over the real cache now, so what is read there is the app's own, such as what the
+      // phone keeps of the Tour.
+      real.removeQueries({
+        predicate: (query) =>
+          query.getObserversCount() === 0 &&
+          (query.state.dataUpdatedAt >= since.current || query.state.fetchStatus !== 'idle'),
+      });
       void real.invalidateQueries({ refetchType: 'all' });
     },
   };
@@ -131,7 +143,8 @@ function usePracticeCache(): {
 
 // The Tour (P09) for the signed-in place: its phase and presses for the Tour's layer and 내 정보, the anchors the
 // screens register, and Practice. While Practice lasts, `children` (the screens) are drawn anew over Practice's own
-// query cache, and again over the real one when it ends; the app's one client answers from the Practice client.
+// query cache, and again over the real one when it ends; the app's one client answers from the Practice client. A
+// tab's own tour starts and ends Practice the same way, staying on its tab.
 // `outside` is drawn over the real cache whatever the Tour does, and only while there is no Practice.
 // The Tour as the screens see it: where it stands, and a press for each of its events.
 function tourOf(phase: TourPhase, dispatch: (event: TourEvent) => void): Tour {
@@ -188,7 +201,7 @@ export function TourProvider({ children, outside }: { children: ReactNode; outsi
     <TourContext value={tour}>
       <TourHoldsContext value={kept === undefined || holdsScreen(phase)}>
         <TourAnchorsProvider>
-          <TabToursProvider idle={phase.kind === 'idle'} kept={kept}>
+          <TabToursProvider idle={phase.kind === 'idle'} kept={kept} practice={practice}>
             {practice.cache === null ? outside : null}
             <QueryClientProvider client={cache} key={practice.cache === null ? 'real' : `practice-${practice.round}`}>
               {children}

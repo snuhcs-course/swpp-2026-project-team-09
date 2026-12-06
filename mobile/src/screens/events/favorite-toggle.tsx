@@ -6,6 +6,7 @@
  * 2026-11-18  Fable 5.2  prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, RefObject } from 'react';
@@ -31,7 +32,7 @@ export function FavoriteToggle({
   besideLine?: number;
   style?: StyleProp<ViewStyle>;
   // The Tour anchor the 행사 tab's own tour lights it by (P09 ticket 09).
-  anchor?: { ref: RefObject<View | null>; onLayout: () => void; onTouchStart: () => void };
+  anchor?: { ref: RefObject<View | null>; onLayout: () => void };
 }): ReactElement | null {
   const { held, on, turn } = useFavorite(eventId);
   if (!held) {

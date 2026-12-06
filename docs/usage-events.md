@@ -53,7 +53,7 @@ Added by the layer (`CommonProperties`), beside the event's own properties.
 | `schema_version`  | number                      | `3`                                                              | The version of the events' shape                                                                                 |        |
 | `session_id`      | random id (may be left out) |                                                                  | The PostHog SDK's own session, one use of the app                                                                |        |
 | `screen`          | word (may be left out)      | a route with every id as `:id` and no query, such as `/room/:id` | The screen the event was sent on                                                                                 |        |
-| `practice`        | yes (may be left out)       |                                                                  | The event was sent in the Tour's Practice: it tells of Practice's own data, and the main server heard none of it | `tour` |
+| `practice`        | yes (may be left out)       |                                                                  | The event was sent in Practice, the Tour's or a tab's tour's: it tells of Practice's data, unheard by the server | `tour` |
 
 PostHog's SDK adds its own properties of the device (maker, model, OS version, screen size) and its `$session_id`.
 
@@ -754,7 +754,7 @@ No property of its own.
 
 ### `tour_ended`
 
-- When: The Tour ended: its last step passed, 건너뛰기 on its offer, or 그만하기 at a step.
+- When: The Tour ended: its last step passed, 건너뛰기 on its offer, or 건너뛰기 at a step.
 - Metric: O1 guidance: Tour finished or skipped
 - Gate: `tour`
 
@@ -767,7 +767,7 @@ No property of its own.
 
 ### `tab_tour_shown`
 
-- When: A step of a tab's own tour came up.
+- When: A step of a tab's own tour came up, in Practice as the Tour's.
 - Metric: O1 guidance: tab tours seen
 - Gate: `tour`
 
@@ -778,7 +778,7 @@ No property of its own.
 
 ### `tab_tour_ended`
 
-- When: A tab's own tour ended: its last 다음, a press of the lit thing, the back button, or leaving the tab.
+- When: A tab's own tour ended, and its Practice with it: its last 다음, 건너뛰기, a press of the lit thing, the back button, or leaving the tab.
 - Metric: O1 guidance: tab tours seen to the end
 - Gate: `tour`
 

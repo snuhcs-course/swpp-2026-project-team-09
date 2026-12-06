@@ -22,6 +22,7 @@ export type AnchorName =
   | 'map.ask'
   | 'answer.words'
   | 'answer.together'
+  | 'answer.history'
   | 'answer.main'
   | 'quests.made'
   | 'quests.done'
@@ -29,7 +30,7 @@ export type AnchorName =
   | 'post.join'
   | 'room.activate'
   | 'map.member'
-  // The tabs' own tours (ticket 09).
+  // The tabs' own tours (tickets 09 and 11).
   | 'party.tabs'
   | 'party.post'
   | 'party.write'
@@ -76,6 +77,10 @@ export const CHAPTERS: readonly TourChapter[] = [
       { anchor: 'map.ask', says: '궁금한 건 여기에 물어봐. 한번 눌러 볼래?', press: { types: '배고파' } },
       { anchor: 'answer.words', says: 'AI는 제안만 해. 실행은 네가 눌러야 돼.' },
       { anchor: 'answer.together', says: '친구랑 먹고 싶으면 + 같이. 둘 다 비는 시간을 찾아 줘.' },
+      {
+        anchor: 'answer.history',
+        says: '답을 닫아도 대화는 남아. 여기나 입력창 위 ‘이어서’를 누르면 다시 볼 수 있어.',
+      },
       { anchor: 'answer.main', says: '마음에 들면 눌러서 퀘스트로 만들어 봐.', press: {} },
     ],
   },
