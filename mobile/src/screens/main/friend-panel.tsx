@@ -221,7 +221,13 @@ function useMineOff(friends: readonly FriendView[] | undefined): MineOff {
   const sharing = useSharingSwitch();
   return {
     mineOff,
-    chips: !(mineOff && friends?.every(({ presence }) => presence === 'off') === true),
+    // With no Friend at all there is nobody to mislabel, and 전체 stays.
+    chips: !(
+      mineOff &&
+      friends !== undefined &&
+      friends.length > 0 &&
+      friends.every(({ presence }) => presence === 'off')
+    ),
     note: mineOff ? (
       <View style={styles.off} testID="friend-panel-master-off">
         <MasterOffNote
