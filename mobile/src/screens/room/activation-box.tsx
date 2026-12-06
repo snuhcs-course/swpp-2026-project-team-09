@@ -10,6 +10,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useEffect, useRef } from 'react';
@@ -22,6 +23,7 @@ import { myUserId } from '@/auth/sign-in';
 import { useMotionAllowed } from '@/hooks/use-reduce-motion';
 import { LiveDot } from '../party/live-dot';
 import type { Ask } from './confirm-sheet';
+import { TourAnchor } from '@/features/tour/anchors';
 import { leaveAsk } from './party-asks';
 import { type PartyEntry, usePartyEntry } from './use-party-entry';
 import type { RoomActions } from './use-room-actions';
@@ -193,6 +195,12 @@ export function ActivationBar(props: ActivationBarProps & { onHeight: (height: n
   const { room, onHeight } = props;
   const entry = usePartyEntry(props.onAsk);
   const { activation, stepAhead } = room;
+  const open = (): void => {
+    entry.open(room.quest, room.otherParty, true);
+  };
+  const tourOpen = (): void => {
+    entry.openNow(room.quest, room.otherParty);
+  };
   return (
     <View
       accessibilityLabel="파티 활성화"
@@ -202,19 +210,14 @@ export function ActivationBar(props: ActivationBarProps & { onHeight: (height: n
     >
       <Fade shown={activation.state === 'in' ? `in-${String(activation.joined)}` : activation.state}>
         {activation.state === 'none' ? (
-          <View style={styles.state} testID="activation-none">
-            <Button
-              disabled={!stepAhead}
-              full
-              icon="pin"
-              onPress={() => {
-                entry.open(room.quest, room.otherParty, true);
-              }}
-            >
-              파티 활성화
-            </Button>
-            <Caption>{stepAhead ? ACTIVATION_WHAT : NO_STEP_AHEAD}</Caption>
-          </View>
+          <TourAnchor name="room.activate" press={stepAhead ? tourOpen : undefined}>
+            <View style={styles.state} testID="activation-none">
+              <Button disabled={!stepAhead} full icon="pin" onPress={open}>
+                파티 활성화
+              </Button>
+              <Caption>{stepAhead ? ACTIVATION_WHAT : NO_STEP_AHEAD}</Caption>
+            </View>
+          </TourAnchor>
         ) : (
           runningState({ ...props, entry, activation })
         )}

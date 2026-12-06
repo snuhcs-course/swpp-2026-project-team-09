@@ -8,6 +8,7 @@
  * 2026-11-17  Opus 5.5   prompted by TaeHyun79
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -15,6 +16,7 @@ import { type ReactElement, useEffect, useState } from 'react';
 import { Animated, type LayoutChangeEvent, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { cardStyles, color, font, Icon, radius, space, SwitchRow, text } from '@/design-system';
+import { useTourAnchor } from '@/features/tour/anchors';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { useSending } from '@/position';
 import { BackgroundRow } from './background-row';
@@ -83,8 +85,19 @@ function Whole(): ReactElement {
 // The 위치 공유 card on 내 정보, the only place with the Master Switch (P15 ticket 1).
 export function SharingCard({ sharing, outlined, onLayout }: SharingCardProps): ReactElement {
   const { offCampus, privateZone } = useSending();
+  // 내 정보's own tour points at the card (P09 ticket 09).
+  const anchor = useTourAnchor('me.sharing');
   return (
-    <View onLayout={onLayout} style={[cardStyles.card, styles.card]}>
+    <View
+      collapsable={false}
+      onLayout={(event) => {
+        onLayout(event);
+        anchor.onLayout();
+      }}
+      onTouchStart={anchor.onTouchStart}
+      ref={anchor.ref}
+      style={[cardStyles.card, styles.card]}
+    >
       <Text accessibilityRole="header" style={styles.title}>
         위치 공유
       </Text>

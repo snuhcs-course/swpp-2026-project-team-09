@@ -24,6 +24,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { IconName } from './icon';
@@ -95,6 +96,12 @@ export const color = {
   // so that a band that crosses itself stays one colour.
   routeOn: '#5679E4',
   routeShuttleOn: '#C9B0EE',
+  // The Tour's (P09) own: the gold of the lit thing's ring, the chapter label and the done steps' dots, its deeper
+  // shade, the warm paper of the guide's bubble and sheets, and the words "밝은 곳을 눌러 봐" on it.
+  tourGold: '#F2C14E',
+  tourGoldDeep: '#E9A920',
+  tourPaper: '#FFFDF7',
+  tourHint: '#8A6A10',
 } as const;
 
 // A 4-point grid. The key is the design system's step: space[4] is `space-4`, 16 points.
