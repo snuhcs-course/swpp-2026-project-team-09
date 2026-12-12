@@ -13,8 +13,8 @@ import { studyOutOfReach } from './lookup/study-group.js';
 // Whether a day is refused for a Plan that names its event: only a day past. An interest mark's events and a new Quest
 // for a Global Event are planned on the event's own day however far ahead it is, and so are that answer's own buttons
 // and a follow-up over it; every other Plan keeps today to a week ahead.
-export function dayOutOfReach(date: string, namesEvent: boolean, now: Date): boolean {
-  return namesEvent ? date < koreaDate(now) : outOfReach(date, now);
+export function dayOutOfReach(date: string, ofEvent: boolean, now: Date): boolean {
+  return ofEvent ? date < koreaDate(now) : outOfReach(date, now);
 }
 
 export function namesEvent(input: PlanInput): boolean {

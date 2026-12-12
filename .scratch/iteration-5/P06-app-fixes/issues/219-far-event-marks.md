@@ -42,7 +42,7 @@ Checked for the same kind of fault (an app press that asks a day the server refu
 ## Acceptance
 
 - [x] Named events weeks ahead are in reach, a day past and a whole day's events past a week are not (`recalculation-reach.unit`, failing before for the 12/29 case).
-- [x] From a far answer, "여기로", "새로 모집" and a follow-up that names the event are planned, and a whole day's events and a new Quest for an activity are still refused (`plans-alone-events.integration`, `plans-new-quest.integration`, `assistant-events.integration`, `recalculation-reach.unit`; the four far cases failed before).
+- [x] From a far answer, "여기로", "새로 모집" and a follow-up that names the event are planned, and a whole day's events and a new Quest for an activity are still refused (`plans-alone-events.integration`, `plans-new-quest.integration`, `assistant-events-far.integration`, `recalculation-reach.unit`; the four far cases failed before).
 - [ ] After the server Release, the 12/29 mark opens its answer on the phone.
 
 ## Comments

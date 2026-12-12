@@ -5,7 +5,6 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
- * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import request from 'supertest';
@@ -240,29 +239,6 @@ describe('Events a search returned', () => {
 
     expect(answerIn(response.body).plans.map(({ id }) => id)).toEqual([concert]);
     expect(answerIn(response.body).input).toEqual({ kind: 'events', date, eventIds: [concert] });
-  });
-
-  // A follow-up over the answer of an interest mark weeks ahead (P06 ticket 219) plans its events again.
-  it('are planned on their own day four weeks ahead, where the events of a whole day are refused', async () => {
-    const today = '2089-03-04';
-    const date = '2089-04-01';
-    await stage.asking(today, '13:50');
-    const fair = await eventAt(date, '먼 채용박람회', ['10:00', '17:00'], ['73', '문화관']);
-    stage.standAt(`${today}T13:50:00+09:00`);
-
-    const named = await stage.send(
-      [
-        { tool: 'searchGlobalEvents', input: { from: date, to: date, words: ['채용'] } },
-        planEvents(date, [fair.id]),
-        { text: '…' },
-      ],
-      EVENTS_APP,
-      '그날 채용박람회 갈래',
-    );
-    const whole = await stage.send([planEvents(date), { text: '…' }], EVENTS_APP, '그날 볼 만한 거 있어?');
-
-    expect(answerIn(named.body).plans.map(({ id }) => id)).toEqual([fair.id]);
-    expect(replySchema.parse(whole.body).answer).toBeNull();
   });
 
   it('are refused when no search returned them in the message, and nothing is planned', async () => {
