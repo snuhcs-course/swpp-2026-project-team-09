@@ -17,7 +17,9 @@ One rule, `restaurantsNamed` (`main-server/src/menus/restaurant-names.ts`), used
 
 1. the Restaurant whose name the words are, spaces and case aside;
 2. those whose name holds the words (as before);
-3. those whose name holds the words without `식당` or `학식`, and those students call by them (`관악사`, `긱사`, `긱식`, `기식` for the dormitory's; `학관` for 학생회관식당; `제3식당`, `삼식당`, `농식` for 3식당).
+3. those a part of whose name the words are once `식당`, `학식` and `생협` are left out (기숙사 and 919동 are the parts of 생협기숙사(919동); a part is named by the whole of it or by all but its last letter, as 동원 for 동원관), and those students call exactly so (`관악사`, `긱사`, `긱식`, `기식` for the dormitory's; `학관` for 학생회관식당; `제3식당`, `삼식당`, `농식` for 3식당).
+
+A short name is matched as the whole of what was said, so 제2공학관 식당, which ends in 학관, finds nothing. A word too general to name one Restaurant finds nothing either.
 
 | Said                     | Was         | Now                  |
 | ------------------------ | ----------- | -------------------- |
@@ -30,6 +32,9 @@ One rule, `restaurantsNamed` (`main-server/src/menus/restaurant-names.ts`), used
 | 동원 식당                | none        | 동원관식당           |
 | 자하연 식당              | both floors | both floors          |
 | 302동 식당 to `planMeal` | refused     | planned at 302동식당 |
+| 삼식당                   | none        | 3식당                |
+| 제2공학관 식당, 약학관   | none        | none                 |
+| 학생식당, 생협 식당      | none        | none                 |
 | 없는식당                 | none        | none                 |
 
 `planMeal` takes what a person says when the Restaurants so called stand at one Place (`RestaurantPlaces.placeCalled`); a name of Restaurants at two Places is refused as before.
