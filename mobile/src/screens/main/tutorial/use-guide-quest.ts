@@ -4,6 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -74,7 +75,7 @@ export function useGuideQuest(): GuideQuest {
       const idempotencyKey = keys.current.get(asked) ?? newIdempotencyKey();
       keys.current.set(asked, idempotencyKey);
       // A guide's Quest is taken alone: a solo plan for the usage data (P08 ticket 18).
-      trackAction({ action: 'solo_plan_creation' }, () => apiClient.makeQuest(making, idempotencyKey))
+      trackAction({ action: 'solo_plan_creation', entry: 'guide' }, () => apiClient.makeQuest(making, idempotencyKey))
         .then(
           () => {
             keys.current.delete(asked);

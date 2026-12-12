@@ -4,10 +4,12 @@
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, useEffect, useState } from 'react';
+import { noteTodayPressed } from '@/telemetry';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { ArmedAct } from '@/api/library-card-types';
@@ -94,6 +96,7 @@ const LINK_WORDS: Record<ArmedAct['act'], string> = { cancel: ACT_WORDS.cancel.c
 function useOpenBookings(): (armed: Omit<ArmedAct, 'asked'> | null) => void {
   const { setRaised } = useAiRaised();
   return (armed) => {
+    noteTodayPressed(armed === null ? 'booking' : 'booking_act');
     setRaised(true);
     router.navigate(bookingsAddress(armed));
   };

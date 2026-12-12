@@ -694,6 +694,41 @@ Where the code shows a row cannot work as written; the intent is kept. Each is a
 13. **Consent.** Raising the version asks everyone again, including those carried over quietly in ticket 11, and the
     main server sends nothing between the server Release and each User's new answer.
 
+## Correlation and run records
+
+Added 2026-12-06, as ticket [19](issues/19-correlation-and-run-records.md), on top of the Beta additions and before
+the beta test's first day, since an event added later is not filled in for the days before it. The events of tickets
+12 to 18 meet on the User id, and on `context_id` only for an action that started from an answer of the Assistant.
+This part gives every event the ids that join it with the others, and records what each run of the model took.
+
+- **Four ids.** `user_id` (the account, as before); `session_id` (one use of the app: the PostHog SDK's own session,
+  not a second one of ours); `context_id` (one attempt: as in ticket 18, and for a friendship and a timetable import too
+  once the policy's wording allows it); and the main server's request id, which stays in the
+  main server's log (`req_id`).
+- **The envelope.** Every app event carries `session_id`, `screen`, `ota_update_id` and `schema_version`. The app
+  sends `X-Session-Id`, `X-App-Release` and `X-Context-Id` on its requests, and the main server puts `session_id`,
+  `app_release` and `context_id` on the events a request sends for its own User. A request reads the session and
+  writes nothing, so that requests alone do not keep a session alive, and a request of a User who did not choose usage
+  data carries neither the session nor the Release.
+- **`entry`.** Where an action began: a button under an answer, a tapped notification, an invite link, a guide, or the
+  tab. `origin` is unchanged. An origin no action took sends `assistant_origin_dropped` with why.
+- **`assistant_run_completed`.** One main server event for each run of the model, answered or not: the outcome, the
+  whole time and which question of the flow it was. Built and not sent until the policy names them: the model, its
+  steps, the tools it used by name, the time inside tools and the finish reason. Never a question, an answer, or a
+  tool's input or result.
+- **`assistant_answer_*`.** The stages of an answer recalculated with no model.
+
+What it sends is random ids, fixed words, counts and times, to the Users who chose usage data, as before. It changes
+no native file and no consent version. Eight values wait for the privacy policy's wording and are built but not sent,
+since the policy's part "사용 기록" does not name them: the request's id on an event; a run's token counts; the names
+of the tools a run used; the model that ran and its provider; a run's step and tool-call counts, its time inside tools
+and its finish reason; the account's age in whole days (`account_age_days`, on the main server's events); a
+`context_id` for a friendship and a timetable import, which had none; and the flow and session ids on the main
+server's log lines. Of a User who did not choose usage data the main server logs nothing it did not log before. The
+Tour's
+events, an event dictionary made from the two registries, and a chart that reconciles the app's `_completed` with the
+main server's are later tickets.
+
 ## Tickets
 
 | #   | Ticket                                                                              | Kind                            | Blocked by                                        |
@@ -716,6 +751,7 @@ Where the code shows a row cannot work as written; the intent is kept. Each is a
 | 16  | The dashboard "Beta" in PostHog                                                     | An agent, with a person's key   | 15                                                |
 | 17  | The consent screen asks for an answer on usage data, with two buttons               | Code                            | 11                                                |
 | 18  | [Beta: usage data for the beta test's plan](issues/18-beta-usage-data.md)           | Code, a person's review and key | None                                              |
+| 19  | [Ids that join the events, and a record of each model run](issues/19-correlation-and-run-records.md) | Code, a person's review | None                                  |
 
 02, 03 and 05 can be built before the account exists, since a build without the DSN is silent. Ticket 02 changes
 native files and raises `version`; 03 to 05 do not.

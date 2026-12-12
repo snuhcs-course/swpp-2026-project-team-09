@@ -13,6 +13,7 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -51,12 +52,22 @@ import LegalScreen from '@/app/legal/[document]';
 import OnboardingScreen from '@/app/onboarding';
 import SignInScreen from '@/app/sign-in';
 import { AppProviders } from '@/app-providers';
+import { RouteBreadcrumb } from '@/telemetry';
+
+// Whether the root layout tells the telemetry layer each change of screen, as the app's own does (`RouteBreadcrumb`).
+// Off unless a test of the usage data's screen and tab asks for it, before it starts the app.
+let breadcrumb = false;
+
+export function tellScreens(on: boolean): void {
+  breadcrumb = on;
+}
 
 // The root layout without the fonts, which a test does not load.
 function Layout(): ReactElement {
   return (
     <AppProviders>
       <Stack screenOptions={{ headerShown: false }} />
+      {breadcrumb ? <RouteBreadcrumb /> : null}
     </AppProviders>
   );
 }

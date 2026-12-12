@@ -9,6 +9,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -99,7 +100,7 @@ describe('opening an Invite Link', () => {
   });
 
   it('shows the accept screen after the loading screen, at a start of the app', async () => {
-    await keep({ signedIn: true, consent: { version: 2, usage: false }, onboardingCompleted: true });
+    await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
     await startApp(`/invite/${TOKEN}`);
     await pass(1000);
     await pass(1000);
@@ -114,7 +115,7 @@ describe('opening an Invite Link', () => {
     server.on(`GET /invite-links/${TOKEN}`, { status: 200, body: { sender: SENDER, status: 'usable' } });
     server.on('POST /auth/google', {
       status: 200,
-      body: { ...TOKENS, onboarding: { completed: true }, consent: { version: 2, usage: false } },
+      body: { ...TOKENS, onboarding: { completed: true }, consent: { version: 3, usage: false } },
     });
     jest.mocked(askGoogle).mockResolvedValue({
       kind: 'token',
@@ -245,11 +246,13 @@ describe('Friends on the map', () => {
     expect(screen.queryByRole('button', { name: '김민준' })).toBeNull();
   });
 
-  it('shows no Avatar for a Friend who is not visible, and 위치 꺼짐 in the lists', async () => {
+  // The Lobby's Master Switch is off here, so the list says whose switch hides the Friend (P06 ticket 223).
+  it('shows no Avatar for a Friend who is not visible, and that the User’s own sharing is off in the list', async () => {
     await openMain();
 
     expect(screen.queryByRole('button', { name: '서지우' })).toBeNull();
-    expect(screen.getByText('위치 꺼짐')).toBeVisible();
+    expect(screen.queryByText('위치 꺼짐')).toBeNull();
+    expect(screen.getByText('내 위치 공유 꺼짐')).toBeVisible();
   });
 });
 

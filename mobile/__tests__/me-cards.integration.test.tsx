@@ -6,6 +6,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -45,7 +46,7 @@ describe("내 정보's cards", () => {
   it("draw a line between the activity rows and none under any card's last row", async () => {
     await openMe();
 
-    for (const name of ['친구 관리 12', '탭 안내 다시 보기']) {
+    for (const name of ['친구 관리 12', '앱 둘러보기']) {
       expect(screen.getByRole('button', { name })).not.toHaveStyle({ borderBottomWidth: 1 });
     }
     expect(screen.getByRole('button', { name: /^관심사/u })).not.toHaveStyle({ borderBottomWidth: 1 });

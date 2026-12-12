@@ -10,11 +10,16 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useState } from 'react';
+import { noteEventParty, noteEventsFilter } from '@/telemetry';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ChipRow, color, EmptyState, ErrorState, LoadingState, NO_RESULTS, type RowChip, space } from '@/design-system';
+import { TourAnchor } from '@/features/tour/anchors';
+import { useTabTour } from '@/features/tour/use-tab-tours';
 import {
   EVENT_SEARCH_HINT,
   type EventFilter,
@@ -77,11 +82,12 @@ function List({ sources, filter, search, kept, focused, scroll, onCardAt, onOpen
   }
   return (
     <ScrollView contentContainerStyle={styles.list} ref={scroll}>
-      {views.map((event) => (
+      {views.map((event, at) => (
         <EventRow
           event={event}
           focused={event.id === focused}
           key={event.id}
+          lit={at === 0}
           onLayout={(y) => {
             onCardAt(event.id, y);
           }}
@@ -117,7 +123,7 @@ function Sheets({ opened, onOpen, sheets, quests }: SheetsProps): ReactElement {
           kind: 'party',
           onPress: (event) => {
             onOpen(null);
-            sheets.setRecruitEvent(event);
+            finding(sheets.setRecruitEvent)(event);
           },
         }}
       />
@@ -137,6 +143,29 @@ function searchOf(words: string | null, onWords: (words: string | null) => void)
   return { label: '행사 검색', field: '행사 검색어', placeholder: EVENT_SEARCH_HINT, words, onWords };
 }
 
+// The tab's presses as the usage data hears them (P08 ticket 21), each then doing what it did: a filter chosen, the ☆
+// turned, and 파티 찾기 on a row or in the detail sheet.
+function choosing(setFilter: (filter: EventFilter) => void): (filter: EventFilter) => void {
+  return (chosen) => {
+    noteEventsFilter(chosen);
+    setFilter(chosen);
+  };
+}
+
+function turnStarred(starred: { on: boolean; turn: () => void }): () => void {
+  return () => {
+    noteEventsFilter(starred.on ? 'starred_off' : 'starred_on');
+    starred.turn();
+  };
+}
+
+function finding<Event>(open: (event: Event) => void): (event: Event) => void {
+  return (event) => {
+    noteEventParty('find');
+    open(event);
+  };
+}
+
 // The 행사 tab, the `Events` frame: the published Global Events, one row each, and their 파티. A row opens the
 // `EventsDetail` sheet.
 export function EventsScreen({ focus, onFocused }: EventsScreenProps): ReactElement {
@@ -153,6 +182,7 @@ export function EventsScreen({ focus, onFocused }: EventsScreenProps): ReactElem
   const quests = data?.quests ?? [];
   const sheets = useEventSheets();
   const starred = useStarred(data?.events);
+  useTabTour('events');
   return (
     <TabScreen
       search={searchOf(search, (words) => {
@@ -163,10 +193,12 @@ export function EventsScreen({ focus, onFocused }: EventsScreenProps): ReactElem
         }
       })}
       title="행사"
-      toggle={{ icon: 'star', label: '별표한 행사만 보기', on: starred.on, onToggle: starred.turn }}
+      toggle={{ icon: 'star', label: '별표한 행사만 보기', on: starred.on, onToggle: turnStarred(starred) }}
     >
       <View style={styles.ground}>
-        <ChipRow chips={FILTERS} onSelect={setFilter} selected={filter} />
+        <TourAnchor name="events.filters">
+          <ChipRow chips={FILTERS} onSelect={choosing(setFilter)} selected={filter} />
+        </TourAnchor>
         {data === undefined && isPending ? <LoadingState /> : null}
         {data === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
         {data === undefined ? null : (
@@ -175,7 +207,7 @@ export function EventsScreen({ focus, onFocused }: EventsScreenProps): ReactElem
             filter={filter}
             kept={starred.kept}
             onOpen={setOpened}
-            onParty={sheets.setRecruitEvent}
+            onParty={finding(sheets.setRecruitEvent)}
             search={search ?? ''}
             sources={data}
           />

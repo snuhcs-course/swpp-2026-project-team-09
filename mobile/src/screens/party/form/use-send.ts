@@ -18,6 +18,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, useQueryClient } from '@tanstack/react-query';
@@ -43,7 +44,7 @@ import {
 import { refusalWords } from '@/features/quests/refusals';
 import { ROOM_WORDS } from '@/features/quests/room-words';
 import { useAskForPush } from '@/push/push-ask-host';
-import { trackAction } from '@/telemetry';
+import { trackAction, whileMaking } from '@/telemetry';
 import { answerLost, type LostAttend, madeByLostAttend, useRetry } from './use-retry';
 
 const NOT_SAVED = '저장하지 못했어요. 다시 시도해 주세요';
@@ -118,7 +119,12 @@ export const STEPS_NOT_SAVED = '일부 일정을 저장하지 못했어요';
 
 // The words of the room's toast when what follows attending fails, or null when it all went through. Attending makes
 // the Quest alone, so the form's 일정 after the event's follow it one by one, in their order (P06 ticket 161).
-async function finishAttended(attended: Quest, form: PartyForm, elsewhere: boolean): Promise<string | null> {
+function finishAttended(attended: Quest, form: PartyForm, elsewhere: boolean): Promise<string | null> {
+  // Part of making the 파티, for the usage data: no change to a Quest the User holds (P08 ticket 22).
+  return whileMaking(attended.id, () => fillAttended(attended, form, elsewhere));
+}
+
+async function fillAttended(attended: Quest, form: PartyForm, elsewhere: boolean): Promise<string | null> {
   try {
     await recruitFor(attended, form, elsewhere);
   } catch (error) {

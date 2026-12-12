@@ -10,6 +10,7 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -69,6 +70,8 @@ function Row({ row, onPress }: { row: RecruitRowView; onPress: () => void }): Re
           <View style={styles.rowTop}>
             <RowBadge badge={row.badge} />
             <Text style={styles.fill}>{row.fill}</Text>
+            {/* The 파티 form's own words for the Approval policy (the alpha test of 2026-11-30). */}
+            {row.approval ? <Badge tone="neutral">승인 후 참여</Badge> : null}
           </View>
           <Text numberOfLines={1} style={styles.rowTitle}>
             {row.title}

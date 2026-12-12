@@ -6,6 +6,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { LibraryCardData, LibrarySpace } from '@/api/assistant-types';
@@ -92,7 +93,7 @@ export async function sendBooking(
 ): Promise<CardFailure | null> {
   const { card, space, slot } = booking;
   // The seat card is an answer's: its 예약하기 is the answer's `book` button (P08 ticket 18).
-  actionPressed('book');
+  actionPressed('book', undefined, space.unit === 'room' ? 'library_room' : 'library_seat');
   if (booking.readFor !== readKeyOf(space, slot)) {
     return { failure: null, message: SEATS_STALE };
   }

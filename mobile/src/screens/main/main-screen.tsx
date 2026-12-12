@@ -28,6 +28,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -227,7 +228,7 @@ function useMainParts(): MainParts {
   const guide = useGuideMap({ flow: tutorial, map, room, me: me.position, route: route.line, overMap });
   const view = useMapView(chat, map, room, { me, ...routeLines, cards, selection, guide }, unasked);
   const away = useLoweredAway(framedRoom.room);
-  const cardAsk = useCardAsk(selection, layers.chat.said, layers.chat.framed);
+  const cardAsk = useCardAsk(selection, layers.chat.said, layers.chat.framed, tutorial.tutorial?.quests);
   const cardRoute = useCardRoute(layers.route, selection, room);
   return {
     map,

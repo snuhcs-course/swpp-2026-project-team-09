@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { call } from '@/api/server/http';

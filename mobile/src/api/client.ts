@@ -32,6 +32,8 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -47,6 +49,8 @@ import type { Lookup, Tapped } from './lookup-types';
 import type { LocationMissing } from './refusal-types';
 import type { ServerTimetableReading } from './timetable-reading-types';
 import { mockClient } from './mock/client';
+import { practiceClient, type PracticeWho, startPractice } from './practice';
+import { questChange } from './tracked-quest-change';
 import { tellAskLevels } from './plan-asks';
 import { serverClient } from './server/client';
 import type { ShownClient } from './quest-parts-types';
@@ -287,8 +291,20 @@ export interface ApiClient extends KeptNotificationsClient {
 // The main server's client in a build that asks it, and the mocks everywhere else (`asksMainServer()`), each with the
 // mocked parts of a Quest added (`./quest-parts/`): every part in the mock build, and no invented people in the build
 // that asks the main server. Chosen at each call, so that a test can choose by its settings and replace an operation.
-function chosen(): ShownClient {
+function chosenOutsidePractice(): ShownClient {
   return asksMainServer() ? withQuestParts(serverClient, 'server') : withQuestParts(mockClient, 'mock');
+}
+
+// While the Tour is in Practice (ADR 0016), the Practice client, which passes on to the client above only what is not
+// Practice's.
+function chosen(): ShownClient {
+  return practiceClient() ?? chosenOutsidePractice();
+}
+
+// Practice from now on, until `endPractice` (`./practice.ts`), for the signed-in User `me`, named as `who` when the
+// app knows the profile.
+export function startPracticeClient(me: string, who?: PracticeWho): void {
+  startPractice(chosenOutsidePractice, me, who);
 }
 
 // The one client of the app. The screens ask it and never know which of the two answers.
@@ -341,16 +357,18 @@ export const apiClient: ShownClient = {
   listShuttleVehicles: () => chosen().listShuttleVehicles(),
   listStudySpaces: () => chosen().listStudySpaces(),
   getQuest: (questId) => chosen().getQuest(questId),
-  dropQuest: (questId) => chosen().dropQuest(questId),
-  addSubQuest: (questId, content, key) => chosen().addSubQuest(questId, content, key),
-  editSubQuest: (questId, subQuestId, content) => chosen().editSubQuest(questId, subQuestId, content),
-  cancelSubQuest: (questId, subQuestId) => chosen().cancelSubQuest(questId, subQuestId),
-  markQuestDone: (questId) => chosen().markQuestDone(questId),
-  unmarkQuestDone: (questId) => chosen().unmarkQuestDone(questId),
-  handOverQuest: (questId, userId) => chosen().handOverQuest(questId, userId),
-  removeHolder: (questId, userId) => chosen().removeHolder(questId, userId),
+  dropQuest: (questId) => questChange('left', questId, () => chosen().dropQuest(questId)),
+  addSubQuest: (id, content, key) => questChange('step_added', id, () => chosen().addSubQuest(id, content, key)),
+  editSubQuest: (questId, subQuestId, content) =>
+    questChange('step_edited', questId, () => chosen().editSubQuest(questId, subQuestId, content)),
+  cancelSubQuest: (questId, subQuestId) =>
+    questChange('step_cancelled', questId, () => chosen().cancelSubQuest(questId, subQuestId)),
+  markQuestDone: (questId) => questChange('done', questId, () => chosen().markQuestDone(questId)),
+  unmarkQuestDone: (questId) => questChange('undone', questId, () => chosen().unmarkQuestDone(questId)),
+  handOverQuest: (id, userId) => questChange('handed_over', id, () => chosen().handOverQuest(id, userId)),
+  removeHolder: (id, userId) => questChange('member_removed', id, () => chosen().removeHolder(id, userId)),
   writeHolderNote: (questId, words) => chosen().writeHolderNote(questId, words),
-  endQuest: (questId) => chosen().endQuest(questId),
+  endQuest: (questId) => questChange('ended', questId, () => chosen().endQuest(questId)),
   acceptJoinRequest: (questId, requestId) => chosen().acceptJoinRequest(questId, requestId),
   declineJoinRequest: (questId, requestId) => chosen().declineJoinRequest(questId, requestId),
   listSentInvitations: (questId) => chosen().listSentInvitations(questId),
@@ -370,7 +388,7 @@ export const apiClient: ShownClient = {
   withdrawJoinRequest: (requestId) => chosen().withdrawJoinRequest(requestId),
   makeQuest: (making, key) => chosen().makeQuest(making, key),
   attendGlobalEvent: (globalEventId, title, alone) => chosen().attendGlobalEvent(globalEventId, title, alone),
-  changeQuest: (questId, change) => chosen().changeQuest(questId, change),
+  changeQuest: (questId, change) => questChange('settings', questId, () => chosen().changeQuest(questId, change)),
   inviteToQuest: (questId, userId) => chosen().inviteToQuest(questId, userId),
   acceptInvitation: (invitationId) => chosen().acceptInvitation(invitationId),
   declineInvitation: (invitationId) => chosen().declineInvitation(invitationId),
@@ -382,15 +400,19 @@ export const apiClient: ShownClient = {
   askAssistant: (messages, context) => chosen().askAssistant(messages, context),
   recalculateAnswer: (...asked) => chosen().recalculateAnswer(...asked),
   answerTap: (tapped, location, missing) => chosen().answerTap(tapped, location, missing),
-  // Whatever screen made the Quest, the question about the Friends the reply names is asked by its own host.
+  // Whatever screen made the Quest, the question about the Friends the reply names is asked by its own host; never for
+  // a Quest Practice made, whose Friends are the mock's.
   makePlanQuest: async (making, key) => {
+    const practising = practiceClient() !== null;
     const made = await chosen().makePlanQuest(making, key);
-    tellAskLevels(made.askLevels);
+    if (!practising) {
+      tellAskLevels(made.askLevels);
+    }
     return made;
   },
   makeSeatStay: (stay, key) => chosen().makeSeatStay(stay, key),
   getBetterPlan: (questId, location, missing) => chosen().getBetterPlan(questId, location, missing),
-  changePlanQuest: (questId, making) => chosen().changePlanQuest(questId, making),
+  changePlanQuest: (id, making) => questChange('replanned', id, () => chosen().changePlanQuest(id, making)),
   getInvitationCard: (invitationId, location) => chosen().getInvitationCard(invitationId, location),
   reportLate: (questId, minutes, location) => chosen().reportLate(questId, minutes, location),
   getTutorial: () => chosen().getTutorial(),

@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { userEvent } from '@testing-library/react-native';
@@ -36,7 +37,7 @@ export async function signOut(user: User, server: FakeServer, reply: Reply = SIG
 export async function signIn(user: User, server: FakeServer): Promise<void> {
   server.on('POST /auth/google', {
     status: 200,
-    body: { ...TOKENS, onboarding: { completed: true }, consent: { version: 2, usage: false } },
+    body: { ...TOKENS, onboarding: { completed: true }, consent: { version: 3, usage: false } },
   });
   jest.mocked(askGoogle).mockResolvedValue({
     kind: 'token',

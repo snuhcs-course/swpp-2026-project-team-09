@@ -3,11 +3,14 @@
  *
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useState } from 'react';
 import type { PositionPermission } from '@/position';
+import { useTourHolds } from '@/features/tour/use-tour';
 import { keep, readKept } from '@/storage/kept';
+import { useSharingAsk } from '../sharing-ask';
 import { useLocationOffer } from './answer/location-offer';
 
 export interface LocationExplaining {
@@ -51,7 +54,9 @@ function useAnswered(): [boolean | null, () => void] {
 }
 
 // The explanation before the location prompt appears by itself once on a phone: the first time the main screen opens
-// to a User whom the system never asked. After an answer it comes only when it is asked for.
+// to a User whom the system never asked. After an answer it comes only when it is asked for. It waits behind the
+// first-run ask to turn the Master Switch on and behind the Tour's sheets and steps, so that one thing is on screen at
+// a time, and a User who answered that ask, which says the same, is not shown it by itself (P06 ticket 223).
 export function useLocationExplanation(permission: PositionPermission): LocationExplaining {
   const [answered, answer] = useAnswered();
   const [asked, setAsked] = useState(false);
@@ -63,5 +68,7 @@ export function useLocationExplanation(permission: PositionPermission): Location
     answer();
     setAsked(false);
   }, [answer]);
-  return { explaining: asked || (permission === 'unasked' && answered === false), explain, close };
+  const ask = useSharingAsk();
+  const waits = useTourHolds() || ask.holds || ask.answered;
+  return { explaining: asked || (permission === 'unasked' && answered === false && !waits), explain, close };
 }

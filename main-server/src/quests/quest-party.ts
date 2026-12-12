@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -18,6 +19,7 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import { UsersService } from '../users/users.service.js';
 import { CLOCK, type Clock } from './clock.js';
 import { newLeaderTold, tellNewLeader } from './new-leader.js';
+import { questMadeAt } from './quest-made-at.js';
 import { QuestsService } from './quests.service.js';
 
 // The Party running for a Quest (its activation), as the Quest's changes reach it, and the one rule of a member's way
@@ -44,16 +46,22 @@ export class QuestParty {
   // A Holder's drop of the Quest. The last Holder's deletes the Quest, and closes its Party, if one runs, first. The
   // Leader's makes the Holder who entered earliest Leader, who is told.
   async drop(userId: string, questId: string): Promise<void> {
-    const { partyAudience, newLeader } = await this.visibility.announceRemovals(await this.memberIdsOf(questId), () =>
+    const left = await this.visibility.announceRemovals(await this.memberIdsOf(questId), () =>
       this.quests.changeShared(userId, questId, async (tx) => {
-        const last = (await this.quests.holderIds(questId, tx)).length === 1;
+        const holders = (await this.quests.holderIds(questId, tx)).length;
+        const last = holders === 1;
+        const madeAt = await questMadeAt(questId, tx);
         const closed = last ? await this.close(questId, tx) : [];
         const leaderId = await this.quests.removeHolder(questId, userId, tx);
         // The Quest and the Leader's row stay: one who leads now means others hold it.
         const told = leaderId === null ? null : await newLeaderTold(questId, userId, 'left', tx);
-        return { partyAudience: closed, newLeader: leaderId === null || told === null ? null : { leaderId, told } };
+        const newLeader = leaderId === null || told === null ? null : { leaderId, told };
+        return { partyAudience: closed, newLeader, holders, madeAt };
       }),
     );
+    const { partyAudience, newLeader } = left;
+    // The leaving, for the usage data (P08 ticket 21).
+    this.quests.changed(userId, 'left', { holders: left.holders, madeAt: left.madeAt });
     this.signals.send(partyAudience, 'party-changed');
     if (newLeader !== null) {
       tellNewLeader(

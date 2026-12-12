@@ -4,31 +4,44 @@
 # 2026-10-22  Opus 5.5   prompted by TaeHyun79
 # 2026-11-29  Opus 5.5   prompted by AhnJinYoung
 # 2026-12-04  Opus 5.5   prompted by fyoon46
+# 2026-12-06  Opus 5.5   prompted by fyoon46
+# 2026-12-06  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 # A first run, from the sign-in screen to the map: the mock's sign-in, the consent, and Onboarding with the mock's
 # name, fixed from the SNU account; the mock gives no department, so the fixed 학과 stays empty. SHOTS names the screenshots after the flow that runs this.
 # The flows launch the app with no permission granted. Granted the location, the app watches it, and on an emulator
 # Google Play services may then ask over the map to turn on Location Accuracy, a system screen that depends on the
-# emulator's settings. Not granted it, the app explains the location once, on the map, and the flow answers "later".
+# emulator's settings. The mock's Master Switch starts off, so the map first asks once whether to turn location sharing
+# on (P06 ticket 223), and the flow answers "later": the switch stays off, the system is not asked for the location,
+# and the map's own explanation of the location does not come by itself after it.
 appId: com.bonnieandclaude.snunow
 ---
 - tapOn: '서울대학교 구글 계정(@snu.ac.kr)으로 로그인'
 - assertVisible: '약관에 동의해 주세요'
 - takeScreenshot: ${SHOTS}-consent
-# "동의하고 시작" waits for an answer on usage data (P08 ticket 17); the flows answer X. The selector is a regular
-# expression, so the label's parentheses are escaped.
-- scrollUntilVisible:
-    element: 'X \(사용 기록 보내지 않기\)'
-    direction: DOWN
-- tapOn: 'X \(사용 기록 보내지 않기\)'
+# "동의하고 시작" waits for the three required rows (P08 ticket 20); the flows tick them and leave the usage row not
+# ticked, the answer no. A selector is a regular expression, so the tag's brackets are escaped.
+- tapOn: '\[필수\] 이용약관'
+- tapOn: '\[필수\] 개인정보 처리방침'
+- tapOn: '\[필수\] 위치정보 이용약관'
 - tapOn: '동의하고 시작'
+# With the usage row not ticked the consent screen asks once whether to send usage data (P08 ticket 23); the flows
+# answer no.
+- assertVisible: '사용 기록을 보내 주실래요\?'
+- tapOn: '보내지 않고 시작'
 - assertVisible: '프로필 만들기'
 - assertVisible: '안진영'
 - takeScreenshot: ${SHOTS}-onboarding
 - assertVisible: '이름과 학과는 SNU 계정에서 가져와요'
 - tapOn: '저장하고 시작하기'
-- assertVisible: '내 위치를 지도에 표시할까요?'
+- assertVisible: '친구와 서로 어디 있는지 볼까요?'
+- assertVisible: '위치 공유 켜기'
+- takeScreenshot: ${SHOTS}-sharing-ask
 - tapOn: '나중에'
+- assertNotVisible: '내 위치를 지도에 표시할까요?'
+# The Tour's start sheet follows the ask; the flows leave it with 건너뛰기.
+- assertVisible: '1분만 같이 둘러볼래?'
+- tapOn: '건너뛰기'
 - runFlow: map.yaml
 - takeScreenshot: ${SHOTS}-map

@@ -9,6 +9,7 @@
  * 2026-10-05  Opus 5.5   prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { ConflictException, HttpStatus, Injectable, Logger } from '@nestjs/common';
@@ -157,11 +158,36 @@ export class UsersService {
   // Whether usage data about the User may be sent, read from the account each time, so that a change of the switch
   // holds from the next event.
   async usageMayBeSent(id: string): Promise<boolean> {
-    const consent = await this.prisma.user.findUniqueOrThrow({
+    return usageMayBeSent(await this.storedConsent(id));
+  }
+
+  // The account's consent as it is stored, read each time for the same reason: the usage events' rules read the
+  // version agreed to beside the choice (P08 ticket 22).
+  storedConsent(id: string): Promise<StoredConsent> {
+    return this.prisma.user.findUniqueOrThrow({
       where: { id },
       select: { consentVersion: true, usageConsent: true },
     });
-    return usageMayBeSent(consent);
+  }
+
+  // The stored consent of each of these Users that exists, in one read.
+  async storedConsents(ids: readonly string[]): Promise<Map<string, StoredConsent>> {
+    const found = await this.prisma.user.findMany({
+      where: { id: { in: [...ids] } },
+      select: { id: true, consentVersion: true, usageConsent: true },
+    });
+    return new Map(found.map(({ id, ...consent }) => [id, consent]));
+  }
+
+  // When the account was made, as the first sign-in tells it: a User's row keeps no date of its own, and a sign-in
+  // makes the User and then a Session, which is never deleted. Null for a User who never signed in (a seeded one).
+  async accountMadeAt(id: string): Promise<Date | null> {
+    const first = await this.prisma.session.findFirst({
+      where: { userId: id },
+      orderBy: { createdAt: 'asc' },
+      select: { createdAt: true },
+    });
+    return first?.createdAt ?? null;
   }
 
   findById(id: string): Promise<User> {

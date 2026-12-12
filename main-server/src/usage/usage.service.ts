@@ -3,22 +3,32 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PostHog, type PostHogOptions } from 'posthog-node';
-import { contextIdFor } from '../common/request-context.js';
+import { partOfMaking, type RequestTies, tiesFor } from '../common/request-context.js';
 import { Settings } from '../common/settings.js';
+import { type StoredConsent, usageMayBeSent } from '../users/consent.js';
 import { UsersService } from '../users/users.service.js';
 import { type JoinPolicy } from '../generated/prisma/client.js';
 import {
   type FriendshipHow,
+  type Gate,
+  POLICY,
+  type QuestChange,
+  released,
+  releasedProperties,
   type UsageEvent,
   type UsageEvents,
   type UsageValue,
   visibilityOf,
 } from './usage-events.js';
+
+// How many Users' first sign-in times the service keeps (`accountMadeAt`): past it the one kept longest goes.
+export const ACCOUNTS_KEPT = 10_000;
 
 // PostHog Cloud US, a constant rather than a setting (P08 spec: Settings).
 export const POSTHOG_HOST = 'https://us.i.posthog.com';
@@ -88,6 +98,10 @@ function typeOf(error: unknown): string {
 export class UsageService implements OnApplicationShutdown {
   private readonly logger = new Logger(UsageService.name);
   private readonly client: UsageClient | null;
+  // When each User first signed in, kept in this process once read (P08 ticket 22): a first sign-in never changes, and
+  // no index serves its read, so it is read once for a User and not for each event. A Map keeps the order its keys
+  // were added in, so the first key is the one kept longest.
+  private readonly madeAt = new Map<string, Date>();
 
   constructor(
     @Inject(USAGE_CLIENT_FACTORY) clients: UsageClientFactory,
@@ -105,18 +119,39 @@ export class UsageService implements OnApplicationShutdown {
 
   // Call once the work is committed, outside any transaction. It returns at once: the consent's read and the send
   // happen after, and the caller's answer waits for neither.
-  sent<E extends UsageEvent>(userId: string, event: E, properties: UsageEvents[E]): void {
-    this.sentReading(userId, event, () => Promise.resolve(properties));
+  // `ids`: a random id the event carries beside its properties, a push's own (P08 ticket 21).
+  sent<E extends UsageEvent>(userId: string, event: E, properties: UsageEvents[E], ids: EventIds = {}): void {
+    if (this.client !== null) {
+      void this.send(this.client, userId, event, () => Promise.resolve(properties), tiesFor(userId), ids);
+    }
   }
 
   // As `sent`, with properties read from the database only once the account is known to allow the event, as the counts
   // of a 파티's members. A failed read drops the event with a warning.
-  // An event sent while a request is handled carries the app's `context_id` of it, if the app named one and the event
-  // is the signed-in User's own (P08 ticket 18); another User's event sent during it, and one of the minute's check,
-  // carry none.
+  // An event sent while a request is handled carries the request's ties, if the event is the signed-in User's own:
+  // the app's `context_id` (P08 ticket 18), its `session_id` and `app_release` (ticket 19), each when the app named
+  // one. Another User's event sent during it, and one of the minute's check, carry none.
   sentReading<E extends UsageEvent>(userId: string, event: E, read: () => Promise<UsageEvents[E]>): void {
     if (this.client !== null) {
-      void this.send(this.client, userId, event, read, contextIdFor(userId));
+      void this.send(this.client, userId, event, read, tiesFor(userId), {});
+    }
+  }
+
+  // Of these Users, those a gate releases its values for now (`released`), in one read of their consents: for a value
+  // made before its event is sent, as the random id a push carries. None when no usage data is sent at all, and none
+  // when the read fails: the caller goes on without the value.
+  async releasedFor(gate: Gate, userIds: readonly string[]): Promise<Set<string>> {
+    if (this.client === null || !POLICY[gate] || userIds.length === 0) {
+      return new Set();
+    }
+    try {
+      const consents = await this.users.storedConsents(userIds);
+      return new Set(userIds.filter((userId) => released(gate, consents.get(userId) ?? NO_CONSENT)));
+    } catch (error) {
+      this.logger.warn(
+        `The consents of ${userIds.length} Users could not be read for a usage value (${typeOf(error)})`,
+      );
+      return new Set();
     }
   }
 
@@ -134,18 +169,19 @@ export class UsageService implements OnApplicationShutdown {
     userId: string,
     event: E,
     read: () => Promise<UsageEvents[E]>,
-    contextId: string | undefined,
+    ties: RequestTies | undefined,
+    ids: EventIds,
   ): Promise<void> {
-    let chosen: boolean;
+    let consent: StoredConsent;
     try {
-      chosen = await this.users.usageMayBeSent(userId);
+      consent = await this.users.storedConsent(userId);
     } catch (error) {
       this.logger.warn(
         `The usage event ${event} of User ${userId} was dropped: its consent could not be read (${typeOf(error)})`,
       );
       return;
     }
-    if (!chosen) {
+    if (!usageMayBeSent(consent)) {
       return;
     }
     let properties: UsageEvents[E];
@@ -157,21 +193,109 @@ export class UsageService implements OnApplicationShutdown {
       );
       return;
     }
+    // The one place the gates and the account's consent version are applied (`releasedProperties`): an event a gate
+    // holds for this User is dropped, and a property a gate holds is left out, whatever the caller built.
+    const own = releasedProperties(
+      event,
+      { ...properties, ...tied(ties), ...(ids.pushId === undefined ? {} : { push_id: ids.pushId }) },
+      consent,
+    );
+    if (own === null) {
+      return;
+    }
+    const age = released('accountAge', consent) ? await this.accountAge(userId) : {};
     try {
-      const sentProperties: Record<string, UsageValue> = { ...properties, source: 'server' };
-      if (contextId !== undefined) {
-        sentProperties.context_id = contextId;
-      }
-      await client.capture({ distinctId: userId, event, properties: sentProperties });
+      await client.capture({ distinctId: userId, event, properties: { ...own, source: 'server', ...age } });
     } catch (error) {
       this.failed(error);
     }
+  }
+
+  // `account_age_days`, the whole days since the event's own User first signed in: read only for a User the gate
+  // releases it for, so that nothing is read for a value that is not sent, and once for a User in this process
+  // (`madeAt`). Left out for a User with no sign-in, which is not kept, and when the read fails: the event is sent
+  // without it.
+  private async accountAge(userId: string): Promise<{ account_age_days?: number }> {
+    try {
+      const madeAt = this.madeAt.get(userId) ?? (await this.readMadeAt(userId));
+      return madeAt === null ? {} : { account_age_days: wholeDaysSince(madeAt, Date.now()) };
+    } catch {
+      return {};
+    }
+  }
+
+  private async readMadeAt(userId: string): Promise<Date | null> {
+    const madeAt = await this.users.accountMadeAt(userId);
+    if (madeAt !== null) {
+      if (this.madeAt.size >= ACCOUNTS_KEPT) {
+        const longest = this.madeAt.keys().next();
+        if (longest.done !== true) {
+          this.madeAt.delete(longest.value);
+        }
+      }
+      this.madeAt.set(userId, madeAt);
+    }
+    return madeAt;
   }
 
   private failed(error: unknown): void {
     this.logger.warn(`A usage event was not sent to PostHog: ${typeOf(error)}`);
   }
 }
+
+// A random id an event carries beside its registry properties, which hold none: the id of a push.
+export interface EventIds {
+  pushId?: string;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+
+// A Quest changed by the User, for the User (P08 ticket 21): nothing while the policy does not name it. `holders`: the
+// Quest's Holders before the change, the User among them. `madeAt`: when the Quest was made, for the hours to a mark of
+// done, a leaving or an ending; left out for the other changes.
+export function questChanged(
+  usage: Pick<UsageService, 'sent'>,
+  userId: string,
+  change: QuestChange,
+  { holders, madeAt, now }: { holders: number; madeAt?: Date | null; now?: Date },
+): void {
+  // A gate that is off for everyone ends it here; the service applies the gates again with the User's consent.
+  if (!POLICY.questLifecycle || (change === 'removed' && !POLICY.questMembers)) {
+    return;
+  }
+  // The settings and the steps the app fills in while it makes a Quest are part of the making, not a change after it.
+  if ((change === 'settings' || change === 'step_added') && partOfMaking(userId)) {
+    return;
+  }
+  const hours =
+    madeAt === undefined || madeAt === null
+      ? {}
+      : { hours_since_made: Math.max(0, Math.floor(((now ?? new Date()).getTime() - madeAt.getTime()) / HOUR_MS)) };
+  usage.sent(userId, 'quest_changed', { change, party: holders > 1, ...hours });
+}
+
+// The whole days from `since` to `now`, never below 0.
+export function wholeDaysSince(since: Date, now: number): number {
+  return Math.max(0, Math.floor((now - since.getTime()) / DAY_MS));
+}
+
+// The request's ties as an event carries them. `request_id` is left out again for a User its gate does not release
+// it for (`releasedProperties`).
+function tied(ties: RequestTies | undefined): Record<string, string> {
+  if (ties === undefined) {
+    return {};
+  }
+  return {
+    ...(ties.contextId === undefined ? {} : { context_id: ties.contextId }),
+    ...(ties.sessionId === undefined ? {} : { session_id: ties.sessionId }),
+    ...(ties.appRelease === undefined ? {} : { app_release: ties.appRelease }),
+    request_id: ties.requestId,
+  };
+}
+
+// An account that agreed to nothing, for a User whose row was not found.
+const NO_CONSENT: StoredConsent = { consentVersion: null, usageConsent: null };
 
 // What a 파티 made was made with: the Friends the same request invited, and whether it is a Global Event's.
 export interface PartyMaking {

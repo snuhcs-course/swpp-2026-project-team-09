@@ -10,6 +10,7 @@ The Tour (P09, Iteration 5) lets a new User try asking the Assistant, making a �
 
 - **Ghost data on the server.** Practice Persons as User rows and Practice 파티 marked as such, filtered out of Boards, Friend lists, Notifications, pushes and metrics. Every query would need the filter, and one missed shows a made-up 파티 to real Users.
 - **Screens made for the Tour.** Copies of the map, answer and 파티 screens with fixed content. The real screens are still being rebuilt (P04), so the copies would soon teach a screen the app no longer has.
+- **The tabs' own tours in Practice too.** Tried in Iteration 5's ticket 11, so that a new User's empty tabs show examples and every step has its thing; not taken. Practice is one switch on the app's one client. Drawing every screen anew for a tab's tour, as the Tour does, loses what the map holds as state: the Assistant's conversations and an answer on its way. Drawing only the tour's tab anew leaves the map live while the switch is on, so Practice answers the map too: example Friends answered a first-run card and example Quests dropped the kept ids of made Quests, both removed from the phone for good. It would need Practice chosen per screen. The tabs' tours run on the User's own data, and a step whose thing is missing waits for a later visit.
 
 ## Consequences
 

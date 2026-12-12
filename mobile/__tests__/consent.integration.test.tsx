@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, userEvent } from '@testing-library/react-native';
@@ -15,7 +16,9 @@ import { ScrollView } from 'react-native';
 import { pass, screen, startApp } from './support/app';
 import { startFresh } from './support/mocks';
 import { ONBOARDING } from './support/onboarding';
-import { CONSENT_ERROR_REPORTS, USAGE_ITEM } from '@/screens/consent-screen';
+import { startWithoutUsage, tickRequired } from './support/consent';
+import { CONSENT_ERROR_REPORTS } from '@/screens/consent-screen';
+import { LEGAL_TEXTS } from '@/screens/legal-texts';
 import { keep, readKept } from '@/storage/kept';
 
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -26,7 +29,6 @@ jest.mock('@/hooks/use-reduce-motion', () => ({
 
 const SIGN_IN = '서울대학교 구글 계정(@snu.ac.kr)으로 로그인';
 const TITLE = '약관에 동의해 주세요';
-const AGREE = '동의하고 시작';
 const NO_CONSENT = { version: null, usage: null };
 
 type User = ReturnType<typeof userEvent.setup>;
@@ -36,10 +38,11 @@ async function press(user: User, name: string, wait = 400): Promise<void> {
   await pass(wait);
 }
 
-// Answers X on usage data, then presses "동의하고 시작", which takes no press before an answer.
+// Ticks the three required rows, then presses "동의하고 시작", which takes no press before them.
 async function agree(user: User, wait = 400): Promise<void> {
-  await user.press(screen.getByRole('radio', { name: USAGE_ITEM.noLabel }));
-  await press(user, AGREE, wait);
+  await tickRequired(user);
+  await startWithoutUsage(user);
+  await pass(wait);
 }
 
 // The app in front of a User who has just signed in.
@@ -67,8 +70,11 @@ describe('the consent screen', () => {
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
     expect(screen.getByText('SNU Now를 쓰려면 아래 약관에 동의해야 해요.')).toBeVisible();
     for (const name of ['이용약관', '개인정보 처리방침', '위치정보 이용약관']) {
-      expect(screen.getByRole('link', { name })).toBeVisible();
+      expect(screen.getByRole('checkbox', { name: `[필수] ${name}` })).toBeVisible();
+      expect(screen.getByRole('link', { name: `${name} 보기` })).toBeVisible();
     }
+    expect(screen.getByRole('checkbox', { name: '[선택] 사용 기록을 앱 개선에 이용' })).toBeVisible();
+    expect(screen.getByRole('checkbox', { name: '전체 동의' })).toBeVisible();
     expect(screen.queryByRole('header', { name: ONBOARDING })).toBeNull();
     expect((await readKept()).consent).toEqual(NO_CONSENT);
   });
@@ -88,8 +94,8 @@ describe('the consent screen', () => {
     expect(screen.getByRole('header', { name: ONBOARDING })).toBeVisible();
     expect(screen.queryByRole('header', { name: TITLE })).toBeNull();
     expect(await readKept()).toMatchObject({
-      consent: { version: 2, usage: false },
-      mockAccountConsent: { version: 2, usage: false },
+      consent: { version: 3, usage: false },
+      mockAccountConsent: { version: 3, usage: false },
     });
   });
 
@@ -101,8 +107,10 @@ describe('the consent screen', () => {
     await agree(user, 1000);
     expect(screen.getByRole('tab', { name: '지도' })).toBeVisible();
   });
+});
 
-  it('signs a User who does not agree out, back to the sign-in screen', async () => {
+describe('a User who does not agree', () => {
+  it('signs out, back to the sign-in screen', async () => {
     const user = await signInFresh();
     await press(user, '로그아웃');
 
@@ -142,23 +150,44 @@ describe('consent, once on a phone', () => {
   });
 });
 
-describe('a legal document', () => {
+describe('a legal document, from the consent screen', () => {
   it.each([
-    ['이용약관', '(이용약관 내용이 들어갈 것)'],
-    ['개인정보 처리방침', '학번, 학적상 이름, 소속'],
-    ['위치정보 이용약관', '(위치정보 이용약관 내용이 들어갈 것)'],
-  ])('opens from the row "%s" on a screen of its own and closes back to consent', async (title, words) => {
-    const user = await signInFresh();
+    ['이용약관', 'terms'],
+    ['개인정보 처리방침', 'privacy'],
+    ['위치정보 이용약관', 'location'],
+  ] as const)(
+    'opens from the link "%s 보기" on a screen of its own, with its text, and closes back to consent',
+    async (title, document) => {
+      const user = await signInFresh();
+      await user.press(screen.getByRole('checkbox', { name: `[필수] ${title}` }));
 
-    await user.press(screen.getByRole('link', { name: title }));
-    await pass(100);
-    expect(screen.getByRole('header', { name: title })).toBeVisible();
-    expect(screen.getByText(words)).toBeVisible();
+      await user.press(screen.getByRole('link', { name: `${title} 보기` }));
+      await pass(100);
+      expect(screen.getByRole('header', { name: title })).toBeVisible();
+      expect(screen.getByRole('header', { name: LEGAL_TEXTS[document][0]?.heading })).toBeVisible();
+      expect(screen.queryByText(/내용이 들어갈 것/u)).toBeNull();
 
-    await press(user, '닫기');
-    expect(screen.queryByRole('header', { name: title })).toBeNull();
-    expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
-  });
+      await press(user, '닫기');
+      expect(screen.queryByRole('header', { name: title })).toBeNull();
+      expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
+      // The row ticked before the document was opened is still ticked.
+      expect(screen.getByRole('checkbox', { name: `[필수] ${title}` })).toBeChecked();
+    },
+  );
+});
+
+describe('a legal document', () => {
+  it.each(['terms', 'privacy', 'location'] as const)(
+    '%s shows every part of its text, and no placeholder',
+    async (document) => {
+      await startApp(`/legal/${document}`);
+
+      expect(screen.queryByText(/내용이 들어갈 것/u)).toBeNull();
+      const headings = screen.getAllByRole('header').map((heading) => heading.props.children as unknown);
+      expect(headings.slice(1)).toEqual(LEGAL_TEXTS[document].map(({ heading }) => heading));
+      expect(LEGAL_TEXTS[document].length).toBeGreaterThan(2);
+    },
+  );
 
   it('on privacy says what the library details are for, and that the library session stays on the phone', async () => {
     await startApp('/legal/privacy');

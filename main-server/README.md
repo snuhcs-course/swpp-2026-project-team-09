@@ -180,8 +180,8 @@ A User reads and edits their own profile. The routes name no User, so they never
 
 The account keeps the consent the User gave on the app's consent screen, so that a new phone, or a sign-in again,
 does not ask again, and a changed text does. `CONSENT_VERSION` in `src/users/consent.ts` is the version of the legal
-documents the app shows, 2 since the beta test's usage data. The app holds the same number, and the two are raised
-together, in one pull request.
+documents the app shows: 2 since the beta test's usage data, 3 since the three documents hold their whole text. The
+app holds the same number, and the two are raised together, in one pull request.
 
 - Four columns of `users` hold it, all empty for an account that has agreed to nothing: `consent_version`, the version
   agreed to; `usage_consent`, the usage data choice given with it; `consented_at`, when the version was agreed to; and
@@ -233,7 +233,7 @@ counts of Holders who joined each way (`QuestHolder.joinedBy`; left out if any H
 none, and every Quest stored before the migration counts as sent. `location_sharing_changed` (`what` `master`,
 `party` or `friend`, `on`, and a Friend's `level`) is sent only for a change. Properties are strings, numbers or
 booleans of closed lists, typed in `src/usage/usage-events.ts`; `test/usage-registry.unit.test.ts` refuses an open
-string or an id, name, title, text or place key. A push's data also carries its Notification's `kind`.
+string or an id, name, title, text or place key, and a list of anything but words this server registered. A push's data also carries its Notification's `kind`.
 The Party's spare events: `party_activated` for the opener (`holders`, the Quest's Holders with the opener, 0 for a
 Party without a Quest, and `strangers`, whether any two of them are not Friends), `party_entered` for each later
 member by any way in (`stranger_to_members`, from `PartiesService.entered`), and `holder_note_saved` for a 한마디
@@ -244,10 +244,93 @@ the note. Each is read after the commit (`src/usage/party-counts.ts`).
 is kept for the request, and every event sent while handling it for the signed-in User of that request carries it as
 `context_id`, so that one flow's app and server events can be joined. Another User's event sent during it (the
 applicant's `party_join_completed` when a Leader approves, a `party_closed` told to another Holder) carries none, so
-that no `context_id` links two people. Anything else in the header is ignored. The minute's checks send none. It is
-never logged.
+that no `context_id` links two people. Anything else in the header is ignored. The minute's checks send none.
 
-Every event also carries `source: "server"`, and nothing else: no text of a message or an answer, no title, Place,
+**The request's other ties (P08 ticket 19).** The middleware also keeps two more headers of the app's, each only in
+its shape, and `UsageService` puts them on the same events as `context_id`, by the same rule (`tiesFor` in
+`src/common/request-context.ts`): the request's own User only, never another User's event, never the minute's checks.
+
+| Header          | Taken when                                                                                                             | On the event as | On a JSON log line                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------ |
+| `X-Context-Id`  | a UUID                                                                                                                 | `context_id`    | not logged (`context_id` once gated on, and only for a request that names a session) |
+| `X-Session-Id`  | a UUID: the app's PostHog session, sent only for a User who chose usage data                                           | `session_id`    | not logged (`session_id` once gated on)                                              |
+| `X-App-Release` | at most 64 characters of letters, digits, `.`, `_`, `/` and `-`; the app sends it only for a User who chose usage data | `app_release`   | not logged                                                                           |
+
+**The gates and the consent version (P08 ticket 22).** The values tickets 19 and 21 built wait behind the gates of
+`POLICY` (`src/usage/usage-events.ts`) and `LOG_POLICY` (`src/common/logger.ts`). A gate is on once the privacy policy
+of consent version 3 names its values, and a gate that is on releases them only for a User whose stored consent is
+version 3 or later with usage data chosen (`POLICY_CONSENT_VERSION`; `released` and `releasedProperties`, applied in
+`UsageService.send`, the one place every event passes). `CONSENT_VERSION` is 3, so for a User whose consent is below
+version 3 the main server sends nothing at all, of the gates or of anything else, until the account agrees again
+(`usageMayBeSent`). On: `requestId`, `tokens`, `toolNames`, `runModel`, `runSteps`, `accountAge`, `questLifecycle`,
+`pushSent`, and `LOG_POLICY.flowAndSession`. Off, for a value no version of the policy names: `questMembers`
+(`quest_changed` with `change: removed`) and `pushDevices` (`devices` on `push_sent`).
+[`docs/usage-events.md`](../docs/usage-events.md) lists each gate with the policy's sentence. The tests start with
+every gate off (`test/gates-off.ts`, `test/start-app.ts`) and turn on what they test for a User whose
+consent is version 3 (`test/gates.ts`), so they hold whether the code's `CONSENT_VERSION` is 2 or 3;
+`test/usage-gates.unit.test.ts` and `test/usage-consent-version.integration.test.ts` run the gates as shipped.
+
+An app that sends none of them (every app before ticket 19) is answered as before, and its events carry what they
+carried. The request's own id, `req_id`, is on an event as `request_id` behind `POLICY.requestId`, and the flow and
+the session are on the request's log lines behind `LOG_POLICY.flowAndSession` ("Logging", below): both for a User
+whose consent is version 3. For a User whose consent is version 2 an event is matched with its request's lines by the
+User id and the time.
+
+The app decides which requests carry `X-Context-Id` (the Assistant's conversation, and a 파티, a plan or a seat's
+booking; not yet a friendship or a timetable import, the app README's "Correlation"); the main server puts on an event
+whatever valid id the request carried.
+
+**A User who chose no usage data.** The app sends `X-Context-Id` whatever the choice, as it has since ticket 18, and
+`X-Session-Id` and `X-App-Release` only for a User who chose usage data. Of a request with no session the main server
+keeps nothing new: no event (the consent is read for each), no `context_id` or `session_id` on a log line though
+`LOG_POLICY.flowAndSession` is on, and no line of the run (below). Its log lines are what they were before ticket 19.
+
+**`account_age_days`.** The whole days since the event's own User first signed in, on every event of a User the
+`accountAge` gate releases it for; for any other User the first sign-in is not read. The date is read once for each
+User and then kept in the process's memory (`UsageService`, at most 10,000 Users, the oldest dropped first), since it
+never changes: one read of a User's Sessions, not one for each event. A User with no Session and a failed read are not
+kept, and are read again at the next event. A User's row keeps no date of
+its making, so the date is the User's first Session's (`UsersService.accountMadeAt`; a sign-in makes the User and then
+a Session, and Sessions are never deleted): no column and no migration. The app holds no such date. Left out for a User
+with no Session, and when the read fails.
+
+**`assistant_run_completed` (P08 ticket 19).** One for each run of the model for `POST /assistant/messages`, answered
+or not, sent as the run ends for the User who asked, with the request's ties. `POST /assistant/answers` and the taps
+run no model and send none; a request refused before the model (no key, the day's messages used up) sends none. It is
+a new event beside `assistant_reply_completed`, which still counts answers with 200 and nothing else.
+
+| Property                                                                   | Sent                          | What it is                                                                                                                                                          |
+| -------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `outcome`                                                                  | always                        | `answered`; `no_answer` (the steps ran out on tools, or nothing to say or show); `timeout`; `model_error` (the provider refused or failed); `error` (anything else) |
+| `total_ms`                                                                 | always                        | the whole run                                                                                                                                                       |
+| `user_messages`                                                            | always                        | how many messages of the User the request held, the new one among them: the app's `turn` for a conversation started in this run of the app                          |
+| `model`, `via`                                                             | once `POLICY.runModel` is on  | the model's id as the provider is asked for it (`MODEL_IDS`), and the provider, `anthropic` or `openrouter`                                                         |
+| `steps`                                                                    | once `POLICY.runSteps` is on  | the model calls that ended                                                                                                                                          |
+| `tool_calls`, `tool_errors`                                                | once `POLICY.runSteps` is on  | every call of a tool, and those that threw or that the tool's schema refused                                                                                        |
+| `tool_ms`                                                                  | once `POLICY.runSteps` is on  | the time inside tools summed over the calls; the tools of one step run together, so `total_ms - tool_ms` is at least the time inside the model                      |
+| `finish`                                                                   | once `POLICY.runSteps` is on  | the last step's finish reason (`stop`, `length`, `content-filter`, `tool-calls`, `error`, `other`), `none` for a run that ended before its first step did           |
+| `tools`                                                                    | once `POLICY.toolNames` is on | the names of the chat's own tools that were called, each once, in the alphabet's order; a name the model made up is left out                                        |
+| `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens` | once `POLICY.tokens` is on    | the run's token counts, summed over its steps                                                                                                                       |
+
+Every one of these gates is on, for a User whose consent is version 3. The privacy policy of consent version 2 names
+the Assistant's answer with its result ("완료, 또는 실패와 그 이유"), the time the answer took ("답이 오기까지 걸린
+시간") and which question of the flow it was ("그 흐름에서 몇 번째 질문인지"): `outcome`, `total_ms` and
+`user_messages`, which every User who chose usage data sends. The model, the provider, the counts of steps and tool
+calls, the time inside tools, the finish reason, the tools' names and the token counts are named from version 3 on.
+
+Each run has a record of its own (`src/assistant/run-record.ts`), a `RunObserver` (`src/assistant/run-observer.ts`)
+that `AssistantService` makes for the run and that also tells the benchmark's observer when one is bound: one shared observer could not tell two runs at
+once apart. It keeps counts, times and names of this server's own tools, never a tool's input or result, the question
+or the answer. The event is handed to `UsageService.sent` after the run, which returns at once, and a record that
+cannot be read is one warning: the answer waits for nothing and nothing reaches the request. The record does not import the model library, which ADR 0005 keeps
+to `adapter.ts`: `adapter.ts` says whether an error is the provider's (`isModelFailure`).
+
+The run's counts, times and token counts (input, output, cache read, cache written) are written to the run's log line,
+`The Assistant's run ended: answered, 3 steps, 2 tool calls, 6210 ms (840 ms in tools), tokens …`, whatever the
+event's gates say. The line is written only for a request that names the app's session, which the app sends only for
+a User who chose usage data: a run of a User who chose no leaves no such line.
+
+Every event also carries `source: "server"` and the request's ties above, and nothing else: no text of a message or an answer, no title, Place,
 coordinates, name, Student Number or Friend list, no person property, and GeoIP is off. Not counted: a Quest taken
 alone, a Class Quest, a Tutorial Quest, a booking party's Quest and its invitation accepted with the room's consent,
 the Party (활성 파티), the admin site's befriending and the demo seed. The event names and their properties are typed
@@ -269,6 +352,28 @@ route. A value of another shape refuses the start without repeating it. PostHog'
 is a constant. The token is a write-only client token, but it is kept out of the repository and of every log line
 all the same. In Production it is the parameter `posthog-project-token` (`infra/production/README.md`: Usage data in
 PostHog).
+
+**A Quest's changes and the pushes sent (P08 ticket 21).** Two more events, each behind a gate of `POLICY`
+(`src/usage/usage-events.ts`) that is on, for a User whose consent is version 3. A removal (`change: removed`) waits
+behind `questMembers` too and `devices` behind `pushDevices`, both off: the policy names neither.
+
+- `quest_changed` (`POLICY.questLifecycle`), for the User who changed a Quest they hold, once the change is committed:
+  `change` (`done`, `undone`, `settings`, `step_added`, `step_edited`, `step_cancelled`, `left`, `ended`, or `removed`
+  for the Leader who removed a member, never for the member; no `settings` or `step_added` for a request the app
+  marks `X-Usage-Part: making`, which fills in a Quest it is making), `party` (another held it then), and for a mark of done, a leaving, an ending and a
+  removal `hours_since_made`, whole hours. The Quest's `createdAt` is read only while the gate is on
+  (`src/quests/quest-made-at.ts`).
+- `push_sent` (`POLICY.pushSent`), one for each User of a push handed to Expo: `kind` in the five words of the app's
+  `push_opened` (`pushWord`), `devices`, `delivered` (Expo took it for at least one device), and `push_id`, a random
+  UUID made for that User's push. The push carries the same id in its data (`pushId`), and the app's `push_opened`
+  echoes it, so the pushes opened divide by the pushes sent. The id is added by the service beside the registry's
+  properties, which may hold no id. An id is made only for a User the gate releases the event for
+  (`UsageService.releasedFor`, one read of the push's Users' consents): the push of any other User carries what it
+  carried, and no id is made while the gate is off.
+
+Both read the account's consent as every event does. [`docs/usage-events.md`](../docs/usage-events.md) is the
+dictionary of every event of the app and of this server; `test/usage-dictionary.unit.test.ts` reads the registry
+through the compiler and fails when the two disagree on an event or a property, either way.
 
 In a test, `test/usage.ts` gives a placeholder token and `PostHogStub`, which stands in for PostHog's client and keeps
 each event: `startApp(…, { posthog: stub.clients })`. No test reaches PostHog.
@@ -4427,6 +4532,16 @@ The lines below are made up:
 line, whichever class logs it, carries it as `req_id`, and, once a guard has let a User or an Administrator through,
 their ID as `user_id`. Fluent Bit keeps `req_id` on a Slack post, so the request's other lines can be found with it
 (the infra README's "Server logs in Slack"). The text format prints neither.
+
+The app's flow and session (`X-Context-Id`, `X-Session-Id`; "Usage data", above) are on a log line only behind
+`LOG_POLICY.flowAndSession` in `src/common/logger.ts`, which is on (P08 tickets 19 and 22): the privacy policy of
+consent version 3 says this server writes the two numbers in a request's log. A request that names a session, of a
+User whose consent is version 3 with usage data chosen (`AccessTokenGuard` tells the request's context, from the
+Session it reads anyway), has both on every JSON line as `session_id` and `context_id`, so that a usage event leads to
+its request's lines and their `req_id`. Fluent Bit keeps neither on a Slack post. A request that names no session
+gets neither:
+the app sends `X-Session-Id` only for a User who chose usage data and `X-Context-Id` whatever the choice, so the flow
+of a User who chose no is never on a log line.
 
 - `src/common/request-context.ts` holds the request's context in Node's `AsyncLocalStorage`; the middleware opens it,
   and `AccessTokenGuard` and `AdministratorGuard` write the ID they let through. It depends on nothing else of the

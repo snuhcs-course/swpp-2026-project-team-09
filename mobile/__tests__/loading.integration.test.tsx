@@ -6,12 +6,14 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { userEvent } from '@testing-library/react-native';
 import { pass, screen, startApp } from './support/app';
 import { startFresh } from './support/mocks';
 import { ONBOARDING, saveOnboarding } from './support/onboarding';
+import { startWithoutUsage, tickRequired } from './support/consent';
 import { keep } from '@/storage/kept';
 
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -33,7 +35,7 @@ const ANSWERS = {
 async function keepSignedIn(onboardingCompleted: boolean): Promise<void> {
   await keep({
     signedIn: true,
-    consent: { version: 2, usage: false },
+    consent: { version: 3, usage: false },
     onboardingCompleted,
     suggestion: onboardingCompleted ? null : { name: '홍길동', department: null },
     answers: onboardingCompleted ? { ...ANSWERS, hashtags: [] } : null,
@@ -151,8 +153,8 @@ describe("a screen that is not the User's", () => {
 
     await user.press(screen.getByRole('button', { name: SIGN_IN }));
     await pass(400);
-    await user.press(screen.getByRole('radio', { name: 'X (사용 기록 보내지 않기)' }));
-    await user.press(screen.getByRole('button', { name: '동의하고 시작' }));
+    await tickRequired(user);
+    await startWithoutUsage(user);
     await pass(400);
     expect(screen.getByRole('header', { name: ONBOARDING })).toBeVisible();
 

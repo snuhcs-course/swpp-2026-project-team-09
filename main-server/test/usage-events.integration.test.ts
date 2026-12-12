@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -233,6 +234,10 @@ describe('friendship_creation_completed', () => {
   });
 });
 
+// The run's own record, `assistant_run_completed`, is sent beside it (usage-correlation.integration.test.ts).
+const replies = (sent: object[]): object[] =>
+  sent.filter((message) => 'event' in message && message.event === 'assistant_reply_completed');
+
 describe('assistant_reply_completed', () => {
   it('a reply answered 200 sends one, with no property but the source', async () => {
     const user = await chooser();
@@ -240,17 +245,16 @@ describe('assistant_reply_completed', () => {
 
     await postAssistantMessages(app, user.accessToken, ask('안녕')).expect(200);
 
-    expect(await sentFor(user, 1)).toEqual([{ distinctId: user.id, ...event('assistant_reply_completed') }]);
+    expect(replies(await sentFor(user, 2))).toEqual([{ distinctId: user.id, ...event('assistant_reply_completed') }]);
   });
 
-  it('a reply the Assistant could not give (503) sends nothing', async () => {
+  it('a reply the Assistant could not give (503) sends none', async () => {
     const user = await chooser();
     model.script({ error: new Error('The provider failed') });
 
     await postAssistantMessages(app, user.accessToken, ask('안녕')).expect(503);
 
-    await settle();
-    expect(posthog.events).toEqual([]);
+    expect(replies(await sentFor(user, 1))).toEqual([]);
   });
 });
 

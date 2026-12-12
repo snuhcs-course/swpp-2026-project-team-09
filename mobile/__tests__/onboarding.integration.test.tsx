@@ -6,6 +6,7 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -13,6 +14,7 @@ import { fireEvent, userEvent } from '@testing-library/react-native';
 import { pass, screen, startApp } from './support/app';
 import { startFresh } from './support/mocks';
 import { arriveAtOnboarding, FROM_ACCOUNT, button, ONBOARDING, SAVE, saveOnboarding } from './support/onboarding';
+import { startWithoutUsage, tickRequired } from './support/consent';
 import { readKept } from '@/storage/kept';
 
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -129,8 +131,8 @@ describe('around Onboarding', () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await user.press(button(SIGN_IN));
     await pass(400);
-    await user.press(screen.getByRole('radio', { name: 'X (사용 기록 보내지 않기)' }));
-    await user.press(button('동의하고 시작'));
+    await tickRequired(user);
+    await startWithoutUsage(user);
     await pass(400);
 
     expect(screen.getByRole('header', { name: ONBOARDING })).toBeVisible();

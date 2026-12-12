@@ -4,12 +4,16 @@
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
+import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { type AnswerReading, EXPO_PUSH_SEND, FETCH_EXPO, readAnswer, requestFailure } from './expo-push.js';
+import { pushWord } from '../usage/usage-events.js';
+import { UsageService } from '../usage/usage.service.js';
 import { type PushMessage } from './messages.js';
 
 // Expo takes at most 100 messages in one request.
@@ -21,6 +25,7 @@ const EXPO_TIMEOUT_MS = 5000;
 interface TokenRow {
   id: string;
   token: string;
+  userId: string;
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -36,6 +41,7 @@ export class PushService {
   constructor(
     private readonly prisma: PrismaService,
     @Inject(FETCH_EXPO) private readonly fetchExpo: typeof fetch,
+    private readonly usage: UsageService,
   ) {}
 
   // Two registrations of the same token at once can collide on the unique token; the second try finds the row.
@@ -84,7 +90,7 @@ export class PushService {
       return;
     }
     // A Session whose refresh token expired is never marked ended, so it counts only while it can still refresh.
-    const rows = await this.prisma.pushToken.findMany({
+    const found = await this.prisma.pushToken.findMany({
       where: {
         session: {
           userId: { in: [...userIds] },
@@ -92,27 +98,44 @@ export class PushService {
           refreshTokens: { some: { revokedAt: null, expiresAt: { gt: new Date() } } },
         },
       },
-      select: { id: true, token: true },
+      select: { id: true, token: true, session: { select: { userId: true } } },
     });
+    const rows = found.map(({ id, token, session }) => ({ id, token, userId: session.userId }));
+    // A random id for each User's push (P08 ticket 21), which the push carries and the app's `push_opened` echoes, so
+    // that the pushes opened divide by the pushes sent. Only for a User the gate releases it for (P08 ticket 22): the
+    // push of a User who chose no usage data, or agreed to documents that do not name the id, carries none.
+    const tracked = await this.usage.releasedFor('pushSent', userIds);
+    const pushIds = new Map([...tracked].map((userId) => [userId, randomUUID()]));
     const chunks: TokenRow[][] = [];
     for (let start = 0; start < rows.length; start += CHUNK_SIZE) {
       chunks.push(rows.slice(start, start + CHUNK_SIZE));
     }
-    await Promise.all(chunks.map((chunk) => this.post(chunk, message)));
+    const sent = new Set((await Promise.all(chunks.map((chunk) => this.post(chunk, message, pushIds)))).flat());
+    for (const [userId, pushId] of pushIds) {
+      const devices = rows.filter((row) => row.userId === userId);
+      const delivered = devices.some(({ id }) => sent.has(id));
+      const properties = { kind: pushWord(message.kind), devices: devices.length, delivered };
+      this.usage.sent(userId, 'push_sent', properties, { pushId });
+    }
   }
 
-  private async post(rows: readonly TokenRow[], message: PushMessage): Promise<void> {
+  // Answers the ids of the rows whose message Expo took.
+  private async post(
+    rows: readonly TokenRow[],
+    message: PushMessage,
+    pushIds: ReadonlyMap<string, string>,
+  ): Promise<string[]> {
     let reading: AnswerReading;
     try {
       const response = await this.fetchExpo(EXPO_PUSH_SEND, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify(
-          rows.map(({ token }) => ({
+          rows.map(({ token, userId }) => ({
             to: token,
             title: message.title,
             body: message.body,
-            data: { url: message.url, kind: message.kind },
+            data: { url: message.url, kind: message.kind, ...pushIdOf(pushIds.get(userId)) },
             channelId: 'default',
             priority: 'high',
           })),
@@ -132,5 +155,10 @@ export class PushService {
       const dropped = rows.filter(({ id }) => reading.dropped.includes(id)).map(({ id, token }) => ({ id, token }));
       await this.prisma.pushToken.deleteMany({ where: { OR: dropped } });
     }
+    return reading.sent ?? [];
   }
+}
+
+function pushIdOf(pushId: string | undefined): { pushId?: string } {
+  return pushId === undefined ? {} : { pushId };
 }

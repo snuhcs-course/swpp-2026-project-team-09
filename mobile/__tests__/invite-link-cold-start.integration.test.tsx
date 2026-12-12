@@ -7,6 +7,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { userEvent } from '@testing-library/react-native';
@@ -16,6 +17,7 @@ import { pass, screen, startApp } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { ONBOARDING, saveOnboarding } from './support/onboarding';
+import { startWithoutUsage, tickRequired } from './support/consent';
 import { mockFriendships } from '@/api/mock/friendships';
 import { keep, readKept } from '@/storage/kept';
 
@@ -89,7 +91,7 @@ async function startBy(link: string | null, { late = false }: { late?: boolean }
 function signedIn(): Promise<unknown> {
   return keep({
     signedIn: true,
-    consent: { version: 2, usage: false },
+    consent: { version: 3, usage: false },
     onboardingCompleted: true,
     answers: {
       name: '홍길동',
@@ -123,8 +125,8 @@ describe('an Invite Link that starts the stopped app on Android', () => {
 
     await user.press(screen.getByRole('button', { name: SIGN_IN }));
     await pass(400);
-    await user.press(screen.getByRole('radio', { name: 'X (사용 기록 보내지 않기)' }));
-    await user.press(screen.getByRole('button', { name: '동의하고 시작' }));
+    await tickRequired(user);
+    await startWithoutUsage(user);
     await pass(400);
     expect(screen.getByRole('header', { name: ONBOARDING })).toBeVisible();
     expect(screen.queryByRole('header', { name: INVITE })).toBeNull();

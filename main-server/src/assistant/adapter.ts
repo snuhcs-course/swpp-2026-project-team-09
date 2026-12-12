@@ -21,6 +21,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { createAnthropic } from '@ai-sdk/anthropic';
@@ -45,6 +46,7 @@ import { type ChatMessage, type Feature, type FeatureReply, type Request, type T
 import { foundWithMentions } from './mentions.js';
 import { isOverload, limitOf, providerOf, waited } from './provider-failures.js';
 import { lastShown, messagesFor, textOf } from './run-messages.js';
+import { type RunObserver } from './run-observer.js';
 import { replyOf } from './run-reply.js';
 import { meantInput } from './tool-input-repair.js';
 
@@ -52,6 +54,9 @@ import { meantInput } from './tool-input-repair.js';
 // feature over it. Tools and features do not import the SDK, so that moving to another library replaces this file.
 
 export type Model = Exclude<LanguageModel, string>;
+
+// What a run tells its observer, which holds nothing of the SDK and is kept in a file of its own.
+export { RUN_OBSERVER, type RepliedEnd, type RunObserver, type StepEnd, type ToolCallEnd } from './run-observer.js';
 
 // What the Anthropic requests cache (MODEL_CACHE in src/common/settings.ts).
 export type CacheMode = 'breakpoints' | 'auto' | 'off';
@@ -213,39 +218,6 @@ export class NoAnswerError extends Error {
   override readonly name = 'NoAnswerError';
 }
 
-// Injection token of the run observer, which only the benchmark (main-server/eval) binds. The server binds none.
-export const RUN_OBSERVER = 'RUN_OBSERVER';
-
-// What a run tells its observer: each tool's call with what it returned or threw, the end of each step, which is one
-// model call, and the reply's text before the server added the Approval line. The benchmark records the tool results
-// here, where they are produced, so that a run stopped at the step cap still has its last step's. Production passes
-// none, and a run without one does as it did before.
-export interface RunObserver {
-  toolEnded(call: ToolCallEnd): void;
-  stepEnded(step: StepEnd): void;
-  replied(reply: RepliedEnd): void;
-}
-
-// The model's own reply: its steps' text, or the fixed sentence when they wrote none, as replies were before the
-// Approval line. `approvalLine` is whether the server added the line after it.
-export interface RepliedEnd {
-  modelText: string;
-  approvalLine: boolean;
-}
-
-export type ToolCallEnd = { callId: string; name: string; input: unknown } & ({ result: unknown } | { error: unknown });
-
-export interface StepEnd {
-  finishReason: string;
-  // The step's tool calls that failed, those whose input the tool's schema refused before it ran among them, which
-  // toolEnded never hears of.
-  toolErrors: { callId: string; name: string; error: unknown }[];
-  inputTokens: number | undefined;
-  outputTokens: number | undefined;
-  cacheReadTokens: number | undefined;
-  cacheWriteTokens: number | undefined;
-}
-
 // The tool's function, telling the observer what it returned or threw.
 function observed(
   name: string,
@@ -253,12 +225,13 @@ function observed(
   observer: RunObserver,
 ): (input: unknown, options: { toolCallId: string }) => Promise<unknown> {
   return async (input: unknown, { toolCallId }: { toolCallId: string }): Promise<unknown> => {
+    const started = performance.now();
     try {
       const result = await run(input);
-      observer.toolEnded({ callId: toolCallId, name, input, result });
+      observer.toolEnded({ callId: toolCallId, name, input, ms: performance.now() - started, result });
       return result;
     } catch (error) {
-      observer.toolEnded({ callId: toolCallId, name, input, error });
+      observer.toolEnded({ callId: toolCallId, name, input, ms: performance.now() - started, error });
       throw error;
     }
   };
@@ -388,4 +361,10 @@ export function causeOf(error: unknown): string {
     return 'TimeoutError: the time per message ran out';
   }
   return error instanceof Error ? error.name : typeof error;
+}
+
+// Whether the model's provider refused or failed a call, by the SDK's own error types: for the run's record
+// (run-record.ts), which does not import the SDK (ADR 0005).
+export function isModelFailure(error: unknown): boolean {
+  return APICallError.isInstance(error) || RetryError.isInstance(error);
 }

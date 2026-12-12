@@ -8,12 +8,15 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { practiceOn } from '@/api/practice-on';
 import {
   color,
   font,
@@ -31,12 +34,14 @@ import {
 import { type FriendView, withAge } from '@/features/friends/adapter';
 import { useRequestWaits } from '@/features/friends/use-friend-requests';
 import { useFriends } from '@/features/friends/use-friends';
+import { useMasterSwitch } from '@/features/sharing/use-master-switch';
 import { cardId } from '@/features/map/adapter';
 import { FriendPanel } from './friend-panel';
 import { friendsWidth, listRows, LISTS, listsTop, type Room } from './layout';
 import { CollapseButton, RowWindow } from './list-parts';
 import type { MainMap } from './use-main-map';
 import type { Selection } from './use-selection';
+import { TourAnchor } from '@/features/tour/anchors';
 
 interface FriendListProps {
   map: MainMap;
@@ -47,6 +52,8 @@ interface FriendListProps {
 
 interface RowsProps {
   friends: readonly FriendView[];
+  // The User's own Master Switch is off.
+  mineOff: boolean;
   shown: number;
   onPress: (friend: FriendView) => void;
 }
@@ -85,9 +92,20 @@ function FriendPill({ count, onPress }: { count: number | null; onPress: () => v
 }
 
 // One Friend: the dot in the status's colour, the name, and the status with the place, and the age of an old
-// position.
-function FriendRow({ friend, onPress }: { friend: FriendView; onPress: () => void }): ReactElement {
-  const line = withAge(friend.line, friend.minutesOld);
+// position. While the User's own Master Switch is off no Friend's place shows, whatever the Friend chose, so the line
+// of a Friend who cannot be seen says whose switch it is instead of "위치 꺼짐" (P06 ticket 223).
+export const MY_SHARING_OFF = '내 위치 공유 꺼짐';
+
+function FriendRow({
+  friend,
+  mineOff,
+  onPress,
+}: {
+  friend: FriendView;
+  mineOff: boolean;
+  onPress: () => void;
+}): ReactElement {
+  const line = mineOff && !friend.visible ? MY_SHARING_OFF : withAge(friend.line, friend.minutesOld);
   return (
     <Pressable
       accessibilityHint={line}
@@ -123,7 +141,7 @@ function useShow({ map, selection }: Pick<FriendListProps, 'map' | 'selection'>)
   };
 }
 
-function Rows({ friends, shown, onPress }: RowsProps): ReactElement {
+function Rows({ friends, mineOff, shown, onPress }: RowsProps): ReactElement {
   return (
     <View style={styles.rows}>
       <RowWindow
@@ -131,6 +149,7 @@ function Rows({ friends, shown, onPress }: RowsProps): ReactElement {
           <FriendRow
             friend={friend}
             key={friend.id}
+            mineOff={mineOff}
             onPress={() => {
               onPress(friend);
             }}
@@ -149,6 +168,8 @@ function Rows({ friends, shown, onPress }: RowsProps): ReactElement {
 // close it and do what a row of the list does.
 export function FriendList({ map, selection, room }: FriendListProps): ReactElement {
   const friends = useFriends().data;
+  // Practice's Lobby is not the User's own.
+  const mineOff = useMasterSwitch().off && !practiceOn();
   const [open, setOpen] = useState(true);
   const [panelOpen, setPanelOpen] = useState(false);
   const show = useShow({ map, selection });
@@ -157,12 +178,14 @@ export function FriendList({ map, selection, room }: FriendListProps): ReactElem
   return (
     <View style={[styles.list, { top: listsTop(top), width: friendsWidth(room) }]} testID="friend-list">
       <View style={styles.header}>
-        <FriendPill
-          count={friends?.length ?? null}
-          onPress={() => {
-            setPanelOpen(true);
-          }}
-        />
+        <TourAnchor name="map.friends">
+          <FriendPill
+            count={friends?.length ?? null}
+            onPress={() => {
+              setPanelOpen(true);
+            }}
+          />
+        </TourAnchor>
         <CollapseButton
           list="친구 목록"
           onPress={() => {
@@ -172,7 +195,9 @@ export function FriendList({ map, selection, room }: FriendListProps): ReactElem
           pill="left"
         />
       </View>
-      {open && shown > 0 && friends !== undefined ? <Rows friends={friends} onPress={show} shown={shown} /> : null}
+      {open && shown > 0 && friends !== undefined ? (
+        <Rows friends={friends} mineOff={mineOff} onPress={show} shown={shown} />
+      ) : null}
       <FriendPanel
         onClose={() => {
           setPanelOpen(false);

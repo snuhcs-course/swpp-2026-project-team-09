@@ -3,10 +3,13 @@
  *
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused, useNavigation } from 'expo-router';
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, useRef, useState } from 'react';
+import { noteTodayPressed } from '@/telemetry';
 import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -29,6 +32,8 @@ import {
   space,
   text,
 } from '@/design-system';
+import { TourAnchor, TourScroll, useTourScroll } from '@/features/tour/anchors';
+import { useTabTour } from '@/features/tour/use-tab-tours';
 import { useQuery } from '@tanstack/react-query';
 import { notificationsQuery } from '@/api/queries';
 import type { KeptNotification } from '@/api/waiting-types';
@@ -61,6 +66,7 @@ function useChosenTab(): boolean {
 }
 
 function toAll(): void {
+  noteTodayPressed('all_notices');
   router.push('/notifications');
 }
 
@@ -190,25 +196,41 @@ function Page(): ReactElement {
   const view = useKeptSeen();
   const fresh = useMarkShownRead(data !== undefined && view.seen && allUnreadShown(kept, all));
   const bookings = useTodayBookings();
+  const waiting = waitingNotices(notices);
+  const page = useRef<ScrollView>(null);
+  const scroll = useTourScroll(page, view.onScroll);
   return (
     <ScrollView
       contentContainerStyle={styles.body}
       onLayout={view.onPage}
-      onScroll={view.onScroll}
+      onScroll={scroll.onScroll}
+      ref={page}
       scrollEventThrottle={100}
       testID="today-page"
     >
-      <Waiting waiting={waitingNotices(notices)} />
-      <Day hidden={bookings.hiddenStays} />
-      <Bookings bookings={bookings} />
-      {data === undefined && isPending ? <LoadingState /> : null}
-      {data === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
-      {/* The whole list stays one press away while these lists load or fail: its kept Notifications may load. */}
-      {data === undefined ? (
-        <AllLink label="알림 모두 보기" />
-      ) : (
-        <Kept fresh={fresh} kept={kept} onLayout={view.onKept} />
-      )}
+      <TourScroll by={scroll.by}>
+        {waiting.length === 0 ? null : (
+          <TourAnchor name="today.waiting">
+            <Waiting waiting={waiting} />
+          </TourAnchor>
+        )}
+        <TourAnchor name="today.quests">
+          <Day hidden={bookings.hiddenStays} />
+        </TourAnchor>
+        {bookings.loaded.state === 'loading' ? null : (
+          <TourAnchor name="today.library">
+            <Bookings bookings={bookings} />
+          </TourAnchor>
+        )}
+        {data === undefined && isPending ? <LoadingState /> : null}
+        {data === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
+        {/* The whole list stays one press away while these lists load or fail: its kept Notifications may load. */}
+        {data === undefined ? (
+          <AllLink label="알림 모두 보기" />
+        ) : (
+          <Kept fresh={fresh} kept={kept} onLayout={view.onKept} />
+        )}
+      </TourScroll>
     </ScrollView>
   );
 }
@@ -218,6 +240,7 @@ function Page(): ReactElement {
 // nothing is marked read unseen.
 export function TodayScreen(): ReactElement {
   const chosen = useChosenTab();
+  useTabTour('today');
   return (
     <TabScreen aside={dateWords(now())} title="오늘">
       {chosen ? <Page /> : null}

@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +16,7 @@ import { usePartyActions } from './use-party-actions';
 
 // Joining a 파티, from every button that does it (2026-11-30): a press opens the confirmation (`JoinSheet`) at once,
 // and confirming joins in place. The button then says what was done, and the User stays where they were: nothing
-// opens the 모집글, 내 파티 or the room.
+// opens the 모집글, 내 파티 or the room. The 모집글 screen alone leaves, by `onJoined`, for the joined 파티's room.
 
 export interface JoinState {
   label: string;
@@ -52,6 +53,8 @@ export interface JoinFlow {
   postOf: (quest: PostEntry) => PostView;
   stateOf: (post: PostView) => JoinButtonState;
   ask: (post: PostView) => void;
+  // Joins without the confirmation: the Tour's press of 참여하기 in Practice (P09).
+  joinNow: (post: PostView) => void;
   // The confirmation, for the screen to draw.
   sheet: ReactElement;
 }
@@ -69,8 +72,11 @@ function useEntryPost(): (quest: PostEntry) => PostView {
 const NONE_JOINED: ReadonlySet<string> = new Set();
 
 // `readsAgain: false` where the screen already holds the Quests' read, so that mounting it asks the main server nothing
-// (a map card).
-export function useJoinFlow({ readsAgain = true }: { readsAgain?: boolean } = {}): JoinFlow {
+// (a map card). `onJoined` is called with an Open 파티 the User joined; a request to an Approval one waits.
+export function useJoinFlow({
+  readsAgain = true,
+  onJoined,
+}: { readsAgain?: boolean; onJoined?: (post: PostView) => void } = {}): JoinFlow {
   const actions = usePartyActions();
   const postOf = useEntryPost();
   const quests = useQuery({ ...questsQuery, refetchOnMount: readsAgain }).data;
@@ -90,6 +96,9 @@ export function useJoinFlow({ readsAgain = true }: { readsAgain?: boolean } = {}
     setBusy(null);
     if (went) {
       setJoined((before) => new Set([...before, chosen.questId]));
+      if (chosen.joinPolicy !== 'approval') {
+        onJoined?.(chosen);
+      }
     }
   };
   const stateOf = useCallback(
@@ -108,5 +117,5 @@ export function useJoinFlow({ readsAgain = true }: { readsAgain?: boolean } = {}
       post={asking}
     />
   );
-  return { postOf, stateOf, ask: setAsking, sheet };
+  return { postOf, stateOf, ask: setAsking, joinNow: (post) => void join(post), sheet };
 }
