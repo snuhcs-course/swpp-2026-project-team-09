@@ -3,8 +3,10 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { z } from 'zod';
 import { type AnswerReply } from '../src/assistant/dto/answer.dto.js';
@@ -232,5 +234,38 @@ describe('a Friend who took an event alone', () => {
     expect(response.status).toBe(200);
     const { plans } = z.custom<AnswerReply>().parse(response.body);
     expect(plans[0]?.candidates?.map(({ userId }) => userId)).toEqual([jieun.id]);
+  });
+});
+
+// The answer of an interest mark weeks ahead (P06 ticket 219) keeps its "여기로": the Plan names its event, so its day
+// is the event's own. A whole day's events keep the week.
+describe('"여기로" on the Plan of an event four weeks ahead', () => {
+  const today = '2075-02-15';
+  const date = '2075-03-15';
+
+  it('makes the named event a Quest held alone for it', async () => {
+    await stage.asking(today, '13:50');
+    const fair = await eventAt(date, '먼 채용박람회', ['10:00', '17:00'], ['73', '문화관']);
+    const input = { kind: 'events', date, eventIds: [fair.id] };
+    const { plans } = z.custom<AnswerReply>().parse((await recalculate(stage, input).expect(200)).body);
+    const plan = plans.find(({ id }) => id === fair.id);
+
+    const response = await makePlanQuest(stage, { input, planId: plan?.id, startAt: plan?.startAt, location: null });
+
+    expect(response.status).toBe(201);
+    expect(takenSchema.parse(response.body).quest).toMatchObject({
+      title: '먼 채용박람회',
+      globalEvent: { id: fair.id },
+      takenAlone: true,
+    });
+  });
+
+  it("is refused for a whole day's events, which keep the week", async () => {
+    await stage.asking(today, '13:50');
+    const input = { kind: 'events', date, eventIds: null };
+
+    const response = await makePlanQuest(stage, { input, planId: randomUUID(), startAt: null, location: null });
+
+    expect(response.status).toBe(400);
   });
 });

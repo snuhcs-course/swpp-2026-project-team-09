@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { randomUUID } from 'node:crypto';
@@ -287,5 +288,31 @@ describe('The making refused or repeated', () => {
     expect(replySchema.parse(second.body).quest.id).toBe(made.quest.id);
     expect(await storedQuests(stage.asker)).toEqual([made.quest.id]);
     expect(await invitedQuestIds(seojun)).toEqual([made.quest.id]);
+  });
+});
+
+// "새로 모집" from the answer of an interest mark weeks ahead (P06 ticket 219): a new Quest for a Global Event is on
+// the event's own day. One for an activity keeps the week.
+describe('A new Quest four weeks ahead', () => {
+  const today = '2089-04-01';
+  const date = '2089-04-29';
+
+  it('is planned and posted for a Global Event of that day', async () => {
+    await stage.asking(today, '13:50');
+    const event = await jobFairOn(stage, prisma, date);
+    events.push(event.id);
+    const making = await makingOf(jobFairInput(date, event.id, []));
+
+    const response = await makePlanQuest(making);
+
+    expect(response.status).toBe(201);
+    expect(replySchema.parse(response.body).quest).toMatchObject({ globalEvent: { id: event.id }, board: 'career' });
+  });
+
+  it('is refused for an activity', async () => {
+    await stage.asking(today, '13:50');
+    const place = await stage.numbered('71');
+
+    await recalculate(stage, inputOf(date, { title: '배드민턴', placeId: place.id, time: '17:10' }, [])).expect(400);
   });
 });
