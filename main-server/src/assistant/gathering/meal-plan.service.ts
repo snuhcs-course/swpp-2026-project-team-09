@@ -11,6 +11,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
@@ -201,9 +202,9 @@ export class MealPlanService {
     return { restaurantPlaces: this.restaurantPlaces, hours: this.hours, travel: this.travel };
   }
 
-  // The Place of a Restaurant named as the plans name it, null for one the seed does not place.
+  // The Place of a Restaurant named as the plans name it or as a person calls it, null for one the seed does not place.
   restaurantPlaceId(name: string): string | null {
-    return this.restaurantPlaces.placeOf(name)?.id ?? null;
+    return this.restaurantPlaces.placeCalled(name)?.id ?? null;
   }
 
   // Why the app sent no location, and whether the asker has no Class at all.

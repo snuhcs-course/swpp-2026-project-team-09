@@ -6,6 +6,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -13,6 +14,7 @@ import { type Position } from '../../common/geometry.js';
 import { type MenuLineDto } from '../../menus/dto/restaurant-menus.dto.js';
 import { MenusService } from '../../menus/menus.service.js';
 import { servedLines } from '../../menus/open-rule.js';
+import { restaurantsNamed } from '../../menus/restaurant-names.js';
 import { RestaurantPlaces } from '../../menus/restaurant-places.js';
 import { type PlaceDto } from '../../places/dto/place.dto.js';
 import { type AnswerReply, type Lookup, type Plan } from '../dto/answer.dto.js';
@@ -29,9 +31,6 @@ export type MenuFound =
   // Lookup draws the Restaurant with why (P04 ticket 59).
   | { result: 'none'; reason: NoMenuReason; lines: MenuLineDto[]; lookup: Lookup };
 
-// Spaces and case do not count when a name is matched, as in getMenus.
-const compact = (words: string): string => words.replaceAll(/\s/gu, '').toLowerCase();
-
 // What a menu question needs: the Restaurants on the map, their menus, and the meal's answer for the User alone.
 @Injectable()
 export class MenuLookupService {
@@ -41,11 +40,9 @@ export class MenuLookupService {
     private readonly mealPlans: MealPlanService,
   ) {}
 
-  // The Restaurants with a Place whose name holds the words; the one named exactly by them when there is one.
+  // The Restaurants with a Place that the words name (`restaurantsNamed`).
   named(words: string): string[] {
-    const names = this.restaurantPlaces.names();
-    const exactly = names.filter((name) => compact(name) === compact(words));
-    return exactly.length === 1 ? exactly : names.filter((name) => compact(name).includes(compact(words)));
+    return restaurantsNamed(this.restaurantPlaces.names(), words);
   }
 
   // The Restaurants that stand at the Place.
