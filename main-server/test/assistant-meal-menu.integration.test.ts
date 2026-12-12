@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import request from 'supertest';
@@ -152,5 +153,18 @@ describe("A meal Plan's menu to the model", () => {
     const unknown = { tool: 'planMeal', input: { date, meal: 'lunch', restaurant: '없는식당' } };
     await stage.send([unknown, { text: '…' }], {}, '없는식당 가자').expect(200);
     expect(JSON.stringify(stage.model.toolResults())).toContain('No Restaurant is named 없는식당');
+  });
+});
+
+describe('A meal at a Restaurant named in the User’s own words', () => {
+  // Found in the beta (2026-12): a Restaurant was taken only by the Co-op's exact name.
+  it('is planned at that Restaurant', async () => {
+    const date = '2098-09-30';
+    await workedExample(date);
+    const step = { tool: 'planMeal', input: { date, meal: 'lunch', restaurant: '302동 식당' } };
+
+    const answer = answerIn((await stage.send([step, { text: '…' }], {}, '302동 식당 가자').expect(200)).body);
+
+    expect(answer.plans.map(({ id }) => id)).toEqual(['302동식당']);
   });
 });

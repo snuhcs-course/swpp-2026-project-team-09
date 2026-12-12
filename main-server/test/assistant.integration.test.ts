@@ -9,6 +9,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -201,6 +202,25 @@ describe('getMenus, by restaurant', () => {
 
     expect(model.toolResults()).toEqual([
       { result: 'found', date, restaurants: [{ ...studentCentre, name: '자하연식당 2층' }] },
+    ]);
+  });
+});
+
+// Found in the beta (2026-12): the dormitory's Restaurant, 생협기숙사(919동) to the Co-op, was found only by that name.
+describe('getMenus, by what a person calls the restaurant', () => {
+  it('gives the dormitory restaurant for 기숙사 식당', async () => {
+    const date = newDay();
+    await sendAsWorker(
+      app,
+      '/menus/collected',
+      menusMessage([{ date, restaurants: [restaurant(), restaurant({ name: '생협기숙사(919동)' })] }]),
+    );
+    model.script({ tool: 'getMenus', input: { date, restaurant: '기숙사 식당' } }, { text: '…' });
+
+    await postAssistantMessages(app, accessToken, ask('기숙사 식당 메뉴'));
+
+    expect(model.toolResults()).toEqual([
+      { result: 'found', date, restaurants: [{ ...studentCentre, name: '생협기숙사(919동)' }] },
     ]);
   });
 });

@@ -3,11 +3,13 @@
  *
  * 2026-10-17  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
 import { Meal } from '../../generated/prisma/client.js';
 import { MenusService } from '../../menus/menus.service.js';
+import { restaurantsNamed } from '../../menus/restaurant-names.js';
 import { defineTool, noneFound, type Tool } from '../feature.js';
 import { koreaTime } from '../korea-time.js';
 
@@ -22,11 +24,6 @@ const input = z.object({
 });
 
 type Conditions = z.output<typeof input>;
-
-// Spaces and case do not count when a name is matched.
-function compact(words: string): string {
-  return words.replaceAll(/\s/gu, '').toLowerCase();
-}
 
 function reasonForNone({ date, meal, restaurant }: Conditions): string {
   const where = restaurant === undefined ? 'No restaurant' : `No restaurant named ${restaurant}`;
@@ -50,8 +47,15 @@ export function getMenus(menus: MenusService): Tool {
           `No menu is posted yet for ${date}: menus are posted up to six days ahead. Say so; never that the restaurants are closed.`,
         );
       }
+      const named =
+        restaurant === undefined
+          ? null
+          : restaurantsNamed(
+              days.map(({ name }) => name),
+              restaurant,
+            );
       const restaurants = days
-        .filter(({ name }) => restaurant === undefined || compact(name).includes(compact(restaurant)))
+        .filter(({ name }) => named === null || named.includes(name))
         .map(({ name, collectedAt, meals }) => ({
           name,
           collectedAt: koreaTime(collectedAt),
