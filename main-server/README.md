@@ -3112,7 +3112,10 @@ reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map dra
     person is not the User, a person who is not the User's Friend, the same User twice, a day before today or more than
     a week ahead, a constraint whose `source` is `person` (only the asker sets constraints for now), and an unknown
     Place in a `from` or in `placeId`. An `events` input that names its events (`eventIds` not null), as an interest
-    mark on the map asks, is planned on its own day however far ahead: only a day before today is refused for it.
+    mark on the map asks, is planned on its own day however far ahead: only a day before today is refused for it. So is
+    a `new-quest` input for a Global Event (`globalEventId` not null), which that answer's "새로 모집" asks. `POST /plans`
+    and the chat's `planEvents` and `planNewQuest` follow the same rule, so the answer's own buttons and a follow-up
+    over it are planned on that day too.
 
 - `POST /assistant/taps` with a User's access token, what the User pressed on the everyday map, a building
   (`{ "kind": "place", "placeId" }`) or a Friend's face (`{ "kind": "friend", "userId" }`), and where the User is now

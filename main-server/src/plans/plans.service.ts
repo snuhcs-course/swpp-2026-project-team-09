@@ -11,11 +11,13 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
 import { type MealInput, type NewQuestInput, type Plan, type PlanInput } from '../assistant/dto/answer.dto.js';
 import { outOfReach } from '../assistant/free-time/tool-parts.js';
+import { dayOutOfReach, namesEvent } from '../assistant/recalculation-reach.js';
 import { PlanAnswersService } from '../assistant/plan-answers.service.js';
 import { CAPACITY_MIN, newQuestSettings } from '../assistant/recruiting/new-quest-answer.js';
 import { PrismaService } from '../common/prisma.service.js';
@@ -161,7 +163,7 @@ export class PlansService {
   // Event it is the asker's Quest of the event, in place of one they held alone.
   private async makeNewQuest(userId: string, making: PlanQuestBody, input: NewQuestInput): Promise<PlanQuestDto> {
     const now = this.clock.now();
-    if (outOfReach(input.date, now)) {
+    if (dayOutOfReach(input.date, namesEvent(input), now)) {
       throw new BadRequestException('A plan is for a day from today to a week ahead');
     }
     const { plans } = await this.answers.plan(userId, input, { now, location: making.location });
@@ -192,7 +194,7 @@ export class PlansService {
   // card's two lines.
   private async makeAlone(userId: string, making: PlanQuestBody, input: AloneInput): Promise<PlanQuestDto> {
     const now = this.clock.now();
-    if (outOfReach(input.date, now)) {
+    if (dayOutOfReach(input.date, namesEvent(input), now)) {
       throw new BadRequestException('A plan is for a day from today to a week ahead');
     }
     const { location, locationMissing } = making;

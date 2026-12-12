@@ -15,14 +15,25 @@ The map draws every published event, however far ahead, so a mark weeks ahead is
 
 ## What changes
 
-| Request to `POST /assistant/answers`                      | Was       | Now                                  |
-| --------------------------------------------------------- | --------- | ------------------------------------ |
-| Named events (`eventIds` given), more than a week ahead   | 400       | planned on that day                  |
-| Named events of a day past                                | 400       | 400                                  |
-| A day's events (`eventIds: null`), more than a week ahead | 400       | 400 (the chat's tools keep the week) |
-| Every other kind                                          | as before | as before                            |
+| Request to `POST /assistant/answers`                                           | Was       | Now                                  |
+| ------------------------------------------------------------------------------ | --------- | ------------------------------------ |
+| Named events (`eventIds` given), more than a week ahead                        | 400       | planned on that day                  |
+| Named events of a day past                                                     | 400       | 400                                  |
+| A day's events (`eventIds: null`), more than a week ahead                      | 400       | 400 (the chat's tools keep the week) |
+| A new Quest for a Global Event (`globalEventId` given), more than a week ahead | 400       | planned on that day                  |
+| Every other kind                                                               | as before | as before                            |
 
-The day's plan reads the User's Classes by weekday, the Quests they hold and the day's published events, none of which stop at a week, so a far day is planned as a near one.
+The far answer's own buttons and a follow-up over it follow the same rule, so the refusal does not come back one step later:
+
+| Step from a far answer                                                               | Was       | Now                  |
+| ------------------------------------------------------------------------------------ | --------- | -------------------- |
+| "여기로": `POST /plans` with the named events input                                  | 400       | the Quest held alone |
+| "새로 모집": the `new-quest` recalculation and its `POST /plans`                     | 400       | planned and posted   |
+| A typed follow-up: `planEvents` with `eventIds`, `planNewQuest` with `globalEventId` | withdrawn | planned on that day  |
+
+A Plan that names no event (a whole day's events, a new Quest for an activity, a meal, a meet) keeps today to a week ahead everywhere.
+
+The day's plan reads the User's Classes by weekday, the Quests they hold and the day's published events, none of which stop at a week, so a far day is planned as a near one. Classes have no term or end date, so a far day in a vacation is still planned around the Classes of its weekday; this was so before for recruiting Quests of a far day and is not changed here.
 
 Old app builds send the same body, so the server Release fixes them without an app update.
 
@@ -31,6 +42,7 @@ Checked for the same kind of fault (an app press that asks a day the server refu
 ## Acceptance
 
 - [x] Named events weeks ahead are in reach, a day past and a whole day's events past a week are not (`recalculation-reach.unit`, failing before for the 12/29 case).
+- [x] From a far answer, "여기로", "새로 모집" and a follow-up that names the event are planned, and a whole day's events and a new Quest for an activity are still refused (`plans-alone-events.integration`, `plans-new-quest.integration`, `assistant-events.integration`, `recalculation-reach.unit`; the four far cases failed before).
 - [ ] After the server Release, the 12/29 mark opens its answer on the phone.
 
 ## Comments
