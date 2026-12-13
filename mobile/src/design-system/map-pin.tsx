@@ -11,6 +11,7 @@
  * 2026-11-28  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -115,7 +116,7 @@ function CategoryPin({ muted, ...props }: CategoryPinProps): ReactElement {
     return <ShuttlePin {...props} />;
   }
   if (kind === 'guide') {
-    return <MapGuide count={props.count} dot={props.dot} selected={selected} />;
+    return <MapGuide count={props.count} dot={props.dot} far={props.far} selected={selected} />;
   }
   return <MapTag {...props} />;
 }

@@ -5,6 +5,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
@@ -136,6 +137,7 @@ describe('every mark from far away', () => {
     ['shuttle', '셔틀버스', {}],
     ['official', '공식 행사', { filled: true, icon: 'star' as const }],
     ['party', '파티', { dot: true }],
+    ['guide', '새내기 가이드', {}],
   ] as const)('draws a %s at 24 far and 32 near', async (kind, name, more) => {
     const { rerender } = await render(<MapPin far kind={kind} {...more} />);
     expect(drawn(name)).toHaveStyle({ width: 24, height: 24 });

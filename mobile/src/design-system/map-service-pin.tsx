@@ -4,6 +4,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -42,11 +43,13 @@ export function MapGuide({
   selected = false,
   dot = false,
   count = 0,
+  far = false,
   name = '새내기 가이드',
 }: {
   selected?: boolean;
   dot?: boolean;
   count?: number;
+  far?: boolean;
   name?: string;
 }): ReactElement {
   return (
@@ -55,7 +58,7 @@ export function MapGuide({
       ink={kindTone.guide.ink}
       label={count > 0 ? `새내기 가이드 ${count}` : name}
       signals={{ count, dot }}
-      size="normal"
+      size={far ? 'small' : 'normal'}
       state={selected ? 'chosen' : 'resting'}
     />
   );
