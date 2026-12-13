@@ -26,7 +26,7 @@ export const skipParameters = {
   skipClasses: classWords
     .optional()
     .describe(
-      "The User's own Classes of that day they say are cancelled or that they will skip (휴강이야, 수업 안 가, 째고, 빠질 거야), each by its start as HH:MM (1시 수업 → 13:00) or by its name as [Ahead: …] or the User says it (자료구조). When they say every Class of a part of the day or of the day, pass a part of the day as 오전, 오후 or 저녁, or 전부, in place of starts (오후 수업 다 → 오후): the server reads it against the day's Classes, and a part with no Class leaves nothing out. They are left out of this answer and of every later one in the conversation. Never a Friend's Class. Left out otherwise: those already left out stay out.",
+      "The User's own Classes of that day they say are cancelled or that they will skip (휴강이야, 수업 안 가, 째고, 빠질 거야), each by its start as HH:MM (1시 수업 → 13:00) or by its name as [Ahead: …] or the User says it (자료구조). When they say every Class of a part of the day or of the day, pass a part of the day as 오전, 오후 or 저녁, or 전부, in place of starts (오후 수업 다 → 오후): the server knows the day's Classes, and [Ahead: …] holds only those ahead of now. A part with no Class leaves nothing out. They are left out of this answer and of every later one in the conversation. Never a Friend's Class. Left out otherwise: those already left out stay out.",
     ),
   attendClasses: classWords
     .optional()

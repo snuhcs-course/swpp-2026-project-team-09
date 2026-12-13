@@ -843,7 +843,7 @@ The failing runs of the run above (97 of 813, in 47 cases) were read from its ra
 the 19 wrong-expectation cases, and 15 of the expectations and checkers in question. About 14 fail a word or a length
 that a right reply fails, and about 10 call another tool in one run of three, with no common cause. Four causes were
 the Assistant's and are changed, each with a test that fails before the change (P05 tickets 150 to 152, in pull requests
-1067, 1068 and 1069, which merge apart: until all three are in, this branch holds only its own):
+1067, 1068 and 1069):
 
 - **General work declined in the model's own words** (`grid-refusal-one-report`, 0/3). The base rules said to decline
   it politely and say what the app can do, beside `refuse`'s `general-work`. An app that is given `refuse` now reads
@@ -874,8 +874,8 @@ cases' failures. The other cases were not run again, so no figure of the whole s
 | The guide feature, with its twins                 | 3 of 9 runs            | 9 of 15 runs        |
 
 `grid-meal-restaurant-one-dinner-opens` rose with the rule's own example in the prompt: that example named the case's
-Restaurant, meal and day, so its 2/3 → 3/3 measured the example, not the rule. The example now names another Restaurant
-and meal (ticket 154). The cases of 자하연식당 3층 and 302동식당 are the evidence for the rule.
+Restaurant, meal and day, so its 2/3 → 3/3 measured the example, not the rule. The example now names 220동식당's
+breakfast tomorrow, a Restaurant that no case of the chat suite and no world names (ticket 154). The cases of 자하연식당 3층 and 302동식당 are the evidence for the rule.
 
 Six cases gained runs (three of them the fixes' targets, and `grid-study-card-kwanjeong-hours` by ticket 149) and six
 lost one run of three, within what the flickering cases show: `grid-refusal-one-thanks` called `refuse` once, as before

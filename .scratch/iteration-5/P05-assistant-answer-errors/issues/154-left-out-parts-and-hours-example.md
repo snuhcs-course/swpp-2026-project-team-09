@@ -21,7 +21,7 @@ The review of tickets 150, 152 and 153 left six points for a follow-up.
 ## What changes
 
 - A part of the day that holds no Class leaves nothing out, on a day with Classes or with none, and the tool plans as asked. A start or a name that names none of the day's Classes, or several, still answers `unknownClass`.
-- The hours rule's example names 예술계식당's lunch tomorrow.
+- The hours rule's example names 220동식당's breakfast tomorrow. No case of the chat suite and no world names that Restaurant (`grep -rn 220동 eval/cases eval/p4 eval/p5 eval/p6 eval/i5 eval/*.ts` finds nothing). A first choice, 예술계식당's lunch tomorrow, was nearly the right answer to `restaurant-hours-by-corner-twin` and was dropped in review.
 - The description, the comments, both READMEs, the twins file's header and ticket 153 say what the code does.
 
 ## Acceptance criteria
