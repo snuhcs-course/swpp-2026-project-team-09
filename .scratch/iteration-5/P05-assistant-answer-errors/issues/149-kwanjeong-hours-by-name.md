@@ -20,6 +20,6 @@ Asked from the 관정관 card "몇 시까지 열어?", the model calls `findLibr
 ## Acceptance criteria
 
 - [x] `findLibrarySpace` with no id and 관정관, 관정 or 관정 도서관 as the words answers `found` with the building's 열람실 hours, 07:00–23:00 (`test/assistant-library-spaces.integration.test.ts`; it fails without the change).
-- [ ] `grid-study-card-kwanjeong-hours` run again three times.
+- [x] `grid-study-card-kwanjeong-hours` and twelve other 관정 cases run again three times on `a6ff3cd96`: 39 of 39 passed.
 
 ## Comments
