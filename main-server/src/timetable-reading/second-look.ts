@@ -3,11 +3,12 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { axisHours, blockTimes, clock, dayOf, LETTERS, minutesOf, tidy } from './labels.js';
-import { NAME_LENGTH } from './reading-checks.js';
 import { type ListedBlock, type ModelAnswer, type TextAnswer } from './reading-model.js';
+import { CLASS_NAME_LENGTH } from '../timetable/dto/save-class.dto.js';
 
 // P15-52: the answers of the model on the blocks the phone sent, and the second look: blocks whose names are near
 // misses of each other are read once more, on their own, so that one class is never split in two by a misread
@@ -92,7 +93,7 @@ export function nearMiss(
   const [a, b] = [tidy(one.name), tidy(other.name)];
   const length = Array.from(a).length;
   // Cheap checks first: the edit distance runs only on two names of one length a class's name can have.
-  if (a === b || length !== Array.from(b).length || length > NAME_LENGTH || marks(a) !== marks(b)) {
+  if (a === b || length !== Array.from(b).length || length > CLASS_NAME_LENGTH || marks(a) !== marks(b)) {
     return false;
   }
   const distance = editDistance(a, b);

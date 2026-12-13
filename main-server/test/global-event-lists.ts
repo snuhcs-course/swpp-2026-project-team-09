@@ -5,6 +5,7 @@
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -20,6 +21,7 @@ export const publishedEventSchema = z.strictObject({
   description: z.string(),
   startsAt: z.iso.datetime().nullable(),
   endsAt: z.iso.datetime().nullable(),
+  timeOfDayKnown: z.boolean(),
   place: z.string().nullable(),
   latitude: z.number().nullable(),
   longitude: z.number().nullable(),
@@ -68,6 +70,7 @@ export const listedEventSchema = z.strictObject({
   title: z.string(),
   startsAt: z.iso.datetime().nullable(),
   endsAt: z.iso.datetime().nullable(),
+  timeOfDayKnown: z.boolean(),
   place: z.string().nullable(),
   latitude: z.number().nullable(),
   longitude: z.number().nullable(),

@@ -42,16 +42,16 @@ The library session found this by reading the code, not by running it:
 
 Asked on Wednesday 2026-11-04, from the app that draws answers.
 
-| Row | Asked | Answer | Where tested |
-| --- | --- | --- | --- |
-| 1 | "공부할 자리" (today, no time) | the card for 7F-7A-zone2, filled from the arrival, as before | `assistant-library-seat-arrival.integration.test.ts`; eval `library-answer-seat-today` |
-| 2 | "오늘 5시에 공부할 자리" (today, a time) | the card at 17:00, as before | the same file ("a named start is checked and shown") |
-| 3 | "내일 공부할 자리" | refused for the day alone, `sameDayOnly.opens` 07:00, no card, no question | the same file; `library-booking-rules.unit.test.ts`; eval `library-answer-seat-tomorrow` |
-| 4 | a weekday named, later this week ("금요일 7층 열람실") | as row 3, for that day | `library-booking-rules.unit.test.ts` (2026-11-06) |
-| 5 | "이번 주말 공부할 자리" | as row 3, for the day the model reads. The day's refusal comes before any closing that day | the rule; as row 4 |
-| 6 | a day already past | "지난 날짜는 예약할 수 없어요", as before | `library-booking-rules.unit.test.ts` |
-| 7 | "내일 아침 9시에 공부할 자리" | as row 3: the time does not bring a card | `assistant-library-seat-arrival.integration.test.ts`; eval `library-answer-seat-tomorrow-at-nine` |
-| 8 | a room for a later day within 3 days, no time | asks for the time, as before | `assistant-library-seat-arrival.integration.test.ts` ("a room without a start") |
+| Row | Asked                                                  | Answer                                                                                     | Where tested                                                                                      |
+| --- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 1   | "공부할 자리" (today, no time)                         | the card for 7F-7A-zone2, filled from the arrival, as before                               | `assistant-library-seat-arrival.integration.test.ts`; eval `library-answer-seat-today`            |
+| 2   | "오늘 5시에 공부할 자리" (today, a time)               | the card at 17:00, as before                                                               | the same file ("a named start is checked and shown")                                              |
+| 3   | "내일 공부할 자리"                                     | refused for the day alone, `sameDayOnly.opens` 07:00, no card, no question                 | the same file; `library-booking-rules.unit.test.ts`; eval `library-answer-seat-tomorrow`          |
+| 4   | a weekday named, later this week ("금요일 7층 열람실") | as row 3, for that day                                                                     | `library-booking-rules.unit.test.ts` (2026-11-06)                                                 |
+| 5   | "이번 주말 공부할 자리"                                | as row 3, for the day the model reads. The day's refusal comes before any closing that day | the rule; as row 4                                                                                |
+| 6   | a day already past                                     | "지난 날짜는 예약할 수 없어요", as before                                                  | `library-booking-rules.unit.test.ts`                                                              |
+| 7   | "내일 아침 9시에 공부할 자리"                          | as row 3: the time does not bring a card                                                   | `assistant-library-seat-arrival.integration.test.ts`; eval `library-answer-seat-tomorrow-at-nine` |
+| 8   | a room for a later day within 3 days, no time          | asks for the time, as before                                                               | `assistant-library-seat-arrival.integration.test.ts` ("a room without a start")                   |
 
 ## Acceptance criteria
 

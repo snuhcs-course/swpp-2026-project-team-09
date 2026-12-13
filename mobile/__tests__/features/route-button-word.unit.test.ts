@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { ROUTE_BUTTON } from '@/features/map/route-words';
@@ -22,7 +23,7 @@ const { join } = jest.requireActual<{ join: (...parts: string[]) => string }>('n
 const MOBILE = join(__dirname, '..', '..');
 
 const BUTTONS = [
-  'src/features/map/adapter.ts',
+  'src/features/map/quest-cards.ts',
   'src/features/study/adapter.ts',
   'src/screens/main/place-card.tsx',
   'src/screens/main/answer/lookup-card.tsx',

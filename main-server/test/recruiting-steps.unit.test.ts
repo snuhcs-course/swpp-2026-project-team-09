@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { describe, expect, it } from 'vitest';
@@ -29,7 +30,6 @@ function step(id: string, title: string, startsAt: string | null, endsAt: string
     longitude: null,
     placeLabel: '교수회관 근처',
     createdAt: NOW,
-    progress: [],
   };
 }
 

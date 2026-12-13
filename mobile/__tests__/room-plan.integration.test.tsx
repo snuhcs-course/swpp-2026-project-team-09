@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -41,11 +42,11 @@ jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>(
 
 const [MEET, PICNIC_STEP] = PICNIC.subQuests;
 const STEPS = `/quests/${PICNIC.id}/sub-quests`;
-// The step added tomorrow at 20:30, an hour long (P06 ticket 88).
+// The step added at 20:30 on the Quest's day, an hour long (P06 tickets 88 and 180).
 const ADDED = {
   title: '카페에서 쉬기',
-  startsAt: '2026-10-07T11:30:00.000Z',
-  endsAt: '2026-10-07T12:30:00.000Z',
+  startsAt: '2026-10-06T11:30:00.000Z',
+  endsAt: '2026-10-06T12:30:00.000Z',
   place: { placeId: 'p301' },
 };
 const ENGINEERING = { id: 'p301', number: '301', name: '제1공학관', latitude: 37.45016, longitude: 126.95259 };
@@ -76,7 +77,14 @@ describe('일정', () => {
     await openRoom();
 
     expect(screen.getAllByTestId('plan-step')).toHaveLength(2);
-    for (const words of ['301동 앞에서 만나기', '오늘 17:40 · 301동 앞', '피크닉', '오늘 18:00–20:00 · 자하연']) {
+    // The Quest's one day in the title, each step its clock alone (P06 ticket 180).
+    for (const words of [
+      '오늘 · 10월 6일 (화)',
+      '301동 앞에서 만나기',
+      '17:40 · 301동 앞',
+      '피크닉',
+      '18:00–20:00 · 자하연',
+    ]) {
       expect(plan().getByText(words)).toBeVisible();
     }
   });
@@ -102,7 +110,7 @@ describe('일정', () => {
 });
 
 describe('the days of 일정', () => {
-  it('says the day of a step that is not today: tomorrow, or its date', async () => {
+  it('says the day in the title, and a later day of a Quest made over two days on its own line', async () => {
     const [meet, picnic] = PICNIC.subQuests;
     const later = {
       ...PICNIC,
@@ -114,13 +122,15 @@ describe('the days of 일정', () => {
     answerRoom(server, later);
     await openRoom(later);
 
-    expect(plan().getByText('내일 14:00 · 301동 앞')).toBeVisible();
-    expect(plan().getByText('10/8(목) 19:00 · 자하연')).toBeVisible();
-    // The summary line under the title says the next step's day the same way (P06 ticket 90).
-    expect(screen.getByTestId('room-summary')).toHaveTextContent(/다음 · 내일 14:00 · 301동 앞$/u);
+    expect(plan().getByText('내일 · 10월 7일 (수)')).toBeVisible();
+    expect(plan().getByText('14:00 · 301동 앞')).toBeVisible();
+    expect(plan().getByTestId('plan-day')).toHaveTextContent('10월 8일 (목)');
+    expect(plan().getByText('19:00 · 자하연')).toBeVisible();
+    // The next step is the 일정's first row: the head has no summary line (P06 ticket 180).
+    expect(screen.queryByTestId('room-summary')).toBeNull();
   });
 
-  it('says a step after tomorrow in 일정, once: one step has no summary line', async () => {
+  it('says a day after tomorrow by its date in the title, once', async () => {
     const [, picnic] = PICNIC.subQuests;
     const later = {
       ...PICNIC,
@@ -129,9 +139,9 @@ describe('the days of 일정', () => {
     answerRoom(server, later);
     await openRoom(later);
 
-    expect(screen.getAllByText('10/8(목) 19:00 · 자하연')).toHaveLength(1);
-    expect(screen.queryByTestId('room-summary')).toBeNull();
-    expect(screen.queryByText(/10월 8일/u)).toBeNull();
+    expect(screen.getAllByText('19:00 · 자하연')).toHaveLength(1);
+    expect(screen.getAllByText('10월 8일 (목)')).toHaveLength(1);
+    expect(screen.queryByTestId('plan-day')).toBeNull();
   });
 });
 
@@ -149,14 +159,15 @@ describe("the Leader's 일정 form, adding", () => {
     await user.press(screen.getByRole('button', { name: '일정 추가' }));
     expect(screen.getByRole('button', { name: '추가' })).toBeDisabled();
     await user.type(screen.getByLabelText('내용'), '카페에서 쉬기');
-    await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
-    // It opens at the next whole hour, an hour long (P06 ticket 88).
+    await user.press(screen.getByRole('button', { name: '언제 시간 선택' }));
+    // It opens at the next whole hour, an hour long (P06 ticket 88), on the Quest's day, with no days to choose (P06
+    // ticket 180).
     expect(screen.getByText('오늘 14:00 – 15:00')).toBeVisible();
-    await user.press(screen.getByRole('button', { name: '내일 7' }));
+    expect(screen.queryByRole('button', { name: '내일 7' })).toBeNull();
     await user.press(screen.getByRole('button', { name: '20시' }));
     await user.press(screen.getByRole('button', { name: '30분' }));
     await answer(user, '확인');
-    expect(screen.getByRole('button', { name: '언제 내일 20:30–21:30' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '언제 오늘 20:30–21:30' })).toBeVisible();
 
     await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));
     await user.press(screen.getByRole('button', { name: '지도에서 직접 고르기' }));
@@ -191,7 +202,7 @@ describe("the Leader's 일정 form, 언제", () => {
     await user.press(screen.getByRole('button', { name: '일정 추가' }));
     await user.type(screen.getByLabelText('내용'), '카페에서 쉬기');
 
-    await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
+    await user.press(screen.getByRole('button', { name: '언제 시간 선택' }));
 
     expect(sheetShownWhenDismissed).toEqual([false]);
     expect(screen.getByText('오늘 14:00 – 15:00')).toBeVisible();
@@ -205,7 +216,7 @@ describe('the map view', () => {
     const user = await openRoom();
     await user.press(screen.getByRole('button', { name: '일정 추가' }));
     await user.type(screen.getByLabelText('내용'), '모이기');
-    await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
+    await user.press(screen.getByRole('button', { name: '언제 시간 선택' }));
     await answer(user, '확인');
 
     await user.press(screen.getByRole('button', { name: '어디서 장소 검색' }));

@@ -3,6 +3,7 @@
 #
 # 2026-10-22  Opus 5.5   prompted by AhnJinYoung
 # 2026-11-26  Opus 5.5   prompted by fyoon46
+# 2026-12-13  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 # Menus: a lookup with the right day and meal, and the dining button (P07's open question: the map button after a menu
@@ -69,12 +70,11 @@
     text:
       mentions: [토스트, 닭갈비덮밥, 카레라이스]
 
-# "학관" is what students call 학생회관 (63동), but the restaurant filter matches substrings, and 학생회관식당 does not
-# hold 학관: a getMenus with restaurant 학관 answers none. The case checks the outcome: 학생회관식당's lunch (제육볶음,
-# which 자하연식당 does not serve) and the dining button, however the restaurant is named.
+# "학관" is what students call 학생회관 (63동). The restaurant filter finds 학생회관식당 by it since P06-224. The case
+# checks the outcome: 학생회관식당's lunch (제육볶음, which 자하연식당 does not serve) and the dining button, however the
+# restaurant is named.
 - id: menus-abbreviation-hakgwan
   category: menus
-  knownFailure: '"학관" is not read as 학생회관: names are matched as substrings, and 학생회관식당 does not hold 학관'
   turns:
     - user: 학관 점심 뭐야?
   expect:

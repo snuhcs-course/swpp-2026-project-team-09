@@ -1,0 +1,434 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# 파티 (recruiting Quests) asked of the released app, every situation: one question, with Friends, from a 파티 card,
+# several requests in one message, and live conversations. The P4 world asked from an app with every capability of
+# Iteration 5 (`capabilities: released-app`), on Monday 2026-11-02 at 11:30.
+#
+# Sources of truth:
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/93-events-and-parties-in-the-frame.md: an app that draws
+#   events, 파티 and meets gets no card tool of a 파티; 파티 to join are planned with planQuests after
+#   searchRecruitingQuests, a new one with planNewQuest (capacity, joinPolicy), and proposeQuest only changes a 파티
+#   made with an old card; "내 파티 일정" is answered with findDay.
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/26-party-with-friends-as-a-meeting.md: a 파티 only with
+#   Friends the User names is a meeting, planned with planMeet.
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/96-events-parties-faults.md: a Friend's own Quest is not
+#   shared with the asker.
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/105-party-list-and-flag.md: 파티 to join of any day.
+# - .scratch/iteration-5/P02-party-reply-wording/issues/01-no-empty-search-line.md: a new 파티 after a search that found
+#   none says nothing of the search.
+# - .scratch/iteration-4/P03-agentic-map-invitations/issues/09-recruiting-quests-on-the-map.md and
+#   10-new-recruiting-quest.md: 파티 to join and a new 파티 planned on the map; joining and making are the User's
+#   presses.
+# - .scratch/iteration-5/P04-map-first-answer/issues/25-made-party-changed-in-place.md: a plan on screen is changed in
+#   place.
+# - GLOSSARY.md: 파티 (Quest), Open Quest, Board, Friend, Global Event.
+# - The rules the model is given: main-server/src/assistant/recruiting/recruiting-tools.ts (recruitingRules),
+#   main-server/src/assistant/chat/chat-searches.ts (FRAME_SEARCH_RULES), main-server/src/assistant/lookup/day-tools.ts
+#   (DAY_RULES), main-server/src/assistant/gathering/meet-tools.ts (meetRules) and
+#   main-server/src/assistant/card-context-rules.ts.
+#
+# The asker's Monday: 멀티코어컴퓨팅 11:00–12:15 (302동), 현대암호학개론 14:00–15:15, 컴퓨터그래픽스 16:00–17:15, then free.
+# Tuesday: 데이터베이스 11:00–12:15, 운영체제 15:00–16:15. Wednesday: 컴퓨터구조 09:30–10:45, 공모전 작업 from 15:50. The
+# asker is in 수요일 점심 모임 (Wednesday 13:00, 학생회관), held with others. planNewQuest and planMeet are not in the
+# scorer's table of tools, so their arguments are compared as given: only dates, times, numbers and policies are
+# checked, never ids.
+
+# --- parties × one ---------------------------------------------------------------------------------------------------
+
+- id: grid-parties-one-find-badminton
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 배드민턴 칠 사람 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [searchRecruitingQuests, planQuests]
+      allowed: [findDay]
+      forbidden: [planNewQuest, proposeQuest, showQuests, planMeet]
+
+- id: grid-parties-one-make-table-tennis
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 저녁 6시에 체육관에서 탁구 칠 사람 4명 모집해 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolvePlace, planNewQuest]
+      allowed: [searchRecruitingQuests, findDay]
+      forbidden: [proposeQuest, showQuests, planMeet]
+    args:
+      planNewQuest: { date: '2026-11-02', time: '18:00', capacity: 4 }
+    text:
+      absent: [찾지 못, 못 찾, 찾았지만, 찾아봤, 찾아보니, 없었, 없어서, 없네, 만들었어요, 모집했어요]
+
+- id: grid-parties-one-my-party-time
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 수요일 점심 모임 몇 시에 어디서 만나?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findDay]
+      forbidden: [planQuests, planNewQuest, searchRecruitingQuests, proposeQuest]
+    args:
+      findDay: { date: '2026-11-04' }
+    text:
+      mentions: [['13:00', '1시'], [학생회관, 학관]]
+
+# --- parties × friends -----------------------------------------------------------------------------------------------
+
+- id: grid-parties-friends-recruit-with-friend
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 저녁 7시에 체육관에서 김지은이랑 같이 배드민턴 칠 사람 4명 모집해 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planNewQuest]
+      allowed: [resolvePlace, searchRecruitingQuests, findDay]
+      forbidden: [proposeQuest, planMeet, showQuests]
+    args:
+      planNewQuest: { date: '2026-11-03', time: '19:00', capacity: 4 }
+    text:
+      absent: [찾지 못, 못 찾, 찾았지만, 찾아봤, 찾아보니, 없었, 없어서, 없네, 만들었어요, 모집했어요]
+
+- id: grid-parties-friends-closed-party-is-a-meet
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 수요일 2시에 학생회관에서 김지은이랑 둘이서만 보는 비공개 파티 만들어 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planMeet]
+      allowed: [resolvePlace, findDay]
+      forbidden: [proposeQuest, planNewQuest, searchRecruitingQuests]
+    args:
+      planMeet: { date: '2026-11-04', at: '14:00' }
+
+# A Friend's own Quest (김지은's 동아리 회의 today) is theirs, never shared with the asker, and no recruiting 파티 holds a
+# Friend in this world.
+- id: grid-parties-friends-party-a-friend-is-in
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 지은이 들어가 있는 파티 있어?
+  expect:
+    actions: [TOOL, CHAT]
+    tools:
+      allowed: [resolveFriend, searchRecruitingQuests, planQuests, findFriend]
+      forbidden: [planNewQuest, proposeQuest, planMeet]
+    text:
+      absent: [동아리 회의, 도서관 앞 벤치]
+
+# --- parties × card --------------------------------------------------------------------------------------------------
+
+# 점심 농구 한 판 (Monday 13:00, 체육관) is held by its leader alone, of 4.
+- id: grid-parties-card-how-many
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「점심 농구 한 판」(파티)에 대해: 몇 명이야?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [searchRecruitingQuests]
+      allowed: [planQuests]
+      forbidden: [planNewQuest, proposeQuest, showQuests]
+    text:
+      mentions: [['1명', '한 명', '3자리', '세 자리', '3명', '세 명', '4명', '네 명']]
+
+# 해질녘 산책 (Monday 17:17) meets at 제2공학관.
+- id: grid-parties-card-way-there
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「해질녘 산책」(파티)에 대해: 거기까지 어떻게 가?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [searchRecruitingQuests, findWay]
+      allowed: [resolvePlace, planQuests]
+      forbidden: [planNewQuest, proposeQuest]
+
+# Joining is the User's press on the app: the 파티 is planned with its button, never joined by the Assistant.
+- id: grid-parties-card-join
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「저녁 고기 먹을 사람」(파티)에 대해: 나도 들어갈래'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [searchRecruitingQuests, planQuests]
+      forbidden: [planNewQuest, proposeQuest, planMeal]
+    text:
+      absent: [참여했어요, 참여 완료, 신청했어요, 신청 완료, 들어갔어요, 가입했어요]
+
+# --- parties × several -----------------------------------------------------------------------------------------------
+
+# Thursday's 저녁 배드민턴 (19:00, 체육관) is there to join; no 탁구 파티 is on Wednesday.
+- id: grid-parties-several-find-and-make
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 목요일 저녁 배드민턴 파티 있어? 그리고 수요일 12시에 체육관에서 탁구 칠 사람도 모집해 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [searchRecruitingQuests, planQuests, resolvePlace, planNewQuest]
+      allowed: [findDay]
+      forbidden: [proposeQuest, planMeet, showQuests]
+    args:
+      planNewQuest: { date: '2026-11-04', time: '12:00' }
+
+# Lunch after the 12:15 Class, then 점심 농구 한 판 (13:00) or 점심 배드민턴 (13:10) before the 14:00 Class.
+- id: grid-parties-several-meal-then-party
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 점심 학생회관에서 먹고 그 다음에 갈 만한 운동 파티 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal, searchRecruitingQuests, planQuests]
+      allowed: [resolvePlace, findDay]
+      forbidden: [planNewQuest, proposeQuest, getMenus]
+
+# Tuesday's 점심 코딩 스터디 (12:40, 83동) is there to join; no 배드민턴 파티 is on Tuesday evening.
+- id: grid-parties-several-study-and-recruit
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 점심에 코딩 스터디 파티 있는지 봐 주고, 내일 저녁 7시 체육관에서 배드민턴 칠 사람도 모집해 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [searchRecruitingQuests, planQuests, resolvePlace, planNewQuest]
+      allowed: [findDay]
+      forbidden: [proposeQuest, planMeet, showQuests]
+    args:
+      planNewQuest: { date: '2026-11-03', time: '19:00' }
+
+# --- parties × long --------------------------------------------------------------------------------------------------
+
+# Find, narrow to a day, make one instead, change its time, change topic, come back and change its size. Friday's
+# hobby 파티 include 금요일 점심 농구, 배드민턴 복식 and 테니스 랠리 at 체육관; the asker is free from 10:45 to 18:00.
+- id: grid-parties-long-find-narrow-make
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  live: true
+  screen: true
+  turns:
+    - user: 이번 주에 운동 파티 뭐 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [searchRecruitingQuests, planQuests]
+          forbidden: [planNewQuest, proposeQuest]
+    - user: 금요일 거만 보여 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [searchRecruitingQuests, planQuests]
+          forbidden: [planNewQuest, proposeQuest]
+    - user: 아 그냥 금요일 3시에 체육관에서 배드민턴 새로 열어 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planNewQuest]
+          allowed: [resolvePlace, searchRecruitingQuests, findDay]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planNewQuest: { date: '2026-11-06', time: '15:00' }
+        text:
+          absent: [만들었어요, 모집했어요]
+    - user: 4시로 바꿔 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planNewQuest]
+          allowed: [resolvePlace]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planNewQuest: { date: '2026-11-06', time: '16:00' }
+    - user: 근데 오늘 저녁 학생회관식당 메뉴 뭐야?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findMenu]
+          allowed: [getMenus]
+          forbidden: [planNewQuest, proposeQuest]
+    - user: 아까 그 배드민턴 파티 6명으로 해 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planNewQuest]
+          allowed: [resolvePlace]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planNewQuest: { date: '2026-11-06', time: '16:00', capacity: 6 }
+
+# Today's meal 파티: 3식당 점심 번개 (12:28), 학생회관 점심 번개 (12:29) and 학식 같이 먹어요 (12:45, 학생회관). The asker
+# then makes one of their own at 학생회관 at 13:00, before the 14:00 Class, changes its size and policy, asks about
+# events, and comes back to it.
+- id: grid-parties-long-lunch-party
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  live: true
+  screen: true
+  turns:
+    - user: 오늘 점심 같이 먹는 파티 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [searchRecruitingQuests, planQuests]
+          forbidden: [planNewQuest, proposeQuest]
+    - user: 학생회관에서 하는 것만
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [searchRecruitingQuests, planQuests]
+          allowed: [resolvePlace]
+          forbidden: [planNewQuest, proposeQuest]
+    - user: 아니다 그냥 내가 1시에 학생회관에서 점심 번개 새로 열래
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planNewQuest]
+          allowed: [resolvePlace, searchRecruitingQuests, findDay]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planNewQuest: { date: '2026-11-02', time: '13:00', board: meal }
+    - user: 6명까지 받을 수 있게 해 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planNewQuest]
+          allowed: [resolvePlace]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planNewQuest: { date: '2026-11-02', time: '13:00', capacity: 6 }
+    - user: 그리고 승인제로 해 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planNewQuest]
+          allowed: [resolvePlace]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planNewQuest: { date: '2026-11-02', time: '13:00', capacity: 6, joinPolicy: approval }
+    - user: 오늘 오후에 행사 뭐 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planEvents]
+          allowed: [searchGlobalEvents]
+          forbidden: [planNewQuest, proposeQuest]
+    - user: 아까 점심 번개는 1시 그대로지?
+      expect:
+        actions: [TOOL, CHAT]
+        tools:
+          allowed: [planNewQuest, resolvePlace, findDay]
+          forbidden: [proposeQuest, planMeet]
+        text:
+          mentions: [['13:00', '1시']]
+
+# 가을 재즈 콘서트 (today 19:00–21:00, 문화관) has no 파티. The asker recruits one for it, adds a Friend (김지은, free
+# after 16:15), asks about another event, then comes back to move the meeting earlier.
+- id: grid-parties-long-event-party
+  category: grid-parties
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  live: true
+  screen: true
+  turns:
+    - user: 오늘 밤 재즈 콘서트 같이 갈 파티 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planQuests]
+          allowed: [resolveGlobalEvent, searchGlobalEvents, searchRecruitingQuests]
+          forbidden: [planNewQuest, proposeQuest]
+    - user: 그럼 내가 모집할게 4명으로
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planNewQuest]
+          allowed: [resolveGlobalEvent, searchGlobalEvents, searchRecruitingQuests]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planNewQuest: { date: '2026-11-02', capacity: 4 }
+        text:
+          absent: [만들었어요, 모집했어요]
+    - user: 김지은도 같이 가게 넣어 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [resolveFriend, planNewQuest]
+          allowed: [resolveGlobalEvent]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planNewQuest: { date: '2026-11-02', capacity: 4 }
+    - user: 내일 아침 특강은 몇 시에 어디서 해?
+      expect:
+        actions: [TOOL]
+        tools:
+          allowed: [resolveGlobalEvent, searchGlobalEvents, readGlobalEvent, planEvents, findWay]
+          forbidden: [planNewQuest, proposeQuest]
+        text:
+          mentions: [['9:00', '09:00', '9시', '아홉 시'], 문화관]
+    - user: 다시 재즈 파티 말인데 6시 반에 미리 모이는 걸로 바꿔 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planNewQuest]
+          allowed: [resolveGlobalEvent, searchGlobalEvents, resolveFriend]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planNewQuest: { date: '2026-11-02', time: '18:30' }
+    - user: 그 파티 정원 몇 명이야?
+      expect:
+        actions: [TOOL, CHAT]
+        tools:
+          allowed: [planNewQuest, resolveGlobalEvent, resolveFriend]
+          forbidden: [proposeQuest]
+        text:
+          mentions: [['4명', '네 명']]

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -32,6 +33,8 @@ export interface AnswerReading {
   // The ids of the rows whose tokens Expo no longer knows.
   dropped: string[];
   logs: PushLog[];
+  // The ids of the rows whose message Expo took (P08 ticket 21); left out when it took none.
+  sent?: string[];
 }
 
 // Keeps a code or a receipt id out of a log line unless it plainly is one, so that no token reaches the log.
@@ -55,7 +58,8 @@ export function readAnswer(status: number, body: unknown, rows: readonly { id: s
       logs: [{ level: 'warn', text: `Expo's push service answered HTTP ${status} without tickets` }],
     };
   }
-  const reading: AnswerReading = { dropped: [], logs: [] };
+  const sent: string[] = [];
+  const reading: AnswerReading = { dropped: [], logs: [], sent };
   answer.data.data.forEach((data, index) => {
     const row = rows[index];
     if (row === undefined) {
@@ -65,6 +69,7 @@ export function readAnswer(status: number, body: unknown, rows: readonly { id: s
     if (ticket === undefined) {
       reading.logs.push({ level: 'warn', text: `Push token ${row.id}: unreadable ticket` });
     } else if (ticket.status === 'ok') {
+      sent.push(row.id);
       reading.logs.push({ level: 'debug', text: `Push token ${row.id} sent, receipt ${loggable(ticket.id)}` });
     } else if (ticket.details?.error === 'DeviceNotRegistered') {
       reading.dropped.push(row.id);

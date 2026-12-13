@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Plan } from '@/api/assistant-types';
@@ -50,7 +51,6 @@ export function mealTakenAloneOf(plan: Plan, me: Person, stay: '먹어요' | '�
           place: plan.place,
           cancelled: false,
           completion: 'by_hand',
-          done: false,
           ended: false,
         },
       ],

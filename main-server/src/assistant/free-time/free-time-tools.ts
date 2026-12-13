@@ -5,6 +5,7 @@
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -26,6 +27,7 @@ import {
   startOfDay,
 } from './free-time.js';
 import { type FreeTimeServices } from './free-time-services.js';
+import { type FreeFriendsCard, withFreeFriendsCard } from '../gathering/free-friends-card.js';
 import { findFreeFriends, findMealRestaurants } from './meal-tools.js';
 import { showRestaurants } from './restaurant-card.js';
 import {
@@ -64,7 +66,7 @@ export function dayItemsAnswer(items: readonly DayItem[]): object[] {
 function getMyDay(days: UserDayService): Tool {
   return defineTool({
     description:
-      "Answers the User's items of a day from today to a week ahead, their Classes and the timed Sub Quests of the Quests they hold: each with its id, name, kind (class, or quest for a Quest, which is never a 수업), start and end in Korean time. Give the ids to findFreeTimeEvents. Use it to find the Classes the User named, or to learn that they have none that day.",
+      "Answers the User's items of a day from today to a week ahead, their Classes and the timed Sub Quests of the Quests they hold: each with its id, name, kind (class, or quest for a Quest, which is never a 수업), start and end in Korean time. Give the ids to findFreeTimeEvents. Use it to find the Classes the User named, or to learn that they have none that day. When findDay is among your tools, never use getMyDay to tell the User their day or their Free Time: findDay draws it.",
     input: z.object({ date: dateInput }),
     run: async ({ date }, { userId, now }) => {
       if (outOfReach(date, now)) {
@@ -231,11 +233,12 @@ interface FreeTimeTools {
 }
 
 // `framed`: the app draws events and 파티 on the map, so findFreeTimeEvents's candidates are planned there.
-export function freeTimeTools(services: FreeTimeServices, framed = false): FreeTimeTools {
+// `card`: for an app that draws answers, the time card findFreeFriends shows beside its words (P05 ticket 113).
+export function freeTimeTools(services: FreeTimeServices, framed = false, card?: FreeFriendsCard): FreeTimeTools {
   return {
     getMyDay: getMyDay(services.days),
     findFreeTimeEvents: findFreeTimeEvents(services, framed),
-    findFreeFriends: findFreeFriends(services),
+    findFreeFriends: withFreeFriendsCard(findFreeFriends(services), card),
     findMealRestaurants: findMealRestaurants(services),
     showRestaurants: showRestaurants(),
   };

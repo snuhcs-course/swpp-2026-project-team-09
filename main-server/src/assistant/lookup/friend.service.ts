@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -94,7 +95,10 @@ export class FriendLookupService implements FriendSources {
       const args = await this.ways.argsFor(askerId, { fromPlaceId: null, toPlaceId: null, by: null }, at);
       const start = startOf(args);
       return {
-        start: start === null ? null : { placeId: start.placeId, label: new WayNaming(args).from({ start }) },
+        start:
+          start === null
+            ? null
+            : { placeId: start.placeId, label: new WayNaming(args).from({ start }), mine: start.basis === 'location' },
         walkMinutes: (from, to) => shownMinutes(this.travel.walkingSeconds(from, to)),
       };
     });

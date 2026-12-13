@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -11,8 +12,8 @@ import { mergedMarks } from '@/features/map/place-groups';
 import type { ZoomDetail } from '@/map';
 import { useThings } from '@/screens/main/use-things';
 
-// How the everyday map draws a merged group (P06-132): one kind's own mark with the count, at every level, the
-// restaurant and the study building included; the pill; the chosen member's group drawn chosen in its place; the star
+// How the everyday map draws a merged group (P06-132): one kind's own mark with the count, the restaurant and the
+// study building included, at the far size with the whole campus in view as every mark (P06-169); the pill; the chosen member's group drawn chosen in its place; the star
 // kept; a count above 9 drawn as "9+", so that the pictures a native map keeps stay few. Partitions: the kinds whose
 // single mark has no count of its own (restaurant, study) and those whose has (event); a member chosen or none; a count
 // up to 9 and over it.
@@ -51,15 +52,15 @@ async function looks(
 
 describe("a group of one kind's things", () => {
   it.each<[PlaceKind, string]>([
-    ['dining', 'restaurant:3'],
-    ['library', 'library:pin:3'],
-    ['official', 'official:pin:3'],
-  ])('of %s is drawn as that kind’s mark with the count, also from far away', async (place, look) => {
+    ['dining', 'restaurant:dot:3'],
+    ['library', 'library:dot:3'],
+    ['official', 'official:dot:3'],
+  ])('of %s is drawn as that kind’s far mark with the count', async (place, look) => {
     expect((await looks(many(place, 3))).map(([, name]) => name)).toEqual([look]);
   });
 
   it('draws a count above 9 as "9+"', async () => {
-    expect((await looks(many('dining', 12))).map(([, name]) => name)).toEqual(['restaurant:9+']);
+    expect((await looks(many('dining', 12))).map(([, name]) => name)).toEqual(['restaurant:dot:9+']);
   });
 });
 
@@ -67,7 +68,7 @@ describe('a pill', () => {
   it('has the count of all its things when they are more than its kinds', async () => {
     const cards = [...many('official', 2), card('party:p', 'party', 1), card('dining:d', 'dining', 2)];
 
-    expect((await looks(cards)).map(([, name]) => name)).toEqual(['group:official+party+dining:pin:4']);
+    expect((await looks(cards)).map(([, name]) => name)).toEqual(['group:official+party+dining:dot:4']);
   });
 
   it('keeps the star of a Favorite Event among its things', async () => {
@@ -77,7 +78,7 @@ describe('a pill', () => {
     });
 
     expect((await looks([starred, card('party:p', 'party', 1)])).map(([, name]) => name)).toEqual([
-      'group:official+party:pin:starred',
+      'group:official+party:dot:starred',
     ]);
   });
 });
@@ -89,6 +90,6 @@ describe('a chosen thing within a group', () => {
 
     const drawn = await looks(cards, 'overview', 'party:p');
 
-    expect(drawn).toEqual([[group?.id, 'group:official+party+dining:pin:selected']]);
+    expect(drawn).toEqual([[group?.id, 'group:official+party+dining:dot:selected']]);
   });
 });

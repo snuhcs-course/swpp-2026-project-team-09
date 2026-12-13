@@ -56,7 +56,7 @@ export function TakenCard(props: TakenCardProps): ReactElement {
           secondary: {
             words: ROUTE_BUTTON,
             onPress: (): void => {
-              guide(to);
+              guide({ kind: 'guide', to });
             },
             disabled: dropping || cannotGuide !== null,
           },

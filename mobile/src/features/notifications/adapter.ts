@@ -10,6 +10,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Party, Quest } from '@/api/types';
@@ -42,6 +43,7 @@ const KEPT_KINDS = [
   'arrived',
   'late',
   'holder-note',
+  'friends-made',
 ] as const;
 type KeptKind = (typeof KEPT_KINDS)[number] | 'notice';
 
@@ -106,6 +108,7 @@ const KEPT_ICONS: Partial<Record<KeptKind, NoticeView['icon']>> = {
   'join-cancelled': 'users',
   'invitation-cancelled': 'calendar',
   'became-leader': 'user',
+  'friends-made': 'users',
 };
 
 // A new match of a watched interest has the look of what it opens: a recruiting party's people, or an event's calendar.
@@ -248,6 +251,12 @@ export function waitingNotices(notices: readonly NoticeView[]): NoticeView[] {
 // read. One without `read`, from a main server that keeps no read state, is read.
 export function unreadKept(kept: readonly KeptNotification[], now: Date): KeptNotification[] {
   return shownKept(kept).filter(({ read, at }) => read === false && Date.parse(at) <= now.getTime());
+}
+
+// The kept Notifications 오늘's number counts: the unread ones, but not the record of a new friendship, which tells what
+// happened and asks nothing (P06 ticket 182).
+export function countedKept(kept: readonly KeptNotification[], now: Date): KeptNotification[] {
+  return unreadKept(kept, now).filter(({ kind }) => kind !== 'friends-made');
 }
 
 // 알림's groups, by the Korea day of each row's time against `now`.

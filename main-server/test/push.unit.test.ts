@@ -2,6 +2,8 @@
  * AI-generated with Claude
  *
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type PushLog, readAnswer, requestFailure } from '../src/push/expo-push.js';
@@ -63,6 +65,7 @@ describe('The message of a received invitation', () => {
       title: '홍길동님의 파티 초대',
       body: '저녁 같이',
       url: '/main?card=invitation:invitation-1',
+      kind: 'invitation',
     });
   });
 });
@@ -72,6 +75,7 @@ describe('The tickets of Expo’s answer', () => {
     const reading = readAnswer(200, ticketsAnswer(okTicket, deviceNotRegisteredTicket, otherErrorTicket), ROWS);
 
     expect(reading.dropped).toEqual(['row-2']);
+    expect(reading.sent).toEqual(['row-1']);
   });
 
   it('drops nothing for an ok ticket and logs its receipt at debug level', () => {
@@ -80,6 +84,8 @@ describe('The tickets of Expo’s answer', () => {
     expect(reading).toEqual({
       dropped: [],
       logs: [{ level: 'debug', text: textMatching(/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX/u) }],
+      // The row whose message Expo took (P08 ticket 21).
+      sent: ['row-1'],
     });
   });
 
@@ -95,6 +101,7 @@ describe('The tickets of Expo’s answer', () => {
     expect(reading).toEqual({
       dropped: [],
       logs: [{ level: 'warn', text: textMatching(/row-1.*SomethingElse/u) }],
+      sent: [],
     });
   });
 

@@ -5,6 +5,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -244,7 +245,7 @@ function useGuideTold(held: boolean): ActTold | null {
     longitude: building.longitude,
   };
   const onPress = (): void => {
-    guide(to);
+    guide({ kind: 'guide', to });
   };
   return { words: ROUTE_BUTTON, onPress, disabled: false, danger: false };
 }

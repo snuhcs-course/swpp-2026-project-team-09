@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { ApiError } from '@/api/errors';
@@ -53,7 +54,7 @@ describe('an action to the main server', () => {
   });
 
   it.each<[string, ServerAction, string, Record<string, unknown>]>([
-    ['the Assistant', { action: 'assistant_reply' }, 'assistant_reply', {}],
+    ['a solo plan', { action: 'solo_plan_creation' }, 'solo_plan_creation', {}],
     ['a 비공개 파티', { action: 'party_creation', visibility: 'private' }, 'party_creation', { visibility: 'private' }],
     [
       'an invitation',

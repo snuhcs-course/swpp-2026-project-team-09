@@ -16,6 +16,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -29,8 +30,10 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
+import { type LlmProvider } from '../common/llm-keys.js';
 import { PrismaService } from '../common/prisma.service.js';
 import { REDIS } from '../common/redis.module.js';
+import { tiesFor } from '../common/request-context.js';
 import { type Settings } from '../common/settings.js';
 import { FriendViewService } from '../friends/friend-view.service.js';
 import { MenusService } from '../menus/menus.service.js';
@@ -45,6 +48,7 @@ import { RecruitingService } from '../quests/recruiting.service.js';
 import { ShuttleService } from '../shuttle/shuttle.service.js';
 import { TRAVEL_PROVIDER, type TravelProvider } from '../travel/travel.js';
 import { TutorialService } from '../tutorial/tutorial.service.js';
+import { type RunOutcome } from '../usage/usage-events.js';
 import { UsageService } from '../usage/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { causeOf, RUN_OBSERVER, runFeature, type RunLimits, type RunObserver } from './adapter.js';
@@ -58,6 +62,7 @@ import { UserDayService } from './free-time/user-day.service.js';
 import { koreaDate } from './korea-time.js';
 import { friendMentions } from './mentions.js';
 import { ModelPort } from './model-port.js';
+import { failedOutcome, RunRecord } from './run-record.js';
 import { type Catalogue, LIBRARY_CATALOGUE } from './library/catalogue.js';
 import { FREE_TIME_PORT, type FreeTimePort } from './library/free-time-port.js';
 import { type LibraryServices } from './library/library-tools.js';
@@ -111,7 +116,7 @@ export class AssistantService {
     interests: InterestsService,
     madeParties: MadePartyService,
     private readonly usage: UsageService,
-    // Only the benchmark binds one (main-server/eval).
+    // Only the benchmark binds one (main-server/eval); each run's own record tells it (run-record.ts).
     @Optional() @Inject(RUN_OBSERVER) private readonly observer?: RunObserver,
   ) {
     this.ahead = (userId: string, now: Date): Promise<string[]> => lookups.days.ahead(userId, now);
@@ -161,24 +166,52 @@ export class AssistantService {
     const ahead = capabilities.includes('answer')
       ? [...(await this.ahead(userId, now)), ...(await this.leftOutLines(userId, keptOut))]
       : [];
+    let record: RunRecord | null = null;
     try {
+      const chat = this.chatFor(capabilities);
+      record = this.recordFor(chosen.provider, chat, messages);
       const mentions = await friendMentions(this.friendViews, userId, context.mentions);
       const asked = { ...context, mentions, ...(context.skipped === undefined ? {} : { skipped: keptOut }) };
       const reply = await runFeature(
         chosen.model,
-        this.chatFor(capabilities),
+        chat,
         { userId, now, capabilities, context: asked, ahead },
         latest,
         this.limits,
-        this.observer,
+        record,
       );
       if (reply.noTextFinishReason !== null) {
         this.logger.warn(fixedSentenceLog(reply, reply.noTextFinishReason));
       }
+      this.ran(userId, record, 'answered');
       return this.answered(userId, reply, capabilities, context.skipped === undefined ? undefined : keptOut);
     } catch (error) {
       this.logger.warn(`The Assistant did not answer: ${causeOf(error)}`);
+      if (record !== null) {
+        this.ran(userId, record, failedOutcome(error));
+      }
       throw unavailable();
+    }
+  }
+
+  // The run's own record (P08 ticket 19), which also tells the benchmark's observer when one is bound.
+  private recordFor(provider: LlmProvider, chat: Feature, messages: readonly ChatMessage[]): RunRecord {
+    const userMessages = messages.filter(({ role }) => role === 'user').length;
+    return new RunRecord(provider, new Set(Object.keys(chat.tools)), userMessages, this.observer);
+  }
+
+  // A run ended: its usage event (README.md: Usage data), which the answer does not wait for, and one log line with
+  // what it took. Nothing here reaches the request: a record that cannot be read is one warning.
+  private ran(userId: string, record: RunRecord, outcome: RunOutcome): void {
+    try {
+      this.usage.sent(userId, 'assistant_run_completed', record.properties(outcome));
+      // The app names its session only for a User who chose usage data: of a User who did not, the log holds what it
+      // held before P08 ticket 19, and no line of the run.
+      if (tiesFor(userId)?.sessionId !== undefined) {
+        this.logger.log(record.line(outcome));
+      }
+    } catch (error) {
+      this.logger.warn(`The Assistant's run was not recorded: ${error instanceof Error ? error.name : typeof error}`);
     }
   }
 

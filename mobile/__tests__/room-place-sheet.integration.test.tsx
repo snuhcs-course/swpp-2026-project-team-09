@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -96,7 +97,7 @@ async function openAdd(): Promise<User> {
   const user = await openRoom();
   await user.press(screen.getByRole('button', { name: '일정 추가' }));
   await user.type(screen.getByLabelText('내용'), '모이기');
-  await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
+  await user.press(screen.getByRole('button', { name: '언제 시간 선택' }));
   await answer(user, '확인');
   return user;
 }
@@ -254,7 +255,7 @@ describe('the place of a new 일정', () => {
 
     await user.press(screen.getByRole('button', { name: '일정 추가' }));
     await user.type(screen.getByLabelText('내용'), '모이기');
-    await user.press(screen.getByRole('button', { name: '언제 날짜·시간 선택' }));
+    await user.press(screen.getByRole('button', { name: '언제 시간 선택' }));
     await answer(user, '확인');
     await setPlace(user, '공학', '제1공학관 301동');
     await user.press(screen.getByRole('button', { name: '어디서 제1공학관 301동' }));

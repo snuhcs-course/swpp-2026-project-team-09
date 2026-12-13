@@ -3,6 +3,7 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -42,7 +43,6 @@ function stayOf({ spaceId, date, start, minutes }: SeatStay): SeatStayMade {
           place: storedPlace({ label: '관정관 (62-1동)' }),
           completion: 'by_hand',
           cancelled: false,
-          done: false,
           ended: false,
         },
       ],

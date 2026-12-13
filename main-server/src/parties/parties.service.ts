@@ -9,6 +9,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -22,6 +23,8 @@ import { QuestsService } from '../quests/quests.service.js';
 import { questNotFound, takenAloneRefused } from '../quests/refusals.js';
 import { takenAloneNow } from '../quests/taken-alone.js';
 import { UsersService } from '../users/users.service.js';
+import { anyNotFriend, pairsNotFriends } from '../usage/party-counts.js';
+import { UsageService } from '../usage/usage.service.js';
 import { type OpenPartyDto } from './dto/party-requests.dto.js';
 import {
   PARTY_INCLUDE,
@@ -46,6 +49,7 @@ export class PartiesService {
     private readonly signals: SignalsService,
     private readonly visibility: VisibilityService,
     private readonly questParty: QuestParty,
+    private readonly usage: UsageService,
   ) {}
 
   // Opening a Quest's Party rings its other Holders (P06 ticket 21).
@@ -67,6 +71,7 @@ export class PartiesService {
     });
     this.signals.send(audience, 'party-changed');
     this.questParty.tellActivated(activated);
+    this.activatedUsage(userId, questId, activated);
     return this.read(userId);
   }
 
@@ -88,7 +93,17 @@ export class PartiesService {
       return this.admit(party, userId, tx);
     });
     this.signals.send(audience, 'party-changed');
+    this.entered(partyId, userId);
     return this.read(userId);
+  }
+
+  // party_entered (P08 ticket 18), for a User who entered the Party after its opener by any way in, once the entry is
+  // committed: whether they are not Friends with at least one other member, read as the members are then.
+  entered(partyId: string, userId: string): void {
+    this.usage.sentReading(userId, 'party_entered', async () => {
+      const others = (await this.memberIds({ id: partyId }, this.prisma)).filter((id) => id !== userId);
+      return { stranger_to_members: await anyNotFriend(this.prisma, userId, others) };
+    });
   }
 
   async leave(userId: string): Promise<void> {
@@ -107,12 +122,18 @@ export class PartiesService {
 
   // The User's switch for Location Sharing with their Party.
   async setSharing(userId: string, on: boolean): Promise<void> {
-    await this.visibility.announceRemovals(userId, async () => {
+    const changed = await this.visibility.announceRemovals(userId, async () => {
+      const member = await this.prisma.partyMember.findUnique({ where: { userId }, select: { sharing: true } });
       const { count } = await this.prisma.partyMember.updateMany({ where: { userId }, data: { sharing: on } });
       if (count === 0) {
         throw notInParty();
       }
+      return member?.sharing !== on;
     });
+    // A change to the same value sends nothing (P08 ticket 18).
+    if (changed) {
+      this.usage.sent(userId, 'location_sharing_changed', { what: 'party', on });
+    }
   }
 
   async read(userId: string): Promise<PartyDto> {
@@ -181,6 +202,16 @@ export class PartiesService {
   // In the order they entered.
   memberIds(party: Pick<Party, 'id'>, tx: Prisma.TransactionClient): Promise<string[]> {
     return this.questParty.memberIds(party, tx);
+  }
+
+  // party_activated (P08 ticket 18), for the opener: the Quest's Holders, the opener and those it rang, and whether any
+  // two of them are not Friends. A Party without a Quest has none.
+  private activatedUsage(userId: string, questId: string | null, activated: readonly [string, unknown][]): void {
+    const holderIds = questId === null ? [] : [userId, ...activated.map(([id]) => id)];
+    this.usage.sentReading(userId, 'party_activated', async () => ({
+      holders: holderIds.length,
+      strangers: (await pairsNotFriends(this.prisma, holderIds)) > 0,
+    }));
   }
 
   // A User who enters any Party has no request to enter and no invitation waiting any more.

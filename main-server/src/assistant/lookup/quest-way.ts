@@ -3,14 +3,16 @@
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Position } from '../../common/geometry.js';
 import { shownMinutes } from '../../travel/travel.js';
-import { type AnswerLine, type Lookup, type LookupAction, type MapScene, type PlacePoint } from '../dto/answer.dto.js';
+import { type AnswerLine, type Lookup, type MapScene, type PlacePoint } from '../dto/answer.dto.js';
 import { clockOf } from '../free-time/free-time.js';
 import { MINUTE_MS } from '../gathering/gathering.js';
-import { boardingGuide, takenShuttle } from './shuttle-lookup.js';
+import { guideOf, takenShuttle } from './shuttle-lookup.js';
 import { nextIn } from './tutorial-lookup.js';
 import { type Span, stayStart } from './tutorial-order.js';
 import { type Next } from './tutorial-words.js';
@@ -128,8 +130,11 @@ function wayBasis({ way, byShuttle }: Visit, base: Lookup): string[] {
   if (!byShuttle || shuttle === null || shuttle === 'not running') {
     return base.basis;
   }
-  const { toStopMinutes, rideMinutes, fromStopMinutes, comes, passed, waitMinutes, arrival } = shuttle.trip;
-  const waiting = passed === null ? `기다림 약 ${waitMinutes}분` : `${clockOf(comes)} 셔틀`;
+  const { toStopMinutes, rideMinutes, fromStopMinutes, comes, passed, waitMinutes, extraWaitMinutes, arrival } =
+    shuttle.trip;
+  const caught =
+    extraWaitMinutes > 0 ? `${clockOf(comes)} 셔틀 · 기다림 ${extraWaitMinutes}분` : `${clockOf(comes)} 셔틀`;
+  const waiting = passed === null ? `기다림 약 ${waitMinutes}분` : caught;
   const lines = [
     `셔틀: 정류장까지 ${toStopMinutes}분 · ${waiting} · 타기 ${rideMinutes}분 · 내려서 ${fromStopMinutes}분`,
     `걸으면 ${way.walkMinutes}분 · ${clockOf(way.arrival)} 도착이라 셔틀이 ${minutesBetween(arrival, way.arrival)}분 빨라요`,
@@ -237,8 +242,7 @@ export function questWay(args: WayArgs, stop: QuestStop): QuestWayAnswer {
   const visit = visitOf(way, stop, args, naming);
   const pick: PlacePoint = { placeId: stop.placeId, label: stop.words, ...stop.at };
   const { next } = visit;
-  const shuttle = takenShuttle(way);
-  const guide: LookupAction = shuttle === null ? { kind: 'guide', to: pick } : boardingGuide(shuttle, naming);
+  const guide = guideOf(way, pick, naming);
   const lookup: Lookup = {
     kind: 'way',
     chips:

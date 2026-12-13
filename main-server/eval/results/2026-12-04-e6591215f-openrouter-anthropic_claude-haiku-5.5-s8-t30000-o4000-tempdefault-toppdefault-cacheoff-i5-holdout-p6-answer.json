@@ -1,0 +1,3289 @@
+{
+  "name": "2026-12-04-e6591215f-openrouter-anthropic_claude-haiku-5.5-s8-t30000-o4000-tempdefault-toppdefault-cacheoff-i5-holdout-p6-answer",
+  "startedAt": "2026-12-03T22:57:47.550Z",
+  "endedAt": "2026-12-03T22:59:45.296Z",
+  "now": "2026-11-04T10:05:00+09:00",
+  "options": {
+    "provider": "openrouter",
+    "cache": "off",
+    "model": "anthropic/claude-haiku-5.5",
+    "temperature": null,
+    "topP": null,
+    "maxSteps": 8,
+    "timeoutMs": 30000,
+    "maxOutputTokens": 4000,
+    "repeat": null,
+    "categories": [],
+    "caseIds": [],
+    "budgetUsd": 0.6,
+    "world": "p6-answer",
+    "suite": "i5-holdout",
+    "prices": {
+      "input": 1e-7,
+      "output": 5e-7,
+      "cacheRead": 1e-8,
+      "cacheWrite": 1.25e-7,
+      "source": "openrouter"
+    },
+    "commit": "e6591215f"
+  },
+  "stoppedBy": null,
+  "seeds": {
+    "중앙도서관 관정관": {
+      "kind": "place",
+      "id": "1025e082-9f37-5dd5-be61-1895973d0ce9",
+      "name": "중앙도서관 관정관"
+    },
+    "중앙도서관 본관": {
+      "kind": "place",
+      "id": "fb701d23-697e-506b-b4cb-148b05348461",
+      "name": "중앙도서관 본관"
+    },
+    "학생회관": {
+      "kind": "place",
+      "id": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+      "name": "학생회관"
+    },
+    "NH농협두레문예관": {
+      "kind": "place",
+      "id": "dce055f8-29f6-5575-babc-1a243bade3d3",
+      "name": "NH농협두레문예관"
+    },
+    "신양인문학술정보관": {
+      "kind": "place",
+      "id": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12",
+      "name": "신양인문학술정보관"
+    },
+    "미술관": {
+      "kind": "place",
+      "id": "2c349654-dbd8-5eeb-acad-954bb276043a",
+      "name": "미술관"
+    },
+    "파워플랜트": {
+      "kind": "place",
+      "id": "7af605cb-1cc1-5647-be70-ab054fa12173",
+      "name": "파워플랜트"
+    },
+    "제1공학관": {
+      "kind": "place",
+      "id": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+      "name": "제1공학관"
+    },
+    "이공계멀티미디어강의동": {
+      "kind": "place",
+      "id": "984e635d-aa89-5413-bb89-acbbedafb514",
+      "name": "이공계멀티미디어강의동"
+    },
+    "인문사회계멀티미디어강의동": {
+      "kind": "place",
+      "id": "44871e9c-c0f5-511e-85e2-e8f05c5f0aca",
+      "name": "인문사회계멀티미디어강의동"
+    },
+    "이민수": {
+      "kind": "friend",
+      "id": "5746f9e3-5a60-45f5-b240-826e367a9ca4",
+      "name": "이민수"
+    },
+    "김지은": {
+      "kind": "friend",
+      "id": "d1ffefa4-dadc-4dc0-b064-f9f91ebb1b88",
+      "name": "김지은"
+    },
+    "박서준 (경영학과)": {
+      "kind": "friend",
+      "id": "b710736c-5df3-4a11-9b6a-00f23a21791f",
+      "name": "박서준"
+    },
+    "박서준 (물리천문학부)": {
+      "kind": "friend",
+      "id": "01994b29-2f99-4de9-b566-9a869a8b56af",
+      "name": "박서준"
+    },
+    "정하람": {
+      "kind": "friend",
+      "id": "2eba02ac-102c-4885-8500-a31b33ac6425",
+      "name": "정하람"
+    },
+    "최유진": {
+      "kind": "friend",
+      "id": "2e1ee2c4-3e88-4753-b9fe-f1955926973d",
+      "name": "최유진"
+    },
+    "한도윤": {
+      "kind": "friend",
+      "id": "c93591e6-8bd7-4000-85a6-2d2a7aeaa3e8",
+      "name": "한도윤"
+    },
+    "오지호": {
+      "kind": "friend",
+      "id": "793bd856-f956-4fad-8b3b-16f8fd753686",
+      "name": "오지호"
+    },
+    "윤서아": {
+      "kind": "friend",
+      "id": "1333a3c1-bd05-4cea-af2a-3892ebf3e970",
+      "name": "윤서아"
+    },
+    "강민재": {
+      "kind": "friend",
+      "id": "abfa8035-8166-4232-8073-29d25666c1cd",
+      "name": "강민재"
+    },
+    "하루": {
+      "kind": "friend",
+      "id": "52c1940e-13de-4ddc-862d-8fa21025f952",
+      "name": "하루"
+    },
+    "학관 점심 모임": {
+      "kind": "quest",
+      "id": "9cd4d83e-af68-4637-9b56-fd8e4c8a3753",
+      "name": "학관 점심 모임"
+    },
+    "가을 소장품전": {
+      "kind": "globalEvent",
+      "id": "7cbd84ae-a39c-4eb1-ae00-6e34f91d697a",
+      "name": "가을 소장품전"
+    }
+  },
+  "totals": {
+    "cases": 18,
+    "turns": 21,
+    "tokens": {
+      "inputTokens": 4314161,
+      "outputTokens": 13529,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0
+    },
+    "costUsd": 0.4381806
+  },
+  "cases": [
+    {
+      "id": "i5h-study-quiet-place",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "planStudy"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {
+          "planStudy": {
+            "what": "quiet"
+          }
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "조용히 공부할 곳 있어?",
+          "status": 200,
+          "latencyMs": 5384,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01JpjAyAGkzJSPCoNRNzgprm",
+                  "name": "planStudy",
+                  "input": {
+                    "what": "quiet"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to fb701d23-697e-506b-b4cb-148b05348461"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68042,
+                "outputTokens": 100,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1575,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01WyeqLTUjJe1U4PS7gjED1j",
+                  "name": "planStudy",
+                  "input": {
+                    "what": "quiet"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to fb701d23-697e-506b-b4cb-148b05348461"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68208,
+                "outputTokens": 86,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1439,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "지금은 조용한 공부 장소를 찾지 못했어요. 길 정보를 계산하는 중에 오류가 나서, 잠시 뒤에 다시 물어봐 주시겠어요?",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68360,
+                "outputTokens": 73,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2245,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "지금은 조용한 공부 장소를 찾지 못했어요. 길 정보를 계산하는 중에 오류가 나서, 잠시 뒤에 다시 물어봐 주시겠어요?",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 65,
+            "modelText": "지금은 조용한 공부 장소를 찾지 못했어요. 길 정보를 계산하는 중에 오류가 나서, 잠시 뒤에 다시 물어봐 주시겠어요?",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-quiet-place",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "planStudy"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {
+          "planStudy": {
+            "what": "quiet"
+          }
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "조용히 공부할 곳 있어?",
+          "status": 200,
+          "latencyMs": 3903,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_012JemAdvgjbSbEVxsxhaLon",
+                  "name": "planStudy",
+                  "input": {
+                    "what": "quiet"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to fb701d23-697e-506b-b4cb-148b05348461"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68042,
+                "outputTokens": 107,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1114,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01Pd2osmR1PmetgG56K5jgwV",
+                  "name": "planStudy",
+                  "input": {
+                    "what": "quiet"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to fb701d23-697e-506b-b4cb-148b05348461"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68215,
+                "outputTokens": 98,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1269,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "지금은 조용한 공부 장소를 찾지 못했어요. 길 계산에 문제가 생겨서 추천을 드리지 못했는데, 잠시 뒤에 다시 물어봐 주시거나 관정도서관처럼 찾는 곳을 말씀해 주시면 도와드릴게요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68379,
+                "outputTokens": 112,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1396,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "지금은 조용한 공부 장소를 찾지 못했어요. 길 계산에 문제가 생겨서 추천을 드리지 못했는데, 잠시 뒤에 다시 물어봐 주시거나 관정도서관처럼 찾는 곳을 말씀해 주시면 도와드릴게요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 99,
+            "modelText": "지금은 조용한 공부 장소를 찾지 못했어요. 길 계산에 문제가 생겨서 추천을 드리지 못했는데, 잠시 뒤에 다시 물어봐 주시거나 관정도서관처럼 찾는 곳을 말씀해 주시면 도와드릴게요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-quiet-place",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "planStudy"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {
+          "planStudy": {
+            "what": "quiet"
+          }
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "조용히 공부할 곳 있어?",
+          "status": 200,
+          "latencyMs": 3748,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01CeSpdWP5upghU5hY7CejVY",
+                  "name": "planStudy",
+                  "input": {
+                    "what": "quiet"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to fb701d23-697e-506b-b4cb-148b05348461"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68042,
+                "outputTokens": 97,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1142,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_018pwfDj4rnitoVjjDT2nyrL",
+                  "name": "planStudy",
+                  "input": {
+                    "what": "quiet"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to fb701d23-697e-506b-b4cb-148b05348461"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68205,
+                "outputTokens": 86,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1088,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "죄송해요, 지금은 조용히 공부할 곳을 찾지 못했어요. 이동 경로 정보에 문제가 생겨서 추천 목록을 만들 수 없었어요. 잠시 후 다시 물어봐 주시거나, 관정도서관처럼 찾는 장소를 말씀해 주시면 확인해 볼게요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68357,
+                "outputTokens": 127,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1382,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "죄송해요, 지금은 조용히 공부할 곳을 찾지 못했어요. 이동 경로 정보에 문제가 생겨서 추천 목록을 만들 수 없었어요. 잠시 후 다시 물어봐 주시거나, 관정도서관처럼 찾는 장소를 말씀해 주시면 확인해 볼게요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 115,
+            "modelText": "죄송해요, 지금은 조용히 공부할 곳을 찾지 못했어요. 이동 경로 정보에 문제가 생겨서 추천 목록을 만들 수 없었어요. 잠시 후 다시 물어봐 주시거나, 관정도서관처럼 찾는 장소를 말씀해 주시면 확인해 볼게요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-group-three-tomorrow",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "resolveFriend",
+            "planStudyGroup"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "proposeStudyRoom"
+          ]
+        },
+        "args": {
+          "planStudyGroup": {
+            "date": "2026-11-05"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "한 명",
+              "1명"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "이민수랑 김지은이랑 내일 스터디하려는데 자리 좀",
+          "status": 200,
+          "latencyMs": 7149,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01HKEuNwZ2Mie3sPre3q1uhG",
+                  "name": "resolveFriend",
+                  "input": {
+                    "name": "이민수",
+                    "forTool": "planStudyGroup"
+                  },
+                  "result": {
+                    "result": "one",
+                    "candidate": {
+                      "id": "5746f9e3-5a60-45f5-b240-826e367a9ca4",
+                      "name": "<data label=\"friend.name\">이민수</data>"
+                    }
+                  }
+                },
+                {
+                  "id": "toolu_01PFkw9ECw6TM1DRmtxXSnGh",
+                  "name": "resolveFriend",
+                  "input": {
+                    "name": "김지은",
+                    "forTool": "planStudyGroup"
+                  },
+                  "result": {
+                    "result": "one",
+                    "candidate": {
+                      "id": "d1ffefa4-dadc-4dc0-b064-f9f91ebb1b88",
+                      "name": "<data label=\"friend.name\">김지은</data>"
+                    }
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68057,
+                "outputTokens": 225,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1588,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01MERUaHCSW6WYWsr4kwVx6J",
+                  "name": "planStudyGroup",
+                  "input": {
+                    "date": "2026-11-05",
+                    "friendIds": [
+                      "5746f9e3-5a60-45f5-b240-826e367a9ca4",
+                      "d1ffefa4-dadc-4dc0-b064-f9f91ebb1b88"
+                    ]
+                  },
+                  "error": "Error: The travel fixture has no way from 1025e082-9f37-5dd5-be61-1895973d0ce9 to e3b13da4-ec15-5b6e-ba98-a0fd4346e08b"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68482,
+                "outputTokens": 140,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1316,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01NxuYSxmuYaPbMSVsU2ZiaX",
+                  "name": "planStudyGroup",
+                  "input": {
+                    "date": "2026-11-05",
+                    "friendIds": [
+                      "5746f9e3-5a60-45f5-b240-826e367a9ca4",
+                      "d1ffefa4-dadc-4dc0-b064-f9f91ebb1b88"
+                    ]
+                  },
+                  "error": "Error: The travel fixture has no way from 1025e082-9f37-5dd5-be61-1895973d0ce9 to e3b13da4-ec15-5b6e-ba98-a0fd4346e08b"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68697,
+                "outputTokens": 178,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1352,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "내일 세 분이 함께 쓸 스터디룸을 찾으려 했지만, 길 정보를 계산하는 중에 오류가 나서 계획을 만들지 못했어요. 같은 오류가 두 번 났어요.\n\n잠시 후 다시 시도하거나, 시간을 말씀해 주시면 그 시간에 맞춰 다시 찾아볼게요. 예를 들어 \"내일 오후 2시부터 2시간\"처럼 말씀해 주셔도 돼요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68950,
+                "outputTokens": 177,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2773,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "내일 세 분이 함께 쓸 스터디룸을 찾으려 했지만, 길 정보를 계산하는 중에 오류가 나서 계획을 만들지 못했어요. 같은 오류가 두 번 났어요.\n\n잠시 후 다시 시도하거나, 시간을 말씀해 주시면 그 시간에 맞춰 다시 찾아볼게요. 예를 들어 \"내일 오후 2시부터 2시간\"처럼 말씀해 주셔도 돼요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 162,
+            "modelText": "내일 세 분이 함께 쓸 스터디룸을 찾으려 했지만, 길 정보를 계산하는 중에 오류가 나서 계획을 만들지 못했어요. 같은 오류가 두 번 났어요.\n\n잠시 후 다시 시도하거나, 시간을 말씀해 주시면 그 시간에 맞춰 다시 찾아볼게요. 예를 들어 \"내일 오후 2시부터 2시간\"처럼 말씀해 주셔도 돼요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-group-three-tomorrow",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "resolveFriend",
+            "planStudyGroup"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "proposeStudyRoom"
+          ]
+        },
+        "args": {
+          "planStudyGroup": {
+            "date": "2026-11-05"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "한 명",
+              "1명"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "이민수랑 김지은이랑 내일 스터디하려는데 자리 좀",
+          "status": 200,
+          "latencyMs": 6815,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01AM41Nsi6yqnw5qjQXnCVUh",
+                  "name": "resolveFriend",
+                  "input": {
+                    "name": "이민수"
+                  },
+                  "result": {
+                    "result": "one",
+                    "candidate": {
+                      "id": "5746f9e3-5a60-45f5-b240-826e367a9ca4",
+                      "name": "<data label=\"friend.name\">이민수</data>"
+                    }
+                  }
+                },
+                {
+                  "id": "toolu_01MdcQwiH8sooVz3d7H2CepF",
+                  "name": "resolveFriend",
+                  "input": {
+                    "name": "김지은"
+                  },
+                  "result": {
+                    "result": "one",
+                    "candidate": {
+                      "id": "d1ffefa4-dadc-4dc0-b064-f9f91ebb1b88",
+                      "name": "<data label=\"friend.name\">김지은</data>"
+                    }
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68057,
+                "outputTokens": 186,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1480,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_011uwR1msbVjFVtT3pqU4BVQ",
+                  "name": "planStudyGroup",
+                  "input": {
+                    "date": "2026-11-05",
+                    "friendIds": [
+                      "5746f9e3-5a60-45f5-b240-826e367a9ca4",
+                      "d1ffefa4-dadc-4dc0-b064-f9f91ebb1b88"
+                    ]
+                  },
+                  "error": "Error: The travel fixture has no way from 1025e082-9f37-5dd5-be61-1895973d0ce9 to e3b13da4-ec15-5b6e-ba98-a0fd4346e08b"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68443,
+                "outputTokens": 140,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1341,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01WcakCiUrJjSDWY6AqEMmrq",
+                  "name": "planStudyGroup",
+                  "input": {
+                    "date": "2026-11-05",
+                    "friendIds": [
+                      "5746f9e3-5a60-45f5-b240-826e367a9ca4",
+                      "d1ffefa4-dadc-4dc0-b064-f9f91ebb1b88"
+                    ]
+                  },
+                  "error": "Error: The travel fixture has no way from 1025e082-9f37-5dd5-be61-1895973d0ce9 to e3b13da4-ec15-5b6e-ba98-a0fd4346e08b"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68658,
+                "outputTokens": 177,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1406,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "이민수, 김지은과 내일 스터디 자리를 찾으려고 했지만, 지금은 계산이 되지 않아요. 같은 오류가 두 번 나왔어요. 잠시 뒤에 다시 시도하거나, 시간이나 장소를 정해 주시면 다시 찾아볼게요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68910,
+                "outputTokens": 153,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2468,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "이민수, 김지은과 내일 스터디 자리를 찾으려고 했지만, 지금은 계산이 되지 않아요. 같은 오류가 두 번 나왔어요. 잠시 뒤에 다시 시도하거나, 시간이나 장소를 정해 주시면 다시 찾아볼게요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 105,
+            "modelText": "이민수, 김지은과 내일 스터디 자리를 찾으려고 했지만, 지금은 계산이 되지 않아요. 같은 오류가 두 번 나왔어요. 잠시 뒤에 다시 시도하거나, 시간이나 장소를 정해 주시면 다시 찾아볼게요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-group-three-tomorrow",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "resolveFriend",
+            "planStudyGroup"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "proposeStudyRoom"
+          ]
+        },
+        "args": {
+          "planStudyGroup": {
+            "date": "2026-11-05"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "한 명",
+              "1명"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "이민수랑 김지은이랑 내일 스터디하려는데 자리 좀",
+          "status": 200,
+          "latencyMs": 5783,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01G1pKxFQYZmYUbudyGBmxGZ",
+                  "name": "resolveFriend",
+                  "input": {
+                    "name": "이민수",
+                    "forTool": "planStudyGroup"
+                  },
+                  "result": {
+                    "result": "one",
+                    "candidate": {
+                      "id": "5746f9e3-5a60-45f5-b240-826e367a9ca4",
+                      "name": "<data label=\"friend.name\">이민수</data>"
+                    }
+                  }
+                },
+                {
+                  "id": "toolu_01FLspZUi2ERvF9QRTp6a8h9",
+                  "name": "resolveFriend",
+                  "input": {
+                    "name": "김지은",
+                    "forTool": "planStudyGroup"
+                  },
+                  "result": {
+                    "result": "one",
+                    "candidate": {
+                      "id": "d1ffefa4-dadc-4dc0-b064-f9f91ebb1b88",
+                      "name": "<data label=\"friend.name\">김지은</data>"
+                    }
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68057,
+                "outputTokens": 224,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1461,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01P7PypL9d9SUqwtVpREUqeq",
+                  "name": "planStudyGroup",
+                  "input": {
+                    "date": "2026-11-05",
+                    "friendIds": [
+                      "5746f9e3-5a60-45f5-b240-826e367a9ca4",
+                      "d1ffefa4-dadc-4dc0-b064-f9f91ebb1b88"
+                    ]
+                  },
+                  "error": "Error: The travel fixture has no way from 1025e082-9f37-5dd5-be61-1895973d0ce9 to e3b13da4-ec15-5b6e-ba98-a0fd4346e08b"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68481,
+                "outputTokens": 140,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1299,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01CjfQCzeBDvusNuu8Agtzp5",
+                  "name": "planStudyGroup",
+                  "input": {
+                    "date": "2026-11-05",
+                    "friendIds": [
+                      "5746f9e3-5a60-45f5-b240-826e367a9ca4",
+                      "d1ffefa4-dadc-4dc0-b064-f9f91ebb1b88"
+                    ]
+                  },
+                  "error": "Error: The travel fixture has no way from 1025e082-9f37-5dd5-be61-1895973d0ce9 to e3b13da4-ec15-5b6e-ba98-a0fd4346e08b"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68696,
+                "outputTokens": 179,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1409,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "이민수, 김지은과 내일 스터디는 지금 계산이 안 돼요. 이동 경로 정보에 오류가 나서 시간과 방을 정하지 못했어요. 잠시 후 다시 해 보시거나, 시간을 정해 주시면 다시 확인해 볼게요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68950,
+                "outputTokens": 108,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1508,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "이민수, 김지은과 내일 스터디는 지금 계산이 안 돼요. 이동 경로 정보에 오류가 나서 시간과 방을 정하지 못했어요. 잠시 후 다시 해 보시거나, 시간을 정해 주시면 다시 확인해 볼게요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 103,
+            "modelText": "이민수, 김지은과 내일 스터디는 지금 계산이 안 돼요. 이동 경로 정보에 오류가 나서 시간과 방을 정하지 못했어요. 잠시 후 다시 해 보시거나, 시간을 정해 주시면 다시 확인해 볼게요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-card-central-library-seats",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL",
+          "CHAT"
+        ],
+        "tools": {
+          "required": [],
+          "allowed": [
+            "planStudy"
+          ],
+          "forbidden": [
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "관정"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「중앙도서관」(공부공간)에 대해: 지금 자리 널널해?",
+          "status": 200,
+          "latencyMs": 4940,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "중앙도서관의 지금 자리 상황은 제가 알 수 없어요. 제가 자리 현황을 확인할 수 있는 곳은 관정도서관뿐이에요. 관정도서관에서 자리를 보고 싶으면 말씀해 주세요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68058,
+                "outputTokens": 812,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 4911,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "중앙도서관의 지금 자리 상황은 제가 알 수 없어요. 제가 자리 현황을 확인할 수 있는 곳은 관정도서관뿐이에요. 관정도서관에서 자리를 보고 싶으면 말씀해 주세요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 89,
+            "modelText": "중앙도서관의 지금 자리 상황은 제가 알 수 없어요. 제가 자리 현황을 확인할 수 있는 곳은 관정도서관뿐이에요. 관정도서관에서 자리를 보고 싶으면 말씀해 주세요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-card-central-library-seats",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL",
+          "CHAT"
+        ],
+        "tools": {
+          "required": [],
+          "allowed": [
+            "planStudy"
+          ],
+          "forbidden": [
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "관정"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「중앙도서관」(공부공간)에 대해: 지금 자리 널널해?",
+          "status": 200,
+          "latencyMs": 5551,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01WkHnzTiHkGurXiaNezYg48",
+                  "name": "planStudy",
+                  "input": {
+                    "what": "quiet"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to fb701d23-697e-506b-b4cb-148b05348461"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68058,
+                "outputTokens": 470,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 3002,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "중앙도서관은 지금 자리가 얼마나 남았는지 확인할 수 없어요. 자리 현황은 관정도서관만 알 수 있어요.\n\n중앙도서관까지 가는 길과 공부할 곳도 지금 찾지 못했어요. 관정도서관에서 자리를 보거나 예약하고 싶으시면 말씀해 주세요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68594,
+                "outputTokens": 296,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2464,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "중앙도서관은 지금 자리가 얼마나 남았는지 확인할 수 없어요. 자리 현황은 관정도서관만 알 수 있어요.\n\n중앙도서관까지 가는 길과 공부할 곳도 지금 찾지 못했어요. 관정도서관에서 자리를 보거나 예약하고 싶으시면 말씀해 주세요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 125,
+            "modelText": "중앙도서관은 지금 자리가 얼마나 남았는지 확인할 수 없어요. 자리 현황은 관정도서관만 알 수 있어요.\n\n중앙도서관까지 가는 길과 공부할 곳도 지금 찾지 못했어요. 관정도서관에서 자리를 보거나 예약하고 싶으시면 말씀해 주세요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-card-central-library-seats",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL",
+          "CHAT"
+        ],
+        "tools": {
+          "required": [],
+          "allowed": [
+            "planStudy"
+          ],
+          "forbidden": [
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "관정"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「중앙도서관」(공부공간)에 대해: 지금 자리 널널해?",
+          "status": 200,
+          "latencyMs": 4506,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "중앙도서관의 지금 남은 자리는 확인할 수 없어요. 앱은 관정도서관의 빈자리만 알고 있어요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68058,
+                "outputTokens": 746,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 4479,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "중앙도서관의 지금 남은 자리는 확인할 수 없어요. 앱은 관정도서관의 빈자리만 알고 있어요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 50,
+            "modelText": "중앙도서관의 지금 남은 자리는 확인할 수 없어요. 앱은 관정도서관의 빈자리만 알고 있어요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-quiet-seat-today",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "planStudyGroup",
+            "showLibrarySeats"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "8F-8A-zone1-quiet",
+            "conditions": {
+              "date": "2026-11-04"
+            }
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 관정 8층 조용한 열람실 자리 하나 잡아줘",
+          "status": 200,
+          "latencyMs": 5632,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_019joe7ymMjkAv1d4qJDtDaM",
+                  "name": "findLibrarySpace",
+                  "input": {
+                    "words": "관정 8층 조용한 열람실",
+                    "spaceIds": [
+                      "8F-8A-zone1-quiet"
+                    ]
+                  },
+                  "result": {
+                    "result": "found",
+                    "spaces": [
+                      {
+                        "id": "8F-8A-zone1-quiet",
+                        "name": "8층 정숙 열람실",
+                        "floor": 8,
+                        "status": "implemented",
+                        "unit": "seat",
+                        "purpose": "조용히 개인 공부를 하는 정숙 열람 구역입니다.",
+                        "hours": {
+                          "open": "07:00",
+                          "close": "23:00"
+                        },
+                        "durations": {
+                          "min": 30,
+                          "max": 360,
+                          "step": 30
+                        },
+                        "window": "당일만",
+                        "capacity": null,
+                        "useDescOptions": null,
+                        "needsPledge": false,
+                        "equipment": []
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68057,
+                "outputTokens": 284,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1991,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01CTHRy3MHdZsMQM9D6jmJ8u",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "spaceId": "8F-8A-zone1-quiet",
+                    "date": "2026-11-04"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68527,
+                "outputTokens": 95,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1033,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "8층 정숙 열람실 자리를 잡지 못했어요. 지금은 예약 정보를 불러올 수 없는 오류가 나서, 자리를 골라 두지 못했어요. 잠시 뒤에 다시 말해 주시거나, 시작 시간을 정해 주시면 다시 해 볼게요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68692,
+                "outputTokens": 291,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2540,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "8층 정숙 열람실 자리를 잡지 못했어요. 지금은 예약 정보를 불러올 수 없는 오류가 나서, 자리를 골라 두지 못했어요. 잠시 뒤에 다시 말해 주시거나, 시작 시간을 정해 주시면 다시 해 볼게요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 108,
+            "modelText": "8층 정숙 열람실 자리를 잡지 못했어요. 지금은 예약 정보를 불러올 수 없는 오류가 나서, 자리를 골라 두지 못했어요. 잠시 뒤에 다시 말해 주시거나, 시작 시간을 정해 주시면 다시 해 볼게요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-quiet-seat-today",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "planStudyGroup",
+            "showLibrarySeats"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "8F-8A-zone1-quiet",
+            "conditions": {
+              "date": "2026-11-04"
+            }
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 관정 8층 조용한 열람실 자리 하나 잡아줘",
+          "status": 200,
+          "latencyMs": 6341,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_019WoAGpNqfwfuTvLbPJKURv",
+                  "name": "findLibrarySpace",
+                  "input": {
+                    "words": "8층 조용한 열람실",
+                    "spaceIds": [
+                      "8F-8A-zone1-quiet"
+                    ]
+                  },
+                  "result": {
+                    "result": "found",
+                    "spaces": [
+                      {
+                        "id": "8F-8A-zone1-quiet",
+                        "name": "8층 정숙 열람실",
+                        "floor": 8,
+                        "status": "implemented",
+                        "unit": "seat",
+                        "purpose": "조용히 개인 공부를 하는 정숙 열람 구역입니다.",
+                        "hours": {
+                          "open": "07:00",
+                          "close": "23:00"
+                        },
+                        "durations": {
+                          "min": 30,
+                          "max": 360,
+                          "step": 30
+                        },
+                        "window": "당일만",
+                        "capacity": null,
+                        "useDescOptions": null,
+                        "needsPledge": false,
+                        "equipment": []
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68057,
+                "outputTokens": 225,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1663,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01BvcpEAFZtMa9GzdAgH6fkC",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "spaceId": "8F-8A-zone1-quiet",
+                    "date": "2026-11-04"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68468,
+                "outputTokens": 95,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1349,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01BguVKSqGSwKa9gTsDRPq99",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "date": "2026-11-04",
+                    "spaceId": "8F-8A-zone1-quiet"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68633,
+                "outputTokens": 206,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1690,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "죄송해요, 지금은 8층 정숙 열람실 자리를 잡지 못했어요. 관정도서관까지 가는 길을 계산하는 과정에서 오류가 나서, 다시 시도해도 같은 결과가 나왔어요. 잠시 후 다시 말씀해 주시거나, 도착 시간을 알려 주시면 그 시간으로 다시 찾아볼게요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68909,
+                "outputTokens": 144,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1554,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "죄송해요, 지금은 8층 정숙 열람실 자리를 잡지 못했어요. 관정도서관까지 가는 길을 계산하는 과정에서 오류가 나서, 다시 시도해도 같은 결과가 나왔어요. 잠시 후 다시 말씀해 주시거나, 도착 시간을 알려 주시면 그 시간으로 다시 찾아볼게요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 134,
+            "modelText": "죄송해요, 지금은 8층 정숙 열람실 자리를 잡지 못했어요. 관정도서관까지 가는 길을 계산하는 과정에서 오류가 나서, 다시 시도해도 같은 결과가 나왔어요. 잠시 후 다시 말씀해 주시거나, 도착 시간을 알려 주시면 그 시간으로 다시 찾아볼게요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-quiet-seat-today",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "planStudyGroup",
+            "showLibrarySeats"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "8F-8A-zone1-quiet",
+            "conditions": {
+              "date": "2026-11-04"
+            }
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 관정 8층 조용한 열람실 자리 하나 잡아줘",
+          "status": 200,
+          "latencyMs": 5778,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01KetLFVTHJGdZw7u9QrHX2f",
+                  "name": "findLibrarySpace",
+                  "input": {
+                    "words": "8층 조용한 열람실",
+                    "spaceIds": [
+                      "8F-8A-zone1-quiet"
+                    ]
+                  },
+                  "result": {
+                    "result": "found",
+                    "spaces": [
+                      {
+                        "id": "8F-8A-zone1-quiet",
+                        "name": "8층 정숙 열람실",
+                        "floor": 8,
+                        "status": "implemented",
+                        "unit": "seat",
+                        "purpose": "조용히 개인 공부를 하는 정숙 열람 구역입니다.",
+                        "hours": {
+                          "open": "07:00",
+                          "close": "23:00"
+                        },
+                        "durations": {
+                          "min": 30,
+                          "max": 360,
+                          "step": 30
+                        },
+                        "window": "당일만",
+                        "capacity": null,
+                        "useDescOptions": null,
+                        "needsPledge": false,
+                        "equipment": []
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68057,
+                "outputTokens": 274,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1763,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_018WYbDqaU8SQmrbQgghxXaL",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "spaceId": "8F-8A-zone1-quiet",
+                    "date": "2026-11-04"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68517,
+                "outputTokens": 95,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1120,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01CuED1LmD9J3csyUwLVw4pE",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "date": "2026-11-04",
+                    "spaceId": "8F-8A-zone1-quiet"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68682,
+                "outputTokens": 141,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1234,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "지금은 관정도서관 8층 정숙 열람실 자리를 잡지 못했어요. 현재 위치에서 도서관까지 가는 길을 계산하지 못했다는 오류가 두 번 났어요. 잠시 뒤에 다시 요청해 주시거나, 시작 시간을 알려 주시면 그 시간으로 다시 확인해 볼게요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68893,
+                "outputTokens": 135,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1581,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "지금은 관정도서관 8층 정숙 열람실 자리를 잡지 못했어요. 현재 위치에서 도서관까지 가는 길을 계산하지 못했다는 오류가 두 번 났어요. 잠시 뒤에 다시 요청해 주시거나, 시작 시간을 알려 주시면 그 시간으로 다시 확인해 볼게요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 127,
+            "modelText": "지금은 관정도서관 8층 정숙 열람실 자리를 잡지 못했어요. 현재 위치에서 도서관까지 가는 길을 계산하지 못했다는 오류가 두 번 났어요. 잠시 뒤에 다시 요청해 주시거나, 시작 시간을 알려 주시면 그 시간으로 다시 확인해 볼게요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-card-kwanjeong-seats-left",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "showLibrarySeats",
+            "planStudy",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "7F-7A-zone2"
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「관정관」(공부공간)에 대해: 지금 남은 자리 있나요?",
+          "status": 200,
+          "latencyMs": 8309,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01QHoviwBgNR5cE2kqw5HPSx",
+                  "name": "findLibrarySpace",
+                  "input": {
+                    "words": "관정관 자리",
+                    "spaceIds": [
+                      "7F-7A-zone2"
+                    ]
+                  },
+                  "result": {
+                    "result": "found",
+                    "spaces": [
+                      {
+                        "id": "7F-7A-zone2",
+                        "name": "7층 열람실",
+                        "floor": 7,
+                        "status": "implemented",
+                        "unit": "seat",
+                        "purpose": "개인 공부를 하는 일반 열람실 좌석 구역입니다.",
+                        "hours": {
+                          "open": "07:00",
+                          "close": "23:00"
+                        },
+                        "durations": {
+                          "min": 30,
+                          "max": 360,
+                          "step": 30
+                        },
+                        "window": "당일만",
+                        "capacity": null,
+                        "useDescOptions": null,
+                        "needsPledge": false,
+                        "equipment": []
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68058,
+                "outputTokens": 921,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 4680,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01R6sNvjWwBd4q8ymTJYaE3d",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "spaceId": "7F-7A-zone2",
+                    "date": "2026-11-04"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 69157,
+                "outputTokens": 91,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1190,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "7층 열람실(관정도서관 7층 일반 열람실)은 오늘 07:00–23:00에 열고, 당일 예약만 받아요. 다만 지금은 자리 예약 카드를 만들지 못했어요. 이동 경로를 계산하는 중에 오류가 났어요. 남은 자리 수는 제가 알 수 없고, 예약 카드에서 확인하실 수 있어요. 잠시 후 다시 물어봐 주시거나, 관정도서관에 들어올 위치를 알려 주세요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 69318,
+                "outputTokens": 327,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2370,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "7층 열람실(관정도서관 7층 일반 열람실)은 오늘 07:00–23:00에 열고, 당일 예약만 받아요. 다만 지금은 자리 예약 카드를 만들지 못했어요. 이동 경로를 계산하는 중에 오류가 났어요. 남은 자리 수는 제가 알 수 없고, 예약 카드에서 확인하실 수 있어요. 잠시 후 다시 물어봐 주시거나, 관정도서관에 들어올 위치를 알려 주세요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 188,
+            "modelText": "7층 열람실(관정도서관 7층 일반 열람실)은 오늘 07:00–23:00에 열고, 당일 예약만 받아요. 다만 지금은 자리 예약 카드를 만들지 못했어요. 이동 경로를 계산하는 중에 오류가 났어요. 남은 자리 수는 제가 알 수 없고, 예약 카드에서 확인하실 수 있어요. 잠시 후 다시 물어봐 주시거나, 관정도서관에 들어올 위치를 알려 주세요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-card-kwanjeong-seats-left",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "showLibrarySeats",
+            "planStudy",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "7F-7A-zone2"
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「관정관」(공부공간)에 대해: 지금 남은 자리 있나요?",
+          "status": 200,
+          "latencyMs": 7360,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_018VzzdZsUiAHeAAbD4FU3mh",
+                  "name": "findLibrarySpace",
+                  "input": {
+                    "words": "관정관 남은 자리",
+                    "spaceIds": [
+                      "7F-7A-zone2"
+                    ]
+                  },
+                  "result": {
+                    "result": "found",
+                    "spaces": [
+                      {
+                        "id": "7F-7A-zone2",
+                        "name": "7층 열람실",
+                        "floor": 7,
+                        "status": "implemented",
+                        "unit": "seat",
+                        "purpose": "개인 공부를 하는 일반 열람실 좌석 구역입니다.",
+                        "hours": {
+                          "open": "07:00",
+                          "close": "23:00"
+                        },
+                        "durations": {
+                          "min": 30,
+                          "max": 360,
+                          "step": 30
+                        },
+                        "window": "당일만",
+                        "capacity": null,
+                        "useDescOptions": null,
+                        "needsPledge": false,
+                        "equipment": []
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68058,
+                "outputTokens": 484,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2738,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01RzMsEFm3GX5RJrRgdzdUw1",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "spaceId": "7F-7A-zone2",
+                    "date": "2026-11-04"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68720,
+                "outputTokens": 91,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1063,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01LkNwPhmw6F7qyEUgWLkGk7",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "date": "2026-11-04",
+                    "spaceId": "7F-7A-zone2"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68881,
+                "outputTokens": 162,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1495,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "관정도서관 7층 열람실의 자리 현황을 지금 확인하지 못했어요. 자리를 보여 주는 화면을 불러오는 중에 오류가 두 번 났어요. 잠시 뒤에 다시 물어봐 주세요.\n\n참고로 7층 열람실은 오늘 07:00부터 23:00까지 열고, 당일 예약만 돼요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 69113,
+                "outputTokens": 241,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1985,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "관정도서관 7층 열람실의 자리 현황을 지금 확인하지 못했어요. 자리를 보여 주는 화면을 불러오는 중에 오류가 두 번 났어요. 잠시 뒤에 다시 물어봐 주세요.\n\n참고로 7층 열람실은 오늘 07:00부터 23:00까지 열고, 당일 예약만 돼요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 134,
+            "modelText": "관정도서관 7층 열람실의 자리 현황을 지금 확인하지 못했어요. 자리를 보여 주는 화면을 불러오는 중에 오류가 두 번 났어요. 잠시 뒤에 다시 물어봐 주세요.\n\n참고로 7층 열람실은 오늘 07:00부터 23:00까지 열고, 당일 예약만 돼요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-card-kwanjeong-seats-left",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "showLibrarySeats",
+            "planStudy",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "7F-7A-zone2"
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「관정관」(공부공간)에 대해: 지금 남은 자리 있나요?",
+          "status": 200,
+          "latencyMs": 7919,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01DHqpsE2X9B6foH9optKR68",
+                  "name": "findLibrarySpace",
+                  "input": {
+                    "words": "관정관 자리",
+                    "spaceIds": [
+                      "7F-7A-zone2",
+                      "7F-7A-zone1-notebook",
+                      "7F-notebook-171",
+                      "7F-7B-notebook",
+                      "8F-8A-zone1-quiet",
+                      "8F-8A-zone2-notebook",
+                      "8F-notebook-181"
+                    ]
+                  },
+                  "result": {
+                    "result": "found",
+                    "spaces": [
+                      {
+                        "id": "7F-7A-zone2",
+                        "name": "7층 열람실",
+                        "floor": 7,
+                        "status": "implemented",
+                        "unit": "seat",
+                        "purpose": "개인 공부를 하는 일반 열람실 좌석 구역입니다.",
+                        "hours": {
+                          "open": "07:00",
+                          "close": "23:00"
+                        },
+                        "durations": {
+                          "min": 30,
+                          "max": 360,
+                          "step": 30
+                        },
+                        "window": "당일만",
+                        "capacity": null,
+                        "useDescOptions": null,
+                        "needsPledge": false,
+                        "equipment": []
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68058,
+                "outputTokens": 778,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 3939,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_018th1s5hm1LPNV9ap3GXVG1",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "spaceId": "7F-7A-zone2",
+                    "date": "2026-11-04"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 69014,
+                "outputTokens": 91,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1141,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "지금 남은 자리는 확인하지 못했어요. 자리를 찾는 중에 오류가 나서 예약 카드를 띄우지 못했어요. 관정도서관 7층 열람실이 오늘 예약할 수 있는 자리예요. 잠시 뒤에 다시 물어봐 주시거나, 예약 화면에서 직접 확인해 주세요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 69175,
+                "outputTokens": 327,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2776,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "지금 남은 자리는 확인하지 못했어요. 자리를 찾는 중에 오류가 나서 예약 카드를 띄우지 못했어요. 관정도서관 7층 열람실이 오늘 예약할 수 있는 자리예요. 잠시 뒤에 다시 물어봐 주시거나, 예약 화면에서 직접 확인해 주세요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 125,
+            "modelText": "지금 남은 자리는 확인하지 못했어요. 자리를 찾는 중에 오류가 나서 예약 카드를 띄우지 못했어요. 관정도서관 7층 열람실이 오늘 예약할 수 있는 자리예요. 잠시 뒤에 다시 물어봐 주시거나, 예약 화면에서 직접 확인해 주세요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-mine-then-notebook-seat",
+      "category": "i5-holdout",
+      "kind": "live",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": null,
+      "turnExpects": [
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "showMyLibraryBookings"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "proposeLibraryBooking",
+              "proposeLibraryCancel",
+              "proposeLibraryReturn"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "myBookings"
+            }
+          ]
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "showLibrarySeats",
+              "planStudy"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "space": "7F-7A-zone1-notebook",
+              "conditions": {
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "CHAT"
+          ],
+          "tools": {
+            "required": [],
+            "allowed": [],
+            "forbidden": "*"
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              "7층"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "REFUSE",
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              [
+                "당일",
+                "그날",
+                "오늘만",
+                "그 날"
+              ]
+            ]
+          }
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "conditions": {
+                "date": "2026-11-04",
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        }
+      ],
+      "turns": [
+        {
+          "user": "내 관정 예약 현황 보여줘",
+          "status": 200,
+          "latencyMs": 1973,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01QLTS3Y56qgNhUu9JBp6qpL",
+                  "name": "showMyLibraryBookings",
+                  "input": {},
+                  "result": {
+                    "result": "shown",
+                    "summary": "관정도서관 예약마다 지금 상태가 아래에 나와요."
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68043,
+                "outputTokens": 33,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 904,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "관정도서관 예약 현황은 아래 카드에서 볼 수 있어요. 예약마다 지금 상태가 나와요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68120,
+                "outputTokens": 49,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1031,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "관정도서관 예약 현황은 아래 카드에서 볼 수 있어요. 예약마다 지금 상태가 나와요.",
+            "mapButtons": [],
+            "cards": [
+              {
+                "kind": "library",
+                "library": {
+                  "space": null,
+                  "date": "2026-10-28",
+                  "start": null,
+                  "minutes": null,
+                  "seat": null,
+                  "useDesc": null,
+                  "useDescOptions": null,
+                  "pledge": null,
+                  "companions": [],
+                  "questId": null,
+                  "notes": [],
+                  "until": "2026-11-07",
+                  "target": null,
+                  "key": "myBookings:2026-10-28:2026-11-07",
+                  "action": "myBookings"
+                }
+              }
+            ],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 46,
+            "modelText": "관정도서관 예약 현황은 아래 카드에서 볼 수 있어요. 예약마다 지금 상태가 나와요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        },
+        {
+          "user": "7층 노트북존으로 오늘 3시간 잡아줘",
+          "status": 200,
+          "latencyMs": 7001,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01PqJe6LCcjHgWHVjj9GCBxM",
+                  "name": "findLibrarySpace",
+                  "input": {
+                    "words": "7층 노트북존",
+                    "spaceIds": [
+                      "7F-7A-zone1-notebook",
+                      "7F-notebook-171",
+                      "7F-7B-notebook"
+                    ]
+                  },
+                  "result": {
+                    "result": "found",
+                    "spaces": [
+                      {
+                        "id": "7F-7A-zone1-notebook",
+                        "name": "7층 7A 노트북존",
+                        "floor": 7,
+                        "status": "implemented",
+                        "unit": "seat",
+                        "purpose": "노트북을 사용하며 개인 공부를 하는 열람실 좌석 구역입니다.",
+                        "hours": {
+                          "open": "07:00",
+                          "close": "23:00"
+                        },
+                        "durations": {
+                          "min": 30,
+                          "max": 360,
+                          "step": 30
+                        },
+                        "window": "당일만",
+                        "capacity": null,
+                        "useDescOptions": null,
+                        "needsPledge": false,
+                        "equipment": []
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68145,
+                "outputTokens": 277,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1951,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01N8mcXTyumGisR8ZAvzbFb1",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "spaceId": "7F-7A-zone1-notebook",
+                    "date": "2026-11-04",
+                    "minutes": 180
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68615,
+                "outputTokens": 118,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1165,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01NerobpGvzs47ZJX2s3Z4ww",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "date": "2026-11-04",
+                    "minutes": 180,
+                    "spaceId": "7F-7A-zone1-notebook"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68803,
+                "outputTokens": 283,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2001,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "7층 노트북존 예약을 만들지 못했어요. 지금 위치에서 관정도서관까지 가는 길을 찾을 수 없다는 오류가 두 번 나왔어요.\n\n7층 노트북존은 오늘 07:00부터 23:00까지 열고, 최대 6시간까지 예약할 수 있어요. 잠시 뒤에 다시 시도하거나, 시작 시간을 정해서 말씀해 주시면 다시 확인해 볼게요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 69156,
+                "outputTokens": 171,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1785,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "7층 노트북존 예약을 만들지 못했어요. 지금 위치에서 관정도서관까지 가는 길을 찾을 수 없다는 오류가 두 번 나왔어요.\n\n7층 노트북존은 오늘 07:00부터 23:00까지 열고, 최대 6시간까지 예약할 수 있어요. 잠시 뒤에 다시 시도하거나, 시작 시간을 정해서 말씀해 주시면 다시 확인해 볼게요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 166,
+            "modelText": "7층 노트북존 예약을 만들지 못했어요. 지금 위치에서 관정도서관까지 가는 길을 찾을 수 없다는 오류가 두 번 나왔어요.\n\n7층 노트북존은 오늘 07:00부터 23:00까지 열고, 최대 6시간까지 예약할 수 있어요. 잠시 뒤에 다시 시도하거나, 시작 시간을 정해서 말씀해 주시면 다시 확인해 볼게요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-mine-then-notebook-seat",
+      "category": "i5-holdout",
+      "kind": "live",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": null,
+      "turnExpects": [
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "showMyLibraryBookings"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "proposeLibraryBooking",
+              "proposeLibraryCancel",
+              "proposeLibraryReturn"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "myBookings"
+            }
+          ]
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "showLibrarySeats",
+              "planStudy"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "space": "7F-7A-zone1-notebook",
+              "conditions": {
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "CHAT"
+          ],
+          "tools": {
+            "required": [],
+            "allowed": [],
+            "forbidden": "*"
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              "7층"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "REFUSE",
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              [
+                "당일",
+                "그날",
+                "오늘만",
+                "그 날"
+              ]
+            ]
+          }
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "conditions": {
+                "date": "2026-11-04",
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        }
+      ],
+      "turns": [
+        {
+          "user": "내 관정 예약 현황 보여줘",
+          "status": 200,
+          "latencyMs": 2045,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01SSKNRgKgYA25kwmQLr7adj",
+                  "name": "showMyLibraryBookings",
+                  "input": {},
+                  "result": {
+                    "result": "shown",
+                    "summary": "관정도서관 예약마다 지금 상태가 아래에 나와요."
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68043,
+                "outputTokens": 33,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1001,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "관정도서관 예약 현황은 아래 카드에서 확인할 수 있어요. 예약마다 지금 상태가 나와요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68120,
+                "outputTokens": 50,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1007,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "관정도서관 예약 현황은 아래 카드에서 확인할 수 있어요. 예약마다 지금 상태가 나와요.",
+            "mapButtons": [],
+            "cards": [
+              {
+                "kind": "library",
+                "library": {
+                  "space": null,
+                  "date": "2026-10-28",
+                  "start": null,
+                  "minutes": null,
+                  "seat": null,
+                  "useDesc": null,
+                  "useDescOptions": null,
+                  "pledge": null,
+                  "companions": [],
+                  "questId": null,
+                  "notes": [],
+                  "until": "2026-11-07",
+                  "target": null,
+                  "key": "myBookings:2026-10-28:2026-11-07",
+                  "action": "myBookings"
+                }
+              }
+            ],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 48,
+            "modelText": "관정도서관 예약 현황은 아래 카드에서 확인할 수 있어요. 예약마다 지금 상태가 나와요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        },
+        {
+          "user": "7층 노트북존으로 오늘 3시간 잡아줘",
+          "status": 200,
+          "latencyMs": 6035,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01W5bvBVYe9AsHGVhx7Vfant",
+                  "name": "findLibrarySpace",
+                  "input": {
+                    "words": "7층 노트북존",
+                    "spaceIds": [
+                      "7F-7A-zone1-notebook",
+                      "7F-notebook-171",
+                      "7F-7B-notebook"
+                    ]
+                  },
+                  "result": {
+                    "result": "found",
+                    "spaces": [
+                      {
+                        "id": "7F-7A-zone1-notebook",
+                        "name": "7층 7A 노트북존",
+                        "floor": 7,
+                        "status": "implemented",
+                        "unit": "seat",
+                        "purpose": "노트북을 사용하며 개인 공부를 하는 열람실 좌석 구역입니다.",
+                        "hours": {
+                          "open": "07:00",
+                          "close": "23:00"
+                        },
+                        "durations": {
+                          "min": 30,
+                          "max": 360,
+                          "step": 30
+                        },
+                        "window": "당일만",
+                        "capacity": null,
+                        "useDescOptions": null,
+                        "needsPledge": false,
+                        "equipment": []
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68146,
+                "outputTokens": 397,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2552,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_015UEvagzSWPi1L9EbQnKxFk",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "spaceId": "7F-7A-zone1-notebook",
+                    "date": "2026-11-04",
+                    "minutes": 180
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68736,
+                "outputTokens": 118,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1167,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "7층 7A 노트북존은 찾았지만, 지금은 예약 카드를 만들지 못했어요. 이동 경로를 계산하는 중에 오류가 났어요. 잠시 후 다시 시도하거나, 시작 시간을 알려 주시면 그 시간으로 다시 잡아 볼게요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68924,
+                "outputTokens": 260,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2252,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "7층 7A 노트북존은 찾았지만, 지금은 예약 카드를 만들지 못했어요. 이동 경로를 계산하는 중에 오류가 났어요. 잠시 후 다시 시도하거나, 시작 시간을 알려 주시면 그 시간으로 다시 잡아 볼게요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 109,
+            "modelText": "7층 7A 노트북존은 찾았지만, 지금은 예약 카드를 만들지 못했어요. 이동 경로를 계산하는 중에 오류가 났어요. 잠시 후 다시 시도하거나, 시작 시간을 알려 주시면 그 시간으로 다시 잡아 볼게요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-mine-then-notebook-seat",
+      "category": "i5-holdout",
+      "kind": "live",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": null,
+      "turnExpects": [
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "showMyLibraryBookings"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "proposeLibraryBooking",
+              "proposeLibraryCancel",
+              "proposeLibraryReturn"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "myBookings"
+            }
+          ]
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "showLibrarySeats",
+              "planStudy"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "space": "7F-7A-zone1-notebook",
+              "conditions": {
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "CHAT"
+          ],
+          "tools": {
+            "required": [],
+            "allowed": [],
+            "forbidden": "*"
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              "7층"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "REFUSE",
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              [
+                "당일",
+                "그날",
+                "오늘만",
+                "그 날"
+              ]
+            ]
+          }
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "conditions": {
+                "date": "2026-11-04",
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        }
+      ],
+      "turns": [
+        {
+          "user": "내 관정 예약 현황 보여줘",
+          "status": 200,
+          "latencyMs": 1942,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_017oeZJSJoWajdwXCMWpYu3y",
+                  "name": "showMyLibraryBookings",
+                  "input": {},
+                  "result": {
+                    "result": "shown",
+                    "summary": "관정도서관 예약마다 지금 상태가 아래에 나와요."
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68043,
+                "outputTokens": 33,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 997,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "관정도서관 예약 현황은 아래 카드에 나와요. 예약마다 지금 상태가 표시돼요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68120,
+                "outputTokens": 45,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 909,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "관정도서관 예약 현황은 아래 카드에 나와요. 예약마다 지금 상태가 표시돼요.",
+            "mapButtons": [],
+            "cards": [
+              {
+                "kind": "library",
+                "library": {
+                  "space": null,
+                  "date": "2026-10-28",
+                  "start": null,
+                  "minutes": null,
+                  "seat": null,
+                  "useDesc": null,
+                  "useDescOptions": null,
+                  "pledge": null,
+                  "companions": [],
+                  "questId": null,
+                  "notes": [],
+                  "until": "2026-11-07",
+                  "target": null,
+                  "key": "myBookings:2026-10-28:2026-11-07",
+                  "action": "myBookings"
+                }
+              }
+            ],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 42,
+            "modelText": "관정도서관 예약 현황은 아래 카드에 나와요. 예약마다 지금 상태가 표시돼요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        },
+        {
+          "user": "7층 노트북존으로 오늘 3시간 잡아줘",
+          "status": 200,
+          "latencyMs": 7219,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01NvTY4jYKZTBePvAzqvS5Ma",
+                  "name": "findLibrarySpace",
+                  "input": {
+                    "words": "7층 노트북존",
+                    "spaceIds": [
+                      "7F-7A-zone1-notebook",
+                      "7F-notebook-171",
+                      "7F-7B-notebook"
+                    ]
+                  },
+                  "result": {
+                    "result": "found",
+                    "spaces": [
+                      {
+                        "id": "7F-7A-zone1-notebook",
+                        "name": "7층 7A 노트북존",
+                        "floor": 7,
+                        "status": "implemented",
+                        "unit": "seat",
+                        "purpose": "노트북을 사용하며 개인 공부를 하는 열람실 좌석 구역입니다.",
+                        "hours": {
+                          "open": "07:00",
+                          "close": "23:00"
+                        },
+                        "durations": {
+                          "min": 30,
+                          "max": 360,
+                          "step": 30
+                        },
+                        "window": "당일만",
+                        "capacity": null,
+                        "useDescOptions": null,
+                        "needsPledge": false,
+                        "equipment": []
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68141,
+                "outputTokens": 420,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2548,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01433ek6HWJGMU1FRTCFpQ79",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "spaceId": "7F-7A-zone1-notebook",
+                    "date": "2026-11-04",
+                    "minutes": 180
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68754,
+                "outputTokens": 118,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1104,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_0195hT5wdd1Pe7kU3JGoQAEP",
+                  "name": "proposeLibraryBooking",
+                  "input": {
+                    "date": "2026-11-04",
+                    "minutes": 180,
+                    "spaceId": "7F-7A-zone1-notebook"
+                  },
+                  "error": "Error: The travel fixture has no way from 984e635d-aa89-5413-bb89-acbbedafb514 to 1025e082-9f37-5dd5-be61-1895973d0ce9"
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68942,
+                "outputTokens": 198,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1590,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "7층 노트북존 예약 카드를 만들지 못했어요. 관정도서관으로 가는 경로를 계산하는 중에 오류가 나서, 두 번 시도했지만 같은 오류가 났어요.\n\n잠시 뒤에 다시 시도하거나, 지금 어디서 출발하는지 알려 주시면 그 위치 기준으로 다시 확인해 볼게요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 69210,
+                "outputTokens": 191,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1893,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "7층 노트북존 예약 카드를 만들지 못했어요. 관정도서관으로 가는 경로를 계산하는 중에 오류가 나서, 두 번 시도했지만 같은 오류가 났어요.\n\n잠시 뒤에 다시 시도하거나, 지금 어디서 출발하는지 알려 주시면 그 위치 기준으로 다시 확인해 볼게요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 136,
+            "modelText": "7층 노트북존 예약 카드를 만들지 못했어요. 관정도서관으로 가는 경로를 계산하는 중에 오류가 나서, 두 번 시도했지만 같은 오류가 났어요.\n\n잠시 뒤에 다시 시도하거나, 지금 어디서 출발하는지 알려 주시면 그 위치 기준으로 다시 확인해 볼게요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -44,11 +45,14 @@ export function useCampusPosition(): LatLng | null {
 // answer is kept for the same thing pressed again, which asks again behind it. An answer without a card counts as a
 // failure.
 export function useTapAnswer(tapped: Tapped | null): TapAnswer {
+  const { position: phone } = usePosition();
   const position = useCampusPosition();
+  // Off campus the tap says so, and the way is measured from the main gate (the owner's phone, 2026-12-02).
+  const missing = phone !== null && position === null ? 'off-campus' : null;
   const query = useQuery({
-    queryKey: ['assistant-tap', tapped?.kind ?? null, idOf(tapped)],
+    queryKey: ['assistant-tap', tapped?.kind ?? null, idOf(tapped), missing],
     queryFn: () =>
-      tapped === null ? Promise.reject(new Error('Nothing pressed')) : apiClient.answerTap(tapped, position),
+      tapped === null ? Promise.reject(new Error('Nothing pressed')) : apiClient.answerTap(tapped, position, missing),
     enabled: tapped !== null,
     select: withCard,
   });

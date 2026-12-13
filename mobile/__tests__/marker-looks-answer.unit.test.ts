@@ -112,7 +112,7 @@ describe("a look's anchor as shares of its box", () => {
     expect(anchorShare({ kind: 'party', form: 'dot' }, { width: 16, height: 16 })).toEqual({ x: 0.5, y: 0.5 });
     expect(anchorShare({ kind: 'party', form: 'pin' }, { width: 26, height: 26 })).toEqual({ x: 0.5, y: 0.5 });
     expect(anchorShare({ kind: 'library', form: 'pin' }, { width: 32, height: 32 })).toEqual({ x: 0.5, y: 0.5 });
-    expect(anchorShare({ kind: 'restaurant' }, { width: 32, height: 32 })).toEqual({ x: 0.5, y: 0.5 });
+    expect(anchorShare({ kind: 'restaurant', form: 'pin' }, { width: 32, height: 32 })).toEqual({ x: 0.5, y: 0.5 });
     expect(anchorShare({ kind: 'shuttle', form: 'pin' }, { width: 32, height: 32 })).toEqual({ x: 0.5, y: 0.5 });
   });
 });

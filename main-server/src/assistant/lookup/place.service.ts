@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable } from '@nestjs/common';
@@ -18,6 +19,7 @@ import { koreaDate } from '../korea-time.js';
 import { shownLevel } from './friend-lookup.js';
 import { mealAt, placeAnswer, type PlaceArgs, type PlaceEvent } from './place-lookup.js';
 import { WayService } from './way.service.js';
+import type { LocationMissing } from '../refusals/refusal.dto.js';
 
 // What a pressed building's card reads: the User's way and day, the Place their location is in, the menus of the meal
 // now, the day's published events, and the Friends through the Friend view with their Timetables, never their Quests.
@@ -33,7 +35,11 @@ export class PlaceCardService {
   ) {}
 
   // Null for an id that is no Place.
-  async find(userId: string, placeId: string, at: { now: Date; location: Position | null }): Promise<Lookup | null> {
+  async find(
+    userId: string,
+    placeId: string,
+    at: { now: Date; location: Position | null; locationMissing?: LocationMissing },
+  ): Promise<Lookup | null> {
     if (this.places.byId(placeId) === null) {
       return null;
     }

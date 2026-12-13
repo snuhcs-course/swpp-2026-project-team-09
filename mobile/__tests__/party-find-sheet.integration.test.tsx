@@ -5,6 +5,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -22,8 +23,8 @@ import { answer, toast } from './support/room';
 import { answerParty, cardName, CODING, invitationTo, JAZZ, openAt, requestFor, RUN } from './support/party';
 import { askMainServer, DINNER, PHONE_NOW } from './support/server';
 
-// 찾기's 모집글 sheet, which a card opens over 찾기: its content, its buttons by role, joining through the join sheet
-// and 관심 없음, which asks first (P06 ticket 12), against the fake main server.
+// 찾기's 모집글 sheet, which a card opens over 찾기: its content, its buttons by role and joining through the join sheet
+// (P06 ticket 12), against the fake main server. 관심 없음 is gone (P06 ticket 180).
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -41,6 +42,12 @@ jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>(
 
 // The 재즈 정기공연 that JAZZ goes with, as the 행사 tab's list holds it.
 const JAZZ_SHOW = { ...CAREER, id: 'e-jazz', title: '재즈 정기공연' };
+
+// JAZZ with its step marked as the one the event gives, as the main server sends it.
+const JAZZ_EVENT_STEP = { ...JAZZ, nextSubQuest: { ...JAZZ.nextSubQuest, attending: true } };
+
+// The 일정 row of the event's step, which follows the event: "1 러닝 시간 미정 · 장소 미정".
+const EVENT_STEP = '1 러닝 시간 미정 · 장소 미정';
 
 let server: FakeServer;
 let setAnswers: ReturnType<typeof answerParty>;
@@ -81,31 +88,41 @@ describe('a press of a card', () => {
     expect(sheet().getByRole('header', { name: RUN.title })).toBeVisible();
   });
 
-  it('shows the board and the fill, the title, the Leader, the time, the place, the members and 추천 이유', async () => {
+  it('shows the board and the fill, the title, the Leader, the description, the 일정 and the members', async () => {
     await openSheet(RUN.title);
 
     expect(sheet().getByText('취미 게시판')).toBeVisible();
     expect(sheet().getByText('3/8명')).toBeVisible();
     expect(sheet().getByText('최유나 · 모집자')).toBeVisible();
     expect(sheet().getByText('디자인학부 · 30분 전')).toBeVisible();
-    expect(sheet().getByText('오늘 19:30')).toBeVisible();
-    expect(sheet().getByText('버들골 (100동) 입구')).toBeVisible();
-    expect(sheet().getByText('최유나 외 2명 · 친구 1명 포함')).toBeVisible();
     expect(sheet().getByText(RUN.description)).toBeVisible();
-    expect(within(sheet().getByLabelText('추천 이유')).getByText('친구 최유나님이 모집했어요.')).toBeVisible();
+    const steps = within(sheet().getByTestId('plan-steps'));
+    expect(steps.getByText('오늘 · 10월 6일 (화)')).toBeVisible();
+    expect(steps.getByText('19:30 · 버들골 (100동) 입구')).toBeVisible();
+    expect(sheet().getByText('최유나 외 2명 · 친구 1명 포함')).toBeVisible();
+  });
+
+  it('has no 추천 이유 and no 관심 없음', async () => {
+    await openSheet(RUN.title);
+
+    expect(sheet().queryByLabelText('추천 이유')).toBeNull();
+    expect(sheet().queryByText('친구 최유나님이 모집했어요.')).toBeNull();
+    expect(sheet().queryByRole('button', { name: '관심 없음' })).toBeNull();
+    expect(sheet().getByRole('button', { name: '참여하기' })).toBeVisible();
   });
 });
 
-describe("the event's line on the 모집글 sheet", () => {
-  it("opens the event's detail from its line, without the party button, and back returns to the 모집글", async () => {
+describe("the event's step on the 모집글 sheet", () => {
+  it("opens the event's detail from its row, without the party button, and back returns to the 모집글", async () => {
     const back = holdBackButton();
+    setAnswers({ recruiting: [RUN, CODING, JAZZ_EVENT_STEP] });
     server.on('GET /global-events', { status: 200, body: [JAZZ_SHOW] });
     const user = await openSheet(JAZZ.title);
-    const line = sheet().getByRole('button', { name: `행사 · ${JAZZ_SHOW.title}` });
-    expect(within(line).getByTestId('event-chevron', { includeHiddenElements: true })).toBeTruthy();
-    expect(within(line).getByText(JAZZ_SHOW.title)).toHaveStyle({ color: color.blue600 });
+    const row = sheet().getByRole('button', { name: EVENT_STEP });
+    expect(within(row).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
+    expect(within(row).getByText('시간 미정 · 장소 미정')).toHaveStyle({ color: color.blue600 });
 
-    await user.press(line);
+    await user.press(row);
     await pass(500);
 
     const detail = within(screen.getByTestId('event-detail'));
@@ -123,9 +140,10 @@ describe("the event's line on the 모집글 sheet", () => {
   });
 
   it("closes the event's detail with its close button, back to the 모집글", async () => {
+    setAnswers({ recruiting: [RUN, CODING, JAZZ_EVENT_STEP] });
     server.on('GET /global-events', { status: 200, body: [JAZZ_SHOW] });
     const user = await openSheet(JAZZ.title);
-    await user.press(sheet().getByRole('button', { name: `행사 · ${JAZZ_SHOW.title}` }));
+    await user.press(sheet().getByRole('button', { name: EVENT_STEP }));
     await pass(500);
     await user.press(screen.getByRole('button', { name: `${JAZZ_SHOW.title} 닫기` }));
     await pass(500);
@@ -135,19 +153,18 @@ describe("the event's line on the 모집글 sheet", () => {
   });
 });
 
-describe("the event's line on the 모집글 sheet, for an event the 행사 list does not hold", () => {
+describe("the event's step on the 모집글 sheet, for an event the 행사 list does not hold", () => {
   it.each([
     ['that the list does not hold', { status: 200, body: [] }],
     ['whose list failed', refusal(500)],
-  ])('draws the event %s as plain words, without the › or a press', async (_case, events) => {
+  ])('draws the step of the event %s without a press', async (_case, events) => {
+    setAnswers({ recruiting: [RUN, CODING, JAZZ_EVENT_STEP] });
     server.on('GET /global-events', events);
     const user = await openSheet(JAZZ.title);
 
-    expect(sheet().queryByRole('button', { name: `행사 · ${JAZZ_SHOW.title}` })).toBeNull();
-    expect(screen.queryByTestId('event-chevron', { includeHiddenElements: true })).toBeNull();
-    const words = within(sheet().getByTestId('event-line')).getByText(JAZZ_SHOW.title);
+    expect(sheet().queryByRole('button', { name: EVENT_STEP })).toBeNull();
+    const words = within(sheet().getByTestId('plan-step')).getByText('시간 미정 · 장소 미정');
     expect(words).toBeVisible();
-    expect(words).not.toHaveStyle({ color: color.blue600 });
     await user.press(words);
     await pass(500);
 
@@ -214,40 +231,5 @@ describe('a request that waits', () => {
 
     expect(server.received('POST /quest-join-requests/qr1/withdraw')).toHaveLength(1);
     expect(toast()).toHaveTextContent('신청을 취소했어요');
-  });
-});
-
-describe('관심 없음 on the sheet', () => {
-  it('asks in a dialog, and 숨기기 hides the post and closes the sheet', async () => {
-    const user = await openSheet(RUN.title);
-
-    await user.press(sheet().getByRole('button', { name: '관심 없음' }));
-    expect(screen.getByRole('header', { name: `‘${RUN.title}’를 숨길까요?` })).toBeVisible();
-    expect(screen.getByText('숨긴 파티는 찾기에 다시 나오지 않아요. 한 번 숨기면 되돌릴 수 없어요.')).toBeVisible();
-    await answer(user, '숨기기');
-
-    expect(screen.queryByLabelText('파티 모집글')).toBeNull();
-    expect(screen.queryByText(RUN.title)).toBeNull();
-    expect(screen.getByText(CODING.title)).toBeVisible();
-  });
-
-  it('keeps the post and the sheet on 취소', async () => {
-    const user = await openSheet(RUN.title);
-
-    await user.press(sheet().getByRole('button', { name: '관심 없음' }));
-    await answer(user, '취소');
-
-    expect(screen.queryByRole('header', { name: `‘${RUN.title}’를 숨길까요?` })).toBeNull();
-    expect(sheet().getByRole('header', { name: RUN.title })).toBeVisible();
-    expect(screen.getByLabelText(cardName(RUN.title))).toBeVisible();
-  });
-
-  it('asks with 을 after a title that ends in a final consonant', async () => {
-    setAnswers({ recruiting: [{ ...RUN, title: '버들골 저녁 러닝' }] });
-    const user = await openSheet('버들골 저녁 러닝');
-
-    await user.press(sheet().getByRole('button', { name: '관심 없음' }));
-
-    expect(screen.getByRole('header', { name: '‘버들골 저녁 러닝’을 숨길까요?' })).toBeVisible();
   });
 });

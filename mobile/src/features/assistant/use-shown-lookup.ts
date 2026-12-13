@@ -8,14 +8,13 @@
  ******************************************************************************/
 
 import { useState } from 'react';
-import type { PlacePoint } from '@/api/assistant-types';
 import type { Lookup, LookupAction } from '@/api/lookup-types';
-import type { LatLng } from '@/api/types';
+import { type RouteTarget, targetOfGuide } from '@/features/map/route-target';
 import type { ChatBubble } from './use-chat';
 import { lastReply } from './use-shown-answer';
 
 // Starts today's route guidance to a place, as a card's "길찾기" does, and tells whether it started.
-export type StartGuidance = (place: { title: string; position: LatLng }) => boolean;
+export type StartGuidance = (place: RouteTarget) => boolean;
 
 export type GuideAction = Extract<LookupAction, { kind: 'guide' }>;
 
@@ -29,7 +28,7 @@ export interface ShownLookup {
   toggleBasis: () => void;
   // "길찾기": starts the route guidance to the Place, and closes the answer once it started, so that the everyday map
   // shows the route.
-  guide: (to: PlacePoint) => void;
+  guide: (action: GuideAction) => void;
 }
 
 // A way that is late opens with its basis shown, as boards q3 and q7 do: the clock and the walk say why.
@@ -63,8 +62,8 @@ export function useShownLookup(bubbles: readonly ChatBubble[], start: StartGuida
     toggleBasis: () => {
       setTurned((last) => (last === replyId ? null : replyId));
     },
-    guide: ({ label, latitude, longitude }) => {
-      if (start({ title: label, position: { latitude, longitude } })) {
+    guide: (action) => {
+      if (start(targetOfGuide(action))) {
         close();
       }
     },

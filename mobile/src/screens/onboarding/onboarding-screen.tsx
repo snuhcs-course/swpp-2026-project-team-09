@@ -5,13 +5,21 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { cardStyles, color, space, text } from '@/design-system';
+import { cardStyles, color, space, text, useMoreBelow } from '@/design-system';
 import { useSession } from '@/session/session';
 import { GenderField } from './choice-fields';
 import { AccountFields } from './fixed-field';
@@ -23,6 +31,8 @@ import { useOnboarding } from './use-onboarding';
 import { YearField } from './year-field';
 
 const WIDEST = 390;
+
+type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
 
 // The fields about the User: the account's name and department, fixed, and what the User adds.
 function BasicSection({ form, change }: { form: Form; change: ChangeForm }): ReactElement {
@@ -52,6 +62,14 @@ function BasicSection({ form, change }: { form: Form; change: ChangeForm }): Rea
   );
 }
 
+// Two listeners of one scroll.
+function both(first: (event: ScrollEvent) => void, second: (event: ScrollEvent) => void): (event: ScrollEvent) => void {
+  return (event) => {
+    first(event);
+    second(event);
+  };
+}
+
 // Where a new User sees the name and the department from the SNU account after the first sign-in and adds what else
 // they like. Nothing on it leads back: a User who signed in with the wrong account signs out.
 export function OnboardingScreen(): ReactElement {
@@ -60,6 +78,7 @@ export function OnboardingScreen(): ReactElement {
   const { form, change } = useForm(suggestion);
   const { working, save, out } = useOnboarding();
   const revealer = useRevealer();
+  const floor = useMoreBelow();
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
       <View style={styles.column}>
@@ -73,7 +92,9 @@ export function OnboardingScreen(): ReactElement {
           <ScrollView
             contentContainerStyle={styles.form}
             keyboardShouldPersistTaps="handled"
-            onScroll={revealer.onScroll}
+            onContentSizeChange={floor.scrollProps.onContentSizeChange}
+            onLayout={floor.scrollProps.onLayout}
+            onScroll={both(revealer.onScroll, floor.scrollProps.onScroll)}
             ref={revealer.scroll}
             scrollEventThrottle={16}
           >
@@ -89,6 +110,7 @@ export function OnboardingScreen(): ReactElement {
           </ScrollView>
         </View>
         <Foot
+          more={floor.more}
           onOut={out}
           onSave={() => {
             save(form);

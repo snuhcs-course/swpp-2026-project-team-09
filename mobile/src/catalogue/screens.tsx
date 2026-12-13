@@ -10,6 +10,8 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -26,6 +28,7 @@ import {
   color,
   EmptyState,
   ErrorState,
+  FloorButtons,
   FullScreenPanel,
   IconButton,
   ListRow,
@@ -63,11 +66,7 @@ export function FullScreenPanels(): ReactElement {
     <Section name="FullScreenPanel">
       <View style={styles.frame}>
         <FullScreenPanel
-          footer={
-            <Button full size="lg">
-              저장
-            </Button>
-          }
+          footer={<FloorButtons main={{ label: '저장', onPress: showNotReady }} />}
           leave={{ kind: 'back', onPress: showNotReady }}
           title="프로필 편집"
         >
@@ -122,7 +121,7 @@ const DAYS: readonly (readonly [number, string, number])[] = [
 
 export function Filters(): ReactElement {
   const [tab, setTab] = useState<'find' | 'mine' | 'invites'>('find');
-  const [chip, setChip] = useState<'all' | 'free' | 'moving'>('all');
+  const [chip, setChip] = useState<'all' | 'on' | 'off'>('all');
   const [query, setQuery] = useState('');
   const [day, setDay] = useState(6);
   return (
@@ -139,8 +138,8 @@ export function Filters(): ReactElement {
       <ChipRow
         chips={[
           { key: 'all', label: '전체', count: 12 },
-          { key: 'free', label: '공강', count: 4 },
-          { key: 'moving', label: '이동 중', count: 0 },
+          { key: 'on', label: '위치 켜짐', count: 10 },
+          { key: 'off', label: '위치 꺼짐', count: 0 },
         ]}
         hideEmpty
         onSelect={setChip}
@@ -172,11 +171,11 @@ export function ListRows(): ReactElement {
   return (
     <Section name="ListRow · SectionHeader · SwitchRow">
       <View style={styles.list}>
-        <SectionHeader>공강 · 4</SectionHeader>
+        <SectionHeader>위치 켜짐 · 10</SectionHeader>
         <ListRow
           aside="컴퓨터공학부"
-          leading={<Avatar name="김민준" status="free" />}
-          lines={['공강 · 중앙도서관 근처 · 15:00까지 비어 있어요']}
+          leading={<Avatar name="김민준" status="on" />}
+          lines={['중앙도서관']}
           title="김민준"
           trailing={<IconButton icon="calendar" label="김민준님과 파티 만들기" onPress={showNotReady} />}
         />

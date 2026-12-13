@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -71,7 +72,7 @@ describe('Where 문화관 is (board q1)', () => {
     const lookup = lookupIn(response.body);
     expect(lookup.lines).toEqual([
       [
-        { text: '문화관(73동)', strong: true },
+        { text: '73동 문화관', strong: true },
         { text: '은 여기예요', strong: false },
       ],
       [{ text: '지금 있는 301동에서 걸어서 18분', strong: false }],
@@ -80,12 +81,12 @@ describe('Where 문화관 is (board q1)', () => {
       {
         place: {
           placeId: cultureHall.id,
-          label: '문화관(73동)',
+          label: '73동 문화관',
           latitude: cultureHall.latitude,
           longitude: cultureHall.longitude,
         },
         role: 'pick',
-        tag: '문화관(73동)',
+        tag: '73동 문화관',
       },
     ]);
     expect(lookup.actions).toEqual([{ kind: 'guide', to: lookup.scene.places[0]?.place }]);
@@ -106,7 +107,7 @@ describe('What the model is given of a way', () => {
     expect(given).toEqual({
       result: 'found',
       from: '301동',
-      to: '문화관(73동)',
+      to: '73동 문화관',
       fromIs: 'where the User is now',
       walkMinutes: 18,
       deadline: null,

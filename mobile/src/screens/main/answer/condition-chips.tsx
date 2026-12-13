@@ -9,6 +9,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode } from 'react';
@@ -16,6 +17,7 @@ import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'rea
 import { Text } from '@/design-system/scaled-text';
 import type { ConditionChip } from '@/api/assistant-types';
 import { color, Icon, radius, size, space, text } from '@/design-system';
+import { useTourAnchor } from '@/features/tour/anchors';
 import { profileLabel } from '@/features/friends/profile';
 import { CHIP_SLOP, chipLook, CHIP_HEIGHT as HEADER_CHIP_HEIGHT } from './card-header';
 
@@ -172,9 +174,12 @@ interface AddChipProps {
 // filled, with no outline, the plus in navy before "같이"; with Friends in the Plan, "같이 3 ›" in ink, as holding them.
 function BarAddChip(props: Required<Pick<AddChipProps, 'disabled' | 'name' | 'onAdd' | 'inPlan'>>): ReactElement {
   const { disabled, name, onAdd, inPlan } = props;
+  const anchor = useTourAnchor('answer.together');
   return (
     <Pressable
       accessibilityLabel={name}
+      onLayout={anchor.onLayout}
+      ref={anchor.ref}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
@@ -204,12 +209,15 @@ export function AddChip({
   inBar = false,
   inPlan = 0,
 }: AddChipProps): ReactElement {
+  const anchor = useTourAnchor('answer.together', undefined, !inBar);
   if (inBar) {
     return <BarAddChip disabled={disabled} inPlan={inPlan} name={name} onAdd={onAdd} />;
   }
   return (
     <Pressable
       accessibilityLabel={name}
+      onLayout={anchor.onLayout}
+      ref={anchor.ref}
       accessibilityRole="button"
       accessibilityState={{ disabled, selected: adding }}
       disabled={disabled}

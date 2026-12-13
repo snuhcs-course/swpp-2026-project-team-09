@@ -13,11 +13,12 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
-import { useQueryClient } from '@tanstack/react-query';
-import { type ReactElement, useEffect, useRef, useState } from 'react';
+import { type ReactElement, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,7 +37,7 @@ import {
   glassPanel,
   useToast,
 } from '@/design-system';
-import { placesQuery } from '@/api/queries';
+import { cardId } from '@/features/map/adapter';
 import type { QuestRowView } from '@/features/quests/adapter';
 import { useQuestRows } from '@/features/quests/use-quest-rows';
 import { questRows, rowPressOf, type RowLook } from './quest-list-rows';
@@ -44,6 +45,7 @@ import { listRows, LISTS, listsTop, type Room } from './layout';
 import { CollapseButton, RowWindow } from './list-parts';
 import type { MainMap } from './use-main-map';
 import type { Selection } from './use-selection';
+import { TourAnchor } from '@/features/tour/anchors';
 
 interface QuestListProps {
   map: MainMap;
@@ -126,22 +128,13 @@ function QuestRow({ row, first, last }: QuestRowProps): ReactElement {
 }
 
 // What a press on a row does (`rowPressOf`). A class's row brings the map to its place at the "names" level and opens
-// the card of the Place it is at, by the way a press on the building opens it (`selectPlace`), in place of an open
-// card (P06 ticket 138). A class without a Place the Places hold closes an open card as the frame does, and says the
-// class and the place. A booking party's row whose room request is out opens that answer again by the party's address
-// (P10 ticket 13). Any other row opens the Quest's scene on the map by its address, `?scene=<questId>`, as the list on
-// the whole screen does (`useQuestScene`). Only the last press acts once the Places come.
+// its card, the one a press on its mark opens, also where it is one of a place's things (P06-177). A class without a
+// place closes an open card as the frame does, and says the class. A booking party's row whose room request is out
+// opens that answer again by the party's address (P10 ticket 13). Any other row opens the Quest's scene on the map by
+// its address, `?scene=<questId>`, as the list on the whole screen does (`useQuestScene`).
 function usePress({ map, selection }: Pick<QuestListProps, 'map' | 'selection'>): (row: QuestRowView) => void {
   const showToast = useToast();
-  const queryClient = useQueryClient();
-  const presses = useRef(0);
-  const live = useRef(selection);
-  useEffect(() => {
-    live.current = selection;
-  });
   return (row) => {
-    presses.current += 1;
-    const asked = presses.current;
     const does = rowPressOf(row);
     if (does === 'reopen') {
       router.setParams({ card: `party:${row.id}` });
@@ -151,34 +144,13 @@ function usePress({ map, selection }: Pick<QuestListProps, 'map' | 'selection'>)
       router.setParams({ scene: row.id });
       return;
     }
-    if (row.position !== null) {
-      map.goTo(row.position, 'names');
-    }
-    const saySo = (): void => {
-      live.current.close();
+    if (row.position === null) {
+      selection.close();
       showToast(row.place === '' ? row.title : `${row.title} · ${row.place}`);
-    };
-    const { placeId } = row;
-    if (placeId === null) {
-      saySo();
       return;
     }
-    void queryClient
-      .query(placesQuery)
-      .then(
-        (places) => places.find(({ id }) => id === placeId) ?? null,
-        (): null => null,
-      )
-      .then((place) => {
-        if (asked !== presses.current) {
-          return;
-        }
-        if (place === null) {
-          saySo();
-        } else {
-          live.current.selectPlace(place);
-        }
-      });
+    map.goTo(row.position, 'names');
+    selection.selectOrWait(cardId.class(row.id));
   };
 }
 
@@ -202,10 +174,13 @@ function useAskedQuest(rows: readonly QuestRowView[] | undefined, press: (row: Q
 // and today's Quests, joined by the rail, in a window of up to three rows. Without a Quest it says so. The 새내기
 // 가이드's quests are not on it: the pill under the map opens them.
 export function QuestList({ map, selection, room }: QuestListProps): ReactElement {
-  const rows = useQuestRows().data;
+  const all = useQuestRows().data;
+  // A Quest the User marked done is off the map (P06 ticket 190), and off its list; the whole screen's 완료 still
+  // opens it here.
+  const rows = all?.filter(({ done }) => !done);
   const [open, setOpen] = useState(true);
   const press = usePress({ map, selection });
-  useAskedQuest(rows, press);
+  useAskedQuest(all, press);
   const { top } = useSafeAreaInsets();
   const shown = listRows(room, top).quests;
   return (
@@ -219,12 +194,14 @@ export function QuestList({ map, selection, room }: QuestListProps): ReactElemen
           open={open}
           pill="right"
         />
-        <QuestPill
-          count={rows === undefined ? null : rows.length}
-          onFullScreen={() => {
-            router.push('/quests');
-          }}
-        />
+        <TourAnchor name="map.quests">
+          <QuestPill
+            count={rows === undefined ? null : rows.length}
+            onFullScreen={() => {
+              router.push('/quests');
+            }}
+          />
+        </TourAnchor>
       </View>
       {open && rows !== undefined ? <Rows rows={questRows(rows, press)} shown={shown} /> : null}
     </View>

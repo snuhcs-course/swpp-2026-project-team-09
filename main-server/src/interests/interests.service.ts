@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, type ConflictException, Inject, Injectable } from '@nestjs/common';
@@ -14,10 +15,12 @@ import { RecruitingService } from '../quests/recruiting.service.js';
 import { conflict, notFound } from '../quests/refusals.js';
 import { UsersService } from '../users/users.service.js';
 import { type InterestDto, type MatchDto, type MatchesDto, watchSchema } from './dto/interest.dto.js';
+import { LIST_NAMES } from './list.js';
 import { normalisedTopic, normalisedTopics } from './topics.js';
 import { TopicsReader } from './topics-reader.js';
 
-export const INTERESTS_MAX = 20;
+// All 22 list topics, chosen in the app, and room for interests said to the Assistant.
+export const INTERESTS_MAX = 40;
 
 export const interestsFull = (): ConflictException =>
   conflict('INTERESTS_FULL', `A User watches at most ${String(INTERESTS_MAX)} interests.`);
@@ -32,7 +35,7 @@ function matchesOf(found: { id: string; topics: string[] }[], watched: ReadonlyS
 
 // What matches a User's interests, as the Assistant reads it (`interestMatches`).
 export interface InterestMatches {
-  // Whether the User has a hashtag or watches an interest.
+  // Whether the User watches an interest.
   interested: boolean;
   events: { id: string; startsAt: Date | null; endsAt: Date | null }[];
   questIds: string[];
@@ -49,7 +52,8 @@ export class InterestsService {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  // Keeps the words with their topics, or answers the interest of the same words the User already has.
+  // Keeps the words with their list topics, or answers the interest of the same words the User already has. Words that
+  // are a list topic's name, as the app's 관심 주제 sends them, are kept with that topic without asking the model.
   async watch(userId: string, said: string): Promise<InterestDto> {
     const parsed = watchSchema.shape.words.safeParse(said);
     if (!parsed.success) {
@@ -63,8 +67,10 @@ export class InterestsService {
     if ((await this.prisma.watchedInterest.count({ where: { userId } })) >= INTERESTS_MAX) {
       throw interestsFull();
     }
-    const read = await this.reader.read(words);
-    const topics = read.length === 0 ? normalisedTopics([words]) : read;
+    // A failed read keeps the words themselves, as before the list: they match no post the list tagged.
+    const topics = LIST_NAMES.includes(words)
+      ? [words]
+      : ((await this.reader.readWords(words)) ?? normalisedTopics([words]));
     const kept = await this.prisma.$transaction(async (tx) => {
       await this.users.lock(userId, tx);
       const again = await this.sameWords(userId, words, tx);
@@ -95,24 +101,29 @@ export class InterestsService {
     }
   }
 
-  // Removes each interest whose words or one of whose topics are the words, and answers the words of those removed.
+  // Removes each interest whose words, or one of whose words, start with the words said, or one of whose topics is them,
+  // all compared normalised, and answers the words of those removed: "배드민턴" removes 배드민턴 모임, kept under 운동,
+  // and "ai·코딩" what is kept under AI·코딩, while "술" leaves 미술 전시.
   async unwatch(userId: string, said: string): Promise<string[]> {
     const topic = normalisedTopic(said);
+    const startsWithSaid = (words: string): boolean =>
+      [words, ...words.split(/\s+/u)].some((part) => normalisedTopic(part).startsWith(topic));
     const removed = (await this.prisma.watchedInterest.findMany({ where: { userId } })).filter(
-      ({ words, topics }) => normalisedTopic(words) === topic || topics.includes(topic),
+      ({ words, topics }) =>
+        topic !== '' && (startsWithSaid(words) || topics.some((kept) => normalisedTopic(kept) === topic)),
     );
     await this.prisma.watchedInterest.deleteMany({ where: { id: { in: removed.map(({ id }) => id) }, userId } });
     return removed.map(({ words }) => words);
   }
 
-  // The published events that have not ended and the recruiting Quests that share a topic with the User's hashtags or
-  // watched interests.
+  // The published events that have not ended and the recruiting Quests that share a topic with the User's watched
+  // interests. The profile's hashtags match nothing.
   async matchesFor(userId: string): Promise<MatchesDto> {
     const { events, quests, watched } = await this.matching(userId);
     return { globalEvents: matchesOf(events, watched), quests: matchesOf(quests, watched) };
   }
 
-  // The same matches as the Assistant reads them (P05 ticket 94): whether the User has a hashtag or watches anything,
+  // The same matches as the Assistant reads them (P05 ticket 94): whether the User watches anything,
   // the events with their starts and ends, earliest first, and the Quests' ids, newest first.
   async interestMatches(userId: string): Promise<InterestMatches> {
     const { events, quests, interested } = await this.matching(userId);
@@ -129,11 +140,10 @@ export class InterestsService {
     watched: ReadonlySet<string>;
     interested: boolean;
   }> {
-    const { hashtags } = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     const interests = await this.prisma.watchedInterest.findMany({ where: { userId } });
     const watched = new Set(interests.flatMap(({ topics }) => topics));
-    const all = [...new Set([...normalisedTopics(hashtags), ...watched])];
-    const interested = hashtags.length > 0 || interests.length > 0;
+    const all = [...watched];
+    const interested = interests.length > 0;
     if (all.length === 0) {
       return { events: [], quests: [], watched, interested };
     }

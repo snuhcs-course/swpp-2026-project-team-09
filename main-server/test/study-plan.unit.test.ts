@@ -70,7 +70,7 @@ describe('Study places at 10:00 on a term weekday', () => {
   it('lists a building closed then apart, with when it opens', () => {
     const early = asked({ clock: '07:30' });
 
-    expect(closedOf(early)).toContainEqual(['사회과학도서관(16동)', ['09:00에 열어요']]);
+    expect(closedOf(early)).toContainEqual(['16동 사회과학도서관', ['09:00에 열어요']]);
     expect(ids(early)).not.toContain('사회과학도서관');
   });
 });
@@ -82,7 +82,7 @@ describe('Study places at 23:30', () => {
     expect(ids(late).slice(0, 4)).toEqual(['공대 신양학술정보관', '중앙도서관', '법학도서관', '제1법학관']);
     expect(late.plans.slice(2, 4).map(({ togetherMinutes }) => togetherMinutes)).toEqual([71, 69]);
     expect(late.plans[0]?.lines[0]?.[1]).toEqual({ text: ' · 24시간', strong: false });
-    expect(closedOf(late)).toContainEqual(['관정관(62-1동)', ['오늘 23:00에 닫았어요']]);
+    expect(closedOf(late)).toContainEqual(['62-1동 관정관', ['오늘 23:00에 닫았어요']]);
   });
 
   it('plans to an end past midnight given as hours past 24, "새벽 1시까지" at 23:30 (P05 ticket 97)', () => {
@@ -109,7 +109,7 @@ describe('Study places at 23:30', () => {
       lines: [
         [{ text: '지금 연 공부할 곳이 없어요', strong: false }],
         [
-          { text: '사회과학도서관(16동)', strong: true },
+          { text: '16동 사회과학도서관', strong: true },
           { text: ' 09:00에 열어요', strong: false },
         ],
       ],

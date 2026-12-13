@@ -4,9 +4,10 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { itemKind } from '../free-time/item-words.js';
 import { type FriendView } from '../../friends/dto/friend-view.dto.js';
 import { type MenuLineDto } from '../../menus/dto/restaurant-menus.dto.js';
 import { servedLines } from '../../menus/open-rule.js';
@@ -27,14 +28,7 @@ import { koreaDate } from '../korea-time.js';
 import { cardOf, fact } from './card.js';
 import { friendHere } from './friend-lookup.js';
 import { dishesOf } from './menu-lookup.js';
-import {
-  boardingGuide,
-  shuttleBasis,
-  shuttleFacts,
-  shuttleLine,
-  type ShuttleTaken,
-  takenShuttle,
-} from './shuttle-lookup.js';
+import { guideOf, shuttleBasis, shuttleFacts, shuttleLine, type ShuttleTaken, takenShuttle } from './shuttle-lookup.js';
 import { atPlace, type Way, type WayArgs, wayOf } from './way.js';
 import { GATE_BASIS, hereBasis } from './way-lookup.js';
 import { dueWords, gated, WayNaming } from './way-naming.js';
@@ -146,11 +140,6 @@ function heldOf(args: PlaceArgs): Held {
   };
 }
 
-function stayWords(next: DayItem, minutes: number): string {
-  const until = `${clockOf(next.start)} ${itemKind(next)} 전까지`;
-  return minutes > 0 ? `${until} ${minutes}분 머물 수 있어요` : `${until} 머물 시간이 없어요`;
-}
-
 // "11/18 18:00".
 function dayAndClock(at: Date): string {
   const [, month, day] = koreaDate(at).split('-');
@@ -175,26 +164,28 @@ function eventWords({ title, start, end }: PlaceEvent, now: Date): string {
 
 // A way that starts at the Place itself without the User in it has no walk to state: beside it when the location is
 // near, and nothing when the start is only the last item's Place or the gate.
-function routeWords({ way, shuttle, here }: Held, naming: WayNaming): string[] {
+function routeFacts({ way, shuttle, here }: Held, naming: WayNaming): CardFact[] {
   if (here) {
-    return ['지금 여기 있어요'];
+    return [fact('route', '지금 여기 있어요')];
   }
   if (way === null) {
     return [];
   }
   if (atPlace(way)) {
-    return way.start.basis === 'location' ? ['바로 옆이에요'] : [];
+    return way.start.basis === 'location' ? [fact('route', '바로 옆이에요')] : [];
   }
-  return shuttle === null
-    ? [`걸어서 ${way.walkMinutes}분 · ${clockOf(way.arrival)} 도착`]
-    : shuttleFacts(shuttle, naming);
+  // Where the way was measured from, unless that is where the User is (P06-173): "정문에서 걸어서 16분".
+  const from = way.start.basis === 'location' ? '' : `${naming.from(way)}에서 `;
+  if (shuttle === null) {
+    return [fact('route', `${from}걸어서 ${way.walkMinutes}분 · ${clockOf(way.arrival)} 도착`)];
+  }
+  const [main, how] = shuttleFacts(shuttle, naming);
+  return [fact('route', `${from}${main}`), { ...fact('route', how), detail: true }];
 }
 
 function factsOf(held: Held, now: Date, naming: WayNaming): CardFact[] {
-  const { next, stayMinutes } = held;
   return [
-    ...routeWords(held, naming).map((text) => fact('route', text)),
-    ...(next === undefined || stayMinutes === null ? [] : [fact('clock', stayWords(next, stayMinutes))]),
+    ...routeFacts(held, naming),
     ...held.menus.map((text) => fact('meal', text)),
     ...held.events.map((event) => fact('flag', eventWords(event, now))),
     ...held.friends.map(({ fact: line }) => line),
@@ -236,7 +227,8 @@ function actionsOf({ placeId, way, meal }: PlaceArgs, held: Held, naming: WayNam
   if (held.here) {
     return actions;
   }
-  return [...actions, held.shuttle === null ? { kind: 'guide', to: held.point } : boardingGuide(held.shuttle, naming)];
+  // Without a way measured, the guide is the place alone, which the app walks to from where the User is, as before.
+  return [...actions, held.way === null ? { kind: 'guide', to: held.point } : guideOf(held.way, held.point, naming)];
 }
 
 // The way's chips: where the User sets out from, and their next item.

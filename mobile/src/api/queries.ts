@@ -20,6 +20,9 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { queryOptions, type UseQueryOptions } from '@tanstack/react-query';
@@ -37,7 +40,6 @@ import type { JoinRequest } from './waiting-types';
 export const LOBBY_KEY = ['lobby'] as const;
 export const FRIENDS_KEY = ['friends'] as const;
 export const POSITIONS_KEY = ['positions'] as const;
-export const FRIEND_STATUSES_KEY = ['friend-statuses'] as const;
 export const QUESTS_KEY = ['quests'] as const;
 export const MY_PARTY_KEY = ['my-party'] as const;
 export const PARTIES_KEY = ['parties'] as const;
@@ -58,7 +60,6 @@ export const RECRUITING_KEY = ['recruiting'] as const;
 export const MY_JOIN_REQUESTS_KEY = ['my-join-requests'] as const;
 export const PAST_QUESTS_KEY = ['past-quests'] as const;
 export const OFFICIAL_RECRUITING_KEY = ['official-recruiting'] as const;
-export const HIDDEN_POSTS_KEY = ['hidden-posts'] as const;
 export const COMPANION_SEEKERS_KEY = ['companion-seekers'] as const;
 export const TUTORIAL_KEY = ['tutorial'] as const;
 export const INTERESTS_KEY = ['interests'] as const;
@@ -81,10 +82,6 @@ export const positionsQuery = queryOptions({
   queryKey: POSITIONS_KEY,
   queryFn: () => apiClient.listPositions(),
   refetchInterval: () => (clockMoves() ? POSITIONS_EVERY_MS : false),
-});
-export const friendStatusesQuery = queryOptions({
-  queryKey: FRIEND_STATUSES_KEY,
-  queryFn: () => apiClient.listFriendStatuses(),
 });
 export const questsQuery = queryOptions({ queryKey: QUESTS_KEY, queryFn: () => apiClient.listQuests() });
 // Null, for a User in no Party, is an answer as any other.
@@ -196,10 +193,6 @@ export const officialRecruitingQuery = queryOptions({
   queryKey: OFFICIAL_RECRUITING_KEY,
   queryFn: () => apiClient.listOfficialRecruiting(),
 });
-export const hiddenPostsQuery = queryOptions({
-  queryKey: HIDDEN_POSTS_KEY,
-  queryFn: () => apiClient.listHiddenPosts(),
-});
 export const companionSeekersQuery = queryOptions({
   queryKey: COMPANION_SEEKERS_KEY,
   queryFn: () => apiClient.listCompanionSeekers(),
@@ -208,7 +201,14 @@ export const companionSeekersQuery = queryOptions({
 export const tutorialQuery = queryOptions({ queryKey: TUTORIAL_KEY, queryFn: () => apiClient.getTutorial() });
 // The User's watched interests: null from a main server that does not keep them yet.
 export const interestsQuery = queryOptions({ queryKey: INTERESTS_KEY, queryFn: () => apiClient.listInterests() });
-// What matches them and the profile's hashtags, under their key, so that a change of the interests asks it again: null
+// The names of the main server's interest topics, which do not change while the app runs: null from a main server that
+// does not answer them.
+export const interestTopicsQuery = queryOptions({
+  queryKey: ['interest-topics'],
+  queryFn: () => apiClient.listInterestTopics(),
+  staleTime: Infinity,
+});
+// What matches them, under their key, so that a change of the interests asks it again: null
 // from a main server that does not answer it yet.
 export const interestMatchesQuery = queryOptions({
   queryKey: [...INTERESTS_KEY, 'matches'],

@@ -9,6 +9,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { answered, startFresh } from '../support/mocks';
@@ -104,22 +105,6 @@ describe("the mock's level on a position", () => {
 
     await answered(mockClient.setFriendLevel('f1', 'building'));
     expect(await levelOf('f1')).toBe('building');
-  });
-});
-
-describe('the mock of Friend statuses', () => {
-  it("gives every Friend's status, which no answer of the main server holds", async () => {
-    const statuses = await answered(mockClient.listFriendStatuses());
-
-    expect(statuses).toHaveLength(12);
-    expect(statuses.find(({ userId }) => userId === 'f1')).toEqual({
-      userId: 'f1',
-      presence: 'free',
-      where: '중앙도서관',
-      detail: '공강 · 중앙도서관 근처 · 15:00까지 비어 있어요',
-      walk: '도보 4분',
-      photo: null,
-    });
   });
 });
 
@@ -227,11 +212,10 @@ describe('a mock under a development setting', () => {
 
   it('answers with nothing when it is named to be empty', async () => {
     process.env.EXPO_PUBLIC_MOCK_EMPTY =
-      'listFriends,listPositions,listFriendStatuses,listQuests,listGlobalEvents,listGlobalEventAnnouncers,listParties,getMyParty,findWalkingRoute';
+      'listFriends,listPositions,listQuests,listGlobalEvents,listGlobalEventAnnouncers,listParties,getMyParty,findWalkingRoute';
 
     expect(await answered(mockClient.listFriends())).toEqual([]);
     expect(await answered(mockClient.listPositions())).toEqual([]);
-    expect(await answered(mockClient.listFriendStatuses())).toEqual([]);
     expect(await answered(mockClient.listQuests())).toEqual([]);
     expect(await answered(mockClient.listGlobalEvents())).toEqual([]);
     expect(await answered(mockClient.listGlobalEventAnnouncers())).toEqual([]);

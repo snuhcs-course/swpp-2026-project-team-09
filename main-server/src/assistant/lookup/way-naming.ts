@@ -2,12 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Position } from '../../common/geometry.js';
 import { type AnswerLine, type MapScene, type PlacePoint } from '../dto/answer.dto.js';
 import { clockOf } from '../free-time/free-time.js';
-import { PlaceNaming } from '../gathering/place-naming.js';
+import { buildingLabelOf, PlaceNaming } from '../gathering/place-naming.js';
 import { type Way, type WayArgs } from './way.js';
 
 // How a way's start, Place, and shuttle stops are called and where they are, shared by the words of a walk and of
@@ -36,7 +37,7 @@ export class WayNaming extends PlaceNaming {
     if (next !== null || number === null) {
       return { name, label: this.placeLabel(toPlaceId) };
     }
-    return { name, label: `${name}(${number}동)` };
+    return { name, label: buildingLabelOf({ number, name }) };
   }
 
   // The User where they are when that is the start, else at the start's Place.

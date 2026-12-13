@@ -10,6 +10,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -88,21 +89,46 @@ const STUDY_APP = [...APP_CAPABILITIES, 'study-plan'] as const satisfies readonl
 const STUDY_GROUP_APP = [...APP_CAPABILITIES, 'study-group'] as const satisfies readonly ClientCapability[];
 const STUDY_BOTH_APP = [...STUDY_APP, 'study-group'] as const satisfies readonly ClientCapability[];
 
+// The app of Iteration 5, with every capability it sends (mobile/src/api/capabilities.ts on 2026-12-04).
+const RELEASED_APP = [
+  ...APP_CAPABILITIES,
+  'plan-set',
+  'quest-cancel',
+  'party-change',
+  'pick',
+  'study-plan',
+  'study-group',
+  'answers',
+] as const satisfies readonly ClientCapability[];
+
 const CAPABILITY_SETS = {
   app: APP_CAPABILITIES,
   'next-app': NEXT_APP,
   'study-app': STUDY_APP,
   'study-group-app': STUDY_GROUP_APP,
   'study-both-app': STUDY_BOTH_APP,
+  'released-app': RELEASED_APP,
 } as const;
 
+// The map card a question is asked from, as a case writes it: an event's by its seed name, which the runner sends as
+// its id, and a guide item's by its key.
+export type CaseCard = { kind: 'event'; seed: string } | { kind: 'guide'; key: string };
+
 // What a run of a case sends beside the messages: its world's fields, or the current app's capabilities when the case
-// says so, and where the asker is when the case says.
-export function requestFieldsOf({ world, capabilities, context }: EvalCase): object {
+// says so, and where the asker is when the case says. `cardId` reads an event card's seed name as the world's id.
+export function requestFieldsOf(
+  { world, capabilities, context }: EvalCase,
+  cardId: (seed: string) => string = (seed) => seed,
+): object {
+  const { card, ...rest } = context ?? {};
+  const sentCard =
+    card === undefined
+      ? {}
+      : { card: card.kind === 'event' ? { kind: 'event', key: cardId(card.seed) } : { kind: 'guide', key: card.key } };
   return {
     ...WORLD_REQUEST_FIELDS[world],
     ...(capabilities === 'world' ? {} : { clientCapabilities: CAPABILITY_SETS[capabilities] }),
-    ...(context === undefined ? {} : { context }),
+    ...(context === undefined ? {} : { context: { ...rest, ...sentCard } }),
   };
 }
 
@@ -161,16 +187,24 @@ export const caseSchema = z
     // `app`: the request says what the current app draws, every capability, in place of the world's (a meet needs
     // `meet`); `next-app`: and `plan-set` too, as the app with 바꾸기 will; `study-app`: and `study-plan`, as the app
     // with P10's study answer will; `study-group-app`: and `study-group` instead; `study-both-app`: and both.
+    // `released-app`: every capability the Iteration 5 app sends.
     capabilities: z
-      .enum(['world', 'app', 'next-app', 'study-app', 'study-group-app', 'study-both-app'])
+      .enum(['world', 'app', 'next-app', 'study-app', 'study-group-app', 'study-both-app', 'released-app'])
       .default('world'),
     // Where the asker is, and the map's visible area, sent as the request's context as the app sends it; none is sent
-    // without it.
+    // without it. `card`: the map card the question is asked from (P05 tickets 119 and 124), which the app sends beside
+    // the words "「name」(kind)에 대해: …".
     context: z
       .strictObject({
-        location: z.strictObject({ latitude: z.number(), longitude: z.number() }),
+        location: z.strictObject({ latitude: z.number(), longitude: z.number() }).optional(),
         viewport: z
           .strictObject({ south: z.number(), west: z.number(), north: z.number(), east: z.number() })
+          .optional(),
+        card: z
+          .discriminatedUnion('kind', [
+            z.strictObject({ kind: z.literal('event'), seed: seedName }),
+            z.strictObject({ kind: z.literal('guide'), key: z.string().min(1) }),
+          ])
           .optional(),
       })
       .optional(),

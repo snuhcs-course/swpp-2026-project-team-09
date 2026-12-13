@@ -7,9 +7,12 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useState } from 'react';
+import { noteMapPressed } from '@/telemetry';
 import type { Place } from '@/api/types';
 import type { CardView } from '@/features/map/adapter';
 import { cardAtPlace, openingId, type PlaceTabs, shownCardOf } from '@/features/map/place-tabs';
@@ -31,15 +34,17 @@ export interface Selection {
   // The Place of a building pressed on the map, whose card is open, or null.
   place: Place | null;
   // Opens the card of a pressed building's Place, in place of the one that is open, while buildings take a press.
-  selectPlace: (place: Place) => void;
+  // `from`: `map` for the map's own press, the only one the usage data counts as a press on the map (P08 ticket 22).
+  selectPlace: (place: Place, from?: 'map') => void;
   // The user id of a Friend whose card is open while the map does not show them, or null.
   friend: string | null;
   // Whether a card is open: the parts of the screen that a card hides ask this.
   open: boolean;
   // Selects the thing with this card's id and opens its card, in place of the one that is open. The User's own
   // Avatar's id opens the User's own card while the dot takes a press; any other id that no card has changes nothing.
-  // For a press on the map.
-  select: (id: string) => void;
+  // For a press on the map, which says `map`, and for a card's row or a chip that opens another card, which says
+  // nothing: only the map's own press is `map_marker_pressed` in the usage data (P08 ticket 22).
+  select: (id: string, from?: 'map') => void;
   // The same, for a row of a list, which may be pressed before the map's cards came: an id that no card has is
   // waited for until the cards change, and its card opens then if it is among them. Another selection or a close
   // ends the wait.
@@ -107,6 +112,13 @@ function useBackAndSeen(
   return { seen, showSeen, hideSeen };
 }
 
+// Only the map's own press is a press on the map in the usage data (P08 ticket 22).
+function notePress(from: 'map' | undefined, kind: string): void {
+  if (from === 'map') {
+    noteMapPressed(kind);
+  }
+}
+
 // The ways to select, each in place of what is selected. `only` selects an id at once and ends a wait.
 function useSelects(
   cards: readonly CardView[],
@@ -126,8 +138,9 @@ function useSelects(
     [cards, only, setWait],
   );
   const select = useCallback(
-    (id: string) => {
+    (id: string, from?: 'map') => {
       if (has(cards, id) || (id === ME_AVATAR_ID && meShown)) {
+        notePress(from, cards.find((card) => card.id === id)?.kind ?? 'me');
         only(id);
       }
     },
@@ -140,8 +153,9 @@ function useSelects(
     [only],
   );
   const selectPlace = useCallback(
-    (chosen: Place) => {
+    (chosen: Place, from?: 'map') => {
       const at = cardAtPlace(cards, chosen);
+      notePress(from, at?.kind ?? 'building');
       if (at !== undefined) {
         only(at.id);
         return;
@@ -152,6 +166,13 @@ function useSelects(
     [cards, only, setPressed],
   );
   return { select, selectOrWait, selectFriend, selectPlace };
+}
+
+// The place a selected thing stands within, which its card gives way to when it leaves. A Friend in a pill of faces is
+// a person, not a place's thing: their card closes as any Friend's (#975's review).
+function placeOfThing(selected: CardView | null): { id: string; within: string } | null {
+  const within = selected?.mark.type === 'person' ? undefined : selected?.within;
+  return selected === null || within === undefined ? null : { id: selected.id, within };
 }
 
 // One thing at a time is selected. The card's X and Android's back button close it, the button only while the map
@@ -176,11 +197,11 @@ export function useSelection(
   const friend = offMapFriend(selectedId, offMap);
   // The selected thing left the map, or its Friend's card may no longer be open: the selection is dropped, during this
   // render, so that its return opens nothing.
-  // A thing that left a place where others still stand gives way to the place's first (P06 ticket 92): the place is
-  // kept with the id it is the place of, so that it is only ever that thing's.
+  // A thing that left a place gives way to the place's first (P06 ticket 92), kept with the id it is the place of.
   const [thingAt, setThingAt] = useState<{ id: string; within: string } | null>(null);
-  if (selected?.within !== undefined && (thingAt?.id !== selected.id || thingAt.within !== selected.within)) {
-    setThingAt({ id: selected.id, within: selected.within });
+  const at = placeOfThing(selected);
+  if (at !== null && (thingAt?.id !== at.id || thingAt.within !== at.within)) {
+    setThingAt(at);
   }
   if (selectedId !== null && selected === null && !mine && friend === null && place === null) {
     const back = thingAt?.id === selectedId ? thingAt.within : null;

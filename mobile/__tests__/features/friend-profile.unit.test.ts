@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { friendView, HALL, MIN_JUN } from '../support/map-sources';
@@ -46,21 +47,18 @@ describe('profileOf with the Friend ID and the date', () => {
 describe('friendProfileCard', () => {
   // Partitions: a Friend with a recent position, with an old one, and with none. The rule: the coordinator's of
   // 2026-11-15, the lines the Friend's card on the everyday map shows today, and none without a position.
-  it('a Friend with a recent position → the Avatar, the status and the way, and 파티 만들기', () => {
+  it('a Friend with a recent position → the Avatar, the way, and 파티 만들기', () => {
     expect(friendProfileCard(friendView(MIN_JUN))).toEqual({
       id: 'friend:min-jun',
-      mark: { type: 'person', id: 'min-jun', name: '김민준', photo: null, presence: 'free', stale: false },
+      mark: { type: 'person', id: 'min-jun', name: '김민준', photo: null, presence: 'on', stale: false },
       subLabel: '경영학과',
       title: '김민준',
-      lines: [
-        { icon: 'info', text: '공강 · 중앙도서관 근처' },
-        { icon: 'route', text: '도보 4분' },
-      ],
+      lines: [{ icon: 'route', text: '도보 4분' }],
       primary: { label: '파티 만들기', action: 'private-party', userId: 'min-jun' },
     });
   });
 
-  it('a Friend whose position is 3 minutes old → dimmed, with the age in place of the status', () => {
+  it('a Friend whose position is 3 minutes old → dimmed, with the age', () => {
     const card = friendProfileCard(friendView(MIN_JUN, { position: HALL, minutesOld: 3 }));
 
     expect(card.mark).toMatchObject({ stale: true });

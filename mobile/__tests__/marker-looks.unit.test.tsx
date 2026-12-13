@@ -17,14 +17,14 @@ import { anchorShare, LookView, lookName } from '@/map/marker-looks';
 const SEO_YEON: MarkerLook = {
   kind: 'person',
   id: 'f2',
-  tone: 'free',
+  tone: 'on',
   name: '이서연',
   photo: 'https://a.test/1.jpg?sig=1',
 };
 
 describe("a person's look on the map", () => {
   it('is named by the person and not by the address of the photo, which is new with every answer', () => {
-    expect(lookName(SEO_YEON)).toBe('person:full:free:f2:photo');
+    expect(lookName(SEO_YEON)).toBe('person:full:on:f2:photo');
     expect(lookName({ ...SEO_YEON, photo: 'https://a.test/1.jpg?sig=2' })).toBe(lookName(SEO_YEON));
     expect(lookName({ ...SEO_YEON, name: '이 서연' })).toBe(lookName(SEO_YEON));
   });
@@ -35,22 +35,22 @@ describe("a person's look on the map", () => {
       { ...SEO_YEON, photo: null },
       { ...SEO_YEON, small: true },
       { ...SEO_YEON, selected: true },
-      { ...SEO_YEON, tone: 'class' as const },
+      { ...SEO_YEON, tone: 'off' as const },
       { ...SEO_YEON, id: 'f3' },
     ].map((look) => lookName(look));
 
     expect(names).toEqual([
-      'person:full:free:f2:photo',
-      'person:full:free:f2',
-      'person:small:free:f2:photo',
-      'person:full:free:f2:photo:selected',
-      'person:full:class:f2:photo',
-      'person:full:free:f3:photo',
+      'person:full:on:f2:photo',
+      'person:full:on:f2',
+      'person:small:on:f2:photo',
+      'person:full:on:f2:photo:selected',
+      'person:full:off:f2:photo',
+      'person:full:on:f3:photo',
     ]);
   });
 
   it('has another name with the "+" of a Friend who can be added to the answer on screen', () => {
-    expect(lookName({ ...SEO_YEON, addable: true })).toBe('person:full:free:f2:photo:addable');
+    expect(lookName({ ...SEO_YEON, addable: true })).toBe('person:full:on:f2:photo:addable');
     expect(lookName({ ...SEO_YEON, addable: false })).toBe(lookName(SEO_YEON));
   });
 });
@@ -68,13 +68,13 @@ describe("a person's look drawn", () => {
 
   it('is the face round of 32 in its presence rim, with no green dot, and 32 with the halo while chosen', async () => {
     const { rerender } = await render(<LookView look={SEO_YEON} testID="look" />);
-    expect(screen.getByTestId('look:face')).toHaveStyle({ width: 32, borderColor: presence.free });
+    expect(screen.getByTestId('look:face')).toHaveStyle({ width: 32, borderColor: presence.on });
     expect(screen.queryByTestId('look:exact')).toBeNull();
 
     await rerender(<LookView look={{ ...SEO_YEON, selected: true }} testID="look" />);
     expect(screen.getByTestId('look:face')).toHaveStyle({
       width: 32,
-      boxShadow: `${markHalo(presence.free)}, ${mapMark.chosenShadow}`,
+      boxShadow: `${markHalo(presence.on)}, ${mapMark.chosenShadow}`,
     });
   });
 

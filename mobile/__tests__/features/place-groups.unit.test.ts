@@ -66,7 +66,7 @@ const STOP = placeCard('shuttle-stop:stop-8', 'shuttle-stop', 'shuttle', '301동
 
 const FRIEND: CardView = {
   ...placeCard('friend:f1', 'friend', 'party', '김민준', []),
-  mark: { type: 'person', id: 'f1', name: '김민준', photo: null, presence: 'free', stale: false },
+  mark: { type: 'person', id: 'f1', name: '김민준', photo: null, presence: 'on', stale: false },
 };
 const MEMBER: CardView = {
   ...placeCard('party-member:pm1', 'party-member', 'party', '오현우', []),

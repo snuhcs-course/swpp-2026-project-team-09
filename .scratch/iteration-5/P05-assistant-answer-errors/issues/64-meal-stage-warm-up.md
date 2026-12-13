@@ -9,6 +9,7 @@ Native files: none. Releases: none; tests only.
 ## What happened
 
 Read from the run's log; nothing was copied out of it.
+
 - **The first test ran out of its 5 seconds.** It is the first request of its file down each route: sign-in, `GET /places`, adding a Class, the menus intake and the chat. Each route costs several times more on its first run than later, because none of the code on its way has run yet.
   - The cost is spread over every route. Locally the first round took about 430 ms and each later round about 145 ms. The extra time was sign-in about +90 ms, the Class about +40 ms, the chat about +70 ms and the meal plan about +60 ms.
   - Every file on `MealPlanStage` shows it in CI. In the passing attempt, first test against the others:

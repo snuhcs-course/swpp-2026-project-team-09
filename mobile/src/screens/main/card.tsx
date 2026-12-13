@@ -16,6 +16,7 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -62,6 +63,9 @@ export interface CardProps {
   // The card's added action, such as a Friend's "만나기" or a Quest's "일정 보기": the outlined one beside the
   // card's own, in place of 자세히 보기.
   extra?: RowAction;
+  // An outlined action left of an added one that stands as the main, such as a Quest's "완료" beside its "퀘스트 보기"
+  // (P06 ticket 190). Left out where the row has no room.
+  side?: RowAction;
   // The things at the card's place (P06 ticket 92): the head has a small round for each other one, which selects it.
   tabs?: PlaceTabs | null;
   // 자세히 보기, beside the card's own button, for a card with a `detail`; a press on the name does the same.
@@ -232,23 +236,22 @@ function placeLineOf(card: Pick<CardContent, 'lines'>): number {
   return card.lines.findIndex(({ icon }) => icon === 'pin');
 }
 
-// Whether 길찾기 stands at the end of the place line (P06 ticket 144) rather than in the row: on a card that has a place
-// line and a way there, unless 길찾기 is the card's one action, which keeps its button.
-export function routeOnLine(
-  card: Pick<CardContent, 'primary' | 'lines'>,
-  { routes, others }: { routes: boolean; others: boolean },
-): boolean {
-  return routes && placeLineOf(card) >= 0 && (card.primary?.action !== 'route' || others);
+// Whether 길찾기 stands at the end of the place line (P06 ticket 144) rather than in the row: on every card that has a
+// place line and a way there, also where it is the card's one action (the owner, 2026-12-01). A card without a place
+// line keeps it as its button.
+export function routeOnLine(card: Pick<CardContent, 'lines'>, { routes }: { routes: boolean }): boolean {
+  return routes && placeLineOf(card) >= 0;
 }
 
 export function cardRow(
   card: Pick<CardContent, 'primary'>,
   {
     extra,
+    side,
     openDetail,
     onPrimary,
     routeOnLine: onLine = false,
-  }: { extra?: RowAction; openDetail?: () => void; onPrimary: () => void; routeOnLine?: boolean },
+  }: { extra?: RowAction; side?: RowAction; openDetail?: () => void; onPrimary: () => void; routeOnLine?: boolean },
 ): { main: RowAction | null; other: RowAction | null } {
   const { primary } = card;
   const routing = primary?.action === 'route';
@@ -264,7 +267,7 @@ export function cardRow(
         };
   const other = extra ?? (openDetail === undefined ? null : { label: DETAIL_WORDS, onPress: openDetail });
   if (routing && other !== null) {
-    return { main: other, other: own };
+    return { main: other, other: own ?? side ?? null };
   }
   return { main: own, other };
 }
@@ -275,9 +278,10 @@ function Buttons({
   card,
   onPrimary,
   extra,
+  side,
   openDetail,
   onLine,
-}: Pick<CardProps, 'card' | 'onPrimary' | 'extra'> & {
+}: Pick<CardProps, 'card' | 'onPrimary' | 'extra' | 'side'> & {
   openDetail: (() => void) | undefined;
   onLine: boolean;
 }): ReactElement | null {
@@ -285,6 +289,7 @@ function Buttons({
     onPrimary,
     routeOnLine: onLine,
     ...(extra === undefined ? {} : { extra }),
+    ...(side === undefined ? {} : { side }),
     ...(openDetail === undefined ? {} : { openDetail }),
   });
   return <ButtonRow main={row.main} other={row.other} />;
@@ -292,19 +297,23 @@ function Buttons({
 
 // Under the head: a person's 한마디, the lines or the choices, and the card's buttons.
 function Body(props: CardProps): ReactElement {
-  const { card, onChoose, onSeen, onDetail, onRoute, extra, onPrimary } = props;
+  const { card, onChoose, onSeen, onDetail, onRoute, extra, side, onPrimary } = props;
   const openDetail = detailOf(card, onDetail);
-  const onLine = routeOnLine(card, {
-    routes: onRoute !== undefined,
-    others: extra !== undefined || openDetail !== undefined,
-  });
+  const onLine = routeOnLine(card, { routes: onRoute !== undefined });
   return (
     <>
       <Note mark={card.mark} />
       <Lines card={card} onRoute={onLine ? onRoute : undefined} onSeen={onSeen} />
       {card.study === undefined ? null : <StudyRows key={`study:${card.id}`} study={card.study} />}
       <Choices card={card} key={card.id} onChoose={onChoose} />
-      <Buttons card={card} extra={extra} onLine={onLine} onPrimary={onPrimary} openDetail={openDetail} />
+      <Buttons
+        card={card}
+        extra={extra}
+        onLine={onLine}
+        onPrimary={onPrimary}
+        openDetail={openDetail}
+        {...(side === undefined ? {} : { side })}
+      />
     </>
   );
 }

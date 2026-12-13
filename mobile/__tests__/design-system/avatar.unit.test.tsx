@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen } from '@testing-library/react-native';
@@ -22,8 +23,8 @@ describe('Avatar', () => {
   });
 
   it('is read by the name and the status', async () => {
-    await render(<Avatar name="홍길동" status="free" />);
+    await render(<Avatar name="홍길동" status="on" />);
 
-    expect(screen.getByLabelText('홍길동 · 공강')).toBeVisible();
+    expect(screen.getByLabelText('홍길동 · 위치 켜짐')).toBeVisible();
   });
 });

@@ -8,6 +8,8 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -24,25 +26,19 @@ import { CurrentUser, type SignedInUser } from '../common/current-user.decorator
 import { friendNotFound } from '../friends/friends.service.js';
 import { CLOCK, type Clock } from '../quests/clock.js';
 import { AssistantService } from './assistant.service.js';
-import {
-  type AnswerReply,
-  type Lookup,
-  type Recalculation,
-  recalculationSchema,
-  type Tap,
-  tapSchema,
-} from './dto/answer.dto.js';
+import { type AnswerReply, type Lookup, type Recalculation, recalculationSchema } from './dto/answer.dto.js';
+import { type Tap, tapSchema } from './dto/tap.dto.js';
 import {
   type AssistantMessages,
   assistantMessagesSchema,
   type AssistantReplyDto,
 } from './dto/assistant-messages.dto.js';
-import { outOfReach } from './free-time/tool-parts.js';
 import { FriendLookupService } from './lookup/friend.service.js';
 import { PlaceCardService } from './lookup/place.service.js';
-import { studyCapabilityOf, studyOutOfReach } from './lookup/study-group.js';
+import { studyCapabilityOf } from './lookup/study-group.js';
 import { PlanAnswersService } from './plan-answers.service.js';
 import { requestKey } from './presented.js';
+import { recalculationOutOfReach } from './recalculation-reach.js';
 
 @Controller('assistant')
 export class AssistantController {
@@ -81,10 +77,7 @@ export class AssistantController {
     { input, location, locationMissing, clientCapabilities, skipped = [] }: Recalculation,
   ): Promise<AnswerReply> {
     const now = this.clock.now();
-    // Recruiting Quests are each on the day of their own step.
-    const reach =
-      input.kind === 'study' ? studyOutOfReach(input, now) : input.kind !== 'quests' && outOfReach(input.date, now);
-    if (reach) {
+    if (recalculationOutOfReach(input, now)) {
       throw new BadRequestException('A plan is for a day from today to a week ahead');
     }
     // A study answer alone and one together are drawn by apps that say so (P10).
@@ -104,9 +97,9 @@ export class AssistantController {
   @HttpCode(HttpStatus.OK)
   async tap(
     @CurrentUser() user: SignedInUser,
-    @Body({ schema: tapSchema }) { tapped, location }: Tap,
+    @Body({ schema: tapSchema }) { tapped, location, locationMissing }: Tap,
   ): Promise<Lookup> {
-    const at = { now: this.clock.now(), location };
+    const at = { now: this.clock.now(), location, locationMissing };
     if (tapped.kind === 'place') {
       const card = await this.placeCards.find(user.id, tapped.placeId, at);
       if (card === null) {

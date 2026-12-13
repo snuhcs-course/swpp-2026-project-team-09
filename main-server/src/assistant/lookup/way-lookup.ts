@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { itemClock } from '../free-time/item-words.js';
@@ -25,6 +26,7 @@ import { halfHoursAround } from '../free-time/band-range.js';
 import { koreaTime } from '../korea-time.js';
 import {
   NOT_RUNNING,
+  guideOf,
   shuttleActions,
   shuttleBand,
   shuttleBasis,
@@ -197,11 +199,12 @@ function bandOf(way: Way, args: WayArgs, naming: WayNaming): TimeBand | null {
 function actionsOf(way: Way, naming: WayNaming): LookupAction[] {
   const { toPlaceId, walkMinutes, deadline, now } = way;
   const shuttle = takenShuttle(way);
-  if (shuttle !== null) {
-    return shuttleActions(way, shuttle, naming);
-  }
   const { label } = naming.to(way);
-  const guide: LookupAction = { kind: 'guide', to: naming.labelledPoint(toPlaceId, label) };
+  const to = naming.labelledPoint(toPlaceId, label);
+  if (shuttle !== null) {
+    return shuttleActions(way, shuttle, naming, to);
+  }
+  const guide = guideOf(way, to, naming);
   if (gateInTime(way)) {
     return [];
   }

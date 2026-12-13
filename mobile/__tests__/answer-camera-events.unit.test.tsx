@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -245,10 +246,15 @@ describe("the answer's camera and the time card's height told late", () => {
     expect(asked.cameras).toHaveLength(2);
   });
 
+  // A drawing that comes before its card has told a height waits `STILL_MS` for it (P06 ticket 179); a height told
+  // later than that, after the map rested, frames it again once.
   it("frames again, once, for the chat card's first height told after the map rested", async () => {
+    jest.useFakeTimers();
     const asked: Asked = { fits: 0, cameras: [] };
     const unlaid: Given = { ...WITH_BAR, room: { ...WITH_BAR.room, answerHeight: null } };
     const rerender = await render(asked, unlaid);
+    await wait(200);
+    expect(asked.cameras).toHaveLength(1);
     const at = rested(unlaid, asked);
     await rerender(at);
 
@@ -256,6 +262,7 @@ describe("the answer's camera and the time card's height told late", () => {
 
     expect(asked.cameras).toHaveLength(2);
     expect(asked.cameras[1]).toEqual(await cameraWithBar(120));
+    jest.useRealTimers();
   });
 });
 
@@ -281,5 +288,25 @@ describe("the answer's camera where a card's height told late moves nothing", ()
     await rerender(at);
 
     expect(asked.cameras).toHaveLength(1);
+  });
+});
+
+// P06 ticket 179, the user's phone on 2026-12-02: "이어서" shows the frame again with its answer on the map before the
+// card has told its height, and the camera framed it twice, once without the card and once with it. Partitions: the
+// card's height told 30 ms after the drawing comes. Expected: one move, to the camera the answer gets under its card.
+describe("the answer's camera when its card is laid out after the drawing comes", () => {
+  onFakeTimers();
+
+  it('moves once, after the card has told its height', async () => {
+    const asked: Asked = { fits: 0, cameras: [] };
+    const unlaid: Given = { ...FIRST, room: { ...ROOM, answerHeight: null } };
+    const rerender = await render(asked, unlaid);
+
+    await wait(30);
+    await rerender(FIRST);
+    await wait(1000);
+
+    expect(asked.cameras).toHaveLength(1);
+    expect(asked.cameras[0]).toEqual(await firstCamera(FIRST.shown));
   });
 });

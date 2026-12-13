@@ -13,6 +13,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type BandOverlap, type KeptSpanBand } from '../free-time/hand-overlap.js';
@@ -374,7 +375,7 @@ const PLANS_MAX = 30;
 const latitude = z.number().min(-90).max(90);
 const longitude = z.number().min(-180).max(180);
 
-const tappedSchema = z.discriminatedUnion('kind', [
+export const tappedSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('place'), placeId: z.uuid() }),
   z.strictObject({ kind: z.literal('friend'), userId: z.uuid() }),
 ]);
@@ -390,10 +391,11 @@ const LEFT_OUT_MAX = 24;
 export const leftOutSchema = z
   .array(z.strictObject({ date: z.iso.date(), classId: z.uuid() }))
   .max(LEFT_OUT_MAX) satisfies z.ZodType<LeftOutClass[]>;
-const locationMissingSchema = z.enum(['permission', 'off-campus']).nullable().default(null);
+export const locationMissingSchema = z.enum(['permission', 'off-campus']).nullable().default(null);
+export const locationSchema = z.strictObject({ latitude, longitude }).nullable().default(null);
 
 export const requestContextSchema = z.strictObject({
-  location: z.strictObject({ latitude, longitude }).nullable().default(null),
+  location: locationSchema,
   locationMissing: locationMissingSchema,
   viewport: z
     .strictObject({ south: latitude, west: longitude, north: latitude, east: longitude })
@@ -413,7 +415,7 @@ export const requestContextSchema = z.strictObject({
 // The body of a recalculation: the changed input, and where the asker is now or why that is not sent.
 export const recalculationSchema = z.strictObject({
   input: planInputSchema,
-  location: z.strictObject({ latitude, longitude }).nullable().default(null),
+  location: locationSchema,
   locationMissing: locationMissingSchema,
   // What the app draws, as the chat request says it: `plan-set` sets a meeting aside here too.
   clientCapabilities: z.array(z.enum(CLIENT_CAPABILITIES)).max(CLIENT_CAPABILITIES.length).default([]),
@@ -422,14 +424,6 @@ export const recalculationSchema = z.strictObject({
 });
 
 export type Recalculation = z.infer<typeof recalculationSchema>;
-
-// The body of a press on a building or a Friend's face, and where the asker is now.
-export const tapSchema = z.strictObject({
-  tapped: tappedSchema,
-  location: z.strictObject({ latitude, longitude }).nullable().default(null),
-});
-
-export type Tap = z.infer<typeof tapSchema>;
 
 export const NO_CONTEXT: RequestContext = {
   location: null,

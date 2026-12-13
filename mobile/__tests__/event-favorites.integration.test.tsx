@@ -7,6 +7,7 @@
  * 2026-11-18  Fable 5.2  prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -162,11 +163,11 @@ describe("the ☆'s place beside a title", () => {
 });
 
 describe('the events on the map', () => {
-  it("keeps a Favorite Event as the star's pin at every level, and no other event, today's included", async () => {
+  it("keeps a Favorite Event as the star's mark at every level, and no other event, today's included", async () => {
     answerEvents(server, { events: [CAREER, { ...MAJOR, favorite: true }, BOOK_TALK] });
     await openMain();
 
-    expect(lookOf(MAJOR_PIN)).toBe('official:pin:starred');
+    expect(lookOf(MAJOR_PIN)).toBe('official:dot:starred');
     expect(screen.queryByRole('button', { name: EVENT })).toBeNull();
     expect(screen.queryByRole('button', { name: BOOK_TALK_PIN })).toBeNull();
   });
@@ -197,7 +198,7 @@ describe('the events on the map', () => {
     };
     answerEvents(server, { events: [{ ...CAREER, favorite: true }, talk] });
     const user = await openMain();
-    expect(lookOf(TWO_AT_ONE_POINT)).toBe('official:pin:2:starred');
+    expect(lookOf(TWO_AT_ONE_POINT)).toBe('official:dot:2:starred');
 
     await press(user, TWO_AT_ONE_POINT);
 

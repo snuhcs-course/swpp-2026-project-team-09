@@ -5,6 +5,7 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -41,8 +42,8 @@ type RoomClient = Pick<
   | 'addSubQuest'
   | 'editSubQuest'
   | 'cancelSubQuest'
-  | 'markSubQuestDone'
-  | 'unmarkSubQuestDone'
+  | 'markQuestDone'
+  | 'unmarkQuestDone'
   | 'handOverQuest'
   | 'removeHolder'
   | 'writeHolderNote'
@@ -71,8 +72,8 @@ export const roomClient: RoomClient = {
   editSubQuest: (questId, subQuestId, content) =>
     call('PUT', subQuestPath(questId, subQuestId), isSubQuest, { body: content }),
   cancelSubQuest: (questId, subQuestId) => send('DELETE', subQuestPath(questId, subQuestId)),
-  markSubQuestDone: (questId, subQuestId) => send('POST', subQuestPath(questId, subQuestId, '/done')),
-  unmarkSubQuestDone: (questId, subQuestId) => send('DELETE', subQuestPath(questId, subQuestId, '/done')),
+  markQuestDone: (questId) => send('POST', questPath(questId, '/done')),
+  unmarkQuestDone: (questId) => send('DELETE', questPath(questId, '/done')),
   handOverQuest: (questId, userId) => send('PUT', questPath(questId, '/leader'), { userId }),
   removeHolder: (questId, userId) => send('DELETE', questPath(questId, `/holders/${encodeURIComponent(userId)}`)),
   writeHolderNote: (questId, words) => send('PUT', questPath(questId, '/note'), { holderNote: words }),

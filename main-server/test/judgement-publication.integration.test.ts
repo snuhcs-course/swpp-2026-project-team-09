@@ -3,6 +3,8 @@
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { collectedPost, eventsMessage, postNumbersFrom } from './global-events.js';
@@ -66,7 +68,7 @@ describe('A stored Judgement', () => {
       outcome: 'judged',
       failure: null,
       attempts: 1,
-      announcesEvent: true,
+      isEvent: true,
       modelId: 'scripted',
     });
     expect(judgement.judgedAt).not.toBeNull();
@@ -131,10 +133,53 @@ describe('A session that does not pass', () => {
     expect((await world.onlyEvent(postNumber)).state).toBe('draft');
     expect(await world.judgementOf(postNumber)).toMatchObject({
       outcome: 'no_event',
-      announcesEvent: false,
+      isEvent: false,
       attempts: 1,
     });
     expect((await world.sourcePost(postNumber)).stepFinishedAt).not.toBeNull();
+  });
+});
+
+// A post the rules read whose text also names another day, so that it is judged too (set C's c-167 and c-300: a team's
+// training table the rules read, whose Judgement said no event or was cut off).
+function readAndJudged(postNumber: number): Record<string, unknown> {
+  return collectedPost(postNumber, {
+    start: '2076-11-05T14:00:00+09:00',
+    end: '2076-11-05T16:00:00+09:00',
+    description: `${TIME_LINE}\n${PLACE_LINE}\n- 2차: 2076. 11. 12.(목) 14:00~16:00`,
+  });
+}
+
+describe('A post the rules read that is judged too', () => {
+  it('publishes what the rules read once the Judgement takes it for an event', async () => {
+    world.scripted.script(answer());
+    const postNumber = newPost();
+
+    await world.collected(readAndJudged(postNumber));
+
+    const states = (await eventsOf(world.prisma, postNumber)).map(({ state }) => state);
+    expect(states).toContain('published');
+  });
+
+  it('leaves what the rules read a Draft when the Judgement says the post is no event', async () => {
+    world.scripted.script(answer([], false));
+    const postNumber = newPost();
+
+    await world.collected(readAndJudged(postNumber));
+
+    expect((await eventsOf(world.prisma, postNumber)).map(({ state }) => state)).toEqual(['draft']);
+    expect(await world.judgementOf(postNumber)).toMatchObject({ outcome: 'no_event' });
+  });
+
+  it('leaves what the rules read a Draft while no Judgement could be made', async () => {
+    const cutOff = { text: '{"isEvent":true,"sessions":[{"start":"2076-11-05T14:00","end":' };
+    world.scripted.script(cutOff, cutOff);
+    const postNumber = newPost();
+
+    await world.collected(readAndJudged(postNumber));
+
+    expect((await eventsOf(world.prisma, postNumber)).map(({ state }) => state)).toEqual(['draft']);
+    expect(await world.judgementOf(postNumber)).toMatchObject({ outcome: 'failed' });
   });
 });
 
@@ -142,7 +187,12 @@ describe('Another Source', () => {
   it('is read the same, with its setting for a building number alone', async () => {
     const place = '132동 103호';
     world.scripted.script(
-      answer([answeredSession({ place, lines: { start: [TIME_LINE], end: [TIME_LINE], place: [place] } })]),
+      answer([
+        answeredSession({
+          place,
+          lines: { start: [TIME_LINE], end: [TIME_LINE], place: [place], name: [], period: [] },
+        }),
+      ]),
     );
     const key = String(newPost());
     const post = draftPost(Number(key), {

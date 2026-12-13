@@ -83,15 +83,21 @@ export interface LookupCard {
 export interface CardFact {
   icon: 'route' | 'clock' | 'meal' | 'flag' | 'user' | 'pin' | 'lock' | 'calendar';
   text: string;
-  // The first fact.
+  // Never set since P06-173: every line of a card has one weight. Kept for apps that still read it.
   strong: boolean;
   // A Friend's line, which opens that Friend's card.
   userId: string | null;
+  // A detail of the fact above it, such as how the shuttle is taken: an app since P06-173 draws it small under it with
+  // no icon. Left out otherwise, so that an app released before keeps reading every fact as it did.
+  detail?: true;
 }
 
 export type LookupAction =
   // 길 안내
-  | { kind: 'guide'; to: PlacePoint }
+  // Route guidance to `to`, from `from` where the way was measured from there (the main gate off campus, the last item's
+  // Place), else from where the User is; by the shuttle from `ride.board` to `ride.alight` when the way takes it
+  // (P06-173), so that the map draws the way the answer measured.
+  | { kind: 'guide'; to: PlacePoint; from?: PlacePoint; ride?: { board: PlacePoint; alight: PlacePoint } }
   // A leave-by notification at `at`.
   | { kind: 'remind'; at: string; text: string }
   // 만나기

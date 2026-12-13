@@ -5,6 +5,7 @@
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -94,9 +95,11 @@ describe('The case files', () => {
     }
   });
 
-  it('write "학관" only in cases that are known failures', () => {
-    const abbreviated = cases.filter(({ turns }) =>
-      turns.some((turn) => 'user' in turn && ABBREVIATION.test(turn.user)),
+  // A Restaurant is found by 학관 since P06-224; a Place is not.
+  it('write "학관" only in cases that are known failures, the menus apart', () => {
+    const abbreviated = cases.filter(
+      ({ category, turns }) =>
+        category !== 'menus' && turns.some((turn) => 'user' in turn && ABBREVIATION.test(turn.user)),
     );
     expect(abbreviated.length).toBeGreaterThan(0);
     expect(abbreviated.every(({ knownFailure }) => knownFailure !== undefined)).toBe(true);
@@ -164,7 +167,7 @@ const WORLD_FACTS: [string, object, string[], string[]][] = [
   ['getMenus', { date: '2026-10-21', meal: 'lunch' }, ['"found"', '제육볶음'], []],
   ['getMenus', { date: '2026-10-23' }, ['"none"'], []],
   ['getMenus', { date: '2026-10-22', meal: 'breakfast', restaurant: '자하연' }, ['"none"'], []],
-  ['getMenus', { date: '2026-10-21', meal: 'lunch', restaurant: '학관' }, ['"none"'], []],
+  ['getMenus', { date: '2026-10-21', meal: 'lunch', restaurant: '학관' }, ['"found"', '제육볶음'], ['비빔밥']],
   ['getShuttle', {}, ['"found"', '정문', '301동'], []],
   ['searchGlobalEvents', { from: '2026-10-23', to: '2026-10-23' }, ['"none"'], []],
   ['searchGlobalEvents', { from: '2026-10-21', to: '2026-10-25' }, ['"found"'], ['취업 박람회']],

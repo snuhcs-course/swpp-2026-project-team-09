@@ -5,6 +5,10 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -12,25 +16,23 @@ import { File, Paths } from 'expo-file-system';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import { useCallback, useRef, useState } from 'react';
 import { apiClient } from '@/api/client';
-import type { SentGrid } from '@/api/timetable-reading-types';
-import { placesQuery } from '@/api/queries';
-import { asksMainServer } from '@/api/servers';
+import { ApiError } from '@/api/errors';
+import { classesQuery, placesQuery } from '@/api/queries';
 import type { Place } from '@/api/types';
-import { type NoticeOptions, useNotReadyToast, useToast } from '@/design-system';
+import { type NoticeOptions, useToast } from '@/design-system';
 import type { TimetableVersions } from '@/features/timetable/use-versions';
 import { MOST_VERSIONS, readVersions } from '@/features/timetable/versions';
 import { agreeToReading, readingAgreed } from '@/storage/reading-notice';
 import { type ImportPlan, importPlan, MOST_IMPORTED } from './import-plan';
-import { hasNativeOcr, type NativeOcrResult, type OcrReading, readImageText } from './native-ocr';
-import { gridGeometry, type SkippedBlock } from './grid-geometry';
-import { type Reading, readTimetable } from './read-timetable';
-import { chosenReading, readingFromServer } from './server-reading';
+import { printReading, type ReadingTiming } from './reading-timing';
+import { type Reading, readingFromServer } from './server-reading';
+import { type ImportSent, importSent, keepImported } from './import-usage';
 
 // `이미지로 불러오기` (P13 spec, "Importing"; P15-52): a screenshot of a timetable picked from the album is read and
-// becomes a new version, which is switched to without leaving the screen (P15 ticket 03). The main server's AI reads it
-// when the User agreed to send it (asked once, before the first send); the phone reads it itself when the User did not,
-// when the main server does not answer or refuses (a server without the route answers 404), and in a build without the
-// main server. The copy the picker may leave in the app's cache is deleted once read.
+// becomes a new version, which is switched to without leaving the screen (P15 ticket 03). The main server's AI reads it,
+// once the User agreed to send it (asked before the first send). The phone does not read it itself (P06 ticket 212):
+// when the main server gives no reading, the User is told so and how to go on. The copy the picker may leave in the
+// app's cache is deleted once read.
 
 export const READING = '시간표를 읽고 있어요';
 export const NOTHING_READ = '시간표를 찾지 못했어요';
@@ -45,16 +47,19 @@ export const SEND_TITLE = '시간표 사진을 AI로 읽어요';
 export const SEND_BODY =
   '더 정확하게 읽도록 사진을 서버를 거쳐 외부 AI 서비스에 보내요. 우리 서버에는 저장하지 않아요.';
 export const SEND = '보내기';
-export const PHONE_ONLY = '휴대폰에서 읽기';
-
-// The reading pipeline (ticket 02): a test may pass a fake one.
-export type ReadImage = (ocr: NativeOcrResult, places: readonly Place[]) => Reading;
+// The main server gave no reading: no answer in time, a refusal, or a build without it.
+export const CANNOT_READ = '지금은 시간표를 읽을 수 없어요. 잠시 후 다시 시도하거나 직접 입력해 주세요';
+// The User's readings of the day are used up (429).
+export const DAILY_USED = '오늘은 사진으로 더 읽을 수 없어요. 내일 다시 시도하거나 직접 입력해 주세요';
+// The picture cannot be taken: the model cannot read it (422), or it is too large for the route (400, 413), as an
+// album's camera photo can be.
+export const UNREADABLE = '이 사진은 읽을 수 없어요. 다른 사진으로 시도하거나 직접 입력해 주세요';
 
 export interface ImportFromImage {
   // The import is on its way; further presses are ignored.
   reading: boolean;
   start: () => void;
-  // The notice before the first send shows: `answer(true)` sends, `answer(false)` reads on the phone.
+  // The notice before the first send shows: `answer(true)` sends, `answer(false)` ends the import with nothing read.
   asking: boolean;
   answer: (send: boolean) => void;
 }
@@ -82,117 +87,116 @@ function madeWords({ cut, found }: ImportPlan, leftOut: number): string {
 
 interface Steps {
   versions: TimetableVersions;
-  read: ReadImage;
   places: () => Promise<Place[]>;
   show: (message: string, options?: NoticeOptions) => void;
-  showNotReady: () => void;
   // The image was picked: the sheet `시간표를 읽고 있어요` shows until the import is done.
   picked: () => void;
+  // The import made its version: the classes it added are read, for the usage data's `from_last_import`.
+  imported: () => void;
   // Whether the User agrees to send the picture: asked once, and remembered on a yes.
   agreesToSend: () => Promise<boolean>;
 }
 
-// Whether to send the picture to the main server: only in a build that asks it, and once the User agreed.
-async function sendsToServer(agreesToSend: () => Promise<boolean>): Promise<boolean> {
-  if (!asksMainServer()) {
-    return false;
-  }
+// Whether the User agrees to send the picture: once agreed, not asked again.
+async function agreed(agreesToSend: () => Promise<boolean>): Promise<boolean> {
   if (await readingAgreed()) {
     return true;
   }
-  const agreed = await agreesToSend();
-  if (agreed) {
+  const yes = await agreesToSend();
+  if (yes) {
     await agreeToReading();
   }
-  return agreed;
+  return yes;
 }
 
-// The main server's reading, or null when it gave none: no answer, a refusal, or a server without the route.
-async function serverReading(
-  image: string,
-  found: { grid: SentGrid; skipped: SkippedBlock[] } | null,
-  places: () => Promise<Place[]>,
-): Promise<Reading | null> {
-  try {
-    const answer = await apiClient.readTimetableImage(image, found?.grid ?? null);
-    return readingFromServer(answer, await places(), found?.skipped ?? []);
-  } catch {
-    return null;
+// Why the main server gave no reading, in the User's words.
+function failureWords(error: unknown): string {
+  if (error instanceof ApiError && error.status === 429) {
+    return DAILY_USED;
   }
+  if (error instanceof ApiError && [400, 413, 422].includes(error.status)) {
+    return UNREADABLE;
+  }
+  return CANNOT_READ;
 }
 
-type Outcome = { kind: 'read'; reading: Reading } | { kind: 'unavailable' } | { kind: 'failed' };
+type Outcome = { kind: 'read'; reading: Reading } | { kind: 'failed'; words: string; error?: unknown };
+type Timed = Outcome & Pick<ReadingTiming, 'usedGrid' | 'server'>;
 
-// The grid the phone's pixels give, to send with the picture, and the blocks it found and does not send; null without
-// the native module (it gives the pixels with ML Kit's answer) or when no grid is found, and the AI then reads the
-// whole picture. No OCR'd label is used.
-function phoneGrid(ocr: OcrReading): { grid: SentGrid; skipped: SkippedBlock[] } | null {
-  const found = ocr.kind === 'read' ? gridGeometry(ocr.result.pixels) : null;
-  return found === null ? null : { grid: { columns: found.columns, blocks: found.blocks }, skipped: found.skipped };
-}
-
-// The picked picture read: by the main server when it is sent and answers with a class, else by the phone. The phone
-// reads it first either way: its grid goes with the picture, and its own reading is there if the server gives none or
-// finds no class (`chosenReading`).
+// The picked picture read by the main server, which finds the class blocks on it (P06 ticket 213).
 async function readPicked(
   asset: { uri: string; base64?: string | null },
-  send: boolean,
-  read: ReadImage,
   places: () => Promise<Place[]>,
-): Promise<Outcome> {
-  const ocr = await readImageText(asset.uri);
+): Promise<Timed> {
   forgetImage(asset.uri);
-  const image = send ? (asset.base64 ?? null) : null;
-  const fromServer = image === null ? null : await serverReading(image, phoneGrid(ocr), places);
-  const reading = await chosenReading(fromServer, async () =>
-    ocr.kind === 'read' ? read(ocr.result, await places()) : null,
-  );
-  if (reading !== null) {
-    return { kind: 'read', reading };
+  if (asset.base64 === undefined || asset.base64 === null) {
+    return { kind: 'failed', words: CANNOT_READ, usedGrid: null, server: null };
   }
-  return ocr.kind === 'read' ? { kind: 'failed' } : { kind: ocr.kind };
+  try {
+    const answer = await apiClient.readTimetableImage(asset.base64);
+    const usedGrid = answer.kind === 'read' ? answer.usedGrid === true : null;
+    const reading = readingFromServer(answer, await places());
+    return { kind: 'read', reading, usedGrid, server: answer.times ?? null };
+  } catch (error) {
+    return { kind: 'failed', words: failureWords(error), error, usedGrid: null, server: null };
+  }
 }
 
-async function importImage({ versions, read, places, show, showNotReady, picked, agreesToSend }: Steps): Promise<void> {
+// The result shown: what was made from the reading, or why nothing was; how it ended, for the timing log.
+// The usage data's import (P08 ticket 18) is told each end: `sent`, and `imported` once its version is made.
+async function shownOutcome(
+  outcome: Outcome,
+  { versions, show, imported }: Pick<Steps, 'versions' | 'show' | 'imported'>,
+  sent: ImportSent,
+): Promise<ReadingTiming['ended']> {
+  if (outcome.kind === 'failed') {
+    sent.failed(outcome.error);
+    show(outcome.words, { icon: 'failure' });
+    return 'failed';
+  }
+  const plan = importPlan(outcome.reading, await versionNames(versions));
+  if (plan === null) {
+    sent.read(outcome.reading, null, null);
+    show(NOTHING_READ, { icon: 'failure' });
+    return 'no class';
+  }
+  const made = await versions.make(plan.name, plan.classes);
+  sent.read(outcome.reading, plan, made);
+  // Null: the versions' own toast said why.
+  if (made === null) {
+    return 'not made';
+  }
+  imported();
+  show(madeWords(plan, plan.leftOut + made.dropped.classes + made.dropped.times + made.refused));
+  return 'made';
+}
+
+async function importImage(steps: Steps): Promise<void> {
+  const { versions, places, show, picked, agreesToSend } = steps;
   if ((await versionNames(versions)).length >= MOST_VERSIONS) {
     show(TOO_MANY, { icon: 'failure' });
     return;
   }
-  const send = await sendsToServer(agreesToSend);
-  if (!send && !hasNativeOcr()) {
-    showNotReady();
+  if (!(await agreed(agreesToSend))) {
     return;
   }
   const album = await launchImageLibraryAsync({
     mediaTypes: ['images'],
     allowsEditing: false,
     quality: 1,
-    base64: send,
+    base64: true,
   });
   const asset = album.canceled ? undefined : album.assets[0];
   if (asset === undefined) {
     return;
   }
   picked();
-  const outcome = await readPicked(asset, send, read, places);
-  if (outcome.kind === 'unavailable') {
-    showNotReady();
-    return;
-  }
-  if (outcome.kind === 'failed') {
-    show(NOTHING_READ, { icon: 'failure' });
-    return;
-  }
-  const plan = importPlan(outcome.reading, await versionNames(versions));
-  if (plan === null) {
-    show(NOTHING_READ, { icon: 'failure' });
-    return;
-  }
-  const made = await versions.make(plan.name, plan.classes);
-  // Null: the versions' own toast said why.
-  if (made !== null) {
-    show(madeWords(plan, plan.leftOut + made.dropped.classes + made.dropped.times + made.refused));
-  }
+  const pickedAt = Date.now();
+  const sent = importSent(pickedAt);
+  // The picture's request is made before `readPicked` first waits, so it is this import's request.
+  const outcome = await sent.sending(() => readPicked(asset, places));
+  const ended = await shownOutcome(outcome, steps, sent);
+  printReading({ shownMs: Date.now() - pickedAt, ended, usedGrid: outcome.usedGrid, server: outcome.server });
 }
 
 // The notice before the first send: `agreesToSend` shows it and settles with the User's answer.
@@ -215,10 +219,9 @@ function useSendNotice(): { asking: boolean; answer: (send: boolean) => void; ag
   return { asking, answer, agreesToSend };
 }
 
-export function useImportFromImage(versions: TimetableVersions, read: ReadImage = readTimetable): ImportFromImage {
+export function useImportFromImage(versions: TimetableVersions): ImportFromImage {
   const queryClient = useQueryClient();
   const show = useToast();
-  const showNotReady = useNotReadyToast();
   const running = useRef(false);
   const [reading, setReading] = useState(false);
   const { asking, answer, agreesToSend } = useSendNotice();
@@ -236,12 +239,18 @@ export function useImportFromImage(versions: TimetableVersions, read: ReadImage 
     const places = (): Promise<Place[]> => queryClient.query(placesQuery).catch((): Place[] => []);
     void importImage({
       versions,
-      read,
       places,
       show,
-      showNotReady,
       picked: () => {
         setReading(true);
+      },
+      imported: () => {
+        void queryClient
+          .query({ ...classesQuery, staleTime: 0 })
+          .then((classes) => {
+            keepImported(classes.map(({ id }) => id));
+          })
+          .catch(() => null);
       },
       agreesToSend,
     })
@@ -252,7 +261,7 @@ export function useImportFromImage(versions: TimetableVersions, read: ReadImage 
         running.current = false;
         setReading(false);
       });
-  }, [versions, read, queryClient, show, showNotReady, agreesToSend]);
+  }, [versions, queryClient, show, agreesToSend]);
 
   return { reading, start, asking, answer };
 }

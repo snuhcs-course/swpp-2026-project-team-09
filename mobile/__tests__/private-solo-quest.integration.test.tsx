@@ -4,6 +4,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { apiClient } from '@/api/client';
@@ -39,7 +40,7 @@ afterEach(() => {
 // P06 ticket 74 (the user, 2026-11-29: 인원 vanished on 비공개): 인원 always shows. Under 비공개 it goes down to 1, and 1
 // with nobody invited is a Quest taken alone.
 describe('파티 만들기 under 비공개 with nobody invited', () => {
-  it('keeps 인원, which goes down to 1, and keeps the 파티 words at 1', async () => {
+  it('keeps 인원, which goes down to 1, where the button says 퀘스트 만들기 and the rest keeps the 파티 words', async () => {
     const user = await openAt('/party-form');
 
     expect(screen.getByText('파티 설정')).toBeVisible();
@@ -52,25 +53,26 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
 
     expect(screen.getByText('1명')).toBeVisible();
     expect(screen.getByRole('button', { name: '인원 줄이기' })).toBeDisabled();
-    expect(screen.getByRole('header', { name: '파티 만들기' })).toBeVisible();
-    // P06 ticket 83 (the user, 2026-11-29): the form's words never flip; only the toast after making says 퀘스트.
+    expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();
+    // P06 ticket 180 (the user, 2026-12-02): the button says what it makes, a Quest taken alone; the rest stays.
     expect(screen.getByText('파티 설정')).toBeVisible();
     expect(screen.getByLabelText('본문')).toHaveProp('placeholder', '어떤 파티인지 소개해 주세요');
     // The preview's own grey words, drawn over the empty field, which the screen reader skips.
     expect(screen.getByText('어떤 파티인지 소개해 주세요', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: '친구 초대 고르기' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: '파티 만들기' })).toBeNull();
     expect(screen.queryByText('퀘스트 설정')).toBeNull();
   });
 
-  it('makes a Quest taken alone at 1, Closed and for one, says so, and shows 내 파티', async () => {
+  it('makes a Quest taken alone at 1, Closed and for one, says so, and opens its room', async () => {
     const making = jest.spyOn(apiClient, 'makeQuest');
     const user = await openAt('/party-form');
     await user.press(screen.getByRole('radio', { name: '비공개' }));
     await pressTimes(user, '인원 줄이기', 3);
     await user.type(screen.getByLabelText('제목'), '혼자 시험 공부');
 
-    await answer(user, '파티 만들기');
+    await answer(user, '퀘스트 만들기');
     await pass(1000);
 
     expect(screen.queryByText('초대할 친구를 골라 주세요')).toBeNull();
@@ -78,9 +80,9 @@ describe('파티 만들기 under 비공개 with nobody invited', () => {
       expect.objectContaining({ title: '혼자 시험 공부', takenAlone: true, capacity: 1, joinPolicy: 'closed' }),
       expect.any(String),
     );
-    expect(toast()).toHaveTextContent('파티를 만들었어요');
-    // The user (2026-11-30): "여전히 파티에 남아야지". It lands in 내 파티, where a Quest taken alone shows too (#829).
-    expect(shownAddress()).toBe('/party?tab=mine');
+    expect(toast()).toHaveTextContent('퀘스트를 만들었어요');
+    // P06 ticket 180: a Quest taken alone is no 파티 and is not in 내 파티, so its room opens.
+    expect(shownAddress()).toMatch(/^\/room\//u);
   });
 });
 
@@ -97,7 +99,7 @@ describe('인원 1 as 공개 범위 changes', () => {
 
     await user.press(screen.getByRole('radio', { name: '비공개' }));
     expect(screen.getByText('1명')).toBeVisible();
-    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
   });
 });
 
@@ -136,7 +138,7 @@ describe('인원 under 비공개 as Friends are chosen', () => {
     await user.press(screen.getByRole('button', { name: '완료' }));
 
     expect(screen.getByText('1명')).toBeVisible();
-    expect(screen.getByRole('button', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 만들기' })).toBeVisible();
   });
 });
 

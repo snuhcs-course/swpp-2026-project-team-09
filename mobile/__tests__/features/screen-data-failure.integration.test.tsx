@@ -4,6 +4,8 @@
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-06  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { renderHook } from '@testing-library/react-native';
@@ -37,7 +39,6 @@ describe('two screens that need the same operation', () => {
   it('ask it once', async () => {
     const listFriends = jest.spyOn(apiClient, 'listFriends');
     const listPositions = jest.spyOn(apiClient, 'listPositions');
-    const listFriendStatuses = jest.spyOn(apiClient, 'listFriendStatuses');
     const getMyParty = jest.spyOn(apiClient, 'getMyParty');
     const friends = await renderHook(useFriends, { wrapper });
     const cards = await renderHook(useMapCards, { wrapper });
@@ -46,34 +47,22 @@ describe('two screens that need the same operation', () => {
     await settle();
 
     expect(friends.result.current.data).toHaveLength(12);
-    expect(cards.result.current.data).toHaveLength(14);
+    expect(cards.result.current.data).toHaveLength(15);
     expect(listFriends).toHaveBeenCalledTimes(1);
     expect(listPositions).toHaveBeenCalledTimes(1);
-    expect(listFriendStatuses).toHaveBeenCalledTimes(1);
     expect(getMyParty).toHaveBeenCalledTimes(1);
   });
 });
 
 describe("a failure of an operation of the app's own", () => {
-  it('leaves the friend list, each Friend shown by what the main server says', async () => {
-    process.env.EXPO_PUBLIC_MOCK_FAIL = 'listFriendStatuses';
-    const { result } = await renderHook(useFriends, { wrapper });
-
-    await settle();
-
-    expect(result.current.isError).toBe(false);
-    expect(result.current.data).toHaveLength(12);
-    expect(result.current.data?.find(({ id }) => id === 'f1')).toMatchObject({ presence: 'on', line: '위치 켜짐' });
-  });
-
   it('leaves the cards of the map, a Global Event without its announcer', async () => {
-    process.env.EXPO_PUBLIC_MOCK_FAIL = 'listGlobalEventAnnouncers,listFriendStatuses';
+    process.env.EXPO_PUBLIC_MOCK_FAIL = 'listGlobalEventAnnouncers';
     const { result } = await renderHook(useMapCards, { wrapper });
 
     await settle();
 
     expect(result.current.isError).toBe(false);
-    expect(result.current.data).toHaveLength(14);
+    expect(result.current.data).toHaveLength(15);
     expect(result.current.data?.find(({ id }) => id === 'event:e1')).toMatchObject({ subLabel: '공식 행사' });
   });
 });
@@ -87,7 +76,7 @@ describe('a failure of one operation of the map', () => {
 
     expect(result.current.isPending).toBe(false);
     expect(result.current.isError).toBe(true);
-    expect(kinds(result.current.data)).toEqual(['party', 'shared-quest', 'friend', 'party-member']);
+    expect(kinds(result.current.data)).toEqual(['party', 'shared-quest', 'class', 'friend', 'party-member']);
   });
 
   it("takes off the cards that the User's Party words", async () => {
@@ -107,7 +96,7 @@ describe('a failure of one operation of the map', () => {
     await settle();
 
     expect(result.current.isError).toBe(true);
-    expect(kinds(result.current.data)).toEqual(['global-event', 'party', 'shared-quest']);
+    expect(kinds(result.current.data)).toEqual(['global-event', 'party', 'shared-quest', 'class']);
   });
 });
 
@@ -124,7 +113,7 @@ describe('asking again after a failure', () => {
     await settle();
 
     expect(result.current.isError).toBe(false);
-    expect(result.current.data).toHaveLength(14);
+    expect(result.current.data).toHaveLength(15);
     expect(listGlobalEvents).toHaveBeenCalledTimes(2);
     expect(listFriends).toHaveBeenCalledTimes(1);
   });

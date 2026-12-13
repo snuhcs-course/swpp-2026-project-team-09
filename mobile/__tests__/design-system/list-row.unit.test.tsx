@@ -5,6 +5,7 @@
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { render, screen, userEvent } from '@testing-library/react-native';
@@ -18,8 +19,8 @@ describe('ListRow', () => {
     await render(
       <ListRow
         aside="컴퓨터공학부"
-        leading={<Avatar name="김민준" status="free" />}
-        lines={['공강 · 중앙도서관 근처']}
+        leading={<Avatar name="김민준" status="on" />}
+        lines={['중앙도서관']}
         title="김민준"
         trailing={<Button>만들기</Button>}
       />,
@@ -27,7 +28,7 @@ describe('ListRow', () => {
 
     expect(screen.getByText('김민준')).toBeVisible();
     expect(screen.getByText('컴퓨터공학부')).toBeVisible();
-    expect(screen.getByText('공강 · 중앙도서관 근처')).toBeVisible();
+    expect(screen.getByText('중앙도서관')).toBeVisible();
     expect(screen.getByRole('button', { name: '만들기' })).toBeVisible();
   });
 
@@ -113,8 +114,8 @@ describe('RowCard', () => {
 
 describe('SectionHeader', () => {
   it("is read as a heading over its group's rows", async () => {
-    await render(<SectionHeader>공강 · 4</SectionHeader>);
+    await render(<SectionHeader>위치 켜짐 · 10</SectionHeader>);
 
-    expect(screen.getByRole('header', { name: '공강 · 4' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '위치 켜짐 · 10' })).toBeVisible();
   });
 });

@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { SCHEDULE_WORDS, withSceneAction } from '@/screens/main/answer/quest-scene-frame';
@@ -14,9 +15,9 @@ function cardOf(id: string): { card: { id: string }; extra: RowAction | undefine
   return { card: { id }, extra: undefined };
 }
 
-// The 파티 decisions of 2026-11-29: a map mark's card, "일정 보기", the scene. Partitions of the card: a Quest of the
+// The 파티 decisions of 2026-11-29: a map mark's card, "퀘스트 보기", the scene. Partitions of the card: a Quest of the
 // User's own, a recruiting 파티 of others (whose scene the User has none of: the card button survey of 2026-12-01
-// found its "일정 보기" opened nothing and pushed 참여하기 aside), another card, and a card that already has an added
+// found its "퀘스트 보기" opened nothing and pushed 참여하기 aside), another card, and a card that already has an added
 // action (a Friend's "만나기").
 
 function sceneOpening(
@@ -26,7 +27,7 @@ function sceneOpening(
   return { open, owns: (questId) => held.includes(questId) };
 }
 
-describe('"일정 보기" on a card of the map', () => {
+describe('"퀘스트 보기" on a card of the map', () => {
   it('is the added action of a Quest of the User’s own, and opens its scene', () => {
     const open = jest.fn<undefined, [string]>();
     const { extra } = withSceneAction(cardOf('party:q1'), sceneOpening(open));

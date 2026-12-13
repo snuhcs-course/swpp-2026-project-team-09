@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')) select toString(e.properties.route) as `화면`, count() as `횟수`, uniq(e.person_id) as `테스터` from events e join testers t on e.person_id = t.person_id where e.event = 'bug_report_opened' and e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') group by `화면` order by `횟수` desc",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

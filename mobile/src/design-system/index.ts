@@ -25,6 +25,9 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The team's design system "SNU Now", ported to React Native. A screen takes its colours, text styles and shared
@@ -34,7 +37,7 @@ export { NOT_AUTOFILLED } from './autofill';
 export { Avatar, initials, type PresenceStatus } from './avatar';
 export { Badge, type BadgeTone } from './badge';
 export { BottomNav, type BottomNavItem } from './bottom-nav';
-export { BottomSheet, SheetTitle } from './bottom-sheet';
+export { BottomSheet, SHEET_HEAD_INSET, SheetTitle } from './bottom-sheet';
 export { SheetScroll } from './sheet-scroll';
 export { Button } from './button';
 export { ActionRow, ButtonRow, type RowAction, type RowSize, rowFits } from './button-row';
@@ -44,14 +47,25 @@ export { ChatInput } from './chat-input';
 export { ChoiceGrid, choiceRowsWithin, type GridChoice } from './choice-grid';
 export { Chip } from './chip';
 export { ChipRow, type RowChip } from './chip-row';
+export { type GridToggle, ToggleGrid } from './toggle-grid';
 export { Dialog } from './dialog';
 export { EventCard, type EventKind } from './event-card';
 export { FullScreenPanel } from './full-screen-panel';
 export { FLOATING_ACTION_ROOM, FloatingActionArea, useListEnd } from './floating-action';
 export { Glass, GLASS_LEVELS, type GlassLevel, glassPanel } from './glass';
+export { type Behind, SurfaceBehind } from './surface-behind';
+export {
+  FLOOR_FADE,
+  FloorButtons,
+  FloorFade,
+  FooterFloor,
+  floorGround,
+  type MoreBelowProps,
+  useMoreBelow,
+} from './footer-floor';
 export { Icon, ICON_NAMES, iconOrFlag, type IconName } from './icon';
 export { InfoBox, InfoLine, infoText } from './info-line';
-export { ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';
+export { FADED, ListRow, RoundIcon, RowCard, SectionHeader } from './list-row';
 export { Trailing } from './trailing';
 export {
   ANSWER_SYMBOL_BOX,
@@ -68,7 +82,8 @@ export {
 export { MapPerson, type PersonTone } from './map-person';
 export { RoundNumber } from './round-number';
 export { STEP_ROUND, StepRound, type StepStand } from './step-round';
-export { groupPillBox, KindRounds, MapGroupDot, MapGroupPin } from './map-group-pin';
+export { MapFacePill } from './map-face-pill';
+export { groupPillBox, KindRounds, MapGroupPin } from './map-group-pin';
 export { AskingHalo } from './asking-halo';
 export {
   drawnSize,
@@ -81,7 +96,7 @@ export {
   type MarkState,
 } from './map-mark';
 export { type MarkGlyphBadge, MarkBadges, type MarkSignals } from './map-mark-badges';
-export { MapDot, MapPin, type MapPinKind, type MapPlaceKind, placeKindLook } from './map-pin';
+export { MapPin, MapStop, type MapPinKind, type MapPlaceKind, placeKindLook } from './map-pin';
 export { MapRestaurant, MapStudyPin } from './map-service-pin';
 export { QuestRound, type QuestRoundTone } from './quest-round';
 export { MapStudyCluster } from './map-study-cluster';
@@ -91,7 +106,7 @@ export { type Segment, SegmentedTabs } from './segmented-tabs';
 export { SidePanel } from './side-panel';
 export { Switch, SwitchRow } from './switch';
 export { EmptyState, ErrorState, LoadingState } from './states';
-export { InputBox, type InputBoxProps, type InputLook } from './input-box';
+export { EVEN_FONT, InputBox, type InputBoxProps, type InputLook } from './input-box';
 export { TextEntry, type TextEntryProps } from './text-entry';
 export { TextField } from './text-field';
 export { RISE, useRise, useSlide } from './use-slide';

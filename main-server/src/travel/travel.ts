@@ -4,6 +4,8 @@
  * 2026-10-31  Opus 5.5   prompted by TaeHyun79
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { existsSync } from 'node:fs';
@@ -37,10 +39,18 @@ export interface ShuttleWay {
   // The timing's average wait at the boarding stop.
   waitSeconds: number;
   walkFromStopSeconds: number;
-  // The ride to the boarding stop from each stop of the loop, in loop order, 0 from the boarding stop itself.
+  // The median ride to the boarding stop from each stop of the loop, in loop order, 0 from the boarding stop itself,
+  // and one lap of the loop from the boarding stop back to it: when a car is expected there, for the arrival at the
+  // destination and so the choice of the shuttle.
   ridesToBoarding: number[];
-  // One lap of the loop from the boarding stop back to it.
   lapSeconds: number;
+  // The same at the 25th percentile, for when a car is said to reach the boarding stop (P04 tickets 100 and 102);
+  // the median ones where absent.
+  arrivalRidesToBoarding?: number[];
+  arrivalLapSeconds?: number;
+  // Per stop of the loop, in loop order, the usual time a car stands there, for a car whose first report at its stop
+  // is known (P04 ticket 101); absent when the timing has none, and every car is then counted from now.
+  dwellSeconds?: number[];
 }
 
 // The one way to ask for a Travel Time. Injected by TRAVEL_PROVIDER, so that a fixture can stand in for the real table
@@ -134,6 +144,11 @@ export class SeedTravel implements TravelProvider {
       walkFromStopSeconds: walkFromStop,
       ridesToBoarding: stops.map((_, order) => this.ride(order, boarding, band)),
       lapSeconds: this.ride(boarding, before, band) + this.ride(before, boarding, band),
+      arrivalRidesToBoarding: stops.map((_, order) => this.arrivalRide(order, boarding, band)),
+      arrivalLapSeconds: this.arrivalRide(boarding, before, band) + this.arrivalRide(before, boarding, band),
+      ...(this.timing.dwells === undefined
+        ? {}
+        : { dwellSeconds: stops.map((_, order) => this.timing.dwells?.[order] ?? 0) }),
     };
   }
 
@@ -148,6 +163,11 @@ export class SeedTravel implements TravelProvider {
   // From a stop to another along the loop, 0 from a stop to itself.
   private ride(from: number, to: number, band: ShuttleBand): number {
     return this.timing.rides[from]?.[to]?.[band] ?? fallbackRideSeconds(from, to);
+  }
+
+  // The ride the arrival estimate counts from the stop a car is at: the 25th percentile, else the median.
+  private arrivalRide(from: number, to: number, band: ShuttleBand): number {
+    return this.timing.arrivalRides?.[from]?.[to]?.[band] ?? this.ride(from, to, band);
   }
 
   // Over every boarding stop the User reaches in service hours and every stop ahead on the loop.

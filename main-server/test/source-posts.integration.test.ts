@@ -3,6 +3,7 @@
  *
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -93,26 +94,50 @@ describe('A post of several sessions', () => {
   });
 });
 
-describe("A session's own title", () => {
-  it('names its event in place of the title of the post, and each event keeps the description of the post', async () => {
+function programme(key: string, sessions: Record<string, unknown>[]): Record<string, unknown> {
+  return {
+    key,
+    address: `https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=${key}`,
+    title: '영어 스피치',
+    description: '안내',
+    sessions,
+  };
+}
+
+const UNREAD = { end: null, readFrom: null, place: null };
+
+describe("A session's title, which the main server makes", () => {
+  it("counts unnamed sessions by start order, whatever title an older worker sent, and keeps the post's title", async () => {
     const key = 'PGM012002329';
-    const session = { start: null, end: null, readFrom: null, place: null };
-    const post = {
-      key,
-      address: `https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=${key}`,
-      title: '영어 스피치',
-      description: '안내',
-      sessions: [
-        { ...session, number: 1, title: '영어 스피치 (1회차)' },
-        { ...session, number: 2, title: '영어 스피치 (2회차)' },
-      ],
-    };
+    const post = programme(key, [
+      { ...UNREAD, number: 1, start: '2076-11-12', title: '영어 스피치 (1회차)' },
+      { ...UNREAD, number: 2, start: '2076-11-05', title: '영어 스피치 (2회차)' },
+    ]);
 
     await collected({ app, prisma }, eventsMessage([post], { source: 'extra_snu' }), 'extra_snu');
 
     const events = await eventsOf(prisma, key, 'extra_snu');
-    expect(events.map(({ title }) => title).toSorted()).toEqual(['영어 스피치 (1회차)', '영어 스피치 (2회차)']);
+    const byStart = events.toSorted((one, other) => (one.startsAt?.getTime() ?? 0) - (other.startsAt?.getTime() ?? 0));
+    expect(byStart.map(({ title, startsAt }) => [startsAt?.toISOString(), title])).toEqual([
+      ['2076-11-04T15:00:00.000Z', '영어 스피치 (1회차)'],
+      ['2076-11-11T15:00:00.000Z', '영어 스피치 (2회차)'],
+    ]);
     expect(events.map(({ description }) => description)).toEqual(['안내', '안내']);
+    const stored = await prisma.sourcePost.findFirstOrThrow({ where: { source: 'extra_snu', key } });
+    expect(stored.title).toBe('영어 스피치');
+  });
+
+  it('names each session by its name where the names differ', async () => {
+    const key = 'PGM012002330';
+    const post = programme(key, [
+      { ...UNREAD, number: 1, start: '2076-11-05', name: '1부: 발성' },
+      { ...UNREAD, number: 2, start: '2076-11-12', name: '2부: 발표' },
+    ]);
+
+    await collected({ app, prisma }, eventsMessage([post], { source: 'extra_snu' }), 'extra_snu');
+
+    const events = await eventsOf(prisma, key, 'extra_snu');
+    expect(events.map(({ title }) => title).toSorted()).toEqual(['영어 스피치 · 1부: 발성', '영어 스피치 · 2부: 발표']);
   });
 
   it('is not sent for a post of the events list, whose event keeps the title of the post', async () => {

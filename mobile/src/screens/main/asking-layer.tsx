@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -66,6 +67,8 @@ export function AskingLayer({ marks, camera, moving, size }: AskingLayerProps): 
 
 export interface MapRest {
   moving: boolean;
+  // The camera has been idle once: the map has started.
+  started: boolean;
   // The map moves: a finger on it, or a move the app asks. At rest at the camera's idle, or a while after the last move
   // without one: a native map may keep the finger with no touch end, and a move put back where it was has no idle.
   moved: () => void;
@@ -78,6 +81,7 @@ export interface MapRest {
 // Whether the map rests, for what is drawn over it from the camera at rest.
 export function useMapRest(): MapRest {
   const [moving, setMoving] = useState(false);
+  const [started, setStarted] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stop = useCallback(() => {
     if (timer.current !== null) {
@@ -103,11 +107,12 @@ export function useMapRest(): MapRest {
       rested: (): void => {
         stop();
         setMoving(false);
+        setStarted(true);
       },
     }),
     [stop, restLater],
   );
-  return { moving, ...told };
+  return { moving, started, ...told };
 }
 
 const styles = StyleSheet.create({

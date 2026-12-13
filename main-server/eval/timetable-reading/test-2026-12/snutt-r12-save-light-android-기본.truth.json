@@ -1,0 +1,97 @@
+{
+  "screenshot": "snutt-r12-save-light-android-기본.png",
+  "app": "SNUTT",
+  "title": null,
+  "times": [
+    {
+      "weekday": "tuesday",
+      "start": "09:00",
+      "end": "10:50",
+      "name": "지휘법",
+      "roomLine": "49-125",
+      "building": "49",
+      "room": "125"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "11:00",
+      "end": "11:50",
+      "name": "시창청음 2",
+      "roomLine": "220-202",
+      "building": "220",
+      "room": "202"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "12:00",
+      "end": "12:50",
+      "name": "시창청음 2",
+      "roomLine": "220-202",
+      "building": "220",
+      "room": "202"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "13:00",
+      "end": "14:50",
+      "name": "시창청음 4",
+      "roomLine": "220-202",
+      "building": "220",
+      "room": "202"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "15:00",
+      "end": "16:50",
+      "name": "라이브 일렉트로닉 뮤직 2",
+      "roomLine": "220-413",
+      "building": "220",
+      "room": "413"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "17:00",
+      "end": "17:50",
+      "name": "라이브 일렉트로닉 뮤직 2",
+      "roomLine": "220-413",
+      "building": "220",
+      "room": "413"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "10:00",
+      "end": "11:50",
+      "name": "이론(화성·대위·분석)6",
+      "roomLine": "53-218",
+      "building": "53",
+      "room": "218"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "12:00",
+      "end": "13:50",
+      "name": "이론(화성·대위·분석)2",
+      "roomLine": "53-218",
+      "building": "53",
+      "room": "218"
+    },
+    {
+      "weekday": "thursday",
+      "start": "11:00",
+      "end": "12:50",
+      "name": "화성법(작곡) 2",
+      "roomLine": "53-320",
+      "building": "53",
+      "room": "320"
+    },
+    {
+      "weekday": "friday",
+      "start": "13:00",
+      "end": "14:50",
+      "name": "음악교육론",
+      "roomLine": "11-109",
+      "building": "11",
+      "room": "109"
+    }
+  ]
+}

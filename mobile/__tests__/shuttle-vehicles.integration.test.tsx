@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-07  Fable 5.1  prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { StyleSheet, type ViewStyle } from 'react-native';
@@ -103,7 +104,7 @@ describe('a vehicle', () => {
 
     expect(placeOf(vehicleMarker(GATE))).toEqual(placeOf(stopMarker(GATE)));
     // A pin over the stop's dot, so that it is seen.
-    expect(screen.getByRole('button', { name: vehicleMarker(GATE) })).toHaveProp('testID', 'shuttle:pin');
+    expect(screen.getByRole('button', { name: vehicleMarker(GATE) })).toHaveProp('testID', 'shuttle:dot');
   });
 
   it('travels to a new stop along the line in 10 seconds, through its bend', async () => {

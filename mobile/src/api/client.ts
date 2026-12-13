@@ -30,6 +30,10 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -43,8 +47,10 @@ import type {
 import type { InvitationCard, OwnWay } from './invitation-card-types';
 import type { Lookup, Tapped } from './lookup-types';
 import type { LocationMissing } from './refusal-types';
-import type { SentGrid, ServerTimetableReading } from './timetable-reading-types';
+import type { ServerTimetableReading } from './timetable-reading-types';
 import { mockClient } from './mock/client';
+import { practiceClient, type PracticeWho, startPractice } from './practice';
+import { questChange } from './tracked-quest-change';
 import { tellAskLevels } from './plan-asks';
 import { serverClient } from './server/client';
 import type { ShownClient } from './quest-parts-types';
@@ -59,7 +65,6 @@ import type {
   ClassSave,
   Friend,
   FriendLevel,
-  FriendStatus,
   ListedGlobalEvent,
   InviteLink,
   LatLng,
@@ -136,7 +141,6 @@ export interface ApiClient extends KeptNotificationsClient {
   // Also refused with 400 OWN_INVITE_LINK, 409 INVITE_LINK_USED, 410 INVITE_LINK_EXPIRED and 409 ALREADY_FRIENDS.
   acceptInviteLink: (token: string) => Promise<void>;
   listPositions: () => Promise<Position[]>;
-  listFriendStatuses: () => Promise<FriendStatus[]>;
   listQuests: () => Promise<Quest[]>;
   listQuestInvitations: () => Promise<QuestInvitation[]>;
   // Only for a Quest the User leads.
@@ -154,7 +158,7 @@ export interface ApiClient extends KeptNotificationsClient {
   // A screenshot of a timetable, in base64, read by the main server's AI (P15-52), with the grid the phone found on it
   // from its pixels, or null. Refused with 422 UNREADABLE_IMAGE, 429 for the day's readings used up, 503 when it cannot read now,
   // and 404 by a main server without the route.
-  readTimetableImage: (image: string, grid: SentGrid | null) => Promise<ServerTimetableReading>;
+  readTimetableImage: (image: string) => Promise<ServerTimetableReading>;
   listPlaces: () => Promise<Place[]>;
   // The Places whose name holds the words, or whose number they are, with or without 동.
   listGlobalEvents: () => Promise<ListedGlobalEvent[]>;
@@ -183,9 +187,10 @@ export interface ApiClient extends KeptNotificationsClient {
   addSubQuest: (questId: string, content: SubQuestContent, idempotencyKey: string) => Promise<SubQuest>;
   editSubQuest: (questId: string, subQuestId: string, content: SubQuestContent) => Promise<SubQuest>;
   cancelSubQuest: (questId: string, subQuestId: string) => Promise<void>;
-  markSubQuestDone: (questId: string, subQuestId: string) => Promise<void>;
-  // Removes the User's mark; nothing happens without one.
-  unmarkSubQuestDone: (questId: string, subQuestId: string) => Promise<void>;
+  // Marks the whole Quest done for the User alone (P06 ticket 190); again does nothing.
+  markQuestDone: (questId: string) => Promise<void>;
+  // Takes the User's mark of done away; nothing happens without one.
+  unmarkQuestDone: (questId: string) => Promise<void>;
   handOverQuest: (questId: string, userId: string) => Promise<void>;
   removeHolder: (questId: string, userId: string) => Promise<void>;
   // Writes the User's 한마디 in the Quest, in place of the one before; the empty text clears it.
@@ -217,7 +222,8 @@ export interface ApiClient extends KeptNotificationsClient {
   makeQuest: (making: QuestMaking, idempotencyKey: string) => Promise<Quest>;
   // The User's Quest for the Global Event, Closed, made the first time with the title given or else the event's. A
   // Quest the User already holds for it keeps its title.
-  attendGlobalEvent: (globalEventId: string, title?: string) => Promise<Quest>;
+  // `alone`: a Quest taken alone, for one, which no other joins (P06 ticket 190).
+  attendGlobalEvent: (globalEventId: string, title?: string, alone?: boolean) => Promise<Quest>;
   changeQuest: (questId: string, change: QuestChange) => Promise<Quest>;
   inviteToQuest: (questId: string, userId: string) => Promise<void>;
   acceptInvitation: (invitationId: string) => Promise<Quest>;
@@ -240,7 +246,8 @@ export interface ApiClient extends KeptNotificationsClient {
   // The card of a building or a Friend's face pressed on the everyday map, without the model and without counting the
   // User's messages. Refused with 400 for an id that is no Place and with 404 FRIEND_NOT_FOUND for someone who is not
   // the User's Friend.
-  answerTap: (tapped: Tapped, location: LatLng | null) => Promise<Lookup>;
+  // `missing` says why there is no location; off campus the main server measures from the main gate.
+  answerTap: (tapped: Tapped, location: LatLng | null, missing?: LocationMissing) => Promise<Lookup>;
   // A Plan of the answer on screen made into a Quest the User leads, with an invitation of each Friend of it; a Plan
   // taken alone, a Quest the User holds alone with the card's lines. Refused with 409 PLAN_CHANGED when the Plan is no
   // longer the one shown.
@@ -262,12 +269,15 @@ export interface ApiClient extends KeptNotificationsClient {
   enableTutorial: () => Promise<Tutorial>;
   // The User's watched interests, the newest first. Null from a main server that does not keep them yet.
   listInterests: () => Promise<WatchedInterest[] | null>;
-  // Keeps the words, 1 to 60 characters once trimmed, or answers the interest of the same words the User has. Refused
-  // with 400 for other words and with 409 INTERESTS_FULL for a 21st.
+  // The names of the main server's 22 interest topics, in its order. Null from a main server that does not answer it.
+  listInterestTopics: () => Promise<string[] | null>;
+  // Keeps the words, 1 to 60 characters once trimmed, or answers the interest of the same words the User has. Words
+  // that are a topic's name are kept as that topic. Refused with 400 for other words and with 409 INTERESTS_FULL for a
+  // 41st.
   watchInterest: (words: string) => Promise<WatchedInterest>;
   // Refused with 404 INTEREST_NOT_FOUND.
   removeInterest: (interestId: string) => Promise<void>;
-  // What matches the User's hashtags and watched interests. Null from a main server that does not answer it yet.
+  // What matches the User's watched interests. Null from a main server that does not answer it yet.
   listInterestMatches: () => Promise<InterestMatches | null>;
   // The User's Private Zones, the oldest first.
   privateZones: () => Promise<PrivateZone[]>;
@@ -281,8 +291,20 @@ export interface ApiClient extends KeptNotificationsClient {
 // The main server's client in a build that asks it, and the mocks everywhere else (`asksMainServer()`), each with the
 // mocked parts of a Quest added (`./quest-parts/`): every part in the mock build, and no invented people in the build
 // that asks the main server. Chosen at each call, so that a test can choose by its settings and replace an operation.
-function chosen(): ShownClient {
+function chosenOutsidePractice(): ShownClient {
   return asksMainServer() ? withQuestParts(serverClient, 'server') : withQuestParts(mockClient, 'mock');
+}
+
+// While the Tour is in Practice (ADR 0016), the Practice client, which passes on to the client above only what is not
+// Practice's.
+function chosen(): ShownClient {
+  return practiceClient() ?? chosenOutsidePractice();
+}
+
+// Practice from now on, until `endPractice` (`./practice.ts`), for the signed-in User `me`, named as `who` when the
+// app knows the profile.
+export function startPracticeClient(me: string, who?: PracticeWho): void {
+  startPractice(chosenOutsidePractice, me, who);
 }
 
 // The one client of the app. The screens ask it and never know which of the two answers.
@@ -313,7 +335,6 @@ export const apiClient: ShownClient = {
   getInviteLink: (token) => chosen().getInviteLink(token),
   acceptInviteLink: (token) => chosen().acceptInviteLink(token),
   listPositions: () => chosen().listPositions(),
-  listFriendStatuses: () => chosen().listFriendStatuses(),
   listQuests: () => chosen().listQuests(),
   listQuestInvitations: () => chosen().listQuestInvitations(),
   ...keptNotificationsOf(chosen),
@@ -323,7 +344,7 @@ export const apiClient: ShownClient = {
   replaceClass: (classId, save) => chosen().replaceClass(classId, save),
   deleteClass: (classId) => chosen().deleteClass(classId),
   resetTimetable: () => chosen().resetTimetable(),
-  readTimetableImage: (image, grid) => chosen().readTimetableImage(image, grid),
+  readTimetableImage: (image) => chosen().readTimetableImage(image),
   listPlaces: () => chosen().listPlaces(),
   listGlobalEvents: () => chosen().listGlobalEvents(),
   setFavoriteEvent: (globalEventId, favorite) => chosen().setFavoriteEvent(globalEventId, favorite),
@@ -336,16 +357,18 @@ export const apiClient: ShownClient = {
   listShuttleVehicles: () => chosen().listShuttleVehicles(),
   listStudySpaces: () => chosen().listStudySpaces(),
   getQuest: (questId) => chosen().getQuest(questId),
-  dropQuest: (questId) => chosen().dropQuest(questId),
-  addSubQuest: (questId, content, key) => chosen().addSubQuest(questId, content, key),
-  editSubQuest: (questId, subQuestId, content) => chosen().editSubQuest(questId, subQuestId, content),
-  cancelSubQuest: (questId, subQuestId) => chosen().cancelSubQuest(questId, subQuestId),
-  markSubQuestDone: (questId, subQuestId) => chosen().markSubQuestDone(questId, subQuestId),
-  unmarkSubQuestDone: (questId, subQuestId) => chosen().unmarkSubQuestDone(questId, subQuestId),
-  handOverQuest: (questId, userId) => chosen().handOverQuest(questId, userId),
-  removeHolder: (questId, userId) => chosen().removeHolder(questId, userId),
+  dropQuest: (questId) => questChange('left', questId, () => chosen().dropQuest(questId)),
+  addSubQuest: (id, content, key) => questChange('step_added', id, () => chosen().addSubQuest(id, content, key)),
+  editSubQuest: (questId, subQuestId, content) =>
+    questChange('step_edited', questId, () => chosen().editSubQuest(questId, subQuestId, content)),
+  cancelSubQuest: (questId, subQuestId) =>
+    questChange('step_cancelled', questId, () => chosen().cancelSubQuest(questId, subQuestId)),
+  markQuestDone: (questId) => questChange('done', questId, () => chosen().markQuestDone(questId)),
+  unmarkQuestDone: (questId) => questChange('undone', questId, () => chosen().unmarkQuestDone(questId)),
+  handOverQuest: (id, userId) => questChange('handed_over', id, () => chosen().handOverQuest(id, userId)),
+  removeHolder: (id, userId) => questChange('member_removed', id, () => chosen().removeHolder(id, userId)),
   writeHolderNote: (questId, words) => chosen().writeHolderNote(questId, words),
-  endQuest: (questId) => chosen().endQuest(questId),
+  endQuest: (questId) => questChange('ended', questId, () => chosen().endQuest(questId)),
   acceptJoinRequest: (questId, requestId) => chosen().acceptJoinRequest(questId, requestId),
   declineJoinRequest: (questId, requestId) => chosen().declineJoinRequest(questId, requestId),
   listSentInvitations: (questId) => chosen().listSentInvitations(questId),
@@ -364,36 +387,39 @@ export const apiClient: ShownClient = {
   listQuestRemovals: () => chosen().listQuestRemovals(),
   withdrawJoinRequest: (requestId) => chosen().withdrawJoinRequest(requestId),
   makeQuest: (making, key) => chosen().makeQuest(making, key),
-  attendGlobalEvent: (globalEventId, title) => chosen().attendGlobalEvent(globalEventId, title),
-  changeQuest: (questId, change) => chosen().changeQuest(questId, change),
+  attendGlobalEvent: (globalEventId, title, alone) => chosen().attendGlobalEvent(globalEventId, title, alone),
+  changeQuest: (questId, change) => questChange('settings', questId, () => chosen().changeQuest(questId, change)),
   inviteToQuest: (questId, userId) => chosen().inviteToQuest(questId, userId),
   acceptInvitation: (invitationId) => chosen().acceptInvitation(invitationId),
   declineInvitation: (invitationId) => chosen().declineInvitation(invitationId),
   listPastQuests: (me) => chosen().listPastQuests(me),
   listOfficialRecruiting: () => chosen().listOfficialRecruiting(),
   joinOfficialRecruiting: (recruitingId) => chosen().joinOfficialRecruiting(recruitingId),
-  listHiddenPosts: () => chosen().listHiddenPosts(),
-  hidePost: (questId) => chosen().hidePost(questId),
   listCompanionSeekers: () => chosen().listCompanionSeekers(),
   askCompanionSeeker: (seekerId) => chosen().askCompanionSeeker(seekerId),
   askAssistant: (messages, context) => chosen().askAssistant(messages, context),
   recalculateAnswer: (...asked) => chosen().recalculateAnswer(...asked),
-  answerTap: (tapped, location) => chosen().answerTap(tapped, location),
-  // Whatever screen made the Quest, the question about the Friends the reply names is asked by its own host.
+  answerTap: (tapped, location, missing) => chosen().answerTap(tapped, location, missing),
+  // Whatever screen made the Quest, the question about the Friends the reply names is asked by its own host; never for
+  // a Quest Practice made, whose Friends are the mock's.
   makePlanQuest: async (making, key) => {
+    const practising = practiceClient() !== null;
     const made = await chosen().makePlanQuest(making, key);
-    tellAskLevels(made.askLevels);
+    if (!practising) {
+      tellAskLevels(made.askLevels);
+    }
     return made;
   },
   makeSeatStay: (stay, key) => chosen().makeSeatStay(stay, key),
   getBetterPlan: (questId, location, missing) => chosen().getBetterPlan(questId, location, missing),
-  changePlanQuest: (questId, making) => chosen().changePlanQuest(questId, making),
+  changePlanQuest: (id, making) => questChange('replanned', id, () => chosen().changePlanQuest(id, making)),
   getInvitationCard: (invitationId, location) => chosen().getInvitationCard(invitationId, location),
   reportLate: (questId, minutes, location) => chosen().reportLate(questId, minutes, location),
   getTutorial: () => chosen().getTutorial(),
   stopTutorial: () => chosen().stopTutorial(),
   enableTutorial: () => chosen().enableTutorial(),
   listInterests: () => chosen().listInterests(),
+  listInterestTopics: () => chosen().listInterestTopics(),
   watchInterest: (words) => chosen().watchInterest(words),
   removeInterest: (interestId) => chosen().removeInterest(interestId),
   listInterestMatches: () => chosen().listInterestMatches(),

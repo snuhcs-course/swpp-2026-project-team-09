@@ -216,7 +216,7 @@ describe('"기숙사 가는 셔틀 언제 와?" at 22:10 at 관정 (board n21)',
 
     expect(textsOf(lookup.lines)).toEqual([
       '셔틀은 지금 다니지 않아요 (평일 8–21시)',
-      '(관악사)학부 생활관(919동)까지 걸어서 11분이에요',
+      '919동 (관악사)학부 생활관까지 걸어서 11분이에요',
     ]);
     expect(lookup.lines[1]).toContainEqual(strong('11분'));
     expect(lookup.scene.flags.map(({ text, role }) => [text, role])).toEqual([['22:21 도착 · 919동', 'place']]);
@@ -226,7 +226,7 @@ describe('"기숙사 가는 셔틀 언제 와?" at 22:10 at 관정 (board n21)',
   it('keeps the words of a way when the question is not about the shuttle', async () => {
     const lookup = await toDormitory({});
 
-    expect(textsOf(lookup.lines)[0]).toBe('(관악사)학부 생활관(919동)은 여기예요');
+    expect(textsOf(lookup.lines)[0]).toBe('919동 (관악사)학부 생활관은 여기예요');
     expect(lookup.actions.map(({ kind }) => kind)).toEqual(['guide']);
   });
 });

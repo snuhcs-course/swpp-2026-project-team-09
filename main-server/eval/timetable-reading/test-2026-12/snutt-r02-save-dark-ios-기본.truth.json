@@ -1,0 +1,106 @@
+{
+  "screenshot": "snutt-r02-save-dark-ios-기본.png",
+  "app": "SNUTT",
+  "title": null,
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "중급중국어 1",
+      "roomLine": "1-101",
+      "building": "1",
+      "room": "101"
+    },
+    {
+      "weekday": "monday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "초급중국어 2",
+      "roomLine": "6-107",
+      "building": "6",
+      "room": "107"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "초급한문 1",
+      "roomLine": "1-207",
+      "building": "1",
+      "room": "207"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "한자와 동양문화",
+      "roomLine": "1-103",
+      "building": "1",
+      "room": "103"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "초급한문 2",
+      "roomLine": "14-207",
+      "building": "14",
+      "room": "207"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "중급중국어 1",
+      "roomLine": "1-101",
+      "building": "1",
+      "room": "101"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "초급중국어 2",
+      "roomLine": "6-107",
+      "building": "6",
+      "room": "107"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "18:00",
+      "end": "18:50",
+      "name": "초급중국어 2",
+      "roomLine": "3-105/3-106",
+      "building": "3",
+      "room": "105/3-106"
+    },
+    {
+      "weekday": "thursday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "초급한문 1",
+      "roomLine": "1-207",
+      "building": "1",
+      "room": "207"
+    },
+    {
+      "weekday": "thursday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "한자와 동양문화",
+      "roomLine": "1-103",
+      "building": "1",
+      "room": "103"
+    },
+    {
+      "weekday": "thursday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "초급한문 2",
+      "roomLine": "14-207",
+      "building": "14",
+      "room": "207"
+    }
+  ]
+}

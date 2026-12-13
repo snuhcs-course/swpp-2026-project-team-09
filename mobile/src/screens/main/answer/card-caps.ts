@@ -8,17 +8,18 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useFontScale } from '@/design-system/scaled-text';
 import { use } from 'react';
 import { Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { space, text } from '@/design-system';
+import { FLOOR_FADE, space, text } from '@/design-system';
 import { AI_INPUT, listsTop } from '../layout';
 import type { LevelHeights } from './card-levels';
 import { BAR_ADD_HEIGHT } from './condition-chips';
-import { contentMaxOf, type FrameCardProps, LEAST_CONTENT } from './frame-card-parts';
+import { contentMaxOf, type FrameCardProps, LEAST_CONTENT, OPEN_EDGE } from './frame-card-parts';
 import { useSteady } from './steady';
 import { skippedLineOf } from './skipped-classes';
 import { LANE_HEIGHT } from './time-band';
@@ -34,13 +35,13 @@ import { type TopStops, topRoomOf } from './top-stops';
 // Low shows this many lines of the meal answer's words, at the phone's font size, over the fade.
 export const LOW_LINES = 2;
 // The soft edge where the content passes under the footer.
-export const FADE = space[3];
+export const FADE = FLOOR_FADE;
 // The footer low's top edge is measured over, above the navigation's inset that lifts the input (`MapBottom`): the
 // input bar of one line, and the main button's row above it with its gap (`AiInput`, the button of size "bar", 50
-// high), and the room over them (`AnswerFrame`'s `barRoom`). A footer with less, an answer with no main button or the
+// high), and the room over them, `OPEN_EDGE` as `AnswerFrame`'s `barRoom` keeps. A footer with less, an answer with no main button or the
 // list of questions open, gives what it lacks to the content.
 const MAIN_ROW = 50;
-const FOOTER = AI_INPUT.bottom + AI_INPUT.height + space[2] + MAIN_ROW + space[3];
+export const MAIN_FOOTER = AI_INPUT.bottom + AI_INPUT.height + space[2] + MAIN_ROW + OPEN_EDGE;
 // Middle's share of the screen, from the status bar's top to the screen's bottom: the card covers this much of it, far
 // enough from low's and high's that each step shows clearly more (the user's phone check of ticket 61).
 export const MID_SHARE = 0.6;
@@ -130,7 +131,7 @@ export function useCaps(props: FrameCardProps, above: number, padTop: number): C
   }
   const [low, band] = lowOf(mid, padTop, {
     line: text.bodyLg.lineHeight * fontScale,
-    footer: bottom + FOOTER - barRoom,
+    footer: bottom + MAIN_FOOTER - barRoom,
   });
   return { low, mid, high, room, band, fixedSteps: true };
 }

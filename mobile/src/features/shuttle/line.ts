@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
@@ -82,4 +83,26 @@ export function pointAlong({ points, along, length }: MeasuredLine, distance: nu
     latitude: from.latitude + (to.latitude - from.latitude) * share,
     longitude: from.longitude + (to.longitude - from.longitude) * share,
   };
+}
+
+// The line from `from` metres along it to `to`, forward, past the end round to the start when `to` is behind `from`:
+// the part of the loop a ride takes (P06-173).
+export function sliceAlong(line: MeasuredLine, from: number, to: number): LatLng[] {
+  const { points, along, length } = line;
+  if (length === 0) {
+    return [...points];
+  }
+  const start = ((from % length) + length) % length;
+  const end = ((to % length) + length) % length;
+  const ahead = end >= start ? end - start : length - start + end;
+  const inside = points.flatMap((point, index) => {
+    const walked = along[index] ?? 0;
+    const past = walked >= start ? walked - start : length - start + walked;
+    return past > 0 && past < ahead ? [{ past, point }] : [];
+  });
+  return [
+    pointAlong(line, start),
+    ...inside.toSorted((a, b) => a.past - b.past).map(({ point }) => point),
+    pointAlong(line, start + ahead),
+  ];
 }

@@ -13,6 +13,8 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { QuestProposal } from '@/api/assistant-types';
@@ -46,6 +48,8 @@ export interface PartyForm {
   endsAt: string | null;
   place: SubQuestPlace | undefined;
   event: FormEvent | null;
+  // The Quest's one day (P06 ticket 180), an instant on it: every step's time is on it, and an event's sets it.
+  day: string | null;
   // The 일정 after the first, which the time and place above are (P06 ticket 161).
   steps: FormStep[];
 }
@@ -83,6 +87,7 @@ export function emptyForm(): PartyForm {
     endsAt: null,
     place: undefined,
     event: null,
+    day: null,
     steps: [],
   };
 }
@@ -124,16 +129,8 @@ export function proposalForm(proposal: QuestProposal, announcers: readonly Annou
       : rangeWithEnd(startsAt, null)),
     place: place === null ? (event === null ? undefined : eventPlace(event)) : { placeId: place.id },
     event,
+    day: event?.startsAt ?? startsAt,
   };
-}
-
-// A chosen event gives its start, which `언제` may move to a meeting before it, and leaves the title to the User.
-// Taking the event away clears the time, except in an edit.
-export function withEvent(form: PartyForm, event: FormEvent | null, editing = false): PartyForm {
-  if (event === null) {
-    return editing ? { ...form, event } : { ...form, event, startsAt: null, endsAt: null };
-  }
-  return { ...form, event, ...rangeWithEnd(event.startsAt, event.endsAt) };
 }
 
 // The Sub Quest that editing changes the time and place of: the first step not grey (`plan-steps`) that is not the
@@ -180,6 +177,7 @@ export function formOf(quest: ShownQuest, event: FormEvent | null): PartyForm {
     board: quest.board,
     ...timeOf(shownSubQuest(quest)),
     event,
+    day: quest.subQuests.find(({ startsAt }) => startsAt !== null)?.startsAt ?? null,
   };
 }
 
@@ -190,18 +188,23 @@ export function leastCapacity(holders: number, invited: number, visibility: Visi
 }
 
 // A required field left empty, which the form marks when its button is pressed.
-export type Missing = 'title' | 'description' | 'board';
+export type Missing = 'title' | 'description' | 'board' | 'time';
 
 // What the form still waits for, in the page's order: 파티 올리기 and a public Quest's 수정 완료 for a title, a
 // description and a board; under 비공개 a title alone, with or without a Friend (P06 ticket 67; spec story 16).
-export function missingOf(form: PartyForm): Missing[] {
-  const missing: Missing[] = form.title.trim() === '' ? ['title'] : [];
+export function missingOf(form: PartyForm, editing = false): Missing[] {
+  const title: Missing[] = form.title.trim() === '' ? ['title'] : [];
+  // A Quest has no day without a time (the owner, 2026-12-02): a new one's 날짜 alone asks for the first step's time.
+  // Not an edit's, whose form has no 일정 and whose time the room sets (the review of PR 987).
+  const time: Missing[] =
+    !editing && form.event === null && form.day !== null && form.startsAt === null ? ['time'] : [];
   if (form.visibility === 'private') {
-    return missing;
+    return [...title, ...time];
   }
   return [
-    ...missing,
+    ...title,
     ...(form.description.trim() === '' ? (['description'] as const) : []),
+    ...time,
     ...(form.board === null ? (['board'] as const) : []),
   ];
 }
@@ -211,13 +214,13 @@ export function isReady(form: PartyForm): boolean {
 }
 
 // Whether the form makes, or keeps, a Quest taken alone (P06 ticket 67, the user on 2026-11-28): 비공개 with 인원 1 and
-// nobody invited (ticket 74), for a new one with no event, which attending would make a 파티, or an edited one already
-// taken alone, its event too ("여기로" on an events Plan), until a Friend is invited, 인원 raised or 공개 chosen.
+// nobody invited (ticket 74), for a new one with or without an event (P06 ticket 190: attending takes `takenAlone`),
+// or an edited one already taken alone, until a Friend is invited, 인원 raised or 공개 chosen.
 export function staysAlone(form: PartyForm, friends: number, quest: Quest | null): boolean {
   if (form.visibility !== 'private' || friends > 0 || form.capacity > 1) {
     return false;
   }
-  return quest === null ? form.event === null : heldAlone(quest);
+  return quest === null || heldAlone(quest);
 }
 
 // The Quest the form asks for; `alone`, a Quest taken alone, Closed and for one (`staysAlone`).
@@ -282,11 +285,13 @@ export function attendingTitleOf(form: PartyForm): string | undefined {
 }
 
 // The PATCH after attending the event: everything the form sets, and the title when the attended Quest has another,
-// as a Quest the User already held for the event does. Its 인원 takes at least the Holders it already has.
+// as a Quest the User already held for the event does. Its 인원 takes at least the Holders it already has. Only the
+// fields PATCH takes: the form's 일정 are added one by one after it (`finishAttended`).
 export function recruitingOf(attended: Quest, form: PartyForm): QuestChange {
-  const { title, subQuest: _subQuest, ...change } = makingOf(form);
-  const capacity = Math.min(Math.max(change.capacity, attended.holders.length), MAX_CAPACITY);
-  return title === attended.title ? { ...change, capacity } : { title, ...change, capacity };
+  const { title, description, joinPolicy, board, ...made } = makingOf(form);
+  const capacity = Math.min(Math.max(made.capacity, attended.holders.length), MAX_CAPACITY);
+  const change: QuestChange = { description, capacity, joinPolicy, ...(board === undefined ? {} : { board }) };
+  return title === attended.title ? change : { title, ...change };
 }
 
 // The Sub Quest `모이기`, when `언제` moved from the event's time, its start or its end (PR 841's review), or when the User

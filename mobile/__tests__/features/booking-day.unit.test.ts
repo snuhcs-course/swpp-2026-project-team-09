@@ -5,6 +5,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest, SubQuest } from '@/api/types';
@@ -28,7 +29,6 @@ function sub(startsAt: string | null, endsAt: string | null, label: string, canc
     place: { placeId: null, label, latitude: null, longitude: null },
     completion: 'by_time',
     cancelled,
-    done: false,
     ended: false,
   };
 }

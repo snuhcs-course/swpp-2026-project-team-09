@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { LatLng } from '@/api/types';
@@ -20,6 +21,7 @@ export const KIND_WORDS: Readonly<Record<PlaceKind, { chip: string; alone: strin
   official: { chip: '행사', alone: '공식 행사' },
   party: { chip: '파티', alone: '파티' },
   quest: { chip: '퀘스트', alone: '퀘스트' },
+  class: { chip: '강의', alone: '강의' },
   dining: { chip: '식당', alone: '식당' },
   library: { chip: '공부', alone: '공부공간' },
   shuttle: { chip: '셔틀', alone: '셔틀버스' },
@@ -45,7 +47,7 @@ function placeWords({ card }: Member): string | null {
 
 // Whose words name a place first: where an event says it is, then a restaurant's Place, a study building's, a Party's
 // or a Quest's place, a stop.
-const NAMED_FIRST: readonly PlaceKind[] = ['official', 'dining', 'library', 'party', 'quest', 'shuttle'];
+const NAMED_FIRST: readonly PlaceKind[] = ['official', 'dining', 'library', 'party', 'quest', 'class', 'shuttle'];
 
 // The place's name, from the first of its things that says where it is, or "같은 장소".
 function placeName(members: readonly Member[]): string {

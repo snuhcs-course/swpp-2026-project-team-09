@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type GoldPair, type GoldPost, type SavedPost } from '../eval/collection/gold.ts';
@@ -88,14 +89,15 @@ export const PAIRS: GoldPair[] = [
 export function judgementAnswer(place: string): string {
   const line = TIME;
   return JSON.stringify({
-    announcesEvent: true,
+    isEvent: true,
     sessions: [
       {
         start: '2026-11-02T14:00',
         end: '2026-11-02T15:00',
         place,
-        overPeriod: false,
-        lines: { start: [line], end: [line], place: [`장소: ${place}`] },
+        name: null,
+        period: null,
+        lines: { start: [line], end: [line], place: [`장소: ${place}`], name: [], period: [] },
       },
     ],
   });

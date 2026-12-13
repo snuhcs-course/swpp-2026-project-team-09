@@ -1,0 +1,689 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-03  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# The events of set C: the 170 posts its gold says announce an event (branch claude/collection-set-2-151e0d, commit
+# e35f83f4d), with set C's development and held-out parts. The text is read from the saved page as the product reads it.
+events:
+  - id: c-001
+    post: snu-179411
+    part: held-out
+    title: '[제도혁신위원회]제7회 SNU 혁신 포럼 개최 안내'
+  - id: c-002
+    post: snu-180188
+    part: held-out
+    title: '시대악기로 만나는 고전과 낭만: 제4회 HIP Class Concert 〈포르테피아노, 시간의 음악〉'
+  - id: c-003
+    post: snu-179432
+    part: development
+    title: '[환경대학원 제262차 콜로키움]Seeing Walkable Cities Through Street View Images and AI: Why'
+  - id: c-004
+    post: snu-179822
+    part: development
+    title: HPOD(하버드장애프로젝트) 온오프라인 공개 강연 안내
+  - id: c-005
+    post: snu-180440
+    part: held-out
+    title: '서울저널 펠로 컬로퀴엄: 김정현 | SJKS Fellow Colloquium: Claudia Junghyun Kim'
+  - id: c-006
+    post: snu-179330
+    part: held-out
+    title: 2026 문학창작워크숍 수강생 모집
+  - id: c-007
+    post: snu-178778
+    part: held-out
+    title: '2026 제6차 서울대학교 교육연구소 포럼:교직, 그리고 젠더: 직업으로서 교직과 젠더화된 노동'
+  - id: c-008
+    post: snu-180170
+    part: held-out
+    title: '[국가미래전략원]「국가 첨단산업 메가프로젝트를 위한 용수공급 전략」 정책포럼 안내(12/4)'
+  - id: c-009
+    post: snu-178514
+    part: development
+    title: '[중앙도서관]논문 준비부터 투고까지! 2026학년도 2학기 논문작성 집중주간 안내(11. 9.~11. 13.)'
+  - id: c-010
+    post: snu-178856
+    part: development
+    title: 헬스케어융합학과 11월 연구세미나 개최 안내 (11.9.월 12시-13시)
+  - id: c-011
+    post: snu-180209
+    part: development
+    title: 2027 서울대학교 대학원생 주도 국제 심포지엄 “Intergenerational Learning in East Asia” 안내
+  - id: c-012
+    post: snu-178901
+    part: held-out
+    title: 'SNU Commons (특임)석좌교수 강연 시리즈 제1회 : 사회과학대학 사회학과 장경섭 특임석좌교수'
+  - id: c-013
+    post: snu-179825
+    part: development
+    title: 「제1회 과학데이터혁신 경진대회」 최종 발표 · 시상식에 초대합니다
+  - id: c-014
+    post: snu-178496
+    part: held-out
+    title: '[연구방법론 워크숍]jamovi를 활용한 통계분석: 이론·실습'
+  - id: c-015
+    post: snu-179567
+    part: held-out
+    title: 2026. 11. 18.(수) SNU AI.MED Talks 26 - 23rd Seminar( 가천의대 한창호 교수 )
+  - id: c-016
+    post: snu-180476
+    part: held-out
+    title: '[서울대민속학연구센터]〈AI 시대의 민속문화〉 학술대회 개최 안내'
+  - id: c-017
+    post: snu-179333
+    part: held-out
+    title: 2026 Data Science Colloquium(11.20(금).11:00 UNIST 백승렬교수)
+  - id: c-018
+    post: snu-179807
+    part: held-out
+    title: 서울대에서 반달곰과 함께 살기 - 지리산 생태 활동가와 ‘공존’을 고민하다
+  - id: c-019
+    post: snu-179222
+    part: held-out
+    title: 2026 Asian Residential Education Network(AREN) 국제 심포지엄 개최 안내
+  - id: c-020
+    post: snu-180221
+    part: development
+    title: 에너지신산업 혁신융합대학 Energy Up! 역량강화 세미나 Series '샤'랑해요, 10번째 이야기
+  - id: c-021
+    post: snu-180446
+    part: held-out
+    title: '[한국정책지식센터]제1179회「정책&지식」포럼 개최 안내(12월 8일(화))'
+  - id: c-022
+    post: snu-179984
+    part: development
+    title: 서울대-홋카이도대 학술교류워크숍 "SDGs 달성을 향한 한일 신진 인문학연구자의 책임과 전망"
+  - id: c-023
+    post: snu-178955
+    part: held-out
+    title: '역사연구소 제136차 월례집담회 "AI라는 호랑이 등에 올라타기: 소프트웨어를 매개로 한 역사연구의 심화·확대·산학화"'
+  - id: c-024
+    post: snu-179228
+    part: development
+    title: SNU The Day After Forum —「우리가 몰랐던 북한」 (11/20 금)
+  - id: c-026
+    post: snu-178847
+    part: held-out
+    title: 2026 의학연구원 특별 R&D 세미나
+  - id: c-027
+    post: snu-180098
+    part: held-out
+    title: AI Agent Grand Battle 2026 – AI 에이전트들의 지능 대결
+  - id: c-028
+    post: snu-179279
+    part: held-out
+    title: 기후·환경경제학 신진 학자 세미나 (12/4)
+  - id: c-029
+    post: snu-180077
+    part: development
+    title: 제137차 월례집담회 역사연구소 "고전의 탄생, 삼국유사"
+  - id: c-030
+    post: snu-179441
+    part: held-out
+    title: '[학부대학X일본연구소](11/25) 일본 생활세계 탐구교실 공개특강'
+  - id: c-031
+    post: snu-180512
+    part: development
+    title: HD현대 런치설명회 및 채용상담 안내(12/10)
+  - id: c-032
+    post: snu-178904
+    part: held-out
+    title: '[SNU GSIS BK21]국제형사재판소(ICC) 특별 커리어 세션 안내'
+  - id: c-033
+    post: snu-179438
+    part: held-out
+    title: 서울대 인공지능신뢰성 연구센터 2026 월례세미나 시리즈-신뢰할 수 있는 인공지능 만들기
+  - id: c-034
+    post: snu-178562
+    part: held-out
+    title: 서울공대 80주년 「이슈&보이스 포럼」
+  - id: c-035
+    post: snu-178799
+    part: held-out
+    title: '규장각 특별 한국학 워크숍: 불교와 ‘힙’ 사이'
+  - id: c-036
+    post: snu-179549
+    part: development
+    title: '[경력개발센터]국방과학연구소 채용설명회 안내(11/23)'
+  - id: c-037
+    post: snu-179828
+    part: development
+    title: AI 강연시리즈「AI 시대의 삶을 다시 생각하기」제3회 콜로키움 개최-오민환 교수(서울대 데이터사이언스학과)
+  - id: c-038
+    post: snu-180239
+    part: held-out
+    title: SNU OGA_HAPPY HOUR This Wednesday (Dec. 2) – Fuel Up for Finals!
+  - id: c-039
+    post: snu-180263
+    part: held-out
+    title: 2026 대학원생 주도 글로벌 심포지엄 안내 - Future Society & Education (12.18.)
+  - id: c-040
+    post: snu-179327
+    part: held-out
+    title: 치의학대학원 상아콜로키엄 개최 안내
+  - id: c-041
+    post: snu-179582
+    part: held-out
+    title: '[서울대기술지주]VC 출신 심사역·변호사에게 배우는 투자유치 실전 교육!'
+  - id: c-042
+    post: snu-178676
+    part: held-out
+    title: '[보건진료소]관악건강특강 - 탈모증의 진단과 치료'
+  - id: c-043
+    post: snu-180494
+    part: held-out
+    title: (12/8) "2026학봉한일저널리즘상" 시상식 및 수상기념강연회
+  - id: c-044
+    post: snu-179237
+    part: held-out
+    title: AI-BIO Workshop 2026 개최 안내 (11/17, 38동 517호)
+  - id: c-045
+    post: snu-179087
+    part: held-out
+    title: '[아시아산업노동전환프로그램]콜로키움 안내 - 자동차 산업의 피지컬 AI 전환 실태와 쟁점'
+  - id: c-046
+    post: snu-179579
+    part: development
+    title: 기업의 물리적 기후위험 관리와 기후보험의 역할
+  - id: c-047
+    post: snu-179216
+    part: development
+    title: '[국가미래전략원 글로벌 한국 클러스터]"광복 100주년, 한국의 중장기 외교안보전략" 11/25 (수) 공개포럼 안내'
+  - id: c-048
+    post: snu-180059
+    part: development
+    title: 제1178회「정책&지식」포럼 개최 안내
+  - id: c-050
+    post: snu-180065
+    part: held-out
+    title: 금융범죄 피해 예방 특강
+  - id: c-051
+    post: snu-180173
+    part: held-out
+    title: 서울대학교 미래교육혁신센터 'AX 시대, 교육의 대응과 발전' 포럼 안내
+  - id: c-052
+    post: snu-180212
+    part: held-out
+    title: 2026년 제2회 규장각한국학워크숍 학술회의 〈19세기 조선 정치를 읽는 4가지 키워드 〉(12/17, 목요일, 14:00~)
+  - id: c-053
+    post: snu-178763
+    part: held-out
+    title: 〈AI와 젠더〉 집중짐담회 3강 개최 안내 (11/10(화)14시)
+  - id: c-054
+    post: snu-178577
+    part: held-out
+    title: '[제93차 통일학세미나]권영세 국회의원 강연'
+  - id: c-055
+    post: snu-178796
+    part: development
+    title: '[국가미래전략원 글로벌 한국 클러스터]"미중패권전쟁의 진화과정과 한국의 당면과제" 11/24 (화) 대담회 안내'
+  - id: c-056
+    post: snu-179429
+    part: held-out
+    title: 2026년 교육정책연구센터 11월 학술세미나 안내
+  - id: c-057
+    post: snu-179150
+    part: held-out
+    title: SNU OGA_HAPPY HOUR (2026-11-12, Thu, 16:00~17:00) Invitation
+  - id: c-058
+    post: snu-179546
+    part: development
+    title: '[서울대학교 창업 동아리 SNAAC](선착순 마감!!) 🍕 Bluepoint in 피자파티 참가자 모집!!'
+  - id: c-059
+    post: snu-178760
+    part: held-out
+    title: '〈첨단융합학부-2026년 SNUTI.ExP( )〉 11월 [늦게 피어도 꽃은 핀다: 김기인(Kiin-Gen.G)]프로그램 외 2개 과정 안내'
+  - id: c-060
+    post: snu-179168
+    part: held-out
+    title: 잃어버린 것을 교환하는 참여형 연극, 〈상실물 보관소〉
+  - id: c-062
+    post: snu-178952
+    part: held-out
+    title: '제 16회 아시아의 목소리: "잊혀진 살인의 기록들: Muder Records of the Forgotten"'
+  - id: c-063
+    post: snu-180044
+    part: held-out
+    title: 서울대학교 개교 80주년 기념 간호대학 저명학자 초청 세미나 안내
+  - id: c-064
+    post: snu-179390
+    part: held-out
+    title: 제34회 서울대학교 기계공학부 창의공학설계 로보콘 2026 개최
+  - id: c-065
+    post: snu-179414
+    part: held-out
+    title: '[차세대반도체]2026 SNU AI Semiconductor Forum 개최 안내'
+  - id: c-066
+    post: snu-178520
+    part: development
+    title: 10,000보 드림 챌린지 보조 봉사 - 대학생활문화원 이웃사랑 11월 1차 특별단기봉사활동 및 나눔교육 참여자 모집
+  - id: c-067
+    post: snu-178814
+    part: development
+    title: '[창업지원단]베이스벤처스 이태양 대표 초청 창업 런치 토크'
+  - id: c-068
+    post: snu-180287
+    part: development
+    title: '불교철학 초청강연「불성(佛性)과 초목성불(草木成佛)설: 담연, 안연, 그리고 16자 게송」- 가광좌 교수(서남교통대학교)'
+  - id: c-070
+    post: snu-180155
+    part: held-out
+    title: "[전공설계지원센터] '제3회 Academic Advising Forum 〈AI 시대, 대학에서 Academic Advising의 역할을 묻다〉’ 개최 안내"
+  - id: c-071
+    post: snu-180470
+    part: held-out
+    title: 교육연구소 2026 겨울방학 특강 「AI 시대의 Vibe Coding」 (12/17 목)
+  - id: c-072
+    post: snu-179012
+    part: development
+    title: 'SNUDataScienceSeminar 11.11(수) 9시: Self-Improving AI Agents and Domain Scaling'
+  - id: c-073
+    post: snu-178580
+    part: held-out
+    title: '[생명과학부]Nature Aging 에디터 세미나'
+  - id: c-074
+    post: snu-179900
+    part: held-out
+    title: 'SNU OGA_HAPPY HOUR: 2026 FALL FIESTA (Nov. 26, Thu, 14:00–17:00)'
+  - id: c-075
+    post: snu-179897
+    part: development
+    title: '베리타스 실천: 눈과 마음 2026 《나란히 다르게》'
+  - id: c-076
+    post: snu-179081
+    part: held-out
+    title: '[AI시대 미술과 디자인의 길을 묻다]특강#11《Dieter Rams and the Future of Industrial Design 》'
+  - id: c-077
+    post: snu-179129
+    part: held-out
+    title: 🍀COSS그린바이오🍀 제6회 그린백세미나 안내 (※오프라인 세미나 사전신청 시 다과 제공)
+  - id: c-078
+    post: snu-178820
+    part: development
+    title: SNU Commons 융합 미디어 작품 공모전 참가 안내
+  - id: c-079
+    post: snu-180083
+    part: held-out
+    title: 〈 제165회 예술문화연구소 콜로키움 〉
+  - id: c-081
+    post: snu-178949
+    part: development
+    title: '[언론정보연구소]11/27 (금) 국제학술대회 〈Technocultures of Futurity in East Asia〉 안내'
+  - id: c-082
+    post: snu-179867
+    part: held-out
+    title: 2026 Data Science Colloquium:11.27.(금)11:00 김동수 교수
+  - id: c-083
+    post: snu-180179
+    part: held-out
+    title: '서울대학교 김구포럼 초청강연: 문정인 교수 〈난기류 한미관계-무엇이 문제인가?〉 개최 안내'
+  - id: c-084
+    post: snu-179231
+    part: held-out
+    title: SNU 앙상블 아카데미 콘서트 〈Rubricare〉에 여러분을 초대합니다.
+  - id: c-085
+    post: snu-180302
+    part: held-out
+    title: 'SNU Commons 특임석좌교수 강연 시리즈 (제2회 : 농업생명과학대학 농생명공학부 이용환 특임석좌교수)'
+  - id: c-086
+    post: snu-178649
+    part: held-out
+    title: '"연애의 따뜻한 참견" TCI커플상담 신청 및 부스 안내'
+  - id: c-087
+    post: snu-179135
+    part: held-out
+    title: 한국학습과학회 SIG 1 〈AI와 인간 학습〉 공개 세미나 안내
+  - id: c-088
+    post: snu-180230
+    part: development
+    title: 미래팀 콜로키움 “Love’s Labor, or The Love Affair with Work”(12/11 Irving Goh 교수)
+  - id: c-090
+    post: snu-179789
+    part: held-out
+    title: '[언론정보연구소]11월 25일 (수) 세미나 〈AI 서비스와 아동·청소년 보호〉 안내'
+  - id: c-091
+    post: snu-178862
+    part: development
+    title: '[한국정책지식센터]제1175회「정책&지식」포럼 개최 안내(11월 10일(화))'
+  - id: c-092
+    post: snu-180191
+    part: held-out
+    title: 2026 학술연구교육상(교육부문) 수상자 진미정 교수 특별강연
+  - id: c-093
+    post: snu-178964
+    part: held-out
+    title: '[중국연구소]콜로퀴움 안내 - 리바이어던의 귀환: 시진핑 시대의 중국 정치'
+  - id: c-094
+    post: snu-179564
+    part: development
+    title: 철학사상연구소 제263회 정례 콜로키움 개최(탄밍란(譚明冉) 교수-난카이대학교)
+  - id: c-095
+    post: snu-179534
+    part: held-out
+    title: 2026 Data Science Colloquium (11.20.(금) 16:00) 성균관대학교 허재필 교수
+  - id: c-096
+    post: snu-179765
+    part: development
+    title: '[한국정책지식센터]제1177회「정책&지식」포럼 개최 안내(11월 24일(화))'
+  - id: c-097
+    post: snu-179981
+    part: held-out
+    title: 제272회 콜로퀴움 안내
+  - id: c-098
+    post: snu-179090
+    part: held-out
+    title: SNU 건강•돌봄 AI 웨비나 (11/23)
+  - id: c-099
+    post: snu-178817
+    part: held-out
+    title: '[언론정보연구소]11월 13일 (금) 국제학술대회 〈Health Communication in the Digital Era〉 안내'
+  - id: c-101
+    post: extra-PGM012002158
+    part: held-out
+    title: 2026학년도 2학기 힐링요가 프로그램(4회차 10/30 금요일)
+  - id: c-102
+    post: extra-PGM012002430
+    part: held-out
+    title: ChatGPT Edu 고급활용법(AI 기업 초청 세미나(10차))
+  - id: c-103
+    post: extra-PGM012002282
+    part: held-out
+    title: LnL 메이커스 비교과 중급반
+  - id: c-104
+    post: extra-PGM012002420
+    part: development
+    title: 2026학년도 겨울방학 비교과프로그램 이공계열 대학원생을 위한 영어 논문 작성법
+  - id: c-105
+    post: extra-PGM012002401
+    part: held-out
+    title: 2026 Career Camp for International Students
+  - id: c-106
+    post: extra-PGM012002289
+    part: development
+    title: 함께 만드는 디저트 베이킹
+  - id: c-107
+    post: extra-PGM012002447
+    part: held-out
+    title: 2026학년도 겨울방학 비교과프로그램 이공계 SCIE 해외학술지 투고전략
+  - id: c-108
+    post: extra-PGM012002221
+    part: held-out
+    title: '[LnL 학생만 신청가능] LnL 째깍째깍! 1분 개념 브리핑'
+  - id: c-109
+    post: extra-PGM012002135
+    part: held-out
+    title: '[2시간, 9/14] 선배와의 대화: 성우 활동 특강 OpenLnL 26년 2학기'
+  - id: c-110
+    post: extra-PGM012002168
+    part: held-out
+    title: 불안조절 집단상담 프로그램 (수요일 집단)
+  - id: c-111
+    post: extra-PGM012002064
+    part: development
+    title: '[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치'
+  - id: c-112
+    post: extra-PGM012002111
+    part: held-out
+    title: '[2시간, 09/11] 러닝 및 근력강화 OpenLnL 26년 2학기'
+  - id: c-113
+    post: extra-PGM012002222
+    part: development
+    title: '[LnL 학생만 신청가능] LnL 스토리텔링 기반 글로벌 시민교육 동화책 출판 프로젝트'
+  - id: c-114
+    post: extra-PGM012002022
+    part: held-out
+    title: '(5회차) 아카데믹 네비게이션: 사회과학데이터 활용법'
+  - id: c-115
+    post: extra-PGM012002079
+    part: development
+    title: '[2시간, 9/16] 스피치 OpenLnL 26년 2학기'
+  - id: c-116
+    post: extra-PGM012002161
+    part: development
+    title: 2026학년도 2학기 힐링요가 프로그램(6회차 11/20 금요일)
+  - id: c-117
+    post: extra-PGM012002050
+    part: held-out
+    title: '[2시간, 10/26] 색연필화 OpenLnL 26년 2학기'
+  - id: c-119
+    post: extra-PGM012002024
+    part: held-out
+    title: 서울대학교 학생홍보대사(샤:인) 48기 신입단원 모집 및 기존단원 등록
+  - id: c-121
+    post: extra-PGM012002242
+    part: held-out
+    title: 2026학년도 2학기 아동가족학과 Field Connection 2차 특강
+  - id: c-122
+    post: extra-PGM012002021
+    part: held-out
+    title: '(4회차) 아카데믹 네비게이션: 정보공개청구방법'
+  - id: c-124
+    post: extra-PGM012002276
+    part: held-out
+    title: '2026학년도 2학기 비교과프로그램 질적연구방법론 시리즈 특강 [3회차: 사례연구와 (자)문화기술지]'
+  - id: c-127
+    post: extra-PGM012002308
+    part: held-out
+    title: Canva AI 활용 학업에 필요한 PPT 제작 스킬(기초, 심화)(10.26.(월), 10.27.(화) 10-12시)
+  - id: c-129
+    post: extra-PGM012002053
+    part: held-out
+    title: '[2시간, 10/1] DIY Crafts OpenLnL 26년 2학기'
+  - id: c-130
+    post: extra-PGM012002306
+    part: held-out
+    title: '[2026 AI Native Campus Journey] AI 기업 초청 세미나(9차)'
+  - id: c-131
+    post: extra-PGM012002101
+    part: held-out
+    title: '[1시간, 9/8, 9/15, 9/22, 9/29] 08시 요가 OpenLnL 26년 2학기'
+  - id: c-132
+    post: extra-PGM012002042
+    part: held-out
+    title: '[2시간, 9/11] 연기 OpenLnL 26년 2학기'
+  - id: c-133
+    post: extra-PGM012002371
+    part: held-out
+    title: '[2시간,11/2]Flowermaking OpenLnL 2026 2학기'
+  - id: c-135
+    post: extra-PGM012002162
+    part: held-out
+    title: 2026학년도 2학기 힐링요가 프로그램(7회차 12/11 금요일)
+  - id: c-136
+    post: extra-PGM012002087
+    part: held-out
+    title: '[2시간, 10/7] 요리 OpenLnL 26년 2학기'
+  - id: c-137
+    post: extra-PGM012002210
+    part: development
+    title: '[2026 전공탐색주간] The SNU Major Universe 전공소개 코너 시간표 (9월 18일/ 금요일)'
+  - id: c-138
+    post: extra-PGM012002426
+    part: held-out
+    title: 서울대 구성원을 위한_즉흥공감극장_알고리즘과 선택
+  - id: c-139
+    post: extra-PGM012002160
+    part: held-out
+    title: 2026학년도 2학기 힐링요가 프로그램(5회차 11/13 금요일)
+  - id: c-143
+    post: extra-PGM012002157
+    part: held-out
+    title: 2026학년도 2학기 힐링요가 프로그램(2회차 10/2 금요일)
+  - id: c-144
+    post: extra-PGM012002047
+    part: held-out
+    title: '[2시간, 9/21] 아크릴화 OpenLnL 26년 2학기'
+  - id: c-145
+    post: extra-PGM012002190
+    part: held-out
+    title: 2026학년도 2학기 아동가족학과 Master 특강
+  - id: c-147
+    post: extra-PGM012002281
+    part: development
+    title: LnL 메이커스 비교과 기초반
+  - id: c-149
+    post: extra-PGM012002055
+    part: held-out
+    title: '[2시간, 10/29] DIY Crafts OpenLnL 26년 2학기'
+  - id: c-151
+    post: extra-PGM012002409
+    part: development
+    title: 「제2회 만보[10,000보] 드림 챌린지」 단체 자원봉사
+  - id: c-152
+    post: extra-PGM012002173
+    part: held-out
+    title: '2026학년도 2학기 위빠사나 명상 프로그램(2회차: 10월 21일 수요일)'
+  - id: c-153
+    post: extra-PGM012002431
+    part: development
+    title: 연계전공 리테일 특강
+  - id: c-154
+    post: extra-PGM012002043
+    part: development
+    title: '[2시간, 9/18] 연기 OpenLnL 26년 2학기'
+  - id: c-155
+    post: extra-PGM012002449
+    part: held-out
+    title: '[ SNU AI.MED Talks 26 ] 2026 의료 인공지능 융합인재 양성 사업단 세미나 시리즈 24th'
+  - id: c-156
+    post: extra-PGM012002020
+    part: held-out
+    title: '(3회차) 아카데믹 네비게이션: IRB 심의의뢰서 작성법'
+  - id: c-157
+    post: extra-PGM012002070
+    part: development
+    title: Group Counseling Program <Rethinking Relationships>
+  - id: c-158
+    post: extra-PGM012002054
+    part: held-out
+    title: '[2시간, 10/15] DIY Crafts OpenLnL 26년 2학기'
+  - id: c-159
+    post: extra-PGM012002231
+    part: held-out
+    title: '[정원 25명] 대학원생 셀프리더십 향상 교육 프로그램『갤럽 강점검사 기반 워크숍』'
+  - id: c-160
+    post: extra-PGM012002370
+    part: development
+    title: Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov)
+  - id: c-161
+    post: extra-PGM012002424
+    part: held-out
+    title: 2026학년도 2학기 아동가족학과 Field Connection 4차 특강
+  - id: c-162
+    post: extra-PGM012002461
+    part: held-out
+    title: AI시대, 기업의 AI-Native 전환 전략(AI 기업 초청 세미나(11차))
+  - id: c-163
+    post: extra-PGM012002450
+    part: held-out
+    title: 생성형 AI 기반 프로그래밍을 위한 파이썬 핵심 문법 A-Z
+  - id: c-164
+    post: extra-PGM012002200
+    part: held-out
+    title: '[2026 전공탐색주간] Major Universe 135개 전공과 교육과정을 만나는 5일'
+  - id: c-168
+    post: extra-PGM012002150
+    part: held-out
+    title: 2026학년도 2학기 싱잉볼 명상 프로그램(2회차 9/28 월요일)
+  - id: c-170
+    post: extra-PGM012002337
+    part: held-out
+    title: 목요요가 (3차)
+  - id: c-171
+    post: extra-PGM012002072
+    part: development
+    title: "[LnL 학생만 신청가능-특강] 9/14 선배와의 만남: 인공지능 '지니' 목소리의 주인공"
+  - id: c-172
+    post: extra-PGM012002295
+    part: held-out
+    title: '[정원40명] 대학원생 직업흥미검사 기반 자기이해 워크숍 "진로, 더 STRONG하게!"'
+  - id: c-173
+    post: extra-PGM012002032
+    part: held-out
+    title: '[2시간,10/8] 어반드로잉 OpenLnL 26년 2학기'
+  - id: c-174
+    post: extra-PGM012001959
+    part: held-out
+    title: '대학원 공통 특강 시리즈 <SHINE AI: 통찰과 성찰> AI 신뢰성에 대한 기술적 담론(대면강의)'
+  - id: c-175
+    post: extra-PGM012002386
+    part: held-out
+    title: 대학원생을 위한 연구 미루기 탈출 프로젝트
+  - id: c-176
+    post: extra-PGM012002046
+    part: held-out
+    title: '[2시간, 9/7] 아크릴화 OpenLnL 26년 2학기'
+  - id: c-177
+    post: extra-PGM012002422
+    part: development
+    title: '[ SNU AI.MED Talks 26 ] 2026 의료 인공지능 융합인재 양성 사업단 세미나 시리즈 21st'
+  - id: c-178
+    post: extra-PGM012002465
+    part: held-out
+    title: 이웃사랑 12월 1차 특별단기봉사활동 및 나눔교육
+  - id: c-179
+    post: extra-PGM012002069
+    part: held-out
+    title: '[LnL 학생만 신청가능] 9/17, 10/1, 10/8, 10/15 어반드로잉'
+  - id: c-181
+    post: extra-PGM012002034
+    part: development
+    title: '[2시간,9/9] 보컬 OpenLnL 26년 2학기'
+  - id: c-183
+    post: extra-PGM012002217
+    part: held-out
+    title: '[LnL 학생만 신청가능] 메이커스 비교과 고급반'
+  - id: c-184
+    post: extra-PGM012002285
+    part: development
+    title: '나의 목소리 찾기: 보컬 클래스'
+  - id: c-185
+    post: extra-PGM012002314
+    part: held-out
+    title: 비폭력대화 워크숍(대학원생 역량강화)
+  - id: c-186
+    post: extra-PGM012002428
+    part: held-out
+    title: 2026학년도 2학기 아동가족학과 Field Connection 5차 특강
+  - id: c-188
+    post: extra-PGM012002432
+    part: development
+    title: '[ SNU AI.MED Talks 26 ] 2026 의료 인공지능 융합인재 양성 사업단 세미나 시리즈 22nd'
+  - id: c-189
+    post: extra-PGM012002417
+    part: held-out
+    title: '[첨단융합학부-SNUTI In Lounge #16] Beyond Your Major, What Problems Can You Solve? (정혜윤 연구원)'
+  - id: c-190
+    post: extra-PGM012002446
+    part: development
+    title: 2026학년도 겨울방학 비교과프로그램 인문사회계 SSCI, A&HCI 해외학술지 투고전략
+  - id: c-191
+    post: extra-PGM012002037
+    part: held-out
+    title: '[2시간,10/28] 보컬 OpenLnL 26년 2학기'
+  - id: c-192
+    post: extra-PGM012002223
+    part: held-out
+    title: '[LnL 학생만 신청가능] LnL 내 돈 사용 설명서'
+  - id: c-193
+    post: extra-PGM012002119
+    part: development
+    title: '[중앙도서관 디지털 리터러시 아카데미] AI를 활용한 미디어아트 만들기'
+  - id: c-194
+    post: extra-PGM012002348
+    part: held-out
+    title: '2026 아카데믹 페스티벌: 식품영양학과 심포지엄'
+  - id: c-197
+    post: extra-PGM012002131
+    part: held-out
+    title: 2026학년도 취업역량강화특강 외국계 기업(J.P. Morgan Asset Management) 현직자 특강
+  - id: c-199
+    post: extra-PGM012002267
+    part: held-out
+    title: 2026 SNUTI to Silicon Valley 동계 Field Trip 2차 사전교육
+  - id: c-200
+    post: extra-PGM012002439
+    part: held-out
+    title: '[글로벌사회공헌단] 2026 8~9차 사회공헌아카데미: 세상을 바꾸는 가슴, 따뜻한 나눔(대면 강연 안내)'

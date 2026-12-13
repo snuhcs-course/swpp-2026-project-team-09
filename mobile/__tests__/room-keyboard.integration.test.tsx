@@ -5,6 +5,7 @@
  * 2026-11-20  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -35,7 +36,7 @@ jest.mock('expo-secure-store', () => jest.requireActual<typeof SecureStoreFake>(
 jest.mock('socket.io-client', () => jest.requireActual<typeof FakeSocketModule>('./support/fake-socket'));
 
 // The page's last row: 파티 나가기, or 없애기 for the Leader. It is in the scroll, never pinned (P06 ticket 90).
-const END = /^(파티 나가기|파티 없애기)$/u;
+const END = /^(파티 나가기|퀘스트 없애기)$/u;
 
 beforeEach(async () => {
   jest.useFakeTimers({ now: PHONE_NOW });

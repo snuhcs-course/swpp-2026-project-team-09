@@ -15,13 +15,14 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
 import { SignalsService } from '../common/signals.service.js';
 import { FriendsService } from '../friends/friends.service.js';
-import { Prisma } from '../generated/prisma/client.js';
+import { HolderJoin, Prisma } from '../generated/prisma/client.js';
 import { RoomRequestSync } from '../library/room-request-sync.service.js';
 import { type Told } from '../notifications/notification.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
@@ -99,7 +100,8 @@ export class InvitationsService {
     if (gathered !== null) {
       await forgetLeaveBy(this.notifications, this.logger, { userId: leaderId, questId });
       this.signals.send([leaderId], 'quests-changed');
-      partyMade(this.usage, leaderId, gathered);
+      // The invitation that gathers it is the one this request sent.
+      partyMade(this.usage, leaderId, gathered, { invitedCount: 1, globalEvent: gathered.globalEventId !== null });
     }
     this.announce(created);
   }
@@ -176,7 +178,7 @@ export class InvitationsService {
       if (invitation === null) {
         throw invitationNotFound();
       }
-      const entered = await this.recruiting.enter(invitation.questId, userId, tx, async () => {
+      const entered = await this.recruiting.enter(invitation.questId, userId, HolderJoin.invitation, tx, async () => {
         if ((await tx.questInvitation.count({ where: { id: invitationId } })) === 0) {
           throw invitationNotFound();
         }
@@ -185,7 +187,7 @@ export class InvitationsService {
     });
     this.signals.send(holderIds, 'quests-changed');
     if (!forBooking) {
-      this.usage.sent(userId, 'party_join_completed', { how: 'invitation_accepted' });
+      this.recruiting.joined(userId, questId, 'invitation_accepted');
     }
     this.signals.send([answered.quest.leaderId], 'invitation-accepted', { questId, userId });
     this.tellLeader(answered.quest.leaderId, {

@@ -4,6 +4,7 @@
  * 2026-11-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { openBrowserAsync } from 'expo-web-browser';
@@ -13,6 +14,7 @@ import { Text } from '@/design-system/scaled-text';
 import { color, font, Icon, radius, space, text, useToast } from '@/design-system';
 import type { StudyDetail, StudyRow } from '@/features/map/adapter';
 import { type LiveSeats, useLiveSeats } from '@/features/study/use-study';
+import { useLibrarySession } from '@/library/library-session';
 
 export const LOG_IN_FOR_SEATS = '로그인하면 좌석 현황을 볼 수 있어요';
 
@@ -32,12 +34,36 @@ function seatWords(seats: LiveSeats): string | null {
   return seats.state === 'counted' ? `남은 좌석 ${seats.free} / 전체 ${seats.total}` : null;
 }
 
+// Without a Library Session the line is a press that logs in (the owner, 2026-12-02), with the ">" of a row that opens
+// something.
 function LiveSeatsLine({ seats }: { seats: LiveSeats }): ReactElement | null {
+  const { logIn } = useLibrarySession();
   const words = seatWords(seats);
-  return words === null ? null : (
-    <View style={styles.seats} testID="study-live-seats">
+  if (words === null) {
+    return null;
+  }
+  const line = (
+    <>
       <Icon color={color.svcStudy} name="bookOpen" size={16} />
       <Text style={styles.seatWords}>{words}</Text>
+    </>
+  );
+  return seats.state === 'loggedOut' ? (
+    <Pressable
+      accessibilityLabel={words}
+      accessibilityRole="button"
+      onPress={() => {
+        void logIn().catch(() => null);
+      }}
+      style={({ pressed }) => [styles.seats, pressed && styles.pressed]}
+      testID="study-live-seats"
+    >
+      {line}
+      <Icon color={color.svcStudy} name="chevronRight" size={16} />
+    </Pressable>
+  ) : (
+    <View style={styles.seats} testID="study-live-seats">
+      {line}
     </View>
   );
 }
@@ -100,6 +126,7 @@ const styles = StyleSheet.create({
   rows: { gap: space[2] },
   seats: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   seatWords: { ...text.label, flexShrink: 1, color: color.svcStudy },
+  pressed: { opacity: 0.6 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

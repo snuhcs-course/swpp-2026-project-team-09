@@ -16,16 +16,13 @@ import { MapMark } from './map-mark';
 import type { MarkGlyphBadge } from './map-mark-badges';
 import { color, presence, tutorialTone } from './tokens';
 
-// What rims a person's face: a Friend's status, `member` for a member of the User's Party who is no Friend, or
+// What rims a person's face: a Friend `on` or `off`, `member` for a member of the User's Party who is no Friend, or
 // `friend` for a Friend in an answer, whose status the answer does not tell.
 export type PersonTone = keyof typeof presence | 'friend';
 
 // Each rim's colour and the pale ground inside it.
 const TONES: Record<PersonTone, { ink: string; soft: string }> = {
-  free: { ink: presence.free, soft: color.friendSoft },
   on: { ink: presence.on, soft: color.friendSoft },
-  class: { ink: presence.class, soft: color.blue50 },
-  moving: { ink: presence.moving, soft: color.warningSoft },
   off: { ink: presence.off, soft: tutorialTone.idle },
   member: { ink: presence.member, soft: color.partySoft },
   friend: { ink: color.friend, soft: color.friendSoft },

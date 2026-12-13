@@ -4,10 +4,11 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { createContext, type ReactElement, type ReactNode, use } from 'react';
-import type { PlacePoint } from '@/api/assistant-types';
+import type { LookupAction } from '@/api/lookup-types';
 import type { LocationMissing } from '@/api/refusal-types';
 import type { ChatSheetControl } from '../chat-sheet';
 
@@ -15,7 +16,7 @@ import type { ChatSheetControl } from '../chat-sheet';
 // and the route guidance a Lookup's "길찾기" starts, which closes the answer once it started.
 export interface RowFourActions {
   ask: (words: string) => void;
-  guide: (to: PlacePoint) => void;
+  guide: (action: Extract<LookupAction, { kind: 'guide' }>) => void;
   // Why the route guidance cannot start, said under its button in place of a toast; null while it can.
   cannotGuide: string | null;
 }

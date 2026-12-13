@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -129,6 +130,28 @@ describe('chooseSameEvent', () => {
     for (const hidden of ['@snu.ac.kr', '02-880-1234', '010-1234-5678', FIRST_ID]) {
       expect(sent).not.toContain(hidden);
     }
+  });
+});
+
+describe("chooseSameEvent's instructions (P05-143)", () => {
+  const scripted = new ScriptedModel();
+
+  it('say one sitting posted for two groups of applicants, or as a series and one of its sessions, is one event', async () => {
+    scripted.script({ text: JSON.stringify({ sessions: [entry(1, 'unsure')] }) });
+
+    await chooseSameEvent(
+      scripted.model,
+      { post: { title: '제목', text: '본문' }, source: 'snu_events', sessions: [ONE] },
+      LIMITS,
+    );
+
+    const sent = JSON.stringify(scripted.received()[0].prompt);
+    expect(sent).toContain('once for one group of applicants and once for everyone');
+    expect(sent).toContain('once as a whole series and once as one of its sessions');
+    expect(sent).toContain('held in person against held online');
+    // P05-145: two notices of one sitting may differ in all but the programme, its start and its place.
+    expect(sent).toContain('who may apply and even the end they give can differ');
+    expect(sent).not.toContain('another group of participants');
   });
 });
 

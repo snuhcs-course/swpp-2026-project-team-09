@@ -2,12 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type PrismaService } from '../common/prisma.service.js';
 import { RoomRequestStatus } from '../generated/prisma/client.js';
 import { countsOf } from '../library/room-request-parts.js';
-import { type QuestRooms, type QuestRoomRequestDto, type StoredQuest } from './dto/quest.dto.js';
+import { type QuestRoomRequestDto, type QuestRooms } from './dto/quest-rooms.dto.js';
+import { type StoredQuest } from './dto/quest.dto.js';
 
 // The room request each booking party among the Quests was made for (P10), by the Quest's id, for the map's Quest tag.
 // A Quest a request only asks the Holders of is no booking party. Once booked, the companions are its other Holders.

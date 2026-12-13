@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -22,7 +23,7 @@ import { eventsOfAction, outsideRegistry, recorded } from './support/usage-actio
 import { openWithUsage } from './support/usage-app';
 
 // A 파티 made with the 파티 form, in the usage data over the fake main server with the PostHog stand-in (P08 ticket
-// 13): 파티 올리기 sends `party_creation_requested` then `_completed` with `public`, 파티 만들기 of a 비공개 파티 with
+// 13): 파티 모집하기 sends `party_creation_requested` then `_completed` with `public`, 파티 만들기 of a 비공개 파티 with
 // `private`, a refusal `_failed` with the code; recruiting for a Global Event counts too, by attending it. An edit is
 // not counted. No event holds the title or the description.
 
@@ -73,7 +74,7 @@ it('sends the stages of a public 파티 made', async () => {
   const { user, client } = await openWithUsage(server, '/party-form');
   await fillPublic(user);
 
-  await send(user, '파티 올리기');
+  await send(user, '파티 모집하기');
 
   expect(server.received('POST /quests/own')).toHaveLength(1);
   expect(eventsOfAction(client)).toEqual([
@@ -102,7 +103,7 @@ it('sends party_creation_failed with the code of a refusal', async () => {
   const { user, client } = await openWithUsage(server, '/party-form');
   await fillPublic(user);
 
-  await send(user, '파티 올리기');
+  await send(user, '파티 모집하기');
 
   expect(eventsOfAction(client, '/quests/own')).toEqual([
     ['party_creation_requested', { visibility: 'public' }],
@@ -120,7 +121,7 @@ it('counts recruiting for a Global Event by attending it', async () => {
   await user.type(screen.getByLabelText('본문'), '설명회 끝나고 저녁도 같이 먹어요');
   await user.press(screen.getByRole('radio', { name: '진로 게시판' }));
 
-  await send(user, '파티 올리기');
+  await send(user, '파티 모집하기');
 
   expect(server.received('POST /quests')).toHaveLength(1);
   expect(eventsOfAction(client)).toEqual([

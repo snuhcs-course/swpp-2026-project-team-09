@@ -3,6 +3,7 @@
  *
  * 2026-10-05  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-06  Fable 5.1  prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import * as Location from 'expo-location';
@@ -76,6 +77,18 @@ export interface PhoneWatcher {
   failed: () => void;
 }
 
+// How the phone is watched. Never Google's Location Accuracy dialog: with that setting off it showed on every start,
+// and "No thanks" brought the app back to the front, which started the failed watch again (P06 ticket 196). The phone
+// gives what it allows without it.
+function watchOptions(everyMs: number): Location.LocationOptions {
+  return {
+    accuracy: Location.Accuracy.Balanced,
+    timeInterval: everyMs,
+    distanceInterval: 0,
+    mayShowUserSettingsDialog: false,
+  };
+}
+
 // Tells each new position, about every `everyMs`, until the function it answers is called. It starts with the last
 // position the phone knows, where it knows one, so that the User need not wait for the first measurement.
 export function watchPhone(everyMs: number, { tell, failed }: PhoneWatcher): () => void {
@@ -100,10 +113,7 @@ export function watchPhone(everyMs: number, { tell, failed }: PhoneWatcher): () 
   };
   const start = async (): Promise<void> => {
     try {
-      const watch = await Location.watchPositionAsync(
-        { accuracy: Location.Accuracy.Balanced, timeInterval: everyMs, distanceInterval: 0 },
-        give,
-      );
+      const watch = await Location.watchPositionAsync(watchOptions(everyMs), give);
       stop = (): void => {
         watch.remove();
       };

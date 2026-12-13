@@ -125,11 +125,9 @@ describe("toCards of the User's Quests without a Party", () => {
   const [step] = quest('q2').subQuests;
   const words = step === undefined ? [] : [{ ...step, place: { ...GATE, latitude: null, longitude: null } }];
 
-  it.each([
-    ['a Class Quest', quest('q1', { classQuest: true, leader: null })],
-    ['a Quest whose place is words alone', quest('q2', { subQuests: words })],
-  ])('%s → no card', (_, one) => {
-    expect(toCards(sources({ quests: [one] }))).toEqual([]);
+  // A class with a place stands on the map since P06-177 (`class-marks.unit`).
+  it('a Quest whose place is words alone → no card', () => {
+    expect(toCards(sources({ quests: [quest('q2', { subQuests: words })] }))).toEqual([]);
   });
 });
 

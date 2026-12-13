@@ -5,6 +5,7 @@
  * 2026-10-01  Opus 5.5   prompted by fyoon46
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -13,9 +14,10 @@ import { MESSAGING_CLIENT } from '../common/messaging.module.js';
 import { PrismaService } from '../common/prisma.service.js';
 import { Prisma, Session, SessionEndReason } from '../generated/prisma/client.js';
 import { LocationSharingService } from '../location-sharing/location-sharing.service.js';
+import { type StoredConsent } from '../users/consent.js';
 import { OnboardingSource } from '../users/dto/onboarding.dto.js';
 
-type SessionWithUser = Pick<Session, 'endedAt' | 'endReason'> & { user: OnboardingSource };
+type SessionWithUser = Pick<Session, 'endedAt' | 'endReason'> & { user: OnboardingSource & StoredConsent };
 
 // The socket server reads the same event.
 interface SessionEndedEvent {
@@ -33,11 +35,16 @@ export class SessionsService {
     private readonly locationSharing: LocationSharingService,
   ) {}
 
-  // With what the onboarding check needs of its User, in the same query.
+  // With what the onboarding check needs of its User, and the account's consent for the request's log lines (P08
+  // ticket 22), in the same query.
   find(id: string): Promise<SessionWithUser | null> {
     return this.prisma.session.findUnique({
       where: { id },
-      select: { endedAt: true, endReason: true, user: { select: { onboardedAt: true, googleName: true } } },
+      select: {
+        endedAt: true,
+        endReason: true,
+        user: { select: { onboardedAt: true, googleName: true, consentVersion: true, usageConsent: true } },
+      },
     });
   }
 

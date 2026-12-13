@@ -6,6 +6,7 @@
  * 2026-10-06  Opus 5.5   prompted by Jaehyun0320
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -42,7 +43,7 @@ export const FRIEND: MapAvatar = {
   id: 'friend:f1',
   name: '김민준',
   position: LIBRARY,
-  image: unmadeImage({ kind: 'person', id: 'f1', tone: 'free', name: '김민준', photo: null }),
+  image: unmadeImage({ kind: 'person', id: 'f1', tone: 'on', name: '김민준', photo: null }),
   glideMs: 5000,
 };
 

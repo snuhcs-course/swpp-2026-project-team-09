@@ -3,6 +3,7 @@
  *
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { cutByWindow } from '../free-time/hand-overlap.js';
@@ -36,6 +37,7 @@ import { type GroupPerson, type GroupTime, studyGroupTime } from './study-group.
 import { lockedGroupTime, type SentRoom } from './study-group-locked.js';
 import { type SetOut, studyGroupAnswer } from './study-group-parts.js';
 import { KWANJEONG_BUILDING } from './study-plan-parts.js';
+import { buildingLabelOf } from '../gathering/place-naming.js';
 
 const nameOf = (named: FriendView | string | undefined): string =>
   typeof named === 'string' ? named : (named?.name ?? '');
@@ -153,7 +155,10 @@ export class StudyGroupService {
       people,
       setOut: this.setOutOf(input, friends, date, at),
       others: await otherFriendsOf(of.others, date, { days: this.days, travel: this.travel }),
-      kwanjeong: { ...this.pointOf(kwanjeong), label: `${KWANJEONG_BUILDING}(${kwanjeong.number ?? ''}동)` },
+      kwanjeong: {
+        ...this.pointOf(kwanjeong),
+        label: buildingLabelOf({ number: kwanjeong.number, name: KWANJEONG_BUILDING }),
+      },
       walkingMinutes: this.walking,
       placePoint: (placeId) => this.pointOf(this.placeOf(placeId)),
       placeLabel: (placeId) => placeLabelOf(this.placeOf(placeId)),

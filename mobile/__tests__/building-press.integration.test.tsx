@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, screen } from '@testing-library/react-native';
@@ -98,7 +99,8 @@ describe('a tap on the ground of the everyday map', () => {
 
 // Partitions: no Place with a card open and without one.
 describe('a tap on the ground that opens nothing', () => {
-  it('does nothing where no Place is, and leaves an open card as it is', async () => {
+  // P06-189 (the owner's choice 가): a tap on empty map closes the open card, and the way it drew with it.
+  it('closes an open card where no Place is, and asks nothing about it', async () => {
     await openMain();
     await tapGround();
     server.on('GET /places/at', { status: 200, body: { place: null, relation: 'none' } });
@@ -106,7 +108,7 @@ describe('a tap on the ground that opens nothing', () => {
     await tapGround();
 
     expect(asked()).toBe(2);
-    expect(buildingCard().getByRole('header', { name: '63동' })).toBeVisible();
+    expect(screen.queryByTestId('map-card')).toBeNull();
     expect(server.received('POST /assistant/taps')).toHaveLength(1);
   });
 

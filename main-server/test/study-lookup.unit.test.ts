@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -82,7 +83,7 @@ function lookupOf(answer: StudyAnswer): Lookup {
   return answer.lookup;
 }
 
-const SINYANG = (): ReturnType<typeof point> => point('신양학술정보관', '공대 신양학술정보관(44-1동)');
+const SINYANG = (): ReturnType<typeof point> => point('신양학술정보관', '44-1동 공대 신양학술정보관');
 
 describe('Board a9: a quiet place to study over 공대', () => {
   it('is a study Lookup with the start, the next Class, the area, and the kind asked as its chips', () => {
@@ -123,12 +124,12 @@ describe('Board a9 on the map', () => {
     expect(places).toEqual([
       { place: SINYANG(), role: 'pick', tag: '3층 자유열람실 · 학기 중 24시간' },
       {
-        place: point('제1공학관', '제1공학관(301동)'),
+        place: point('제1공학관', '301동 제1공학관'),
         role: 'dropped',
         tag: '해동학술정보실 · 전기·정보공학부·컴퓨터공학부',
       },
       {
-        place: point('제2공학관', '제2공학관(302동)'),
+        place: point('제2공학관', '302동 제2공학관'),
         role: 'dropped',
         tag: '화생공 해동학술정보실·학생라운지 · 화학생물공학부',
       },
@@ -192,7 +193,7 @@ describe('A room the User may use in the building they are in', () => {
 
     expect(lookup.lines[0]).toEqual([plain('보는 범위에선 '), strong('제1공학관'), plain(' 외 1곳')]);
     expect(lookup.scene.places[0]).toEqual({
-      place: point('제1공학관', '제1공학관(301동)'),
+      place: point('제1공학관', '301동 제1공학관'),
       role: 'pick',
       tag: '해동학술정보실 · 24시간',
     });

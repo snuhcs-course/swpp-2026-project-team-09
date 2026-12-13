@@ -3,14 +3,19 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { userEvent } from '@testing-library/react-native';
+import { userEvent, within } from '@testing-library/react-native';
 import { pass, screen, startApp } from './app';
 import { type FakeServer, refusal } from './fake-server';
 import { SAVE } from './onboarding';
 import { LOBBY } from './server';
 import type { WatchedInterest } from '@/api/interest-types';
+import { MOCK_INTEREST_TOPICS } from '@/api/mock/interests';
 import type { Friend, TimetableClass } from '@/api/types';
 import { keep } from '@/storage/kept';
 
@@ -67,6 +72,7 @@ export function answerFirstRun(server: FakeServer): Held {
   server.on('GET /timetable/classes', () => ({ status: 200, body: held.classes }));
   server.on('GET /places', { status: 200, body: [] });
   server.on('GET /interests', () => ({ status: 200, body: held.interests }));
+  server.on('GET /interests/topics', { status: 200, body: MOCK_INTEREST_TOPICS });
   server.on('GET /friends', () => ({ status: 200, body: held.friends }));
   server.on('POST /interests', (request) => {
     const kept = interestOf(wordsOf(request.body), held.interests.length);
@@ -78,13 +84,21 @@ export function answerFirstRun(server: FakeServer): Held {
 
 // The User finishes Onboarding on this phone and lands on the map.
 export async function finishOnboarding(): Promise<User> {
-  await keep({ signedIn: true, consent: { version: 1, usage: false }, onboardingCompleted: true });
+  await keep({ signedIn: true, consent: { version: 3, usage: false }, onboardingCompleted: true });
   await startApp();
   await pass(1000);
   const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
   await user.press(screen.getByRole('button', { name: SAVE }));
   await pass(1000);
   await pass(500);
+  return user;
+}
+
+// The User finishes Onboarding and leaves the Tour's start sheet with 건너뛰기, so that the first run's cards come.
+export async function finishOnboardingPastTour(): Promise<User> {
+  const user = await finishOnboarding();
+  await user.press(within(screen.getByTestId('tour-start')).getByRole('button', { name: '건너뛰기' }));
+  await pass(1000);
   return user;
 }
 

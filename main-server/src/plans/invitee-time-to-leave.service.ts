@@ -4,6 +4,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
@@ -59,7 +60,7 @@ export class InviteeTimeToLeave implements OnModuleInit {
       return null;
     }
     const now = this.reader.now();
-    const { gathered } = this.reader.stepsOf(quest, userId, now);
+    const { gathered } = this.reader.stepsOf(quest, now);
     if (gathered === null) {
       return null;
     }

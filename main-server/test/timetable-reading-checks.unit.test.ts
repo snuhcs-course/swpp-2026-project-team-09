@@ -4,6 +4,8 @@
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { axisHours, dayOf, minutesOf } from '../src/timetable-reading/labels.js';
@@ -96,6 +98,18 @@ describe('the name and the room', () => {
     expect(checkedRoom('43-1-403')).toBe('43-1-403');
     expect(checkedRoom('온라인')).toBeNull();
     expect(checkedRoom(null)).toBeNull();
+  });
+
+  // P06 ticket 216: 에브리타임 prints "(무선랜제공)" after a room, cut at the block's edge when the block is narrow.
+  it('takes off a note in brackets after the room, whole or cut, and keeps a room ending in a letter', () => {
+    expect(checkedRoom('11-215(무선랜제공)')).toBe('11-215');
+    expect(checkedRoom('43-1-201 (무선랜제공)')).toBe('43-1-201');
+    expect(checkedRoom('36-106A(무선')).toBe('36-106A');
+    expect(checkedRoom('302-311-1(무')).toBe('302-311-1');
+    expect(checkedRoom('302-311-1(')).toBe('302-311-1');
+    expect(checkedRoom('36-106A')).toBe('36-106A');
+    expect(checkedRoom('(무선랜제공)')).toBeNull();
+    expect(checkedRoom('온라인(비대면)')).toBeNull();
   });
 
   it('completes a name printed cut with … only when one whole name starts with it', () => {
@@ -245,8 +259,9 @@ describe('an answer past the bounds', () => {
   });
 });
 
-// P05 ticket 90: a long name printed cut over seven lines (에브리타임, a block of 13:00–15:50) is a class, its name cut
-// to the 30 characters a class may have, as the phone's reader cuts it (`block-text.ts`), not left out.
+// P05 ticket 90: a long name printed cut over seven lines (에브리타임, a block of 13:00–15:50) is a class, not left out,
+// its name read without the mark it was printed cut with, and cut to the 100 characters a class may have (P06 ticket
+// 211), as the phone's reader cuts it (`block-text.ts`).
 describe('a long name over many lines', () => {
   const LINES = ['인공지능특강', '(멀티모달', '인공지능을', '위한', '파운데이션', '모델과', '피지컬 월…'];
   const LONG: Block = {
@@ -258,9 +273,9 @@ describe('a long name over many lines', () => {
     room: '302-106',
     cut: false,
   };
-  const CUT = '인공지능특강 (멀티모달 인공지능을 위한 파운데이션 모델';
+  const CUT = '인공지능특강 (멀티모달 인공지능을 위한 파운데이션 모델과 피지컬 월';
 
-  it('is read, its name cut to 30 characters without the mark', () => {
+  it('is read, its name whole without the mark', () => {
     const reading = checkedReading({
       title: null,
       axis: TO_21,
@@ -272,6 +287,16 @@ describe('a long name over many lines', () => {
       name: CUT,
       times: [{ weekday: 'friday', start: '13:00', end: '15:50', room: '302-106' }],
     });
+  });
+
+  it('is cut to 100 characters past them', () => {
+    const nameLines = [...LINES.slice(0, -1), '피지컬 월드', '가'.repeat(40), `${'나'.repeat(40)}…`];
+    const name = nameLines.join(' ');
+    const reading = checkedReading({ title: null, axis: TO_21, blocks: [{ ...LONG, nameLines, name }] });
+
+    expect(reading.kind === 'read' ? reading.classes.map(({ name: read }) => read) : []).toEqual([
+      Array.from(name.replace('…', '')).slice(0, 100).join('').trim(),
+    ]);
   });
 
   it('is one class on two days, both cut alike', () => {

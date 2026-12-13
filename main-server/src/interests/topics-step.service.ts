@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -60,11 +61,9 @@ export class TopicsStep {
       if (items.length === 0) {
         return;
       }
-      // Read once a step. The words each text is given join it, so that two texts of one step can share a new word.
-      const inUse = new Set(await this.reader.inUse());
       for (const item of items) {
         // oxlint-disable-next-line no-await-in-loop -- one model call at a time
-        await this.read(item, now, inUse);
+        await this.read(item, now);
       }
     } catch (error) {
       this.logger.warn(`The topics step failed: ${String(error)}`);
@@ -132,19 +131,21 @@ export class TopicsStep {
     });
   }
 
-  private async read(item: Item, now: Date, inUse: Set<string>): Promise<void> {
+  // A failed read is tried again; an answer that no list topic fits is kept as read, with its tries used up.
+  private async read(item: Item, now: Date): Promise<void> {
     try {
       if (!(await this.claim(item))) {
         return;
       }
-      const topics = await this.reader.read(item.text, [...inUse]);
+      const topics = await this.reader.readPost(item.text);
+      if (topics === null) {
+        return;
+      }
       if (topics.length === 0) {
+        await this.store(item, { topicsTries: TOPICS_TRIES });
         return;
       }
       await this.store(item, { topics });
-      for (const topic of topics) {
-        inUse.add(topic);
-      }
       await this.tell(item, topics, now);
     } catch (error) {
       this.logger.warn(`Reading the topics of ${item.tagged.subject} ${item.tagged.id} failed: ${String(error)}`);

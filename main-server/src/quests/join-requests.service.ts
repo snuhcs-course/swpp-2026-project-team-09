@@ -10,15 +10,17 @@
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
 import { SignalsService } from '../common/signals.service.js';
-import { JoinPolicy, type Prisma } from '../generated/prisma/client.js';
+import { HolderJoin, JoinPolicy, type Prisma } from '../generated/prisma/client.js';
 import { RoomRequestSync } from '../library/room-request-sync.service.js';
 import { type Told } from '../notifications/notification.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { leaderIsFriend } from '../usage/party-counts.js';
 import { UsageService } from '../usage/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { ClassQuestsService } from './class-quests.service.js';
@@ -102,6 +104,9 @@ export class JoinRequestsService {
       };
     });
     this.signals.send([leaderId], 'quests-changed');
+    this.usage.sentReading(userId, 'party_join_requested', async () => ({
+      leader_was_friend: await leaderIsFriend(this.prisma, questId, userId),
+    }));
     this.tellLeader(leaderId, questId, 'asked');
     return toWaitingDto(request);
   }
@@ -167,15 +172,16 @@ export class JoinRequestsService {
       if ((await tx.questJoinRequest.findUnique({ where: { id: requestId } })) === null) {
         throw joinRequestNotFound();
       }
-      return this.recruiting.enter(questId, request.userId, tx, (quest) => {
+      return this.recruiting.enter(questId, request.userId, HolderJoin.request, tx, (quest) => {
         if (quest.leaderId !== leaderId) {
           throw notLeader();
         }
       });
     });
     this.signals.send(holderIds, 'quests-changed');
-    // For the User who asked, not the Leader who pressed.
-    this.usage.sent(request.userId, 'party_join_completed', { how: 'request_accepted' });
+    // For the User who asked, not the Leader who pressed; and the answer for the Leader.
+    this.recruiting.joined(request.userId, questId, 'request_accepted');
+    this.answered(leaderId, request, 'approved');
     this.tellAnswer(request, 'join-accepted');
     this.tellLeader(leaderId, questId, 'changed');
     await this.roomRequests.questChanged(questId);
@@ -192,6 +198,7 @@ export class JoinRequestsService {
     });
     // The Leader's count of waiting requests changed too.
     this.signals.send([request.userId, leaderId], 'quests-changed');
+    this.answered(leaderId, request, 'declined');
     this.tellAnswer(request, 'join-declined');
     this.tellLeader(leaderId, questId, 'changed');
   }
@@ -207,6 +214,12 @@ export class JoinRequestsService {
       throw joinRequestNotFound();
     }
     return request;
+  }
+
+  // The Leader's answer, with whole minutes from the request to it (P08 ticket 18).
+  private answered(leaderId: string, { sentAt }: Answered, answer: 'approved' | 'declined'): void {
+    const minutes = Math.max(0, Math.floor((this.clock.now().getTime() - sentAt.getTime()) / 60_000));
+    this.usage.sent(leaderId, 'party_join_answered', { answer, minutes });
   }
 
   // Not awaited: a Notification never fails the answer.

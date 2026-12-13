@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { FriendLevel } from '@/api/types';
@@ -94,11 +95,11 @@ export function profileLabel(name: string): string {
 // A Friend's card without the map's own parts, which a Friend whom the map does not show has too.
 export type FriendCard = Pick<CardView, 'id' | 'mark' | 'subLabel' | 'title' | 'lines' | 'primary'>;
 
-// A Friend's card as the everyday map draws it: the lines it has today, the status or how old an old position is and
-// the way, and none without a position.
+// A Friend's card as the everyday map draws it: how old an old position is and the way, and no lines without a
+// position.
 export function friendProfileCard(friend: FriendView): FriendCard {
-  const { id, name, department, presence, detail, walk, photo, position, minutesOld } = friend;
-  const status = minutesOld === null ? (detail === '' ? [] : [line('info', detail)]) : [staleLine(minutesOld)];
+  const { id, name, department, presence, walk, photo, position, minutesOld } = friend;
+  const status = minutesOld === null ? [] : [staleLine(minutesOld)];
   return {
     id: cardId.friend(id),
     mark: { type: 'person', id, name, photo, presence, stale: minutesOld !== null },

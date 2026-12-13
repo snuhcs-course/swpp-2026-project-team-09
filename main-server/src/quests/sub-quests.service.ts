@@ -8,6 +8,8 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -45,54 +47,38 @@ export class SubQuestsService {
   ) {}
 
   add(userId: string, questId: string, content: SubQuestContentDto): Promise<SubQuestDto> {
-    return this.changeStep(userId, questId, async (tx) => {
+    return this.changeStep(userId, questId, 'step_added', async (tx) => {
       const subQuest = await tx.subQuest.create({
         data: { questId, ...(await columnsOf(content, tx)) },
         include: SUB_QUEST_INCLUDE,
       });
-      const step = toSubQuestDto(subQuest, null, userId, this.clock.now());
+      const step = toSubQuestDto(subQuest, null, this.clock.now());
       return { result: step, step, cancelled: false };
     });
   }
 
   edit(userId: string, questId: string, subQuestId: string, content: SubQuestContentDto): Promise<SubQuestDto> {
-    return this.changeStep(userId, questId, async (tx) => {
+    return this.changeStep(userId, questId, 'step_edited', async (tx) => {
       const stored = await this.added(questId, subQuestId, tx);
       const subQuest = await tx.subQuest.update({
         where: { id: subQuestId },
         data: await columnsOf(content, tx, stored),
         include: SUB_QUEST_INCLUDE,
       });
-      const step = toSubQuestDto(subQuest, null, userId, this.clock.now());
+      const step = toSubQuestDto(subQuest, null, this.clock.now());
       return { result: step, step, cancelled: false };
     });
   }
 
   async cancel(userId: string, questId: string, subQuestId: string): Promise<void> {
-    await this.changeStep(userId, questId, async (tx) => {
+    await this.changeStep(userId, questId, 'step_cancelled', async (tx) => {
       await this.added(questId, subQuestId, tx);
       if ((await tx.subQuest.count({ where: { questId } })) === 1) {
         throw conflict('LAST_SUB_QUEST', 'The only Sub Quest of a Quest cannot be cancelled.');
       }
       const before = await tx.subQuest.findUniqueOrThrow({ where: { id: subQuestId }, include: SUB_QUEST_INCLUDE });
       await tx.subQuest.delete({ where: { id: subQuestId } });
-      return { result: undefined, step: toSubQuestDto(before, null, userId, this.clock.now()), cancelled: true };
-    });
-  }
-
-  // The mark is the Holder's own, so no other Holder is told.
-  async markDone(userId: string, questId: string, subQuestId: string): Promise<void> {
-    await this.quests.inQuest(userId, questId, async (tx, holder) => {
-      await this.findInQuestOrThrow(questId, subQuestId, tx);
-      await tx.subQuestProgress.createMany({ data: { subQuestId, holderId: holder.id }, skipDuplicates: true });
-    });
-  }
-
-  // Removes the Holder's own mark, if there is one; no other Holder is told.
-  async unmarkDone(userId: string, questId: string, subQuestId: string): Promise<void> {
-    await this.quests.inQuest(userId, questId, async (tx, holder) => {
-      await this.findInQuestOrThrow(questId, subQuestId, tx);
-      await tx.subQuestProgress.deleteMany({ where: { subQuestId, holderId: holder.id } });
+      return { result: undefined, step: toSubQuestDto(before, null, this.clock.now()), cancelled: true };
     });
   }
 
@@ -100,6 +86,7 @@ export class SubQuestsService {
   private async changeStep<T>(
     userId: string,
     questId: string,
+    word: 'step_added' | 'step_edited' | 'step_cancelled',
     change: (tx: Prisma.TransactionClient) => Promise<StepChange<T>>,
   ): Promise<T> {
     const { result, holderIds } = await this.quests.inQuest(userId, questId, async (tx) => {
@@ -109,6 +96,7 @@ export class SubQuestsService {
       return { ...changed, byName: name, questTitle: title };
     });
     this.signals.send(holderIds, 'quests-changed');
+    this.quests.changed(userId, word, { holders: holderIds.length });
     const { step, cancelled, byName, questTitle } = result;
     if (!step.ended) {
       const startsAt = step.startsAt === null ? null : new Date(step.startsAt);

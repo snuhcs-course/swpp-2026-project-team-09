@@ -6,8 +6,12 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { within } from '@testing-library/react-native';
 import { font } from '@/design-system';
 import { screen, shownAddress } from './support/app';
 import { holdBackButton } from './support/back';
@@ -52,34 +56,34 @@ function shownFriends(): string[] {
     .map((button) => String(button.props.accessibilityLabel).replace('님과 파티 만들기', ''));
 }
 
+// The groups' heads over the Friends, not the received requests' above the chips.
 function sectionHeaders(): unknown[] {
-  return screen
-    .getAllByRole('header')
+  return within(screen.getByTestId('friend-panel-list'))
+    .queryAllByRole('header')
     .map((header) => header.props.children as unknown)
     .filter((words) => typeof words === 'string' && words.includes(' · '));
 }
 
 describe('the friend panel', () => {
-  it('opens from the friend pill with every Friend, grouped by what they are doing', async () => {
+  it('opens from the friend pill with every Friend, grouped by the location on or off', async () => {
     await openPanel();
 
     expect(screen.getByRole('header', { name: '친구 12' })).toBeVisible();
-    expect(sectionHeaders()).toEqual(['공강 · 4', '수업 중 · 5', '이동 중 · 1', '위치 꺼짐 · 2']);
+    expect(sectionHeaders()).toEqual(['위치 켜짐 · 10', '위치 꺼짐 · 2']);
     expect(shownFriends()).toEqual([
+      '강도윤',
       '김민준',
       '박지호',
-      '이서연',
-      '최유나',
-      '강도윤',
       '윤태오',
+      '이서연',
+      '임채원',
       '정하은',
       '조수아',
+      '최유나',
       '한지민',
-      '임채원',
       '서지우',
       '신예린',
     ]);
-    expect(screen.getByText('위치 꺼짐 · 마지막 활동 2시간 전')).toBeVisible();
     expect(screen.getByText('심리학과')).toBeVisible();
   });
 
@@ -135,7 +139,7 @@ describe("the friend panel's search and chips", () => {
     await user.press(screen.getByRole('button', { name: '지우기' }));
     await user.type(screen.getByLabelText(SEARCH), '김민');
     expect(shownFriends()).toEqual(['김민준']);
-    expect(sectionHeaders()).toEqual(['공강 · 1']);
+    expect(sectionHeaders()).toEqual([]);
 
     await user.press(screen.getByRole('button', { name: '지우기' }));
     await user.type(screen.getByLabelText(SEARCH), '서지');
@@ -149,25 +153,21 @@ describe("the friend panel's search and chips", () => {
     const user = await openPanel();
     expect(screen.getByRole('button', { name: '전체 12' })).toBeSelected();
 
-    await user.press(screen.getByRole('button', { name: '공강 4' }));
+    await user.press(screen.getByRole('button', { name: '위치 꺼짐 2' }));
 
-    expect(shownFriends()).toEqual(['김민준', '박지호', '이서연', '최유나']);
-    for (const chip of ['전체 12', '수업 중 5', '이동 중 1', '위치 꺼짐 2']) {
+    expect(shownFriends()).toEqual(['서지우', '신예린']);
+    for (const chip of ['전체 12', '위치 켜짐 10']) {
       expect(screen.getByRole('button', { name: chip })).not.toBeSelected();
     }
   });
 
   it('hides a chip whose count is 0, except 전체', async () => {
-    // Without the app's own statuses a Friend has the location on or off, and is never 공강.
-    process.env.EXPO_PUBLIC_MOCK_EMPTY = 'listFriendStatuses';
+    process.env.EXPO_PUBLIC_MOCK_EMPTY = 'listFriends';
     await openPanel();
 
-    expect(screen.getByRole('button', { name: '전체 12' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '위치 켜짐 10' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '위치 꺼짐 2' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: /^공강/u })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^수업 중/u })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^이동 중/u })).toBeNull();
+    expect(screen.getByRole('button', { name: '전체 0' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^위치 켜짐/u })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^위치 꺼짐/u })).toBeNull();
   });
 });
 
@@ -188,7 +188,6 @@ describe("the friend panel's search of Hangul being typed", () => {
 describe("the friend panel's footer and buttons", () => {
   it.each([
     ["the frame's twelve Friends", undefined],
-    ['Friends who have their location only on or off', 'listFriendStatuses'],
     ['no Friends', 'listFriends'],
   ])('has "공유 설정" and "친구 추가" but no banner of how many share, with %s', async (_, empty) => {
     if (empty !== undefined) {
@@ -197,14 +196,14 @@ describe("the friend panel's footer and buttons", () => {
     await openPanel();
 
     expect(screen.queryByText(/명과 위치 공유 중$/u)).toBeNull();
-    expect(screen.getByRole('link', { name: '공유 설정' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '공유 설정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '친구 추가' })).toBeVisible();
   });
 
   it('closes and shows 내 정보 at its 위치 공유 card from "공유 설정"', async () => {
     const user = await openPanel();
 
-    await user.press(screen.getByRole('link', { name: '공유 설정' }));
+    await user.press(screen.getByRole('button', { name: '공유 설정' }));
 
     expect(screen.queryByRole('header', { name: '친구 12' })).toBeNull();
     expect(screen.getByRole('tab', { name: '내 정보' })).toBeSelected();
@@ -218,5 +217,16 @@ describe("the friend panel's footer and buttons", () => {
 
     expect(screen.queryByRole('header', { name: '친구 12' })).toBeNull();
     expect(shownAddress()).toBe('/me/friends/add');
+  });
+});
+
+// P06-205: the owner found "위치 꺼짐 · 2" under the chip 위치 꺼짐 saying it again.
+describe("the friend panel's group heads", () => {
+  it('show in no chip of one group', async () => {
+    const user = await openPanel();
+
+    await user.press(screen.getByRole('button', { name: '위치 꺼짐 2' }));
+
+    expect(sectionHeaders()).toEqual([]);
   });
 });

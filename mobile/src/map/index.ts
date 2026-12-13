@@ -10,6 +10,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The app's one map. A screen shows a map with `Map` and nothing else: no screen calls a map SDK or the native
@@ -17,6 +18,7 @@
 export {
   CAMERA_BOUNDS,
   CAMPUS_BOUNDS,
+  MAIN_GATE,
   CAMPUS_CAMERA,
   centreOf,
   isInside,

@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type GoldPair, type PairSide } from './gold.ts';
@@ -20,6 +21,7 @@ import {
   sessionId,
   stepOfPost,
   type StepMode,
+  type StepOptions,
 } from './same-event-step.ts';
 
 // Evaluation B's scores (metrics document, 2 B): the step over each post the set pairs with an earlier one, and each pair
@@ -227,11 +229,12 @@ export async function scoreB(
   readings: Map<string, PostReading>,
   mode: StepMode,
   ask: AskAboutPost,
+  options: StepOptions & { step?: (newPost: NewPost) => Promise<SessionFate[]> } = {},
 ): Promise<ScoreB> {
   const fates = new Map<string, SessionFate[]>();
   for (const newPost of newPosts(pairs, readings)) {
     // oxlint-disable-next-line no-await-in-loop -- one call at a time, so that the budget is checked between them
-    fates.set(newPost.reading.post.post, await stepOfPost(newPost, mode, ask));
+    fates.set(newPost.reading.post.post, await (options.step?.(newPost) ?? stepOfPost(newPost, mode, ask, options)));
   }
   const results = pairs.map((pair) => pairResult(pair, fates.get(storedAndNew(pair).fresh.post) ?? []));
   const truths = results.filter(({ sameEvent }) => sameEvent);

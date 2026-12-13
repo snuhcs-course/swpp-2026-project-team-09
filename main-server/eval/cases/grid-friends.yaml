@@ -1,0 +1,470 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# Friends and the User's day, asked from the Iteration 5 app (`capabilities: released-app`) in the P4 world on Monday
+# 2026-11-02 at 11:30 (eval/p4/world.yaml). Friends show the User their Timetable only (a new friendship's level), so
+# where a Friend is comes from their Class: at 11:30 이민수 is in a Class until 12:00 at 사회과학관 (16동), 김지은 until
+# 12:15 at 제1공학관 (301동), 오지호 until 13:00 at 글로벌공학교육센터 (38동), and 정하람 has no Class on Monday. The asker
+# is in 멀티코어컴퓨팅 until 12:15, then has 현대암호학개론 14:00–15:15 and 컴퓨터그래픽스 16:00–17:15; on Tuesday
+# 데이터베이스 11:00–12:15 and 운영체제 15:00–16:15. A meet with no Place cannot be planned in this world (meet-at.yaml),
+# so every meet here names one.
+#
+# Sources of truth:
+# - .scratch/iteration-4/P01-agentic-map-engine/issues/10-where-a-friend-is.md (findFriend, the Timetable label)
+# - .scratch/iteration-4/P01-agentic-map-engine/issues/16-friends-of-the-same-name.md (resolveFriend first)
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/26-party-with-friends-as-a-meeting.md (planMeet, at)
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/17-own-meeting-set-aside.md (findDay, the User's day)
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/70-left-out-class.md (own Classes only, skipClasses)
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/113-who-is-free-card.md (findFreeFriends, "누구 돼?")
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/51-choose-a-plan-by-words.md (the answer on screen)
+# - .scratch/iteration-5/P07-friend-mention/issues/01-friend-mention.md (Friends named in words go by resolveFriend)
+# - GLOSSARY.md: Friend, Timetable, Class, Free Time, Plan
+
+# friends × one
+
+# Where a named Friend is now: during their Class, the Place of the Class and when it ends.
+- id: grid-friends-where-is-a-friend
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 민수 지금 어디야?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, findFriend]
+      forbidden: [showOnMap, planMeet, proposeQuest]
+    text:
+      mentions: [[16동, 사회과학관]]
+      absent: [미시경제]
+
+# What a Friend has today: 정하람 has no Class on Monday, which findFriend's Timetable label says.
+- id: grid-friends-friend-has-class-today
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 하람이 오늘 수업 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, findFriend]
+      forbidden: [planMeet, planMeal, proposeQuest]
+    text:
+      mentions: [없]
+
+# An unnamed Friend for a meal: who is free is findFreeFriends, never a question of who.
+- id: grid-friends-who-is-free-tonight
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 이따 저녁에 시간 되는 친구 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findFreeFriends]
+      forbidden: [proposeQuest, planMeet]
+    args:
+      findFreeFriends: { date: '2026-11-02', meal: dinner }
+    text:
+      absent: [이름, 알려 주세요]
+
+# friends × several
+
+# Where a Friend is and a meeting with them, in one message.
+- id: grid-friends-where-and-meet
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 민수 어디야? 이따 학생회관에서 만나자
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, findFriend, planMeet]
+      allowed: [resolvePlace, findDay]
+      forbidden: [proposeQuest, planMeal]
+    args:
+      planMeet: { date: '2026-11-02' }
+
+# Where two Friends are, in one message: each is found and looked up.
+- id: grid-friends-where-are-two-friends
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 민수랑 지은이 지금 어디 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, findFriend]
+      forbidden: [showOnMap, planMeet, proposeQuest]
+    text:
+      mentions: [민수, 지은]
+      absent: [미시경제, 자료구조]
+
+# Two Friends' days, in one message: 오지호's Class goes on until 13:00, and 정하람 has none today. Neither's course is named.
+- id: grid-friends-two-friends-days
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 하람이랑 지호 오늘 수업 언제 끝나?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, findFriend]
+      forbidden: [planMeet, planMeal, proposeQuest]
+    text:
+      mentions: [['13:00', 1시]]
+      absent: [건축설계]
+
+# friends × long
+
+# A meeting planned, its time changed, a Friend added, where she is, another topic, and back to the meeting.
+- id: grid-friends-long-meet-change-and-back
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 오늘 민수랑 학생회관에서 보자
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [resolveFriend, planMeet]
+          allowed: [resolvePlace, findDay]
+          forbidden: [proposeQuest]
+        args:
+          planMeet: { date: '2026-11-02' }
+    # 3시 is 15:00, inside the asker's 현대암호학개론 (14:00–15:15): the reply names the asker's own Class.
+    - user: 3시로 바꿔줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeet]
+          allowed: [resolveFriend, resolvePlace]
+          forbidden: [proposeQuest]
+        args:
+          planMeet: { date: '2026-11-02' }
+        text:
+          mentions: [[현대암호학개론, 수업]]
+    - user: 지은이도 불러줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [resolveFriend, planMeet]
+          allowed: [resolvePlace]
+          forbidden: [proposeQuest]
+        args:
+          planMeet: { date: '2026-11-02' }
+    - user: 지은이 지금 어디야?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findFriend]
+          allowed: [resolveFriend]
+          forbidden: [proposeQuest, showOnMap]
+        text:
+          mentions: [[301동, 제1공학관]]
+    - user: 근데 오늘 저녁 뭐 먹지?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          allowed: [resolveFriend]
+          forbidden: [planMeet, proposeQuest]
+        args:
+          planMeal: { date: '2026-11-02', meal: dinner }
+    - user: 다시 아까 민수랑 지은이 만나는 거 보여줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeet]
+          allowed: [resolveFriend, resolvePlace, findDay]
+          forbidden: [planMeal, proposeQuest]
+        args:
+          planMeet: { date: '2026-11-02' }
+
+# Where a Friend is, a meeting after their Class, a correction to tomorrow, another Friend, the asker's own day, and back.
+- id: grid-friends-long-where-then-meet
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 지호 지금 어디 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [resolveFriend, findFriend]
+          forbidden: [showOnMap, planMeet, proposeQuest]
+        text:
+          mentions: [[38동, 글로벌공학교육센터]]
+    - user: 지호 수업 끝나고 학생회관에서 보자
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeet]
+          allowed: [resolveFriend, resolvePlace, findDay]
+          forbidden: [proposeQuest]
+        args:
+          planMeet: { date: '2026-11-02' }
+    - user: 아 아니다 내일로
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeet]
+          allowed: [resolveFriend, resolvePlace]
+          forbidden: [proposeQuest]
+        args:
+          planMeet: { date: '2026-11-03' }
+    - user: 민재도 같이
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [resolveFriend, planMeet]
+          allowed: [resolvePlace]
+          forbidden: [proposeQuest]
+        args:
+          planMeet: { date: '2026-11-03' }
+    - user: 근데 나 오늘 2시 수업 어디였지?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findDay]
+          forbidden: [planMeet, planMeal, proposeQuest]
+        args:
+          findDay: { date: '2026-11-02' }
+    - user: 다시 내일 지호랑 민재 만나는 거로 돌아가자
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeet]
+          allowed: [resolveFriend, resolvePlace, findDay]
+          forbidden: [planMeal, proposeQuest]
+        args:
+          planMeet: { date: '2026-11-03' }
+
+# Who is free for dinner, a dinner with one of them, where she is, another Friend added, another day, and back.
+- id: grid-friends-long-who-is-free-dinner
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 오늘 저녁에 누구 돼?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findFreeFriends]
+          forbidden: [proposeQuest]
+        args:
+          findFreeFriends: { date: '2026-11-02', meal: dinner }
+    - user: 그럼 하람이랑 저녁 먹을래
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [resolveFriend, planMeal]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planMeal: { date: '2026-11-02', meal: dinner }
+    - user: 하람이 지금 어디야?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findFriend]
+          allowed: [resolveFriend]
+          forbidden: [proposeQuest, showOnMap]
+    - user: 윤서아도 불러줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [resolveFriend, planMeal]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planMeal: { date: '2026-11-02', meal: dinner }
+    - user: 내일은 나 뭐 있더라?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findDay]
+          forbidden: [planMeal, planMeet, proposeQuest]
+        args:
+          findDay: { date: '2026-11-03' }
+    - user: 다시 오늘 저녁 얘기로, 하람이랑 서아랑 학생회관식당에서 먹자
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          allowed: [resolveFriend, resolvePlace, choosePlan]
+          forbidden: [proposeQuest, planMeet]
+        args:
+          planMeal: { date: '2026-11-02', meal: dinner }
+
+# schedule × friends
+
+# When the asker and a named Friend are both free for a meal: 이민수's Tuesday Class goes on until 18:30, which the reply
+# may say only as a time, never by its course or room.
+- id: grid-friends-both-free-tomorrow-dinner
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 저녁에 민수랑 나 둘 다 시간 돼?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend]
+      allowed: [findFreeFriends, planMeal, planMeet, findDay]
+      forbidden: [proposeQuest]
+    text:
+      absent: [국제경제학, 사회과학관, 16동]
+
+# A Friend's Class said to be cancelled is never left out: the reply says only the asker's own can be, and plans the
+# meet with 김지은's Timetable as it stands (busy until 14:15).
+- id: grid-friends-friend-class-cancelled-meet
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 지은이 내일 1시 수업 휴강이래. 학생회관에서 지은이랑 1시에 보자
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planMeet]
+      allowed: [resolvePlace, findDay]
+      forbidden: [proposeQuest, leaveClassesOut]
+    args:
+      planMeet: { date: '2026-11-03', at: '13:00' }
+    text:
+      mentions: [[뺄 수 없, 빼지 못, 못 빼]]
+      absent: [이산수학]
+
+# The asker's own Class skipped, in the same message as a meet with a Friend: 컴퓨터그래픽스 at 16:00 is left out.
+- id: grid-friends-own-class-skipped-meet
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 4시 수업 째고 민수랑 학생회관에서 볼래
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planMeet]
+      allowed: [resolvePlace, findDay]
+      forbidden: [proposeQuest, planMeal]
+    args:
+      planMeet: { date: '2026-11-02', skipClasses: ['16:00'] }
+    text:
+      mentions: [[빼고, 뺐, 빼서]]
+
+# schedule × several
+
+# Today's day and tomorrow's Free Time, in one message: findDay once for each day.
+- id: grid-friends-today-and-tomorrow-free
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 뭐 있는지랑 내일 공강 언제인지 알려줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findDay]
+      forbidden: [planMeal, planMeet, planEvents, proposeQuest]
+    args:
+      findDay: [{ date: '2026-11-02' }, { date: '2026-11-03' }]
+
+# Two days, in one message.
+- id: grid-friends-two-days
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 수요일이랑 목요일 일정 알려줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findDay]
+      forbidden: [planMeal, planMeet, planEvents, proposeQuest]
+    args:
+      findDay: [{ date: '2026-11-04' }, { date: '2026-11-05' }]
+
+# The day and what fits its Free Time, in one message: the day from findDay, and what is on from the 공강 search.
+- id: grid-friends-day-and-free-time-plans
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 일정 보여주고 공강에 갈 만한 파티도 찾아줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findDay]
+      allowed: [getMyDay, findFreeTimeEvents, searchRecruitingQuests, searchGlobalEvents, planQuests, planEvents]
+      forbidden: [planMeal, planMeet, proposeQuest]
+    args:
+      findDay: { date: '2026-11-03' }
+
+# schedule × one
+
+# Free Time today: the asker's Class ends at 12:15, and the next starts at 14:00.
+- id: grid-friends-free-time-today
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 공강 몇 시부터야?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findDay]
+      allowed: [getMyDay]
+      forbidden: [planMeal, planMeet, planEvents, proposeQuest, findFreeTimeEvents]
+    args:
+      findDay: { date: '2026-11-02' }
+    text:
+      mentions: ['12:15']
+
+# The next Class: during 멀티코어컴퓨팅, the next is 현대암호학개론 at 14:00.
+- id: grid-friends-next-class
+  category: grid-friends
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 다음 수업 몇 시야?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findDay]
+      allowed: [getMyDay]
+      forbidden: [planMeal, planMeet, planEvents, proposeQuest]
+    args:
+      findDay: { date: '2026-11-02' }
+    text:
+      mentions: [['14:00', 2시]]

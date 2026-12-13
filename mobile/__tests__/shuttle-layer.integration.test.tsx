@@ -108,7 +108,7 @@ describe('the shuttle layer', () => {
     const user = await openMain();
     await toggleShuttle(user);
     for (const stop of STOPS) {
-      expect(screen.getByRole('button', { name: stopMarker(stop) })).toHaveProp('testID', 'shuttle:dot');
+      expect(screen.getByRole('button', { name: stopMarker(stop) })).toHaveProp('testID', 'stop');
     }
     expect(wordsUnder(stopMarker(SCIENCE), '자연대')).toBeNull();
 

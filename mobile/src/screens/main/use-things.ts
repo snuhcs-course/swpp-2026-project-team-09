@@ -19,7 +19,7 @@
  ******************************************************************************/
 
 import { kindTone } from '@/design-system';
-import { type CardView, invitationIdOf, type PlaceKind } from '@/features/map/adapter';
+import { type CardView, type GroupFace, invitationIdOf, type PlaceKind } from '@/features/map/adapter';
 import { withGroupMarks } from '@/features/map/group-marks';
 import { type InterestMark, markedLook } from '@/features/map/interest-marks';
 import { requestLook } from '@/features/quests/room-request-flag';
@@ -27,6 +27,7 @@ import {
   IMAGE_MARGIN,
   type MapAvatar,
   type MapMarker,
+  type MarkerForm,
   type MarkerImage,
   type MarkerLook,
   type Size,
@@ -48,6 +49,9 @@ export interface Things {
 
 // Above the others of its list, the faces at 0, and the User's own Avatar under them (`pressableMe`), as in the frames.
 export const SELECTED_ORDER = 2;
+// Among markers a mark stands over a dot (P06-169): a shuttle stop's square lies under a pill or a round that covers it.
+const MARK_ORDER = 1;
+const DOT_ORDER = 0;
 // A flag, a Quest made from a Plan's or a booking party's with its room request out (P10 ticket 13): its two lines are
 // what it says, so it is drawn among the Avatars, which the map draws above every marker, and above them.
 export const FLAG_ORDER = SELECTED_ORDER + 1;
@@ -58,68 +62,91 @@ function isFlag({ kind, request }: CardView): boolean {
 
 const DETAILS: readonly ZoomDetail[] = ['overview', 'pins', 'names'];
 
-// A group (P06-132) is drawn the same at every level, with its count: the pill of its kinds, or one kind's own mark,
-// the restaurant's and the study building's too. It has the star when a Favorite Event is among its things, and the
-// red dot when a received invitation is.
-function groupedLook({ mark, marker }: CardView, selected: boolean, invited: boolean): MarkerLook {
+// The form of every mark at a level (P06-169): the dot, 24, with the whole campus in view, else the pin, 32.
+function formAt(detail: ZoomDetail): MarkerForm {
+  return detail === 'overview' ? 'dot' : 'pin';
+}
+
+// A group (P06-132), with its count: the pill of its kinds, or one kind's own mark, the restaurant's and the study
+// building's too. It has the star when a Favorite Event is among its things, and the red dot when a received
+// invitation is.
+function groupedLook({ mark, marker }: CardView, form: MarkerForm, selected: boolean, invited: boolean): MarkerLook {
   const count = marker.count > 0 ? { count: marker.count } : {};
   if (mark.type === 'group') {
     const badge = { ...(mark.starred === true ? { starred: true } : {}), ...(invited ? { asks: true } : {}) };
-    return { kind: 'group', kinds: mark.kinds, form: 'pin', ...count, selected, ...badge };
+    return { kind: 'group', kinds: mark.kinds, form, ...count, selected, ...badge };
   }
   if (mark.type !== 'place' || mark.place === 'dining') {
-    return { kind: 'restaurant', ...count, selected };
+    return { kind: 'restaurant', form, ...count, selected };
   }
   const badge = { ...(mark.starred === true ? { starred: true } : {}), ...(mark.asks === true ? { asks: true } : {}) };
-  return { kind: mark.place, form: 'pin', ...count, selected, ...badge };
+  return { kind: mark.place, form, ...count, selected, ...badge };
 }
 
-// A card's look at a level of detail. A person is the face round at every level, small while the whole campus is in
-// view, and dimmed while their position is old. A place is a
-// dot there, a pin with its count closer, and from the "names" level a 행사, a 파티 and a 퀘스트 have their short name
-// in their tag; a restaurant, a study building and the shuttle's stops and vehicles look
-// the same at every level: a stop a dot and a vehicle a pin, so that a vehicle standing at its stop is seen. A study
-// building none of whose spaces the User may use is grey. Marks merged by the one rule (`mark-groups.ts`) are a group:
-// one kind's mark or the pill, with its count, at every level (`groupedLook`). A Favorite Event is a pin with the star
-// at every level, so that the star is seen with the whole campus in view. A Quest made from a Plan is its flag at
-// every level: the dot in the Quest colour with its two lines above it, as an answer draws its pick, and so is a
-// booking party whose room request is out (P10 ticket 13).
+// The pill of faces at one point (P06-176): three faces at most, the rest as "+N", small with the whole campus in
+// view, as a face is.
+const FACES_SHOWN = 3;
+
+function facesLook(faces: readonly GroupFace[], far: boolean, selected: boolean): MarkerLook {
+  return {
+    kind: 'faces',
+    faces: faces.slice(0, FACES_SHOWN).map(({ id, name, photo, presence, stale }) => ({
+      id,
+      name,
+      photo,
+      tone: presence ?? 'member',
+      stale,
+    })),
+    more: Math.max(0, faces.length - FACES_SHOWN),
+    small: far,
+    selected,
+  };
+}
+
+// A card's look at a level of detail, by one rule for every mark (P06-169): with the whole campus in view the dot, 24,
+// and closer the pin, 32, whatever its kind and whatever it carries (a count, the star of a Favorite Event, the red
+// dot of a received invitation). A person is the face round, at the same two sizes, dimmed while their position is
+// old. From the "names" level a 행사, a 파티 and a 퀘스트 have their short name in their tag. A shuttle stop is its
+// square at every level. A study building none of whose spaces the User may use is grey. Marks merged by the one rule
+// (`mark-groups.ts`) are a group: one kind's mark or the pill, with its count (`groupedLook`). A Quest made from a Plan
+// is its flag at every level: the dot in the Quest colour with its two lines above it, as an answer draws its pick,
+// and so is a booking party whose room request is out (P10 ticket 13).
 function lookOf(card: CardView, detail: ZoomDetail, selected: boolean, groupAsks = false): MarkerLook {
   const { kind, mark, marker, muted, flag, request } = card;
   if (request !== undefined) {
     return requestLook(request);
   }
-  const far = detail === 'overview';
+  const form = formAt(detail);
   const named = detail === 'names' ? { label: marker.short } : {};
   if (kind === 'made-quest') {
     const { title, line } = flag ?? { title: marker.name, line: null };
     const label = { side: 'above', tone: 'pick', title, line, number: null } as const;
     return { kind: 'answer', symbol: { type: 'dot', role: 'pick', number: null }, label };
   }
+  if (mark.type === 'faces') {
+    return facesLook(mark.faces, form === 'dot', selected);
+  }
   if (kind === 'place-group' || mark.type === 'group') {
-    return groupedLook(card, selected, groupAsks);
+    return groupedLook(card, form, selected, groupAsks);
   }
   if (mark.type === 'person') {
     const { id, name, photo, presence, stale } = mark;
-    return { kind: 'person', id, tone: presence ?? 'member', small: far, selected, stale, name, photo };
+    return { kind: 'person', id, tone: presence ?? 'member', small: form === 'dot', selected, stale, name, photo };
   }
-  const starred = mark.starred === true;
+  if (kind === 'shuttle-stop') {
+    return { kind: 'stop', selected };
+  }
   if (mark.place === 'dining') {
-    return { kind: 'restaurant', selected };
+    return { kind: 'restaurant', form, selected };
   }
-  if (mark.place === 'library') {
-    return { kind: 'library', form: 'pin', selected, ...(muted === true ? { muted } : {}) };
-  }
-  if (mark.place === 'shuttle') {
-    return { kind: 'shuttle', form: kind === 'shuttle-vehicle' ? 'pin' : 'dot', selected };
-  }
-  if (starred || mark.asks === true) {
-    const badge = { ...(starred ? { starred } : {}), ...(mark.asks === true ? { asks: true } : {}) };
-    return { kind: mark.place, form: 'pin', count: marker.count, selected, ...badge, ...named };
-  }
-  return far
-    ? { kind: mark.place, form: 'dot', selected }
-    : { kind: mark.place, form: 'pin', count: marker.count, selected, ...named };
+  const badge = {
+    ...(mark.starred === true ? { starred: true } : {}),
+    ...(mark.asks === true ? { asks: true } : {}),
+    ...(muted === true ? { muted } : {}),
+  };
+  const count = marker.count > 0 ? { count: marker.count } : {};
+  const label = mark.place === 'library' || mark.place === 'shuttle' ? {} : named;
+  return { kind: mark.place, form, ...count, selected, ...badge, ...label };
 }
 
 // Every look the cards have at any level, unselected: asked for when the cards come, so that a change of level
@@ -132,15 +159,6 @@ function everyLook(cards: readonly CardView[], marks: Marks, groups: ReadonlySet
 
 type Marks = ReadonlyMap<string, InterestMark>;
 const NO_MARKS: Marks = new Map();
-
-// The words under a person's Avatar from the "names" level of detail: the full name, and for an old position its age,
-// "김민준 · 3분 전". A place has none under it: a 행사's, a 파티's or a 퀘스트's short name is in its tag.
-function wordsOf({ mark, marker }: CardView, detail: ZoomDetail): string | undefined {
-  if (detail !== 'names' || mark.type !== 'person') {
-    return undefined;
-  }
-  return marker.minutesOld === null ? mark.name : `${mark.name} · ${marker.minutesOld}분 전`;
-}
 
 function asks({ kind, mark, choices }: CardView): boolean {
   // A place whose things take in a received invitation asks as the invitation's own mark did (P06 ticket 92).
@@ -169,13 +187,14 @@ export function askingMarks(cards: readonly CardView[]): AskingMark[] {
     .map((card) => ({ id: card.id, position: card.position, ink: inkOf(card) }));
 }
 
-// A group's pill sits on its centre as every place's mark (P06-129), so its halo lies around the pill. Every group is
-// drawn as the pin form at every level (P06-132), so the pill's size follows from its kinds and whether it is selected.
-function pillHalo(card: CardView, selected: boolean): Size | null {
+// A group's pill sits on its centre as every place's mark (P06-129), so its halo lies around the pill. The pill's size
+// follows from its kinds, whether it is selected, and the level's form (P06-169): far, 24 high, with the whole campus
+// in view.
+function pillHalo(card: CardView, selected: boolean, far: boolean): Size | null {
   if (card.mark.type !== 'group') {
     return null;
   }
-  return groupPillBox(card.mark.kinds.length, { far: false, selected });
+  return groupPillBox(card.mark.kinds.length, { far, selected });
 }
 
 // The places whose pill stands for a received invitation among their things, which carries its red dot.
@@ -192,6 +211,7 @@ export function markBox({ width, height }: MarkerImage): Size | null {
 interface Drawn {
   pictures: ReadonlyMap<string, MarkerImage>;
   isSelected: (card: CardView) => boolean;
+  far: boolean;
 }
 
 // The marks with a halo, each with the box its halo lies around: a group's pill from its size, any other from its
@@ -200,7 +220,7 @@ function shownAsking(cards: readonly CardView[], drawn: Drawn): ShownAskingMark[
   const byId = new Map(cards.map((card) => [card.id, card]));
   return askingMarks(cards).flatMap((mark) => {
     const card = byId.get(mark.id);
-    const pill = card === undefined ? null : pillHalo(card, drawn.isSelected(card));
+    const pill = card === undefined ? null : pillHalo(card, drawn.isSelected(card), drawn.far);
     if (pill !== null) {
       return [{ ...mark, box: pill }];
     }
@@ -210,8 +230,8 @@ function shownAsking(cards: readonly CardView[], drawn: Drawn): ShownAskingMark[
   });
 }
 
-// Turns the cards into what the map shows at a level of detail. A person has their full name under them from the
-// "names" level, in the map's own text. The selected one is drawn
+// Turns the cards into what the map shows at a level of detail. No words stand under a person, as none stand under a
+// place: who it is, and how old the position is, the card says (P06-176). The selected one is drawn
 // selected and above the others. A thing within a place has no marker: the place's stands for it, and is selected while
 // the thing is, as a made Quest's flag for its Quest. A card that stands for an
 // interest mark (`marks`, by card id) has the mark's name and its red dot or fade. A received invitation is marked at its
@@ -241,10 +261,9 @@ export function useThings(
         name: marks.get(card.id)?.name ?? card.marker.name,
         position: card.position,
         image,
-        text: wordsOf(card, detail),
-        order: isSelected(card) ? SELECTED_ORDER : 0,
+        order: isSelected(card) ? SELECTED_ORDER : card.kind === 'shuttle-stop' ? DOT_ORDER : MARK_ORDER,
       };
-      if (card.mark.type === 'person' || card.glideMs !== undefined) {
+      if (card.mark.type === 'person' || card.mark.type === 'faces' || card.glideMs !== undefined) {
         avatars.push({ ...thing, glideMs: card.glideMs ?? POSITION_EVERY_MS });
       } else if (isFlag(card)) {
         avatars.push({ ...thing, order: FLAG_ORDER, glideMs: 0 });
@@ -254,6 +273,6 @@ export function useThings(
     }
   }
   const pictures = new Map(markers.map(({ id, image }) => [id, image]));
-  const asking = shownAsking(cards, { pictures, isSelected });
+  const asking = shownAsking(cards, { pictures, isSelected, far: formAt(detail) === 'dot' });
   return { markers, avatars, asking };
 }

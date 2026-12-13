@@ -60,14 +60,21 @@ describe('the button row', () => {
 });
 
 describe("the button row's single cell and states", () => {
-  it('draws a card with no main action as one outlined button the row’s width', async () => {
+  // P06-173 (the owner on a Friend's card, 2026-12-01): a button alone is the main one, filled, whichever it was given as.
+  it('draws a lone button as the main one, filled, the row’s width', async () => {
     await render(<ButtonRow other={{ label: '바꾸기', onPress: noop }} />);
 
-    expect(screen.queryByTestId('button-row-main')).toBeNull();
+    expect(screen.getByTestId('button-row-main')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: '바꾸기' })).toHaveStyle({
       alignSelf: 'stretch',
-      backgroundColor: color.surface,
+      backgroundColor: color.snuBlue,
     });
+  });
+
+  it('keeps a lone button that cannot be undone outlined in the danger colour', async () => {
+    await render(<ButtonRow other={{ label: '나가기', onPress: noop, danger: true }} />);
+
+    expect(screen.getByRole('button', { name: '나가기' })).not.toHaveStyle({ backgroundColor: color.snuBlue });
   });
 
   it('draws nothing without an action', async () => {

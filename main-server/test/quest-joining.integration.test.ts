@@ -5,6 +5,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -135,13 +136,13 @@ describe('Joining a Quest that does not take the User', () => {
 });
 
 describe('Joining a Quest for a Global Event the User holds a Quest for', () => {
-  it('deletes the Quest the User held alone, with its Sub Quests and the User’s progress', async () => {
+  it('deletes the Quest the User held alone, with its Sub Quests and the User’s mark of done', async () => {
     const [leader, user] = await Promise.all([signInUser(app), signInUser(app)]);
     const event = await storeEvent(prisma);
     const questId = await attendedQuest(leader, event.id);
     const { questId: alone } = await questFor(app, user, event.id);
-    const subQuestId = await subQuestIn(app, user, alone);
-    await markDone(app, user, { questId: alone, subQuestId });
+    await subQuestIn(app, user, alone);
+    await markDone(app, user, alone);
 
     const response = await joinQuest(app, user, questId);
 
@@ -149,7 +150,7 @@ describe('Joining a Quest for a Global Event the User holds a Quest for', () => 
     expect((await getQuests(app, user)).body).toMatchObject([{ id: questId }]);
     expect(await prisma.quest.count({ where: { id: alone } })).toBe(0);
     expect(await prisma.subQuest.count({ where: { questId: alone } })).toBe(0);
-    expect(await prisma.subQuestProgress.count({ where: { subQuestId } })).toBe(0);
+    expect(await prisma.questHolder.count({ where: { questId: alone } })).toBe(0);
   });
 
   it('is refused while the User holds a Shared Quest for it, which stays', async () => {

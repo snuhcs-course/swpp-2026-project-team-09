@@ -23,6 +23,8 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { IconName } from './icon';
@@ -94,6 +96,12 @@ export const color = {
   // so that a band that crosses itself stays one colour.
   routeOn: '#5679E4',
   routeShuttleOn: '#C9B0EE',
+  // The Tour's (P09) own: the gold of the lit thing's ring, the chapter label and the done steps' dots, its deeper
+  // shade, the warm paper of the guide's bubble and sheets, and the words "밝은 곳을 눌러 봐" on it.
+  tourGold: '#F2C14E',
+  tourGoldDeep: '#E9A920',
+  tourPaper: '#FFFDF7',
+  tourHint: '#8A6A10',
 } as const;
 
 // A 4-point grid. The key is the design system's step: space[4] is `space-4`, 16 points.
@@ -208,13 +216,10 @@ export const glass = {
 // user's 가안, 2026-11-30, red chosen over grey).
 export const overlapHatch: string = color.meal;
 
-// The colour that says what a person is doing: a status's dot on an Avatar, a row's dot in the friend list and the
-// fill of a person's marker on the map. `member` is a member of the User's Party who is not a Friend.
+// The colour of a person: a status's dot on an Avatar, a row's dot in the friend list and the rim of a person's
+// marker on the map. `on` is a Friend whose position is shared, `member` a member of the User's Party who is not a
+// Friend.
 export const presence = {
-  free: color.live,
-  class: color.snuBlue,
-  moving: color.warning,
-  // A Friend whose position is shared, with no status beyond it.
   on: color.live,
   off: color.inkSubtle,
   member: color.party,
@@ -227,6 +232,7 @@ export const questTone = {
   class: { round: color.inkMuted, kicker: color.inkMuted },
   open: { round: color.snuBlue, kicker: color.ink },
   closed: { round: color.snuBlue, kicker: color.ink },
+  alone: { round: color.snuBlue, kicker: color.ink },
 } as const;
 
 // The 새내기 가이드's own colour, a rose on its soft ground (the user's choice of 2026-11-30), apart from the key navy

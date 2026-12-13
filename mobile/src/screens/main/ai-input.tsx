@@ -17,16 +17,20 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
-import { type LayoutChangeEvent, Pressable, StyleSheet, type TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, type TextInput, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { USER_MESSAGE_MAX } from '@/api/assistant-types';
 import type { Mention } from '@/api/mention-types';
 import { color, Icon, radius, space, TextEntry, text, glassPanel } from '@/design-system';
 import type { Restore } from '@/features/assistant/restore';
+import { noteAssistantOpened } from '@/telemetry';
 import { AI_INPUT } from './layout';
+import { useBarHeight } from './bar-height';
 import { MentionList } from './mention-list';
 import { type MentionFriend, type Mentions, useMentions } from './use-mentions';
 
@@ -71,17 +75,6 @@ const BAR_RADIUS = 28;
 const BAR_RADIUS_TALL = 22;
 const NO_FRIENDS: readonly MentionFriend[] = [];
 
-// The bar's height from its own layout, whole: a change under 1 is no change. What it sets, the corners and the room
-// the answer frame's card keeps (`useToldRoom`), does not change it.
-function useBarHeight(): [number, (event: LayoutChangeEvent) => void] {
-  const [height, setHeight] = useState<number>(AI_INPUT.height);
-  const laidOut = ({ nativeEvent }: LayoutChangeEvent): void => {
-    const next = Math.round(nativeEvent.layout.height);
-    setHeight((last) => (Math.abs(next - last) < 1 ? last : next));
-  };
-  return [height, laidOut];
-}
-
 // The field's words. A failed message's words go into the empty field once per failure, and out again, if still as
 // they were put, once that failure is no longer the last thing said (다시 시도 sent them again, or the conversation
 // was forgotten). What the User wrote meanwhile stays.
@@ -105,8 +98,15 @@ function useOwnFocus(
   mention: Pick<Mentions, 'mentionOnFocus' | 'dropUntouched'>,
 ): FieldProps['input'] {
   const focused = useRef(false);
+  // The Assistant's opening by its input (P08 ticket 18) was told: once from the focus until the keyboard goes down or
+  // the field lets the focus go, although both the focus and the keyboard coming up call `onFocus`.
+  const told = useRef(false);
   const onFocus = useRef((): void => undefined);
   onFocus.current = (): void => {
+    if (!told.current) {
+      told.current = true;
+      noteAssistantOpened('input_focused');
+    }
     mention.mentionOnFocus(props.onFocus?.() ?? null);
   };
   const onDown = useRef((): void => undefined);
@@ -115,6 +115,7 @@ function useOwnFocus(
     if (up && focused.current) {
       onFocus.current();
     } else if (!up) {
+      told.current = false;
       onDown.current();
     }
   }, [up]);
@@ -126,6 +127,7 @@ function useOwnFocus(
     },
     onBlur: () => {
       focused.current = false;
+      told.current = false;
     },
   };
 }
@@ -254,7 +256,7 @@ export function AiInput(props: AiInputProps): ReactElement {
   const [message, setMessage] = useMessage(restore ?? null);
   const mention = useMentions(message, setMessage, props.friends ?? NO_FRIENDS);
   const input = useOwnFocus(props, lift > 0, mention);
-  const [height, laidOut] = useBarHeight();
+  const [height, bar] = useBarHeight(onSend, inCard);
   useToldRoom(onHeight, height, beside === null ? null : rowHeight);
   const canSend = message.trim() !== '';
   useEffect(() => {
@@ -267,7 +269,7 @@ export function AiInput(props: AiInputProps): ReactElement {
   return (
     <>
       <View
-        onLayout={laidOut}
+        {...bar}
         style={[
           styles.bar,
           { bottom: AI_INPUT.bottom + lift },

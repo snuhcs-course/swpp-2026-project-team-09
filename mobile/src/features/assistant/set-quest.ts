@@ -3,6 +3,7 @@
  *
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, KeptQuest } from '@/api/assistant-types';
@@ -85,9 +86,11 @@ function toldOf(people: readonly string[]): string {
   return people.length > 2 ? `${first} 외 ${String(people.length - 1)}명` : people.join(', ');
 }
 
-// The tag of a Quest already set at its place on the map: "잡힌 점심 12:16".
+// The tag of a Quest already set at its place on the map: "잡힌 점심 12:16", and for any other kind "잡힌 퀘스트 14:00"
+// (P06 ticket 180).
 export function keptTagOf({ kind, startAt }: Pick<KeptQuest, 'kind' | 'startAt'>): string {
-  return `잡힌 ${KIND_WORDS[kind]} ${koreaClock(startAt)}`;
+  const word = kind === 'meal-lunch' || kind === 'meal-dinner' ? KIND_WORDS[kind] : '퀘스트';
+  return `잡힌 ${word} ${koreaClock(startAt)}`;
 }
 
 // The answer's line once 바꾸기 changed a meeting or a meal in place (P04 ticket 17): its new time, and whom it told.

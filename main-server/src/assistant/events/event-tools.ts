@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -15,7 +16,8 @@ import { defineTool, noneFound, type Tool } from '../feature.js';
 import { presentAnswer } from '../presented.js';
 import { clockOf, type DayItem } from '../free-time/free-time.js';
 import { skipFor, skipParameters } from '../free-time/left-out-classes.js';
-import { dateInput, outOfReach } from '../free-time/tool-parts.js';
+import { dateInput } from '../free-time/tool-parts.js';
+import { dayOutOfReach } from '../recalculation-reach.js';
 import { outOfReachDay } from '../taken-off.js';
 import { overToday } from '../over-today.js';
 import { askOffer, type PastAsk } from '../past-time.js';
@@ -68,7 +70,7 @@ export function planEvents(plans: EventsPlanService): Tool {
     input,
     run: async (args, { userId, now, context, found, presented }) => {
       const { date, eventIds } = args;
-      if (outOfReach(date, now)) {
+      if (dayOutOfReach(date, eventIds !== undefined, now)) {
         return outOfReachDay(date, { presented, context }, { kind: 'events' });
       }
       found.refuseUnfound('globalEvent', eventIds ?? []);

@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -136,9 +137,9 @@ describe('A shuttle at the boarding stop or just past it', () => {
   });
 
   it('leaves the walk either way, rather than the average wait', () => {
-    expect(walkWith('301동')).toEqual(['301동 → SK경영관(58동) 걸어서 20분 · 앱의 도보표', '셔틀은 28분 걸려 걸어요']);
+    expect(walkWith('301동')).toEqual(['301동 → 58동 SK경영관 걸어서 20분 · 앱의 도보표', '셔틀은 28분 걸려 걸어요']);
     expect(walkWith('유전공학연구소')).toEqual([
-      '301동 → SK경영관(58동) 걸어서 20분 · 앱의 도보표',
+      '301동 → 58동 SK경영관 걸어서 20분 · 앱의 도보표',
       '셔틀은 25분 걸려 걸어요',
     ]);
   });
@@ -183,9 +184,9 @@ describe('The shuttle against the walk', () => {
   it('is not taken when it arrives 2 minutes earlier, and the basis says why', () => {
     const lookup = lookupOf({ travel: timed(15) });
 
-    expect(linesOf(lookup)).toEqual(['SK경영관(58동)은 여기예요', '지금 있는 301동에서 걸어서 15분']);
+    expect(linesOf(lookup)).toEqual(['58동 SK경영관은 여기예요', '지금 있는 301동에서 걸어서 15분']);
     expect(lookup.basis).toEqual([
-      '301동 → SK경영관(58동) 걸어서 15분 · 앱의 도보표',
+      '301동 → 58동 SK경영관 걸어서 15분 · 앱의 도보표',
       '셔틀은 13분으로 걷기보다 3분 이상 빠르지 않아 걸어요',
     ]);
     expect(lookup.scene.routes.map(({ role }) => role)).toEqual(['me']);
@@ -195,13 +196,13 @@ describe('The shuttle against the walk', () => {
 describe("A walk's basis", () => {
   it('does not name the shuttle for a walk of 14 minutes', () => {
     expect(lookupOf({ travel: timed(14, slower()) }).basis).toEqual([
-      '301동 → SK경영관(58동) 걸어서 14분 · 앱의 도보표',
+      '301동 → 58동 SK경영관 걸어서 14분 · 앱의 도보표',
     ]);
   });
 
   it('names the shuttle for a walk of 15 minutes, slower even without a wait', () => {
     expect(lookupOf({ travel: timed(15, slower()) }).basis).toEqual([
-      '301동 → SK경영관(58동) 걸어서 15분 · 앱의 도보표',
+      '301동 → 58동 SK경영관 걸어서 15분 · 앱의 도보표',
       '셔틀은 기다림 없이도 18분(정류장 2 · 타기 15 · 내려서 1)이라 걸어요',
     ]);
   });
@@ -220,14 +221,14 @@ describe('Late even by the shuttle', () => {
 describe('Outside the shuttle service', () => {
   it('walks after 21:00, and the basis says the shuttle is not running', () => {
     expect(toCultureHall(onDay(TUESDAY, '21:30')).basis).toEqual([
-      '301동 → 문화관(73동) 걸어서 18분 · 앱의 도보표',
+      '301동 → 73동 문화관 걸어서 18분 · 앱의 도보표',
       '셔틀은 지금 다니지 않아요 (평일 8–21시)',
     ]);
   });
 
   it('walks at a weekend, and the basis says the shuttle is not running', () => {
     expect(toCultureHall(onDay('2026-11-21', '11:50')).basis).toEqual([
-      '301동 → 문화관(73동) 걸어서 18분 · 앱의 도보표',
+      '301동 → 73동 문화관 걸어서 18분 · 앱의 도보표',
       '셔틀은 지금 다니지 않아요 (평일 8–21시)',
     ]);
   });
@@ -238,10 +239,7 @@ describe('A way asked about the shuttle (board n21)', () => {
   it('says first that the shuttle is not running, in the words of the basis, then the walk, flags the arrival, and offers no button', () => {
     const lookup = lookupOf({ travel: timed(11, null), about: 'shuttle' }, at('22:10'));
 
-    expect(linesOf(lookup)).toEqual([
-      '셔틀은 지금 다니지 않아요 (평일 8–21시)',
-      'SK경영관(58동)까지 걸어서 11분이에요',
-    ]);
+    expect(linesOf(lookup)).toEqual(['셔틀은 지금 다니지 않아요 (평일 8–21시)', '58동 SK경영관까지 걸어서 11분이에요']);
     expect(lookup.lines[1]).toContainEqual({ text: '11분', strong: true });
     expect(lookup.scene.flags).toEqual([{ at: position('SK경영관'), text: '22:21 도착 · 58동', role: 'place' }]);
     expect(lookup.actions).toEqual([]);

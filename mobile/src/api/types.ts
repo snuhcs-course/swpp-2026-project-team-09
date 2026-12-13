@@ -19,6 +19,9 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The answers of the main server, as the app reads them; `src/api/server/answers.ts` checks them. A shape marked "the
@@ -203,22 +206,8 @@ export interface PositionKept {
   privateZone?: boolean;
 }
 
-// `on` is a Friend the User can see who has no status: all the main server says is that the position is shared.
-export type Presence = 'free' | 'class' | 'moving' | 'on' | 'off';
-
-// The app's own: what the frame's friend list and card show and no answer holds.
-export interface FriendStatus {
-  userId: string;
-  presence: Presence;
-  // "중앙도서관"; "" for a Friend whose location is off.
-  where: string;
-  // "공강 · 중앙도서관 근처 · 15:00까지 비어 있어요"
-  detail: string;
-  // "도보 4분": how far the Friend is from the User. "" when it is not known.
-  walk: string;
-  // An image address. Null shows the name's letters.
-  photo: string | null;
-}
+// `on` is a Friend the User can see, whose position is shared; `off` one the User cannot.
+export type Presence = 'on' | 'off';
 
 // --- Quests ---
 
@@ -233,7 +222,6 @@ export interface SubQuest {
   place: { placeId: string | null; label: string; latitude: number | null; longitude: number | null } | null;
   completion: 'by_time' | 'by_hand';
   cancelled: boolean;
-  done: boolean;
   ended: boolean;
 }
 
@@ -261,8 +249,14 @@ export interface Quest {
   subQuests: SubQuest[];
   // True for a Class Quest, which the timetable makes for today.
   classQuest: boolean;
+  // For a Class Quest, the User's Friends who take the same class: the same place, room and times. Empty for any
+  // other Quest; absent from a main server before it.
+  classmates?: Person[];
   // True for a Quest taken alone ("여기로", a booked seat), which is never a 파티; absent from a server before it.
   takenAlone?: boolean;
+  // The User marked the Quest done (P06 ticket 190), a mark only they see and undo, Leader or member. It folds into
+  // 완료 on the Quest list and leaves the map. Absent from a server before it.
+  done?: boolean;
   // True only for a booked 관정관 seat's stay, the one Quest taken alone that takes nobody later; absent from a server
   // before it (P05 ticket 89).
   seatStay?: boolean;
@@ -320,6 +314,8 @@ export interface GlobalEvent {
   description: string;
   startsAt: string;
   endsAt: string | null;
+  // False when only its day is known, its start at 00:00 (P06 ticket 214); left out, true.
+  timeOfDayKnown?: boolean;
   // "301동 대강당"
   place: string | null;
   latitude: number;

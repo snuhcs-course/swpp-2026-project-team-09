@@ -7,6 +7,7 @@
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -286,9 +287,9 @@ describe('ending the Quest from the room', () => {
     server.on(`POST ${QUEST}/end`, { status: 204 });
     const user = await openRoom();
 
-    await user.press(screen.getByRole('button', { name: '파티 없애기' }));
-    expect(screen.getByRole('header', { name: '파티를 없앨까요?' })).toBeVisible();
-    await answer(user, '파티 없애기');
+    await user.press(screen.getByRole('button', { name: '퀘스트 없애기' }));
+    expect(screen.getByRole('header', { name: '퀘스트를 없앨까요?' })).toBeVisible();
+    await answer(user, '퀘스트 없애기');
 
     const asked = server.received().map(({ method, path }) => `${method} ${path}`);
     // Less the position the phone sends while the Master Switch is on.
@@ -296,7 +297,7 @@ describe('ending the Quest from the room', () => {
       'POST /lobby',
       ...requests,
     ]);
-    expect(toast()).toHaveTextContent(/^파티를 없앴어요$/u);
+    expect(toast()).toHaveTextContent(/^퀘스트를 없앴어요$/u);
     expect(shownAddress()).toBe('/main');
   });
 });

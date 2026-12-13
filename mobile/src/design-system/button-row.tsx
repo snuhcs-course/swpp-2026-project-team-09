@@ -33,7 +33,7 @@ export type RowSize = 'card' | 'bar';
 interface ButtonRowProps {
   // The main action: filled navy, on the right.
   main?: RowAction | null;
-  // The other one: outlined, on the left. Alone, it is the row's one outlined button.
+  // The other one: outlined, on the left. Alone, it is the main one (P06-173).
   other?: RowAction | null;
   size?: RowSize;
   // The armed step of an act that cannot be undone (P01 ticket 21): a round grey ✕ of the row's height on the left,
@@ -61,9 +61,14 @@ export function rowFits(row: number, words: readonly (number | undefined)[], siz
 
 // The button row of the cards over the map and of the answer (the card button rules of 2026-12-01): two cells at
 // most, one of them the row's width, two of one width. The main one stands on the right, filled; the other on the
-// left, outlined. Their words stay on one line. A third action is an `ActionRow`, never a third cell.
+// left, outlined. A button alone is the main one, filled, whichever it was given as (P06-173). Their words stay on one
+// line. A third action is an `ActionRow`, never a third cell.
 export function ButtonRow(props: ButtonRowProps): ReactElement | null {
-  const { main = null, other = null, size = 'card', back = null, stackWhenLong = false, style } = props;
+  const { size = 'card', back = null, stackWhenLong = false, style } = props;
+  const given = { main: props.main ?? null, other: props.other ?? null };
+  const lone = given.main === null && back === null;
+  const main = lone ? given.other : given.main;
+  const other = lone ? null : given.other;
   const [row, setRow] = useState(0);
   const [widths, setWidths] = useState<{ main?: number; other?: number }>({});
   const left = back === null ? other : null;

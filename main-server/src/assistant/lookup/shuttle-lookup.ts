@@ -4,18 +4,26 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { shownMinutes } from '../../travel/travel.js';
 import { SHUTTLE_ADVANTAGE_SECONDS } from '../../travel/judgement-constants.js';
-import { type AnswerLine, type LookupAction, type MapScene, type TimeBand } from '../dto/answer.dto.js';
+import {
+  type AnswerLine,
+  type LookupAction,
+  type MapScene,
+  type PlacePoint,
+  type TimeBand,
+} from '../dto/answer.dto.js';
 import { clockOf, type DayItem } from '../free-time/free-time.js';
 import { MINUTE_MS } from '../gathering/gathering.js';
 import { busyIn } from '../gathering/meal-scene.js';
 import { halfHoursAround } from '../free-time/band-range.js';
 import { koreaTime } from '../korea-time.js';
 import { type ShuttleTrip } from './shuttle-trip.js';
-import { type Way } from './way.js';
+import { atPlace, type Way } from './way.js';
 import { dueWords, gated, part, REMIND_WALK_MINUTES, type WayNaming } from './way-naming.js';
 
 // The words and the map of a way that takes the shuttle, and the line of a walk's basis that weighs it.
@@ -69,9 +77,24 @@ export function shuttleFacts({ trip }: ShuttleTaken, naming: WayNaming): [string
   ];
 }
 
-// Route guidance on foot to the stop the shuttle is taken at, since the app's guidance is a walk.
-export function boardingGuide({ trip }: ShuttleTaken, naming: WayNaming): LookupAction {
-  return { kind: 'guide', to: naming.stopPoint(trip.stops[0]?.name ?? '') };
+// Route guidance along the way measured (P06-173): to `to`, from the way's start unless that is where the User is, and
+// by the shuttle from its boarding stop to its alighting stop when the way takes it. Every answer that measured a way
+// guides by it, so that the map draws what the answer said.
+export function guideOf(way: Way, to: PlacePoint, naming: WayNaming): LookupAction {
+  const shuttle = takenShuttle(way);
+  // No start when it is where the User is, or the Place itself: the app then walks from where the User is.
+  const from =
+    way.start.basis === 'location' || atPlace(way)
+      ? {}
+      : { from: naming.labelledPoint(way.start.placeId, naming.from(way)) };
+  const stops = shuttle?.trip.stops ?? [];
+  const board = stops[0];
+  const alight = stops.at(-1);
+  const ride =
+    board === undefined || alight === undefined
+      ? {}
+      : { ride: { board: naming.stopPoint(board.name), alight: naming.stopPoint(alight.name) } };
+  return { kind: 'guide', to, ...from, ...ride };
 }
 
 export function shuttleLines(way: Way, { trip, lateMinutes }: ShuttleTaken): AnswerLine[] {
@@ -90,13 +113,14 @@ export function shuttleLines(way: Way, { trip, lateMinutes }: ShuttleTaken): Ans
 }
 
 export function shuttleBasis(way: Way, { trip }: ShuttleTaken): string[] {
-  const { toStopMinutes, rideMinutes, fromStopMinutes, comes, passed, waitMinutes, leave } = trip;
+  const { toStopMinutes, rideMinutes, fromStopMinutes, comes, passed, waitMinutes, extraWaitMinutes, leave } = trip;
+  const extraWait = extraWaitMinutes > 0 ? `기다림 약 ${extraWaitMinutes}분 · ` : '';
   const late = way.deadline !== null && way.deadline.lateMinutes > 0 ? `, ${way.deadline.lateMinutes}분 늦어요` : '';
   return [
     passed === null
       ? `지금 나서 정류장까지 ${toStopMinutes}분 · 오는 셔틀이 안 잡혀 기다림은 이 시간대 평균 ${waitMinutes}분`
       : `${clockOf(leave)}에 나서 정류장까지 ${toStopMinutes}분 · ${clockOf(comes)} 셔틀, 약 ${minutesBetween(way.now, comes)}분 뒤`,
-    `타는 시간 ${rideMinutes}분 · 내려서 걷기 ${fromStopMinutes}분 · 모두 ${tripMinutes(trip)}분`,
+    `${extraWait}타는 시간 ${rideMinutes}분 · 내려서 걷기 ${fromStopMinutes}분 · 모두 ${tripMinutes(trip)}분`,
     `지금 걸어 나서면 ${way.walkMinutes}분 · ${clockOf(way.arrival)} 도착${late}`,
     RULE,
   ];
@@ -188,9 +212,9 @@ export function shuttleBand(
 
 // A notification in time for the shuttle, while that is still ahead and it makes the deadline, then route guidance to
 // the stop.
-export function shuttleActions(way: Way, shuttle: ShuttleTaken, naming: WayNaming): LookupAction[] {
+export function shuttleActions(way: Way, shuttle: ShuttleTaken, naming: WayNaming, to: PlacePoint): LookupAction[] {
   const { trip, lateMinutes } = shuttle;
-  const guide = boardingGuide(shuttle, naming);
+  const guide = guideOf(way, to, naming);
   const { deadline, now } = way;
   if (deadline === null || lateMinutes > 0 || trip.leave <= now || tripMinutes(trip) < REMIND_WALK_MINUTES) {
     return [guide];
