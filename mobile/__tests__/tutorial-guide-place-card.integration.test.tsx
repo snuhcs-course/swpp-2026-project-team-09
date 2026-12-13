@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -39,18 +40,18 @@ function bubble(): ReturnType<typeof within> {
 }
 
 describe("a guide's place card", () => {
-  it("says the place's name once when the step is named after it", async () => {
+  // The place line is the map cards' (P06 ticket 146): the place's name and its building on one line.
+  it("says the place's name and building on its place line", async () => {
     await openGuide('lost-and-found');
 
-    expect(bubble().getAllByText('분실물센터')).toHaveLength(1);
-    expect(bubble().getByText('101동 1층 · 국민은행 옆')).toBeVisible();
+    expect(bubble().getByText('분실물센터 · 101동 1층 · 국민은행 옆')).toBeVisible();
   });
 
   it('keeps the name when it differs from the step', async () => {
     await openGuide('kwanjeong');
 
     expect(bubble().getByText('좌석 예약')).toBeVisible();
-    expect(bubble().getByText('관정도서관')).toBeVisible();
+    expect(bubble().getByText(/^관정도서관/u)).toBeVisible();
   });
 
   it('draws its facts as cells of one width, and says AI for the Assistant', async () => {

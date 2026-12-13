@@ -77,7 +77,7 @@ describe("a spot picked in an item's step", () => {
     await user.press(button('경청'));
     await pass(500);
 
-    expect(screen.getByText('58동 210호')).toBeVisible();
+    expect(screen.getByText(/58동 210호/u)).toBeVisible();
     expect(sheetScrolls(scrolled)).toEqual([]);
   });
 });

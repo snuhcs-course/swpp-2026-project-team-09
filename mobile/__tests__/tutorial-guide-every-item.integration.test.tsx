@@ -42,10 +42,15 @@ function sheet(): ReturnType<typeof within> {
   return within(screen.getByTestId('guide-card'));
 }
 
+// The footer's buttons by the words a screen reader says: the shared button row names its main button by its words.
 function footer(): string[] {
   return within(screen.getByTestId('guide-actions'))
     .getAllByRole('button')
-    .map((each) => String(each.props.accessibilityLabel));
+    .map((each) => {
+      const label: unknown = each.props.accessibilityLabel;
+      const words: unknown = within(each).getByText(/./u).props.children;
+      return String(typeof label === 'string' ? label : words);
+    });
 }
 
 describe('the head', () => {
@@ -60,20 +65,23 @@ describe('the head', () => {
 });
 
 describe('the footer', () => {
-  it("is at most two cells: the step's first button and 퀘스트에 넣기", async () => {
+  // 길찾기 stands at the end of the place line, not in the footer (P06 ticket 146).
+  it("is at most two cells: the step's other button and 퀘스트에 넣기, 길찾기 at the place line", async () => {
     await openGuide('health-clinic');
 
-    expect(footer()).toEqual(['길찾기', '퀘스트에 넣기']);
-    expect(sheet().getByRole('link', { name: '진료 예약 (외부 사이트)' })).toBeVisible();
+    expect(footer()).toEqual(['진료 예약 (외부 사이트)', '퀘스트에 넣기']);
+    expect(within(screen.getByTestId('guide-place')).getByRole('button', { name: '길찾기' })).toBeVisible();
+    expect(sheet().queryByRole('link', { name: '진료 예약 (외부 사이트)' })).toBeNull();
   });
 
-  it('keeps the AI first on 관정, and 길찾기 as a row: a step at a place always offers it', async () => {
+  it('keeps the AI beside 퀘스트에 넣기 on 관정, and 길찾기 at the place line: a step at a place always offers it', async () => {
     const user = await openGuide('kwanjeong');
 
     expect(footer()).toEqual(['AI로 예약', '퀘스트에 넣기']);
     expect(sheet().getByRole('button', { name: '길찾기' })).toBeVisible();
     await user.press(screen.getByRole('tab', { name: '확인' }));
-    expect(footer()).toEqual(['길찾기', '퀘스트에 넣기']);
+    expect(footer()).toEqual(['퀘스트에 넣기']);
+    expect(sheet().getByRole('button', { name: '길찾기' })).toBeVisible();
   });
 });
 
@@ -87,7 +95,7 @@ describe('길찾기', () => {
     });
     expect(screen.getByTestId('answer-card-handle')).toHaveProp('accessibilityValue', { text: '중간' });
 
-    await user.press(within(screen.getByTestId('guide-actions')).getByRole('button', { name: '길찾기' }));
+    await user.press(within(screen.getByTestId('guide-place')).getByRole('button', { name: '길찾기' }));
     await pass(500);
 
     expect(screen.getByTestId('answer-card-handle')).toHaveProp('accessibilityValue', { text: '작게' });
