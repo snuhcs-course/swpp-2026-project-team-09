@@ -6,11 +6,12 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { KeptNotification } from '@/api/waiting-types';
 import { type CardView, toCards } from '@/features/map/adapter';
-import { askOf, cardsWithMarks, marksAlone, marksOf, markedLook, toldItems } from '@/features/map/interest-marks';
+import { cardsWithMarks, marksAlone, marksOf, markedLook, toldItems } from '@/features/map/interest-marks';
 import {
   CONCERT,
   FIELD,
@@ -26,62 +27,11 @@ import {
 } from '../support/interest-marks';
 import { friendView, MIN_JUN, NOW, sources } from '../support/map-sources';
 
-// What the interest marks (P05 ticket 13) give the rest of the app: the answer a tap asks for, the map's cards, the
-// items told as newly posted, and a mark's look.
+// What the interest marks (P05 ticket 13) give the rest of the app: the map's cards, the items told as newly posted,
+// and a mark's look.
 
 const JOB_ITEM = markItem('event:job', JOB.startsAt);
 const TALK_ITEM = markItem('event:talk', TALK.startsAt);
-const TOMORROW = '2026-10-07T12:00:00+09:00';
-const RUN_ITEM = markItem('party:run', '2026-10-06T19:30:00+09:00');
-
-// Partitions: a mark of events later today, of an event under way since yesterday, of an event on another day, of
-// events on two days with and without the red dot, of more events than an answer takes, of parties only, of events and a new
-// party. Expected values: the ticket's tap, the same answer as asking, and the review of PR 306: "!" is cleared only
-// for what the answer shows, and a mark with "!" answers with what is new.
-describe("a mark's answer", () => {
-  it('asks for its events on the day of the earliest, and shows them', () => {
-    expect(askOf(markOf({ events: [JOB_ITEM, TALK_ITEM] }), NOW)).toEqual({
-      input: { kind: 'events', date: '2026-10-06', eventIds: ['job', 'talk'] },
-      shown: ['event:job', 'event:talk'],
-    });
-  });
-
-  it.each([
-    ['an event under way since yesterday', '2026-10-06', '2026-10-05T10:00:00+09:00'],
-    ['an event tomorrow', '2026-10-07', TOMORROW],
-  ])('%s → %s', (_case, date, start) => {
-    expect(askOf(markOf({ events: [markItem('event:job', start)] }), NOW).input).toMatchObject({
-      kind: 'events',
-      date,
-    });
-  });
-
-  it('leaves an event of another day out of the answer and out of what loses "!"', () => {
-    const twoDays = markOf({ events: [JOB_ITEM, markItem('event:fair', TOMORROW, true)] });
-
-    expect(askOf(markOf({ events: [JOB_ITEM, markItem('event:fair', TOMORROW)] }), NOW)).toEqual({
-      input: { kind: 'events', date: '2026-10-06', eventIds: ['job'] },
-      shown: ['event:job'],
-    });
-    expect(askOf(twoDays, NOW)).toEqual({
-      input: { kind: 'events', date: '2026-10-07', eventIds: ['fair'] },
-      shown: ['event:fair'],
-    });
-  });
-
-  it('asks for at most 20 events', () => {
-    const many = Array.from({ length: 21 }, (_none, index) => markItem(`event:e${String(index)}`, JOB.startsAt));
-
-    expect(askOf(markOf({ events: many }), NOW).shown).toHaveLength(20);
-  });
-
-  it('asks for the Quests of a mark of parties only, or of one whose new items are parties', () => {
-    const asked = { input: { kind: 'quests', globalEventId: null, questIds: ['run'] }, shown: ['party:run'] };
-
-    expect(askOf(markOf({ events: [], parties: [RUN_ITEM] }), NOW)).toEqual(asked);
-    expect(askOf(markOf({ events: [JOB_ITEM], parties: [{ ...RUN_ITEM, fresh: true }] }), NOW)).toEqual(asked);
-  });
-});
 
 // Partitions: a mark of two at a place where only its items stand, one where another thing stands too, a mark of one.
 // Expected values: decision 4, the place's own card stands where another thing shares the point.

@@ -17,6 +17,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useMemo } from 'react';
@@ -209,7 +210,7 @@ function useTapClears(everyday: boolean, close: () => void, clearRoute: () => vo
 
 // What the map draws and what a press on it does. The everyday map: the things of the cards, the selected one drawn
 // selected, the User's own Avatar, which takes a press, and the lines. A tap on a
-// building opens its card and the Place is marked, and a press on an interest mark opens its answer instead of a card.
+// building opens its card and the Place is marked, and a press on an interest mark opens its card as well.
 // While a Plan of an answer is shown, the Plan is drawn in their place, and a press on a candidate shows its Plan;
 // while a received invitation's card is, its own way is; while a made Quest's card is, its Places and the User are. A
 // Lookup on screen is drawn as a Plan is, and a press on one of its marks raises its card (`useLookupMap`); so is a
@@ -228,7 +229,7 @@ export function useMapView(
 ): MapView {
   const unasked = invitation.shown || made.shown !== null || scene.shown || chat.recruiting.shown;
   const cards = useApartFaces(everydayCards, chat.framed || unasked);
-  const marks = useMarkPresses(chat.chat, me, cards);
+  const marks = useMarkPresses(chat.chat, cards, selection.selected?.id ?? null);
   const things = useThings(cards, map.detail, selection.selected?.id ?? null, marks.byId);
   useViewport(chat, map, room);
   const people = useMemo(() => ({ avatars: things.avatars, cards }), [things.avatars, cards]);

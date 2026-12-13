@@ -9,6 +9,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -26,7 +27,6 @@ import { socketServer } from './support/live';
 import { lookOf } from './support/markers';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, LOBBY, PHONE_NOW } from './support/server';
-import { SENT_CAPABILITIES } from './support/capabilities';
 
 // The marks of the watched interests on the everyday map (P05 ticket 13), against the fake main server at 13:00 on
 // 6 October 2026: the job fair and the company session share 문화관, the concert and the lecture stand elsewhere.
@@ -144,6 +144,10 @@ function drawn(name: string): boolean {
   return screen.queryByRole('button', { name }) !== null;
 }
 
+function card(): ReturnType<typeof within> {
+  return within(screen.getByTestId('map-card'));
+}
+
 function looks(name: string, part: string): boolean {
   return String(lookOf(name)).split(':').includes(part);
 }
@@ -161,43 +165,35 @@ describe('the marks', () => {
     }
   });
 
-  it("opens the answer for the mark's events on a tap, as asking does, and the opened item leaves the mark", async () => {
+  // The user's word (2026-12-13): a mark opens its card first, as any other event's marker does, and the card's own
+  // buttons lead on to the answer.
+  it("opens the place's card on a tap, asks nothing, and the red dot goes while the opened item stays", async () => {
     const user = await openMain();
 
     await user.press(screen.getByRole('button', { name: FRESH_MARK }));
     await pass(500);
 
-    expect(server.received('POST /assistant/answers').map(({ body }) => body)).toEqual([
-      {
-        input: { kind: 'events', date: '2026-10-06', eventIds: [JOB_FAIR.id, TALK.id] },
-        location: ON_CAMPUS,
-        clientCapabilities: SENT_CAPABILITIES,
-      },
-    ]);
-    expect(within(screen.getByTestId('answer-caption')).getByText(MARK)).toBeVisible();
-    expect(screen.getByTestId('answer-card')).toBeVisible();
+    expect(card().getByRole('header', { name: '채용박람회' })).toBeVisible();
+    expect(card().getByRole('button', { name: '기업 설명회' })).toBeVisible();
+    expect(server.received('POST /assistant/answers')).toEqual([]);
+    expect(screen.queryByTestId('answer-caption')).toBeNull();
+    expect(drawn(FRESH_MARK)).toBe(false);
+    expect(drawn(MARK)).toBe(true);
+  });
 
-    await user.press(screen.getByRole('button', { name: '답 닫기' }));
+  it('lets the opened item leave the map once its card is closed', async () => {
+    const user = await openMain();
+
+    await user.press(screen.getByRole('button', { name: FRESH_MARK }));
+    await pass(500);
+    await user.press(card().getByRole('button', { name: '닫기' }));
     await pass(500);
 
     // The keep rule (2026-11-30): the opened job fair, not starred, left; the hashtag-only company session stays.
+    expect(screen.queryByTestId('map-card')).toBeNull();
     expect(drawn(FRESH_MARK)).toBe(false);
     expect(drawn(MARK)).toBe(false);
     expect(drawn('기업 설명회')).toBe(true);
-    // An answer may have kept or dropped an interest: the matches are read again.
-    expect(server.received('GET /interests/matches').length).toBeGreaterThan(1);
-  });
-
-  it('keeps the red dot when the answer cannot be had', async () => {
-    server.on('POST /assistant/answers', { status: 500, body: { statusCode: 500, message: 'Internal' } });
-    const user = await openMain();
-
-    await user.press(screen.getByRole('button', { name: FRESH_MARK }));
-    await pass(1500);
-
-    expect(screen.getByText('답을 가져오지 못했어요')).toBeOnTheScreen();
-    expect(screen.queryByTestId('answer-caption')).toBeNull();
-    expect(looks(FRESH_MARK, 'fresh')).toBe(true);
   });
 });
 

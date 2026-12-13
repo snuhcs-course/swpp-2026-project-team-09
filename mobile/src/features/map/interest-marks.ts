@@ -6,14 +6,14 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { PlanInput } from '@/api/assistant-types';
 import type { InterestMatches } from '@/api/interest-types';
 import type { RecruitingQuest } from '@/api/party-types';
 import type { GlobalEvent, LatLng } from '@/api/types';
 import type { KeptNotification } from '@/api/waiting-types';
-import { koreaDateKey, koreaDaysAfter, stepWhen } from '@/korea-time';
+import { koreaDaysAfter, stepWhen } from '@/korea-time';
 import type { MarkerLook } from '@/map';
 import { readCardAddress } from '@/push/card-address';
 import { type CardView, cardId, line } from './adapter';
@@ -45,7 +45,7 @@ export interface MarkItem {
 export interface InterestMark {
   // The id of the card whose marker stands for the mark: the item's own when it stands alone, else the place's.
   id: string;
-  // The first item's title, with " 외 N" for the rest: "채용박람회 외 1". The words of the answer a tap opens.
+  // The first item's title, with " 외 N" for the rest: "채용박람회 외 1".
   title: string;
   // What a screen reader says: the title, and that something is newly posted.
   name: string;
@@ -71,8 +71,6 @@ export interface MarkInputs {
 const FRESH_WORDS = '새로 올라왔어요';
 // The most of today's events a User who watches nothing sees.
 const TODAY_MOST = 3;
-// The most ids an answer's input takes (main-server `EVENT_IDS_MAX`, `QUEST_IDS_MAX`).
-const IDS_MOST = 20;
 
 // The events held today in Korea that have not ended, by their start.
 function todaysEvents(events: readonly GlobalEvent[], now: Date): GlobalEvent[] {
@@ -152,7 +150,7 @@ function keeps(id: string, { events, held }: MarkInputs): boolean {
 
 // The red dot only for a match of a watched interest told as newly posted and not opened on this phone. Once opened,
 // a watched match leaves the map unless the User keeps it (the keep rule, 2026-11-30), on what the phone opened alone,
-// whatever became of its Notification: it leaves while its answer covers the everyday map.
+// whatever became of its Notification: it leaves once its card closes (`use-interest-marks.ts`).
 function sourceLooks(source: MarkSource, inputs: MarkInputs): { id: string; look: MarkLook }[] {
   if (source.kind === 'today') {
     return source.items.map(({ id }) => ({ id, look: 'faded' }));
@@ -238,35 +236,6 @@ export function marksAlone(marks: readonly InterestMark[], cards: readonly CardV
     return cards.every(({ id, within }) => within !== mark.id || items.has(id));
   });
   return new Map(alone.map((mark) => [mark.id, mark]));
-}
-
-// What a tap on the mark asks, as asking would, and the items its answer shows, which then lose the red dot.
-export interface MarkAsk {
-  input: PlanInput;
-  shown: readonly string[];
-}
-
-// The Korea day an item is asked on: its start's, or today once it started.
-function askedDay(start: string | null, now: Date): string {
-  return koreaDateKey(new Date(Math.max(start === null ? 0 : Date.parse(start), now.getTime())));
-}
-
-// The events of one day, that of the earliest new event, else of the earliest event; or the Quests, for a mark of
-// parties only or one whose new items are all parties. So the answer of a mark with the red dot holds what is new.
-export function askOf({ events, parties }: InterestMark, now: Date): MarkAsk {
-  const newEvent = events.find(({ fresh }) => fresh);
-  const first = newEvent ?? (parties.some(({ fresh }) => fresh) ? undefined : events[0]);
-  if (first === undefined) {
-    const asked = parties.slice(0, IDS_MOST);
-    const questIds = asked.map(({ ownId }) => ownId);
-    return { input: { kind: 'quests', globalEventId: null, questIds }, shown: asked.map(({ id }) => id) };
-  }
-  const date = askedDay(first.start, now);
-  const asked = events.filter(({ start }) => askedDay(start, now) === date).slice(0, IDS_MOST);
-  return {
-    input: { kind: 'events', date, eventIds: asked.map(({ ownId }) => ownId) },
-    shown: asked.map(({ id }) => id),
-  };
 }
 
 // A recruiting party's card, worded as an open Party's: its members, and 참여하기 (참여 신청 for an Approval Quest),
