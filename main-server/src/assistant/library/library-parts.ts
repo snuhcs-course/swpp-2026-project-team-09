@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -85,6 +86,22 @@ export function statusReason(space: LibrarySpace | undefined, status: Exclude<Sp
     return { reason: `${name}은 대학원생을 위한 곳이에요. 내 정보의 소속이 대학원일 때 예약할 수 있어요.` };
   }
   return { reason: '아직 미구현이에요.', supported: SUPPORTED };
+}
+
+// The hours of the spaces that can be booked here, those with the same hours together: what a question about 관정관
+// as a whole, which names no space, is answered from.
+export function hoursOfBookable({ spaces }: Catalogue): { open: string; close: string; spaces: string[] }[] {
+  const byHours = new Map<string, { open: string; close: string; spaces: string[] }>();
+  for (const space of spaces) {
+    if (space.hours === null || statusOf(space, space.forAffiliation) !== 'implemented') {
+      continue;
+    }
+    const key = `${space.hours.open}–${space.hours.close}`;
+    const group = byHours.get(key) ?? { open: space.hours.open, close: space.hours.close, spaces: [] };
+    group.spaces.push(seatNameOf(space) ?? space.name);
+    byHours.set(key, group);
+  }
+  return [...byHours.values()];
 }
 
 function windowWords(space: LibrarySpace, now: Date): string {

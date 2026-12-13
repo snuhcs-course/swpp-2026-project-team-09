@@ -8,6 +8,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -37,7 +38,7 @@ const ANSWER = { clientCapabilities: ['library', 'answer'] };
 const TODAY_ASK_RULE =
   '- When the User gave no time, ask for it, together with anything else missing, in one question ("몇 시부터 몇 시까지 예약할까요?"), and call no tool first.';
 const TODAY_SPACE_RESULTS =
-  "Answers result 'several' with the candidates when two or more bookable spaces fit (ask which one, listing the names); 'found' with each space's status and facts (implemented: bookable here; notOnline: used on site only; unsupported: 아직 미구현; notEligible: for graduate students only); or 'unsupported' when no id was given.";
+  "Answers result 'several' with the candidates when two or more bookable spaces fit (ask which one, listing the names); 'found' with each space's status and facts (implemented: bookable here; notOnline: used on site only; unsupported: 아직 미구현; notEligible: for graduate students only); or 'unsupported' when no id was given, with the hours of the spaces bookable here: a question about 관정관 as a whole, such as until when it is open, names no space and is answered from those hours, never as 미구현.";
 const TODAY_DESCRIPTION =
   "Checks a 관정도서관 booking and shows a book card, which books nothing until the User presses 예약하기 on it. Give the space's id from findLibrarySpace, the day, start, and minutes or end, as the User said them, and only what they said of the seat, the room's equipment, the 사용용도 and companions. Answers 'shown' with a summary; 'refused' with every refusal at once, each with its reason and bound; or the space's status with its reason.";
 

@@ -4,6 +4,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -15,6 +16,7 @@ import {
   affiliationFor,
   catalogueSummary,
   gated,
+  hoursOfBookable,
   type LibraryServices,
   spaceAnswer,
   statusReason,
@@ -23,7 +25,7 @@ import {
 // The seat space that words naming no space mean; among several seat spaces it comes first.
 const FIRST_SEAT = '7F-7A-zone2';
 
-const FOUND = `'found' with each space's status and facts (implemented: bookable here; notOnline: used on site only; unsupported: 아직 미구현; notEligible: for graduate students only); or 'unsupported' when no id was given.`;
+const FOUND = `'found' with each space's status and facts (implemented: bookable here; notOnline: used on site only; unsupported: 아직 미구현; notEligible: for graduate students only); or 'unsupported' when no id was given, with the hours of the spaces bookable here: a question about 관정관 as a whole, such as until when it is open, names no space and is answered from those hours, never as 미구현.`;
 
 const RESULTS = `Answers result 'several' with the candidates when two or more bookable spaces fit (ask which one, listing the names); ${FOUND}`;
 
@@ -89,7 +91,7 @@ Only for booking or using a space inside 관정관; a Place near 관정, where a
       }
       const spaces = [...new Set(spaceIds)].map((id) => ({ id, space: catalogue.byId.get(id) }));
       if (spaces.length === 0) {
-        return { result: 'unsupported', ...statusReason(undefined, 'unsupported') };
+        return { result: 'unsupported', ...statusReason(undefined, 'unsupported'), hours: hoursOfBookable(catalogue) };
       }
       const affiliation = await affiliationFor(
         users,
