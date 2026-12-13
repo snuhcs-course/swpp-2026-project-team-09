@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -48,6 +49,7 @@ describe("An Administrator's list of Drafts", () => {
         title: '지능형통신 연합전공 설명회',
         startsAt: null,
         endsAt: null,
+        timeOfDayKnown: true,
         place: '뉴미디어통신공동연구소 이충웅홀(132동 103호)',
         ...place132,
         state: 'draft',

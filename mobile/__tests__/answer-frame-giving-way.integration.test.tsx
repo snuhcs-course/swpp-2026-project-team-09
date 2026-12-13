@@ -10,6 +10,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, within } from '@testing-library/react-native';
@@ -90,7 +91,7 @@ describe('what gives way to the frame and comes back after ✕', () => {
     await ask(user);
     expect(screen.queryByTestId('map-card')).toBeNull();
     expect(JSON.stringify(server.received('POST /assistant/messages')[0]?.body)).toContain(
-      '「저녁 약속」(파티)에 대해:',
+      '「저녁 약속」(퀘스트)에 대해:',
     );
 
     await closeFrame(user);

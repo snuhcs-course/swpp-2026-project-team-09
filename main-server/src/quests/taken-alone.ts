@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Logger } from '@nestjs/common';
@@ -15,6 +16,13 @@ import { type QuestDto, type StoredQuest } from './dto/quest.dto.js';
 
 // A new Quest's capacity when none is given, as the schema's default.
 export const PARTY_CAPACITY = 4;
+
+// The capacity of a Quest taken alone (`takenAlone`), so that no one else enters it.
+export const ALONE_CAPACITY = 1;
+
+// A new Quest's settings when it is taken alone; none otherwise.
+export const aloneIf = (takenAlone: boolean | undefined): { capacity?: number; takenAlone?: true } =>
+  takenAlone === true ? { capacity: ALONE_CAPACITY, takenAlone } : {};
 
 // A Quest taken alone: it gathers nobody, so it is never a 파티 (P06 ticket 84). A Quest of the User's own, without a
 // Global Event, is one by rule from what it is now: Closed, held by one Holder, and with no invitation waiting for an

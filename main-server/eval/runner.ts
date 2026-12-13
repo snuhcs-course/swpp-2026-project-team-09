@@ -12,6 +12,8 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -24,6 +26,7 @@ import { type Settings } from '../src/common/settings.js';
 import { postAssistantMessages, type SentMessage } from '../test/assistant.js';
 import { startApp } from '../test/start-app.js';
 import { refuseKakao } from '../test/walking-route.js';
+import { readTokensPastTheirHour } from './token-hour.ts';
 import {
   type CaseKind,
   type CaseProposal,
@@ -94,6 +97,7 @@ export async function startEvalApp(
   );
   let now = WORLD_CLOCKS[options.world];
   vi.spyOn(app.get<Clock>(CLOCK), 'now').mockImplementation(() => new Date(now));
+  readTokensPastTheirHour(app);
   return {
     app,
     recorder,
@@ -196,6 +200,10 @@ export interface CaseRun {
   expect: unknown;
   turnExpects: unknown[];
   turns: TurnTrace[];
+  // How many attempts the run took when an error of the harness or the provider made it run again (eval/retry.ts).
+  attempts?: number;
+  // What each retry was for: a provider's error or the database's (eval/retry.ts).
+  retried?: ('provider' | 'database')[];
 }
 
 export interface CaseRunControls {
@@ -219,7 +227,7 @@ export async function runCase(
 ): Promise<CaseRun> {
   const kind = kindOf(evalCase);
   const accessToken = accessTokenOf(world, evalCase);
-  const fields = requestFieldsOf(evalCase);
+  const fields: { context?: object } = requestFieldsOf(evalCase, (seed) => seedOf(world.seeds, 'globalEvent', seed).id);
   evalApp.setNow(nowOf(evalCase));
   const userTurns = evalCase.turns.flatMap((turn) => ('user' in turn ? [turn] : []));
   const run: CaseRun = {
@@ -245,7 +253,7 @@ export async function runCase(
       break;
     }
     messages.push({ role: 'user', text: turn.user });
-    const sent = screen === null ? fields : { ...fields, context: { ...evalCase.context, ...screen } };
+    const sent = screen === null ? fields : { ...fields, context: { ...fields.context, ...screen } };
     // oxlint-disable-next-line no-await-in-loop -- each turn is sent with the replies before it
     const { trace, body } = await sendTurn(evalApp, accessToken, messages, options, sent);
     run.turns.push(trace);
@@ -285,6 +293,20 @@ export class RunLog {
     this.cases.push(caseRun);
   }
 
+  // An attempt run again after an error of the harness or the provider (eval/retry.ts): not kept, its usage counted
+  // apart, inside the totals.
+  private discarded = { runs: 0, turns: 0, tokens: NO_TOKENS };
+
+  discard(caseRun: CaseRun): void {
+    const tokens = caseRun.turns.reduce<Tokens>((total, turn) => addTokens(total, usageOf(turn.steps)), NO_TOKENS);
+    const { runs, turns } = this.discarded;
+    this.discarded = {
+      runs: runs + 1,
+      turns: turns + caseRun.turns.length,
+      tokens: addTokens(this.discarded.tokens, tokens),
+    };
+  }
+
   costUsd(): number {
     return costOf(this.tokens, this.options.prices);
   }
@@ -312,6 +334,8 @@ export class RunLog {
         tokens: this.tokens,
         costUsd: this.costUsd(),
       },
+      // Inside the totals' tokens and cost: the attempts run again and not kept.
+      discarded: { ...this.discarded, costUsd: costOf(this.discarded.tokens, this.options.prices) },
       cases: this.cases,
     };
   }

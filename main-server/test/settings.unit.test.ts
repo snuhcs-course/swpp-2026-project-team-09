@@ -9,6 +9,7 @@
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-20  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-23  Fable 5.2  prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: each setting missing; all but DATABASE_URL and REDIS_HOST malformed or by a bound;
@@ -261,8 +262,8 @@ describe('settingsSchema: AUTOMATIC_JUDGEMENT', () => {
 
     expect(settingsSchema.parse(unset)).toMatchObject({
       AUTOMATIC_JUDGEMENT: false,
-      JUDGEMENT_TIMEOUT_MS: 60_000,
-      JUDGEMENT_MAX_OUTPUT_TOKENS: 4000,
+      JUDGEMENT_TIMEOUT_MS: 120_000,
+      JUDGEMENT_MAX_OUTPUT_TOKENS: 12_000,
     });
   });
 

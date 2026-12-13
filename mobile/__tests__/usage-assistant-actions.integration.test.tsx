@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -20,7 +21,7 @@ import { startFresh } from './support/mocks';
 import { fakePostHog } from './support/posthog';
 import { answerRecalculations, NEW_QUEST_REPLY, POSTED } from './support/row-four';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
-import { eventsOfAction, outsideRegistry, recorded } from './support/usage-actions';
+import { eventsOfAction, flowEvents, outsideRegistry, recorded } from './support/usage-actions';
 import { openWithUsage } from './support/usage-app';
 
 // The Assistant's reply and a Plan sent, in the usage data over the fake main server with the PostHog stand-in (P08
@@ -80,7 +81,7 @@ it('sends the stages of an Assistant reply', async () => {
 
   expect(eventsOfAction(client)).toEqual([
     ['assistant_reply_requested', {}],
-    ['assistant_reply_completed', {}],
+    ['assistant_reply_completed', { answer_kind: 'plan', has_action: true, steps: 0 }],
   ]);
 });
 
@@ -108,9 +109,20 @@ it("sends the stages of a meal's Plan sent with a Friend as private", async () =
   expect(server.received('POST /plans')).toHaveLength(1);
   expect(eventsOfAction(client)).toEqual([
     ['assistant_reply_requested', {}],
-    ['assistant_reply_completed', {}],
+    ['assistant_reply_completed', { answer_kind: 'plan', has_action: true, steps: 0 }],
+    ['assistant_action_pressed', { answer_kind: 'plan', button: 'create' }],
     ['party_creation_requested', { visibility: 'private' }],
     ['party_creation_completed', { visibility: 'private' }],
+  ]);
+  // One flow from the question to the 파티 (P08 ticket 18): the conversation's context_id, on the requests too.
+  const [asked] = server.received('POST /assistant/messages');
+  const [made] = server.received('POST /plans');
+  const flow = { origin: 'plan', context_id: asked?.contextId, turns: 1 };
+  expect(asked?.contextId).toMatch(/^[\da-f]{8}-[\da-f]{4}-4/u);
+  expect(made?.contextId).toBe(asked?.contextId);
+  expect(flowEvents(client).slice(-2)).toEqual([
+    ['party_creation_requested', flow],
+    ['party_creation_completed', flow],
   ]);
 });
 
@@ -124,7 +136,8 @@ it('sends the stages of a new recruiting Quest posted from a Plan as public', as
   expect(server.received('POST /plans')).toHaveLength(1);
   expect(eventsOfAction(client)).toEqual([
     ['assistant_reply_requested', {}],
-    ['assistant_reply_completed', {}],
+    ['assistant_reply_completed', { answer_kind: 'party', has_action: true, steps: 0 }],
+    ['assistant_action_pressed', { answer_kind: 'party', button: 'create' }],
     ['party_creation_requested', { visibility: 'public' }],
     ['party_creation_completed', { visibility: 'public' }],
   ]);

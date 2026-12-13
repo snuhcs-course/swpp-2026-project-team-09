@@ -8,6 +8,7 @@
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -59,7 +60,7 @@ const N14_NOTE = '캠퍼스 밖이라 친구에게 내 위치가 보이지 않�
 const START = '나';
 const LOCATION_HINT = '위치를 켜면 지금 있는 곳에서 가까운 순으로 봐요';
 const TIMETABLE_HINT = '시간표를 넣으면 나설 시각까지 알려 드려요';
-const MAKE_ALONE = '일정에 넣기';
+const MAKE_ALONE = '퀘스트에 넣기';
 // The stored Quest as the main server makes it of a Plan for one person, with no reminder.
 const [ASKER] = PLAN_QUEST.quest.members ?? [];
 const MADE_ALONE: PlanQuest = {

@@ -9,6 +9,7 @@ Native files: none. Releases: the main server. The prompt change reaches every a
 ## What happened
 
 Read from the code; no request went to the library site or to Production.
+
 - `proposeLibraryReturn` checked nothing: it always showed the return card and answered "반납 카드를 보여 줬어요. 반납하기를 눌러야 반납돼요.", which the model repeated. A seat is returned only once confirmed at the 좌석배정기, and the phone's return card keeps only bookings in use, so a booked seat not yet started was dropped.
 - One rule line shared by every app said that a question whether something was done ("반납했어?") is answered by saying the Assistant cannot see the User's bookings, with no card. `showMyLibraryBookings` already shows a card that lists each booking with its state.
 

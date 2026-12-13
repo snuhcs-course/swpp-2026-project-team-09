@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -93,7 +94,7 @@ it('sends the stages of accepting a Friend Request', async () => {
 
   await press(user);
 
-  expect(screen.getByText('한도경님과 친구가 됐어요')).toBeVisible();
+  expect(server.received('POST /friend-requests/r1/accept')).toHaveLength(1);
   expect(eventsOfAction(client)).toEqual([
     ['friendship_creation_requested', { how: 'request_accepted' }],
     ['friendship_creation_completed', { how: 'request_accepted' }],
@@ -106,7 +107,7 @@ it('sends the stages of accepting an Invite Link', async () => {
 
   await press(user);
 
-  expect(screen.getByText('유지안님과 친구가 됐어요')).toBeVisible();
+  expect(server.received(`POST /invite-links/${TOKEN}/accept`)).toHaveLength(1);
   expect(eventsOfAction(client)).toEqual([
     ['friendship_creation_requested', { how: 'invite_link_accepted' }],
     ['friendship_creation_completed', { how: 'invite_link_accepted' }],

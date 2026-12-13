@@ -14,6 +14,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, type QueryKey, useQueryClient } from '@tanstack/react-query';
@@ -23,7 +24,6 @@ import { apiClient } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import {
   COMPANION_SEEKERS_KEY,
-  HIDDEN_POSTS_KEY,
   MY_JOIN_REQUESTS_KEY,
   OFFICIAL_RECRUITING_KEY,
   QUEST_INVITATIONS_KEY,
@@ -189,8 +189,6 @@ export function usePartyActions(): PartyActions {
 }
 
 export interface FindActions {
-  // `관심 없음`: hides the post from 찾기. False when the phone could not keep it.
-  hide: (questId: string) => Promise<boolean>;
   joinOfficial: (recruiting: OfficialRecruiting) => Promise<void>;
   askSeeker: (seeker: CompanionSeeker) => Promise<void>;
 }
@@ -217,7 +215,6 @@ export function useFindActions(): FindActions {
       return true;
     };
     return {
-      hide: (questId) => keep(() => apiClient.hidePost(questId), HIDDEN_POSTS_KEY, null),
       joinOfficial: async ({ id, title }) => {
         await keep(
           () => apiClient.joinOfficialRecruiting(id),

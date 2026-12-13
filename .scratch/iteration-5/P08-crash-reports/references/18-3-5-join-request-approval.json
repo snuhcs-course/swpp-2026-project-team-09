@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "select countIf(event = 'party_join_requested') as `합류 요청`, countIf(event = 'party_join_answered') as `답한 요청`, countIf(event = 'party_join_answered' and properties.answer = 'approved') as `승인`, countIf(event = 'party_join_answered' and properties.answer = 'declined') as `거절`, round(`승인` / nullIf(`답한 요청`, 0), 3) as `승인 비율`, `합류 요청` - `답한 요청` as `답 없음` from events where event in ('party_join_requested', 'party_join_answered') and properties.source = 'server' and timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and {filters}",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

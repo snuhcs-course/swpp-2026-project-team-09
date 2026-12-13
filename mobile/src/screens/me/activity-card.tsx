@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -18,6 +19,7 @@ import type { WatchedInterest } from '@/api/interest-types';
 import { friendsQuery, interestsQuery } from '@/api/queries';
 import type { Friend } from '@/api/types';
 import { color, font, Icon, type IconName, ListRow, RowCard, space, text } from '@/design-system';
+import { TourAnchor } from '@/features/tour/anchors';
 
 interface ActivityRowProps {
   icon: IconName;
@@ -59,14 +61,16 @@ export function ActivityCard(): ReactElement {
   const interests = useQuery({ ...interestsQuery, select: interestCountOf }).data ?? '';
   return (
     <RowCard>
-      <ActivityRow
-        icon="user"
-        label="친구 관리"
-        onPress={() => {
-          router.push('/me/friends');
-        }}
-        value={friends}
-      />
+      <TourAnchor name="me.friends">
+        <ActivityRow
+          icon="user"
+          label="친구 관리"
+          onPress={() => {
+            router.push('/me/friends');
+          }}
+          value={friends}
+        />
+      </TourAnchor>
       <ActivityRow
         icon="bell"
         label="관심사"

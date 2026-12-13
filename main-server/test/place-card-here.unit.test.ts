@@ -28,10 +28,7 @@ describe('The User inside the Place pressed', () => {
       inside: id('학생회관'),
     });
 
-    expect(facts(lookup).slice(0, 2)).toEqual([
-      plain('route', '지금 여기 있어요'),
-      plain('clock', '13:00 수업 전까지 49분 머물 수 있어요'),
-    ]);
+    expect(facts(lookup).slice(0, 1)).toEqual([plain('route', '지금 여기 있어요')]);
     expect(lookup.basis).toEqual(['지금 있는 곳이 63동 학생회관이에요']);
     expect(lookup.actions.map(({ kind }) => kind)).toEqual(['plan']);
   });

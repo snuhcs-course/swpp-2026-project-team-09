@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -13,7 +14,7 @@ import { type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleShe
 import { Text } from '@/design-system/scaled-text';
 import type { PickTimeOffer } from '@/api/pick-types';
 import { now } from '@/clock';
-import { BottomSheet, Button, color, font, radius, SheetTitle, space, text } from '@/design-system';
+import { BottomSheet, color, FloorButtons, FooterFloor, font, radius, SheetTitle, space, text } from '@/design-system';
 import { isFreeAt, wheelTimes } from '@/features/assistant/use-picking';
 import { koreaClock, koreaDateKey, koreaDayWord, koreaWeekdayName } from '@/korea-time';
 
@@ -109,30 +110,33 @@ function PickTime({
   };
   const chosen = times[index] ?? null;
   return (
-    <View style={styles.sheet}>
-      <Wheel
-        first={first}
-        free={offer.free}
-        index={index}
-        onIndex={settled}
-        onMoving={() => {
-          setMoving(true);
-        }}
-        times={times}
-      />
-      <Button
-        disabled={chosen === null || moving}
-        full
-        onPress={() => {
-          if (chosen !== null) {
-            onPick(chosen);
-          }
-        }}
-        size="lg"
-      >
-        {chosen === null ? '고를 시간이 없어요' : `${chosen}에`}
-      </Button>
-    </View>
+    <>
+      <View style={styles.sheet}>
+        <Wheel
+          first={first}
+          free={offer.free}
+          index={index}
+          onIndex={settled}
+          onMoving={() => {
+            setMoving(true);
+          }}
+          times={times}
+        />
+      </View>
+      <FooterFloor more={false}>
+        <FloorButtons
+          main={{
+            label: chosen === null ? '고를 시간이 없어요' : `${chosen}에`,
+            disabled: chosen === null || moving,
+            onPress: () => {
+              if (chosen !== null) {
+                onPick(chosen);
+              }
+            },
+          }}
+        />
+      </FooterFloor>
+    </>
   );
 }
 
@@ -155,7 +159,7 @@ export function PickTimeSheet({ offer, onPick, onClose }: PickTimeSheetProps): R
 }
 
 const styles = StyleSheet.create({
-  sheet: { gap: space[3], paddingHorizontal: space[5], paddingBottom: space[4] },
+  sheet: { paddingHorizontal: space[5] },
   wheel: { height: ROW * (PAD * 2 + 1) },
   middle: {
     position: 'absolute',

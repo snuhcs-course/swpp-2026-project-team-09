@@ -3,6 +3,7 @@
  *
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { type UseQueryResult, useQueries, useQueryClient } from '@tanstack/react-query';
@@ -12,6 +13,7 @@ import { CLASSES_KEY, classesQuery, placesQuery, QUESTS_KEY } from '@/api/querie
 import { type ScreenData, askAgain, someFailed, somePending } from '@/api/screen-data';
 import type { Place, TimetableClass } from '@/api/types';
 import { type ClassDraft, saveOf } from './class-form';
+import { classChanged } from '@/features/timetable-ocr/import-usage';
 import { noteClassesWritten, settledForWrite } from './versions';
 
 export interface Timetable {
@@ -60,6 +62,7 @@ export function useClassChanges(): ClassChanges {
       const body = saveOf(draft);
       await settledForWrite();
       const saved = await (classId === null ? apiClient.addClass(body) : apiClient.replaceClass(classId, body));
+      classChanged(classId === null ? 'added' : 'changed', classId, saved.id);
       changed();
       return saved;
     },
@@ -69,6 +72,7 @@ export function useClassChanges(): ClassChanges {
     async (classId: string): Promise<void> => {
       await settledForWrite();
       await apiClient.deleteClass(classId);
+      classChanged('deleted', classId);
       changed();
     },
     [changed],

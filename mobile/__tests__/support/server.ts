@@ -15,6 +15,9 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { Friend, Lobby, Party, Position, Quest } from '@/api/types';
@@ -99,7 +102,7 @@ export const LOBBY: Lobby = {
   },
   masterSwitch: false,
   masterOffAsked: false,
-  consent: { version: 1, usage: false },
+  consent: { version: 3, usage: false },
 };
 
 // The moment the tests that ask the main server run at, by the phone's clock: 6 October 2026, 13:00 in Korea. Give it
@@ -128,7 +131,6 @@ export const DINNER: Quest = {
       place: { placeId: 'p63', label: '학생회관 (63동)', latitude: 37.45932, longitude: 126.95058 },
       completion: 'by_time',
       cancelled: false,
-      done: false,
       ended: false,
     },
   ],

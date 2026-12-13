@@ -14,7 +14,7 @@ Reported on 2026-11-23 at about 12:40, the debug build against Production. Lunch
   - what the asker chose;
   - else the Place of the item that keeps them until the stretch starts;
   - else the Place their position falls in.
-- A free stretch that has begun starts at now (`freeTimeOf`), so at noon the morning's Class is the item *before* the stretch, not one that keeps them. Then:
+- A free stretch that has begun starts at now (`freeTimeOf`), so at noon the morning's Class is the item _before_ the stretch, not one that keeps them. Then:
   - when the request had no position but said why (`locationMissing`: `permission` or `off-campus`), the previous item's Place "however long ago it ended", marked `assumed` ("위치를 몰라 직전 수업의 301동에서 출발로 잡았어요");
   - otherwise the previous item's Place when it ended at most 15 minutes ago (`RECENT_CLASS_MINUTES`), else nowhere known.
 - The app sends a position only inside the campus rectangle. Off campus it sends `off-campus`, and without the permission `permission`.
@@ -46,18 +46,18 @@ Further:
 
 The clock is pinned at 12:00 on Tuesday 2026-11-17 in the unit tests, and at 12:00 on Tuesday 2097-09-03 in the integration test.
 
-| Row | Case | Origin | Where tested |
-| --- | --- | --- | --- |
-| 1 | A Class ended two hours ago, with a position in 302동 | the position, now | `gathering-origin.unit.test.ts`; `assistant-meal-origin.integration.test.ts` |
-| 2 | A Class ended two hours ago, no position (off campus, or no permission) | unknown | the same two files (the integration test fails on 5.0/Main, which planned from 301동) |
-| 3 | A Class ended five minutes ago, no position | unknown | `gathering-origin.unit.test.ts`; `meal-answer-missing-inputs.unit.test.ts`; `assistant-missing-inputs.integration.test.ts` |
-| 4 | A Class ending at the minute asked | its Place | `gathering-origin.unit.test.ts`; the worked example, unchanged |
-| 5 | A Class going on now | its Place, at its end, whatever the position | `gathering-origin.unit.test.ts` |
-| 6 | A Class between now and the meal | its Place, at its end | the same file |
-| 7 | Nothing that day | the position, or unknown without one | the same file |
-| 8 | A meal on another day | the item before the meal that day, as today | unchanged tests |
-| 9 | A Friend, a Class ended 15 minutes ago, no visible location | its Place, as before | `gathering-origin.unit.test.ts` |
-| 10 | Board n13 at 12:30, no permission, the Class in 301동 over at 11:50 | unknown, no origin chip, 위치 켜기 offered | `meal-answer-missing-inputs.unit.test.ts`; `better-plan.integration.test.ts` (the better Plan after a decline) |
+| Row | Case                                                                    | Origin                                       | Where tested                                                                                                               |
+| --- | ----------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1   | A Class ended two hours ago, with a position in 302동                   | the position, now                            | `gathering-origin.unit.test.ts`; `assistant-meal-origin.integration.test.ts`                                               |
+| 2   | A Class ended two hours ago, no position (off campus, or no permission) | unknown                                      | the same two files (the integration test fails on 5.0/Main, which planned from 301동)                                      |
+| 3   | A Class ended five minutes ago, no position                             | unknown                                      | `gathering-origin.unit.test.ts`; `meal-answer-missing-inputs.unit.test.ts`; `assistant-missing-inputs.integration.test.ts` |
+| 4   | A Class ending at the minute asked                                      | its Place                                    | `gathering-origin.unit.test.ts`; the worked example, unchanged                                                             |
+| 5   | A Class going on now                                                    | its Place, at its end, whatever the position | `gathering-origin.unit.test.ts`                                                                                            |
+| 6   | A Class between now and the meal                                        | its Place, at its end                        | the same file                                                                                                              |
+| 7   | Nothing that day                                                        | the position, or unknown without one         | the same file                                                                                                              |
+| 8   | A meal on another day                                                   | the item before the meal that day, as today  | unchanged tests                                                                                                            |
+| 9   | A Friend, a Class ended 15 minutes ago, no visible location             | its Place, as before                         | `gathering-origin.unit.test.ts`                                                                                            |
+| 10  | Board n13 at 12:30, no permission, the Class in 301동 over at 11:50     | unknown, no origin chip, 위치 켜기 offered   | `meal-answer-missing-inputs.unit.test.ts`; `better-plan.integration.test.ts` (the better Plan after a decline)             |
 
 ## Acceptance criteria
 

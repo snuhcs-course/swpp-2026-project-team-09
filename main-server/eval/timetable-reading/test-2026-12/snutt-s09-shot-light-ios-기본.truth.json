@@ -1,0 +1,88 @@
+{
+  "screenshot": "snutt-s09-shot-light-ios-기본.png",
+  "app": "SNUTT",
+  "title": "hi",
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "딥러닝의 기초",
+      "roomLine": "301-118",
+      "building": "301",
+      "room": "118"
+    },
+    {
+      "weekday": "monday",
+      "start": "13:30",
+      "end": "15:20",
+      "name": "하드웨어시스템설계",
+      "roomLine": "302-311-1",
+      "building": "302",
+      "room": "311-1"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "13:00",
+      "end": "13:50",
+      "name": "컴퓨팅 살펴보기",
+      "roomLine": "302-105",
+      "building": "302",
+      "room": "105"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "운영체제",
+      "roomLine": "301-203",
+      "building": "301",
+      "room": "203"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "딥러닝의 기초",
+      "roomLine": "301-118",
+      "building": "301",
+      "room": "118"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "13:30",
+      "end": "15:20",
+      "name": "하드웨어시스템설계",
+      "roomLine": "302-311-1",
+      "building": "302",
+      "room": "311-1"
+    },
+    {
+      "weekday": "thursday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "운영체제",
+      "roomLine": "301-203",
+      "building": "301",
+      "room": "203"
+    },
+    {
+      "weekday": "friday",
+      "start": "10:00",
+      "end": "12:50",
+      "name": "정보 보호 및 블록체인 개론",
+      "roomLine": "43-2-B101",
+      "building": "43-2",
+      "room": "B101"
+    },
+    {
+      "weekday": "friday",
+      "start": "13:00",
+      "end": "18:50",
+      "name": "창의적통합설계2",
+      "roomLine": "302-106",
+      "building": "302",
+      "room": "106"
+    }
+  ]
+}

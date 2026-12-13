@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -20,7 +21,7 @@ import Reanimated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
-import { Glass, glassPanel, radius, space } from '@/design-system';
+import { FloorFade, Glass, radius, space, SurfaceBehind } from '@/design-system';
 import { type Caps, FADE, heightsOf, lowBandOf, underOf, useCaps } from './card-caps';
 import { type Level, type LevelHeights, LEVELS, stepsOf } from './card-levels';
 import { type CardMotion, useCardMotion } from './card-motion';
@@ -39,11 +40,7 @@ import { useSteadyState } from './steady';
 // answer; middle covers about 60% of the screen; high stands just under the time card (`useCaps`). At
 // every step the content scrolls as far as lets its end come clear of the fade, and keeps its place when the card
 // changes step. It moves as a sheet (`useCardMotion`). Only the low card tells its height, once settled, so that the
-// camera fits the answer to it alone.
-
-const FADED: ViewStyle = {
-  experimental_backgroundImage: `linear-gradient(to bottom, rgba(255, 255, 255, 0), ${glassPanel.backgroundColor})`,
-};
+// camera fits the answer to it alone. The fade is the footer floor's (P06-187), to the glass over the map.
 
 interface ScrollingProps {
   props: FrameCardProps;
@@ -261,6 +258,15 @@ function useMovedStyle(
   }));
 }
 
+// The floor's fade over the footer's room, to the glass, as the card stands over the map.
+function CardFade({ bottom, testID }: { bottom: number; testID: string }): ReactElement {
+  return (
+    <SurfaceBehind value="map">
+      <FloorFade style={[styles.fade, { bottom }]} testID={testID} />
+    </SurfaceBehind>
+  );
+}
+
 // The sheet, moved by `useCardMotion`, and the floor over the footer's room at the screen's bottom, which the card's
 // lower part passes under with a soft fade, so that nothing of the content shows around the input and the main button.
 export function OpenCard(props: FrameCardProps): ReactElement {
@@ -304,7 +310,7 @@ export function OpenCard(props: FrameCardProps): ReactElement {
       </GestureDetector>
       {room === null ? null : (
         <>
-          <View style={[styles.fade, FADED, { bottom: barRoom }]} testID={`${testID}-fade`} />
+          <CardFade bottom={barRoom} testID={`${testID}-fade`} />
           <LowBand barRoom={barRoom} card={card} offset={offset} />
         </>
       )}
@@ -325,5 +331,5 @@ const styles = StyleSheet.create({
   glass: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
   content: { paddingHorizontal: OPEN_EDGE },
   parts: { gap: space[3] },
-  fade: { position: 'absolute', right: 0, left: 0, height: FADE, pointerEvents: 'none' },
+  fade: { position: 'absolute', right: 0, left: 0 },
 });

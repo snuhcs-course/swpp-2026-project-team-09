@@ -4,6 +4,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Lookup } from '../src/assistant/dto/answer.dto.js';
@@ -50,13 +51,11 @@ describe('58동 pressed at 10:00, with no shuttle reported', () => {
     ]);
   });
 
-  it('counts the stay from the shuttle’s arrival', () => {
+  // No stay line since P06-188: the shuttle's two lines are the card's facts.
+  it('says no stay after the shuttle’s lines', () => {
     const items = [classAt(TUESDAY, '11:00', '11:50', '제1공학관')];
 
-    // 10:14 to 11:00, less the 25-minute walk back to 301동.
-    expect(facts(pressed('SK경영관', { clock: '10:00', items }))[2]).toEqual(
-      plain('clock', '11:00 수업 전까지 21분 머물 수 있어요'),
-    );
+    expect(facts(pressed('SK경영관', { clock: '10:00', items }))).toHaveLength(2);
   });
 });
 

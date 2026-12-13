@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type FriendView } from '../../friends/dto/friend-view.dto.js';
@@ -130,6 +131,45 @@ export function keptRefusal({ answer, lookup, refusal }: Presented): Refusal | n
     return null;
   }
   return lookup === null || standsBeside(refusal.kind, lookup) ? refusal : null;
+}
+
+// What of a refusal the reply says when it is not kept beside an answer: the first line of a kind that declines in it,
+// every line of a kind whose lines only make sense together, and nothing of a kind that declines nothing.
+const DROPPED_LINES: Record<RefusalKind, 'first' | 'all' | 'none'> = {
+  'off-campus': 'first',
+  'general-work': 'first',
+  vague: 'none',
+  'not-a-friend': 'first',
+  'past-location': 'first',
+  'who-looked': 'first',
+  'others-sharing': 'all',
+  'not-understood': 'none',
+  'not-watched-friend': 'all',
+  'not-watched-shuttle': 'all',
+  'course-and-room': 'first',
+  'other-library': 'all',
+  'for-someone-else': 'first',
+  'which-friend': 'all',
+};
+
+const sentence = (line: AnswerLine): string => {
+  const words = line
+    .map((part) => part.text)
+    .join('')
+    .trim();
+  return words === '' || /[.?!]$/u.test(words) ? words : `${words}.`;
+};
+
+// The reply's text when a refusal was not kept (keptRefusal), such as one beside an answer for a message that asked
+// for two things: its words, as DROPPED_LINES gives them, follow the text, since refuse tells the model to write
+// nothing of it and the app draws no refusal there.
+export function withDroppedRefusal(text: string, presented: Refusal | null, kept: Refusal | null): string {
+  if (presented === null || kept !== null) {
+    return text;
+  }
+  const said = DROPPED_LINES[presented.kind];
+  const lines = said === 'none' ? [] : presented.lines.slice(0, said === 'first' ? 1 : undefined);
+  return [text.trim(), ...lines.map((line) => sentence(line))].filter((part) => part !== '').join(' ');
 }
 
 // The Lookup of a reply that keeps a refusal beside it: a Friend's beside the refusal of their course and room names

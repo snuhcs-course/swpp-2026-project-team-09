@@ -2,9 +2,10 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { createContext, type ReactElement, type ReactNode, use } from 'react';
+import { createContext, type ReactElement, type ReactNode, type RefObject, use } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useKeyboardShown } from '@/hooks/use-keyboard-height';
 import { Icon, type IconName } from './icon';
@@ -29,6 +30,8 @@ interface FloatingActionProps {
   // What a screen reader says, such as "파티 만들기".
   label: string;
   onPress: () => void;
+  // Handed to the button's view, as a guide that points at it registers it.
+  anchor?: { ref: RefObject<View | null>; onLayout: () => void; onTouchStart: () => void };
 }
 
 // The one thing to make on a screen of lists, floating over them at the bottom right: a navy rounded square of 56
@@ -46,6 +49,7 @@ export function FloatingActionArea({
         {children}
         {typing ? null : (
           <Pressable
+            {...action.anchor}
             accessibilityLabel={action.label}
             accessibilityRole="button"
             onPress={action.onPress}

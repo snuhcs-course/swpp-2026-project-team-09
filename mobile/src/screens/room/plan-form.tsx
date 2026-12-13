@@ -10,6 +10,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, type ReactNode, useState } from 'react';
@@ -18,7 +19,7 @@ import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { Text } from '@/design-system/scaled-text';
 import type { SubQuestContent } from '@/api/room-types';
 import type { SubQuest } from '@/api/types';
-import { Button, color, font, Icon, radius, space, TextField } from '@/design-system';
+import { color, FloorButtons, font, Icon, radius, space, TextField } from '@/design-system';
 import { rangeWithEnd, type TimeRange } from '@/features/party/time-range';
 import { storedEnd } from '@/features/party/making';
 import type { PickedPlace } from '@/features/places/picked-place';
@@ -32,6 +33,8 @@ import { usePlaceSheet } from '../place-sheet/use-place-sheet';
 interface PlanFormProps {
   // The Sub Quest edited, or null for a new one.
   editing: SubQuest | null;
+  // The Quest's day, which the step's time stays on (P06 ticket 180); null lets the time sheet choose it.
+  dayAt?: string | null;
   onCancel: () => void;
   // True once it was taken, which closes the form. `where` is the place as the form shows it, for a step not yet sent.
   onSave: (content: SubQuestContent, where: { words: string; picked: PickedPlace | null }) => Promise<boolean>;
@@ -78,13 +81,15 @@ export function WhenField({
   time,
   onPick,
   icon,
+  dayAt = null,
 }: {
   time: TimeRange | null;
   onPick: (range: TimeRange) => void;
   icon?: ReactNode;
+  dayAt?: string | null;
 }): ReactElement {
   const [picking, setPicking] = useState(false);
-  const words = time === null ? '날짜·시간 선택' : whenWords(time);
+  const words = time === null ? (dayAt === null ? '날짜·시간 선택' : '시간 선택') : whenWords(time);
   return (
     <View style={styles.field}>
       {icon === undefined ? (
@@ -109,6 +114,7 @@ export function WhenField({
         <Icon color={color.inkMuted} name="calendar" size={18} />
       </Pressable>
       <DateTimeSheet
+        dayAt={dayAt}
         onClose={() => {
           setPicking(false);
         }}
@@ -128,7 +134,7 @@ interface PlaceFieldProps {
 
 // `어디서`: the place's words, or 장소 검색 in grey, with the grey tag of its kind, in a box like `언제`'s. A press
 // opens the 파티 form's place sheet, which replaces the place but never removes it.
-function PlaceField({ words, picked, onSet }: PlaceFieldProps): ReactElement {
+export function PlaceField({ words, picked, onSet }: PlaceFieldProps): ReactElement {
   const kind = usePlaceKind(words, picked);
   const { open, sheet } = usePlaceSheet(words, onSet);
   const unset = words.trim() === '';
@@ -160,7 +166,7 @@ function PlaceField({ words, picked, onSet }: PlaceFieldProps): ReactElement {
 
 // The room's inline form for a Sub Quest, on a grey box: `내용`, `언제`, `어디서` with the place sheet, `취소` and `추가`
 // or `수정`, which waits for the content alone: 언제 and 어디서 may be left out (P06 ticket 83).
-export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactElement {
+export function PlanForm({ editing, dayAt = null, onCancel, onSave }: PlanFormProps): ReactElement {
   const [title, setTitle] = useState(editing?.title ?? '');
   const [opened] = useState(() => timeOf(editing));
   const [time, setTime] = useState(opened);
@@ -181,7 +187,7 @@ export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactEle
   return (
     <View style={styles.form}>
       <TextField label="내용" maxLength={30} onChangeText={setTitle} placeholder="301동 앞에서 만나기" value={title} />
-      <WhenField onPick={setTime} time={time} />
+      <WhenField dayAt={dayAt} onPick={setTime} time={time} />
       <PlaceField
         onSet={(set, place) => {
           setWords(set);
@@ -191,16 +197,10 @@ export function PlanForm({ editing, onCancel, onSave }: PlanFormProps): ReactEle
         words={words}
       />
       <View style={styles.buttons}>
-        <View style={styles.button}>
-          <Button full onPress={onCancel} size="lg" variant="secondary">
-            취소
-          </Button>
-        </View>
-        <View style={styles.button}>
-          <Button disabled={title.trim() === '' || saving} full onPress={save} size="lg">
-            {editing === null ? '추가' : '수정'}
-          </Button>
-        </View>
+        <FloorButtons
+          main={{ label: editing === null ? '추가' : '수정', onPress: save, disabled: title.trim() === '' || saving }}
+          other={{ label: '취소', onPress: onCancel }}
+        />
       </View>
     </View>
   );
@@ -229,6 +229,5 @@ const styles = StyleSheet.create({
   // `언제`'s box, with the pin before the words and the tag and the chevron after them.
   where: { justifyContent: 'flex-start', gap: 10 },
   whereWords: { flex: 1, minWidth: 0 },
-  buttons: { flexDirection: 'row', gap: space[2], marginTop: space[1] },
-  button: { flex: 1 },
+  buttons: { marginTop: space[1] },
 });

@@ -17,6 +17,7 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useIsFocused } from 'expo-router';
@@ -33,7 +34,7 @@ import { ActivationBar, showsActivation } from './activation-box';
 import { type Ask, ConfirmSheet } from './confirm-sheet';
 import { InvitationsSection, MembersSection, RequestsSection, type Typing } from './people-sections';
 import { PlanSection } from './plan-section';
-import { Head } from './room-head';
+import { Head, SettingsRow } from './room-head';
 import { InviteRow } from './room-invite';
 import { TextRow } from './text-row';
 import { type RoomActions, useRoomActions } from './use-room-actions';
@@ -55,7 +56,7 @@ function partyOf(room: RoomView): 'leads' | 'member' | 'none' {
   return room.activation.leadsParty ? 'leads' : 'member';
 }
 
-// The question before 파티 나가기 or 파티 없애기 (`ROOM_WORDS`). The Leader's says what removing does, the same for every kind,
+// The question before 파티 나가기 or 퀘스트 없애기 (`ROOM_WORDS`). The Leader's says what removing does, the same for every kind,
 // and either adds that sharing stops while the Quest's Party is switched on.
 function goingAsk(room: RoomView, actions: RoomActions, onLeft: () => void): Ask {
   const party = partyOf(room);
@@ -105,7 +106,7 @@ function useCloseWhenGone(gone: boolean, room: RoomView | undefined, left: { cur
   }, [gone, left, showToast]);
 }
 
-// The page's last row, the shared danger row: 파티 나가기 for a member, 파티 없애기 for the Leader of every kind
+// The page's last row, the shared danger row: 파티 나가기 for a member, 퀘스트 없애기 for the Leader of every kind
 // (`ROOM_WORDS`), in the scroll: the one pinned action is 파티 활성화 (P06 ticket 90).
 function EndRow({ room, onPress }: { room: RoomView; onPress: () => void }): ReactElement {
   const leaves = !room.leads && !heldAlone(room.quest);
@@ -125,7 +126,7 @@ interface BodyProps {
   onEnd: () => void;
 }
 
-// The frame's order: the head, 일정, 신청, 멤버 with "+ 친구 초대", 초대 중, and the quiet end. A Quest
+// The frame's order: the head, 일정, 파티 설정, 신청, 멤버 with "+ 친구 초대", 초대 중, and the quiet end. A Quest
 // taken alone has no Party to switch on, which would show it to Friends, and no 멤버, as the User is its one Holder:
 // its "+ 친구 초대" stands alone.
 function Body({ room, actions, open, typing, onEnd }: BodyProps): ReactElement {
@@ -135,6 +136,7 @@ function Body({ room, actions, open, typing, onEnd }: BodyProps): ReactElement {
     <View style={styles.body}>
       <Head room={room} />
       <PlanSection actions={actions} room={room} />
+      {room.quest.classQuest ? null : <SettingsRow room={room} />}
       <RequestsSection actions={actions} room={room} />
       {party ? (
         <MembersSection actions={actions} room={room} typing={typing} walks={walks} />

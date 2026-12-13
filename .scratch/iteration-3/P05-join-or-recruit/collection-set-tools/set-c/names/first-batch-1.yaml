@@ -1,0 +1,251 @@
+items:
+  - id: c-001
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-002
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-003
+    sessions:
+      - n: 1
+        name: 'Seeing Walkable Cities Through Street View Images and AI: Why, What, How, and For Whom?'
+    periods: []
+  - id: c-004
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-005
+    sessions:
+      - n: 1
+        name: 'The Great Victims’ Club: Korea, Japan, and the Pursuit of Status in the Indo-Pacific'
+    periods: []
+  - id: c-006
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-007
+    sessions:
+      - n: 1
+        name: '교직, 그리고 젠더: 직업으로서 교직과 젠더화된 노동'
+    periods: []
+  - id: c-008
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-009
+    sessions:
+      - n: 1
+        name: '논문 첫걸음'
+      - n: 2
+        name: '국내외 선행연구 검색'
+      - n: 3
+        name: '논문 작성법'
+      - n: 4
+        name: '논문검색(DBpia)'
+      - n: 5
+        name: '논문 투고를 위한 저널 선택과 평가'
+      - n: 6
+        name: '논문유사도 검사 서비스 안내'
+      - n: 7
+        name: '횡단의 비교사회학: 경계를 조망하는 사회과학하기'
+      - n: 8
+        name: '저널 편집자의 관심을 끄는 논문 구조화 방법'
+      - n: 9
+        name: '디자인 개발 연구, 어떻게 논문이 되는가: 논문 설계와 해외 학술대회 발표 경험'
+    periods: []
+  - id: c-010
+    sessions:
+      - n: 1
+        name: 'Digital healthcare for older adults: Evidence and applications in a super-aged society'
+    periods: []
+  - id: c-011
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-012
+    sessions:
+      - n: 1
+        name: '압축적 근대성 - 문화한류와 학문한류'
+    periods: []
+  - id: c-013
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-014
+    sessions:
+      - n: 1
+        name: '이론편'
+      - n: 2
+        name: '실습편'
+    periods: []
+  - id: c-015
+    sessions:
+      - n: 1
+        name: 'Harnessing Foundation Models for Trustworthy Opportunistic AI in Medicine'
+    periods: []
+  - id: c-016
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-017
+    sessions:
+      - n: 1
+        name: 'From 3D Vision to Embodied Intelligence'
+    periods: []
+  - id: c-018
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-019
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-020
+    sessions:
+      - n: 1
+        name: '통신에서 센싱으로: 분포형 광섬유 통신망을 활용한 안전망 구축'
+    periods: []
+  - id: c-021
+    sessions:
+      - n: 1
+        name: '재정환경 변화와 정부의 재정관리과제'
+    periods: []
+  - id: c-022
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-023
+    sessions:
+      - n: 1
+        name: 'AI라는 호랑이 등에 올라타기: 소프트웨어를 매개로 한 역사연구의 심화·확대·산학화'
+    periods: []
+  - id: c-024
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-026
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-027
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-028
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-029
+    sessions:
+      - n: 1
+        name: '고전의 탄생, 삼국유사'
+    periods: []
+  - id: c-030
+    sessions:
+      - n: 1
+        name: '전후와 탈전후 일본의 아시아태평양 전쟁사 다시 쓰기와 미디어: 탈진실 시대에 다시 보기'
+    periods: []
+  - id: c-031
+    sessions:
+      - n: 1
+        name: '런치설명회'
+      - n: 2
+        name: '채용상담회'
+    periods: []
+  - id: c-032
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-033
+    sessions:
+      - n: 1
+        name: '공정한 인공지능 관련 최근 연구들 (Recent Studies for Fair AI)'
+    periods: []
+  - id: c-034
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-035
+    sessions:
+      - n: 1
+        name: '불교와 ‘힙’ 사이: 동시대 한국불교의 새로운 감각'
+    periods: []
+  - id: c-036
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-037
+    sessions:
+      - n: 1
+        name: 'Principle of Optimism for Optimal Reinforcement Learning'
+    periods: []
+  - id: c-038
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-039
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-040
+    sessions:
+      - n: 1
+        name: 'Proteomic profiling of the cervical mineralized diaphragm in molar root-incisor malformation'
+    periods: []
+  - id: c-041
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-042
+    sessions:
+      - n: 1
+        name: '탈모증의 진단과 치료'
+    periods: []
+  - id: c-043
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-044
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-045
+    sessions:
+      - n: 1
+        name: '자동차 산업의 피지컬 AI 전환 실태와 쟁점'
+    periods: []
+  - id: c-046
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-047
+    sessions:
+      - n: 1
+        name: null
+    periods: []

@@ -8,6 +8,7 @@
  * 2026-11-01  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -20,6 +21,7 @@ import { LibrarySessionProvider } from '@/library/library-session';
 import { LiveUpdates } from '@/live/live-updates';
 import { MarkerImageStage } from '@/map';
 import { PushArrivals } from '@/push/push-arrivals';
+import { FrontSurface } from '@/navigation/front-surface';
 import { PushAskHost } from '@/push/push-ask-host';
 import { PushRegistration } from '@/push/push-registration';
 import { PlanLevelsQuestion } from '@/screens/friends/plan-levels-question';
@@ -41,7 +43,9 @@ export function AppProviders({ children }: { children: ReactNode }): ReactElemen
             <LibrarySessionProvider>
               <OverlayHost>
                 <PushAskHost>{children}</PushAskHost>
-                <PlanLevelsQuestion />
+                <FrontSurface>
+                  <PlanLevelsQuestion />
+                </FrontSurface>
               </OverlayHost>
             </LibrarySessionProvider>
             <MarkerImageStage />

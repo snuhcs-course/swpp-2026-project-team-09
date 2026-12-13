@@ -1,0 +1,92 @@
+# Labels of set C's new posts by an agent that read the posts' poster images, never edited afterwards. Only the posts whose labels said `poster: unread`.
+labeller: claude-agent-poster-1
+labelledOn: 2026-12-04
+items:
+  - id: c-217
+    title: 'Nature Masterclasses 웨비나 안내 –Community Insights: AI in Academic Wri(11.11~11.12)'
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=177386
+    file: posts/snu-177386.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-11T02:00
+        end: 2026-11-11T03:00
+        place: none
+        online: true
+        placeText: null
+        name: AMERICAS
+      - n: 2
+        start: 2026-11-12T17:00
+        end: 2026-11-12T18:00
+        place: none
+        online: true
+        placeText: null
+        name: APAC
+      - n: 3
+        start: 2026-11-12T23:00
+        end: 2026-11-13T00:00
+        place: none
+        online: true
+        placeText: null
+        name: EMEA
+    periods: []
+    irregular: true
+    evidence:
+      - '형식: 온라인(Zoom), 1시간'
+      - 'poster: 11월 11일(수) 새벽 02:00–03:00'
+      - 'poster: 11월 12일(목) 17:00–18:00'
+      - 'poster: 11월 12일(목) 23:00–자정'
+      - 'poster: 온라인 · Zoom · 무료'
+    note: 'poster: read. The poster gives the three sessions'' days and times (AMERICAS, APAC, EMEA, Korean time); the body says "세 세션 모두 같은 내용을 다루며 ... 편한 세션 하나를 골라 등록", so it stays irregular (pick one of three). "23:00–자정" ends at midnight, 2026-11-13T00:00.'
+  - id: c-231
+    title: SNU 연구실 안전 동영상 공모전
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180278
+    file: posts/snu-180278.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: 'poster: read. The poster adds the contest schedule (공모 기간 2026년 12월 1일 ~ 12월 31일, 심사, 결과 발표, 시상 2027년 1월말) and submission by e-mail; no day people gather, so it stays a submission-only contest, not an event.'
+  - id: c-249
+    title: 2027 서울대학교 대학원생 주도 국제 심포지엄 “Intergenerational Learning in East Asia” 안내
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178019
+    file: posts/snu-178019.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2027-01-07T10:00
+        end: 2027-01-07T18:00
+        place: 62 중앙도서관 본관
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - '* 본 심포지엄: 2027년 1월 7일(목)'
+      - '* 장소: 서울대학교 중앙도서관(62동)'
+      - 'poster: JANUARY 7 Main Symposium'
+      - 'poster: 10:00-11:50 ROUNDTABLE'
+      - 'poster: 16:30-18:00 Where Generations Meet'
+      - 'poster: Seoul National University Central Library'
+    note: 'poster: read. The poster adds the main symposium''s times on January 7 (roundtable 10:00-11:50, then parallel tracks until 16:30-18:00), labelled as one sitting 10:00-18:00. It also says "JANUARY 6 - 8, 2027" but gives a programme only for January 7, and the body names only "본 심포지엄: 2027년 1월 7일(목)", so January 6 and 8 are not labelled.'
+  - id: c-256
+    title: 2026 하반기 입사지원서 및 자소서 작성법 특강
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002019
+    file: posts/extra-PGM012002019.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-07T14:00
+        end: 2026-09-07T16:00
+        place: 152-1 롯데국제교육관
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - 'poster: 일 시 2026년 9월 7일(월) 14:00~16:00'
+      - 'poster: 장 소 롯데국제교육관(152-1동) 208호'
+    note: 'poster: read. The poster gives the lecture day, time and room (9월 7일(월) 14:00~16:00, 롯데국제교육관(152-1동) 208호); sign-up is open to students and graduates preparing for jobs, with no selection, so it is an event.'

@@ -5,6 +5,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { inject } from 'vitest';
@@ -117,6 +118,8 @@ const TODAYS_TOOLS = [
   'resolveFriend',
   'resolvePlace',
   'resolveGlobalEvent',
+  // Reads a Global Event's whole description, for a question asked from its card (P05 ticket 124).
+  'readGlobalEvent',
   'proposeQuest',
   'getMyDay',
   'findFreeTimeEvents',

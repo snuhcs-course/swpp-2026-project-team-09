@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { NoObjectGeneratedError } from 'ai';
@@ -21,13 +22,15 @@ import { SameEventOutcome } from '../../src/generated/prisma/client.js';
 import { addTokens, costOf, NO_TOKENS, type Prices, type Tokens } from '../cost.ts';
 import { Recorder } from '../recorder.ts';
 import { BudgetSpentError } from './budget-spent-error.ts';
+import { savedAnswerRead } from './old-answers.ts';
 import { type ReadPost } from './read-post.ts';
 
 // The calls of a run: asked once each, saved with the run, and read back instead of asked when a saved run gives them, so
 // that a later run changes one thing, or scores again with no model at all (metrics document, 4.4).
 
 export const storedJudgementSchema = z.strictObject({
-  answer: judgementAnswerSchema.nullable(),
+  // A run saved before P05-128 has an answer of the older shape.
+  answer: z.preprocess(savedAnswerRead, judgementAnswerSchema.nullable()),
   failure: z.string().nullable(),
   modelId: z.string().nullable(),
   // What the model wrote when its answer failed the schema, for the failure analysis. Runs saved before it have none.
@@ -64,6 +67,8 @@ export interface CallSettings {
   limits: JudgementLimits;
   prices: Prices;
   budgetUsd: number;
+  // The same-event choice's instructions, when a run compares another wording.
+  sameEventInstructions?: string;
 }
 
 function savedCopy<Value>(saved: Record<string, Value>): Map<string, Value> {
@@ -121,7 +126,9 @@ export class ModelCalls {
       return saved.choices;
     }
     const model = this.available(post);
-    const stored = await this.counted(() => chooseSameEvent(model, question, this.settings.limits));
+    const stored = await this.counted(() =>
+      chooseSameEvent(model, question, this.settings.limits, this.settings.sameEventInstructions),
+    );
     this.choices.set(post, stored);
     return stored.choices;
   }

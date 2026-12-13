@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { changeState, patchGlobalEvent } from './global-event-changes.js';
@@ -29,7 +30,7 @@ function second(): AnsweredSession {
   return answeredSession({
     start: '2076-11-12T14:00',
     end: '2076-11-12T16:00',
-    lines: { start: [SECOND_LINE], end: [SECOND_LINE], place: [PLACE_LINE] },
+    lines: { start: [SECOND_LINE], end: [SECOND_LINE], place: [PLACE_LINE], name: [], period: [] },
   });
 }
 
@@ -39,7 +40,7 @@ function failingThird(): AnsweredSession {
     start: '2076-11-19T14:00',
     end: '2076-11-19T16:00',
     place: '온라인',
-    lines: { start: [THIRD_LINE], end: [THIRD_LINE], place: [PLACE_LINE] },
+    lines: { start: [THIRD_LINE], end: [THIRD_LINE], place: [PLACE_LINE], name: [], period: [] },
   });
 }
 

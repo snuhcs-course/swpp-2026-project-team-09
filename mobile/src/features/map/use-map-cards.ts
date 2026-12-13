@@ -8,6 +8,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type UseQueryResult, useQueries } from '@tanstack/react-query';
@@ -55,7 +56,8 @@ function cardsOf(results: Results, at: Date, forInterestMarks: boolean): CardVie
     globalEvents: globalEvents.data ?? [],
     globalEventAnnouncers: announcers.data ?? [],
     recruiting: recruiting.data ?? [],
-    quests: someFailed([myParty, parties]) ? [] : (quests.data ?? []),
+    // A Quest the User marked done leaves the map, its mark and its way (P06 ticket 190).
+    quests: someFailed([myParty, parties]) ? [] : (quests.data ?? []).filter(({ done }) => done !== true),
     parties: parties.data ?? [],
     myParty: myParty.data ?? null,
     friends: toFriendViews(friends.data ?? [], positions.data ?? [], at),

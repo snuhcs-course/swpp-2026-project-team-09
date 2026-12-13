@@ -6,6 +6,9 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { act, userEvent } from '@testing-library/react-native';
@@ -60,6 +63,30 @@ interface Given {
   lastKnown?: LatLng;
   // Location services are turned off: a watch cannot start.
   servicesOff?: boolean;
+  // Google's Location Accuracy is off. As expo-location does on Android, a watch that may show the settings dialog
+  // shows it: the app goes behind it, the User answers "No thanks" a second later, the app returns to the front, and
+  // the watch fails. One that may not show it starts with what the phone allows.
+  accuracyOff?: boolean;
+}
+
+// The settings dialog of a watch while Location Accuracy is off, refused after a second.
+const DIALOG_MS = 1000;
+
+function refuseDialog(front: Set<FrontListener>): Promise<never> {
+  for (const listener of front) {
+    listener('background');
+  }
+  // Android gives the dialog's answer to the app before the app is back in front.
+  return new Promise((_, reject) => {
+    setTimeout(() => {
+      reject(new Error('Location settings are not satisfied'));
+      setTimeout(() => {
+        for (const listener of front) {
+          listener('active');
+        }
+      }, 0);
+    }, DIALOG_MS);
+  });
 }
 
 export interface Phone {
@@ -97,16 +124,19 @@ function watchFront(): Set<FrontListener> {
 }
 
 // The phone's watch of the position: it measures `given.position` at once, and cannot start with the services off.
-function giveWatch(given: Given, services: { on: boolean }): Set<Location.LocationCallback> {
+function giveWatch(given: Given, services: { on: boolean }, front: Set<FrontListener>): Set<Location.LocationCallback> {
   const watchers = new Set<Location.LocationCallback>();
   jest.mocked(Location.watchPositionAsync).mockReset();
   jest.mocked(Location.getLastKnownPositionAsync).mockReset();
   jest
     .mocked(Location.getLastKnownPositionAsync)
     .mockResolvedValue(given.lastKnown === undefined ? null : fix(given.lastKnown));
-  jest.mocked(Location.watchPositionAsync).mockImplementation((_options, watcher) => {
+  jest.mocked(Location.watchPositionAsync).mockImplementation((options, watcher) => {
     if (!services.on) {
       return Promise.reject(new Error('Location services are disabled'));
+    }
+    if (given.accuracyOff === true && options.mayShowUserSettingsDialog !== false) {
+      return refuseDialog(front);
     }
     watchers.add(watcher);
     if (given.position !== undefined) {
@@ -125,8 +155,8 @@ function giveWatch(given: Given, services: { on: boolean }): Set<Location.Locati
 // answers to the system's prompt, and where it is.
 export function givePhone(given: Given): Phone {
   const services = { on: given.servicesOff !== true };
-  const watchers = giveWatch(given, services);
   const front = watchFront();
+  const watchers = giveWatch(given, services, front);
   const settings = jest.spyOn(Linking, 'openSettings').mockReset().mockResolvedValue();
   jest.mocked(Location.getForegroundPermissionsAsync).mockReset();
   jest.mocked(Location.requestForegroundPermissionsAsync).mockReset();
@@ -176,9 +206,9 @@ export async function openMain(
 ): Promise<ReturnType<typeof userEvent.setup>> {
   await keep({
     signedIn: true,
-    consent: { version: 1, usage: false },
+    consent: { version: 3, usage: false },
     // The mock's account too, so that a sign-in again in the mock build is not asked for the consent.
-    mockAccountConsent: { version: 1, usage: false },
+    mockAccountConsent: { version: 3, usage: false },
     onboardingCompleted: true,
     suggestion: null,
     answers: {

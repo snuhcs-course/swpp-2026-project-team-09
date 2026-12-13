@@ -1,0 +1,42 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-03  Opus 5.5   prompted by fyoon46
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# Thresholds of the interest-fit metric, written before any result on 2026-12-03 and ruled by the user on 2026-12-04,
+# before any held-out call. Each is over all items of a part together (micro). A method is adopted only if it reaches
+# every floor that holds it on the held-out parts; a value below a floor is reported with its causes, not tuned away.
+status: ruled
+writtenOn: 2026-12-03
+ruledOn: 2026-12-04
+# The held-out parts are read once, k = 3, with the development run's model and settings. The score's threshold is the
+# one chosen on the development parts and is not tuned again.
+heldOut:
+  methods: [today, list, score]
+  scoreThreshold: 60
+  runs: 3
+thresholds:
+  # Of what is shown for a list topic, the share that fits: a wrong notification costs the User's trust.
+  - metric: precision
+    interests: topics
+    floor: 0.70
+    target: 0.85
+  # Of what fits a list topic, the share shown.
+  - metric: recall
+    interests: topics
+    floor: 0.60
+    target: 0.80
+  # The same for the words a User types, judged against the word itself: 축구 shown badminton is a miss here.
+  # The list is not held to this one: the user accepts broad matches for typed words ("어차피 추천이니까"), and a word
+  # mapped to a list topic shows the whole topic. Its value is still reported.
+  - metric: precision
+    interests: words
+    floor: 0.60
+    target: 0.80
+    exempt: [list]
+  - metric: recall
+    interests: words
+    floor: 0.60
+    target: 0.80

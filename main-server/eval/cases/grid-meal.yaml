@@ -1,0 +1,470 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# The meal and the Restaurant asked from a 식당 card, in several requests of one message, and in long live
+# conversations, as the released app of Iteration 5 asks them (`capabilities: released-app`). The P4 world asked from an
+# app that draws answers (`pnpm eval --world p4-answer`), on Monday 2026-11-02 at 11:30: the asker's Monday has
+# 멀티코어컴퓨팅 at 11:00-12:15 in 302동, 현대암호학개론 at 14:00 in 43-1동 and 컴퓨터그래픽스 at 16:00-17:15 in 301동;
+# Tuesday has 데이터베이스 at 11:00-12:15 and 운영체제 at 15:00. Menus are posted for Monday to Thursday; 3식당's
+# Monday dinner is 금일 휴무, and 예술계식당 serves nothing on Monday. Written and committed, not run.
+#
+# Sources of truth:
+# - .scratch/iteration-5/P06-app-fixes/issues/85-card-as-chat-context.md (a question asked from a card) and
+#   main-server/src/assistant/card-context-rules.ts (the rule the model is given for it);
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/14-meal-wishes-planned-on-the-map.md,
+#   36-restaurant-hours-answered.md, 37-hours-on-the-map-and-by-corner.md, 51-choose-a-plan-by-words.md,
+#   52-menu-without-a-meal.md, 53-meal-price-ceiling.md, 66-card-follow-ups.md, 73-answers-list.md and
+#   74-steps-over-all-answers.md;
+# - .scratch/iteration-5/P04-map-first-answer/issues/59-a-place-question-brings-its-place.md,
+#   60-answer-day-and-no-menu.md and 72-menu-answer-view.md;
+# - .scratch/iteration-5/P03-several-requests-in-one-message/spec.md (every request of one message, in time order);
+# - GLOSSARY.md: Plan, Restaurant.
+
+# Meal asked from a 식당 card: the card names the Restaurant, and the meal is planned there with planMeal (the card
+# rule: "planMeal for a meal there"), never answered as its menu.
+
+- id: grid-meal-card-lunch-here
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「학생회관식당」(식당)에 대해: 여기서 점심 먹을래'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal]
+      allowed: [getMenus, resolvePlace]
+      forbidden: [findMenu, showOnMap, proposeQuest]
+    args:
+      planMeal: { date: '2026-11-02', meal: lunch }
+    text:
+      mentions: [학생회관]
+
+- id: grid-meal-card-dinner-here
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「301동식당」(식당)에 대해: 저녁 여기서 먹을까'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal]
+      allowed: [getMenus, resolvePlace]
+      forbidden: [findMenu, showOnMap, proposeQuest]
+    args:
+      planMeal: { date: '2026-11-02', meal: dinner }
+    text:
+      mentions: [301동]
+
+- id: grid-meal-card-tomorrow-lunch
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「동원관식당」(식당)에 대해: 내일 점심 여기서 먹을래'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal]
+      allowed: [getMenus, resolvePlace]
+      forbidden: [findMenu, showOnMap, proposeQuest]
+    args:
+      planMeal: { date: '2026-11-03', meal: lunch }
+    text:
+      mentions: [동원관]
+
+# A meal and another request in one message: each request gets its own tool (P03). Lunch and dinner are two steps in
+# time order (P05 ticket 74).
+
+- id: grid-meal-several-lunch-and-hours
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 점심 어디서 먹을지 짜주고 학생회관식당 몇 시까지 하는지도 알려줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal, restaurantHours]
+      forbidden: [getMenus, findMenu, showOnMap, proposeQuest]
+    args:
+      planMeal: { date: '2026-11-02', meal: lunch }
+    text:
+      absent: [데이터에 없, 데이터가 없]
+
+- id: grid-meal-several-lunch-and-menu
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 점심 추천해 주고 예술계식당 내일 메뉴도 보여줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal, findMenu]
+      forbidden: [getMenus, showOnMap, proposeQuest]
+    args:
+      planMeal: { date: '2026-11-03', meal: lunch }
+      findMenu: { date: '2026-11-03' }
+
+- id: grid-meal-several-lunch-and-dinner
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 점심이랑 저녁 둘 다 짜줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal]
+      forbidden: [getMenus, findMenu, showOnMap, proposeQuest]
+    args:
+      planMeal:
+        - { date: '2026-11-02', meal: lunch }
+        - { date: '2026-11-02', meal: dinner }
+    steps:
+      - { kind: meal, status: shown }
+      - { kind: meal, status: shown }
+
+# Long conversations with the answer on screen: a meal planned, changed by price or kind, a plan chosen by number
+# (P05 ticket 51), its hours (P05 ticket 66), another topic, and back to the meal.
+
+- id: grid-meal-long-price-choose-hours-events
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 오늘 점심 뭐 먹지
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [getMenus, findMenu, showOnMap]
+        args:
+          planMeal: { date: '2026-11-02' }
+    - user: 5천원 이하로
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [getMenus, findMenu, showOnMap]
+        args:
+          planMeal: { maxPrice: 5000 }
+    - user: 2번으로 할게
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [choosePlan]
+          forbidden: [planMeal, getMenus, findMenu, showOnMap]
+        args:
+          choosePlan: { number: 2 }
+    - user: 거기 몇 시까지 해?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [restaurantHours]
+          forbidden: [planMeal, getMenus, findMenu]
+        text:
+          absent: [데이터에 없, 버튼, 카드]
+    - user: 아 그리고 오늘 볼 만한 행사 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planEvents]
+          allowed: [searchGlobalEvents]
+          forbidden: [planMeal, findMenu]
+        args:
+          planEvents: { date: '2026-11-02' }
+    - user: 다시 점심 얘긴데 한식으로 보여줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [getMenus, findMenu, showOnMap]
+        args:
+          planMeal: { cuisine: 한식 }
+
+- id: grid-meal-long-tomorrow-dinner-day-back
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 내일 저녁 뭐 먹을까
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [getMenus, findMenu, showOnMap]
+        args:
+          planMeal: { date: '2026-11-03', meal: dinner }
+    - user: 한식으로
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [getMenus, findMenu, showOnMap]
+        args:
+          planMeal: { cuisine: 한식 }
+    - user: 1번으로 하자
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [choosePlan]
+          forbidden: [planMeal, getMenus, findMenu, showOnMap]
+        args:
+          choosePlan: { number: 1 }
+    # P04 ticket 60: a follow-up that names no day keeps the day the conversation is about.
+    - user: 거기 몇 시에 열어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [restaurantHours]
+          forbidden: [planMeal, getMenus, findMenu]
+        args:
+          restaurantHours: { date: '2026-11-03' }
+    - user: 내일 수업 몇 시에 끝나?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findDay]
+          forbidden: [planMeal, getMyDay]
+        args:
+          findDay: { date: '2026-11-03' }
+    - user: 아까 저녁 5천원 이하로 다시 봐 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [getMenus, findMenu, showOnMap]
+        args:
+          planMeal: { date: '2026-11-03', meal: dinner, maxPrice: 5000 }
+
+- id: grid-meal-long-correction-friend
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 배고파
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [getMenus, findMenu, showOnMap]
+        args:
+          planMeal: { date: '2026-11-02' }
+    - user: 아 아니다, 내일 점심으로
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [getMenus, findMenu, showOnMap]
+        args:
+          planMeal: { date: '2026-11-03', meal: lunch }
+    - user: 만원 안쪽으로
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [getMenus, findMenu, showOnMap]
+        args:
+          planMeal: { date: '2026-11-03', maxPrice: 10000 }
+    - user: 2번
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [choosePlan]
+          forbidden: [planMeal, getMenus, findMenu, showOnMap]
+        args:
+          choosePlan: { number: 2 }
+    # P05 ticket 66: where the plan on screen is, from the screen with no tool.
+    - user: 거기 어디야?
+      expect:
+        actions: [CHAT]
+        tools:
+          forbidden: '*'
+        text:
+          absent: [버튼, 카드]
+    - user: 지은이 지금 어디 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [resolveFriend, findFriend]
+          forbidden: [planMeal, showOnMap]
+    - user: 지은이도 내일 점심 같이 먹자
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          allowed: [resolveFriend]
+          forbidden: [getMenus, findMenu, showOnMap, proposeQuest]
+        args:
+          planMeal: { date: '2026-11-03', meal: lunch }
+
+# A Restaurant's menu or hours asked from its card: findMenu for a menu (P04 ticket 72, written nothing when found),
+# restaurantHours for its hours (P05 ticket 36).
+
+- id: grid-meal-restaurant-card-dinner-menu
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「학생회관식당」(식당)에 대해: 오늘 저녁 메뉴 뭐야?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findMenu]
+      allowed: [getMenus]
+      forbidden: [planMeal, showOnMap, proposeQuest]
+    args:
+      findMenu: { date: '2026-11-02', meal: dinner }
+    text:
+      none: true
+
+- id: grid-meal-restaurant-card-open-now
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「301동식당」(식당)에 대해: 지금 열었어?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [restaurantHours]
+      allowed: [getMenus]
+      forbidden: [findMenu, planMeal, showOnMap]
+    args:
+      restaurantHours: { date: '2026-11-02' }
+    text:
+      absent: [데이터에 없, 데이터가 없]
+
+- id: grid-meal-restaurant-card-tomorrow-dinner-hours
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「동원관식당」(식당)에 대해: 내일 저녁 몇 시까지 해?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [restaurantHours]
+      allowed: [getMenus]
+      forbidden: [findMenu, planMeal, showOnMap]
+    args:
+      restaurantHours: { date: '2026-11-03', meal: dinner }
+    text:
+      mentions: [내일]
+      absent: [데이터에 없, 데이터가 없]
+
+# Two Restaurants, or a menu and hours, in one message: each part gets its own tool (P03).
+
+- id: grid-meal-restaurant-several-two-hours
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 학생회관식당이랑 301동식당 둘 다 몇 시까지 해?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [restaurantHours]
+      forbidden: [findMenu, planMeal, getMenus]
+    text:
+      mentions: [학생회관, 301동]
+      absent: [데이터에 없, 데이터가 없]
+
+- id: grid-meal-restaurant-several-menu-and-hours
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 자하연 3층 점심 메뉴랑 몇 시까지 하는지 알려줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findMenu, restaurantHours]
+      forbidden: [planMeal, getMenus]
+    args:
+      findMenu: { date: '2026-11-02', meal: lunch }
+      restaurantHours: { date: '2026-11-02' }
+    text:
+      absent: [데이터에 없, 데이터가 없]
+
+- id: grid-meal-restaurant-several-menu-other-hours
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 저녁 동원관식당 메뉴 뭐고 302동식당은 저녁 몇 시에 열어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findMenu, restaurantHours]
+      forbidden: [planMeal, getMenus]
+    args:
+      findMenu: { date: '2026-11-02', meal: dinner }
+      restaurantHours: { date: '2026-11-02', meal: dinner }
+    text:
+      absent: [데이터에 없, 데이터가 없]
+
+# Single Restaurant questions not yet in restaurant-hours.yaml: a dinner's opening, and a dinner the menu's note closes
+# (금일 휴무), said as not served with no claim of missing data (P05 ticket 36).
+
+- id: grid-meal-restaurant-one-dinner-opens
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 학생회관식당 저녁 몇 시부터야?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [restaurantHours]
+      forbidden: [findMenu, planMeal, getMenus]
+    args:
+      restaurantHours: { date: '2026-11-02', meal: dinner }
+    text:
+      absent: [데이터에 없, 데이터가 없]
+
+- id: grid-meal-restaurant-one-dinner-closed
+  category: grid-meal
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 3식당 오늘 저녁 해?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [restaurantHours]
+      forbidden: [findMenu, planMeal, getMenus]
+    args:
+      restaurantHours: { date: '2026-11-02', meal: dinner }
+    text:
+      mentions: [[휴무, 쉬, 안 해, 하지 않, 운영하지 않, 닫]]
+      absent: [데이터에 없, 데이터가 없]

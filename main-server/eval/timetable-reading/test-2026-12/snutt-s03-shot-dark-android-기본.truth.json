@@ -1,0 +1,61 @@
+{
+  "screenshot": "snutt-s03-shot-dark-android-기본.jpg",
+  "app": "SNUTT",
+  "title": "ddd",
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "12:00",
+      "end": "14:50",
+      "name": "러시아명작의 이해",
+      "roomLine": "3-102",
+      "building": "3",
+      "room": "102"
+    },
+    {
+      "weekday": "monday",
+      "start": "18:00",
+      "end": "19:50",
+      "name": "(공유)학부생 연구 인턴",
+      "roomLine": null,
+      "building": null,
+      "room": null
+    },
+    {
+      "weekday": "tuesday",
+      "start": "18:00",
+      "end": "19:50",
+      "name": "(공유)학부생 연구 인턴",
+      "roomLine": null,
+      "building": null,
+      "room": null
+    },
+    {
+      "weekday": "wednesday",
+      "start": "12:00",
+      "end": "14:50",
+      "name": "러시아명작의 이해",
+      "roomLine": "3-102",
+      "building": "3",
+      "room": "102"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "18:00",
+      "end": "19:50",
+      "name": "(공유)학부생 연구 인턴",
+      "roomLine": null,
+      "building": null,
+      "room": null
+    },
+    {
+      "weekday": "friday",
+      "start": "12:00",
+      "end": "14:50",
+      "name": "러시아명작의 이해",
+      "roomLine": "3-102",
+      "building": "3",
+      "room": "102"
+    }
+  ]
+}

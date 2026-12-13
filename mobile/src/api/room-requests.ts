@@ -4,6 +4,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply } from './assistant-types';
@@ -13,6 +14,7 @@ import { mockRoomRequests } from './mock/room-requests';
 import { field, hasTexts, isNothing, isNumber, isText, isTextOrNull, listOf } from './server/answers';
 import { call } from './server/http';
 import { isAnswerReply } from './server/plan-answers';
+import { practiceOn } from './practice-on';
 import { asksMainServer } from './servers';
 
 // The room requests of a group study room booked with companions (main-server `src/library/`, P06 spec "Group study
@@ -219,9 +221,9 @@ export const serverRoomRequests: RoomRequestsClient = {
   seen: (noticeId) => send(`/library/room-notices/${encodeURIComponent(noticeId)}/seen`),
 };
 
-// Chosen at each call, as the app's client is.
+// Chosen at each call, as the app's client is: the mock's while the Tour is in Practice (P09, ADR 0016).
 function chosen(): RoomRequestsClient {
-  return asksMainServer() ? serverRoomRequests : mockRoomRequests;
+  return asksMainServer() && !practiceOn() ? serverRoomRequests : mockRoomRequests;
 }
 
 export const roomRequests: RoomRequestsClient = {

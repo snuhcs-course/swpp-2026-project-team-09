@@ -21,6 +21,6 @@ elsewhere: the text chat, and the history.
 ## Acceptance criteria
 
 - [x] No library rule, summary or description says 취소하기. (`library-rules.unit.test.ts` with its fixture,
-  `assistant-library-cards.integration.test.ts`.)
+      `assistant-library-cards.integration.test.ts`.)
 - [x] The frozen P6 cases that expect 취소하기 (`eval/p6/cases/bookings.yaml`, two cases) are left as frozen, and named in
-  the PR.
+      the PR.

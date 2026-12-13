@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type DayItem, onDay } from '../src/assistant/free-time/free-time.js';
@@ -19,33 +20,22 @@ const in301 = (): DayItem => classAt(TUESDAY, '11:00', '11:50', '제1공학관')
 const clockFact = (clock: string, items: DayItem[]): unknown =>
   facts(pressed('학생회관', { clock, items })).find(({ icon }) => icon === 'clock');
 
+// The owner, 2026-12-02 (P06-188): a building's card says no "…전까지 N분 머물 수 있어요"; the chips still carry the
+// next item, and the suggestion still weighs the stay.
 describe('The stay before the next item', () => {
   it.each([
-    ['0 minutes', '12:44'],
-    ['less than none', '12:45'],
-  ])('of %s says there is no time to stay', (_, clock) => {
-    // From 12:44, there at 12:59, and 1 minute on to 24동.
+    ['no time to stay', '12:44'],
+    ['some time to stay', '11:55'],
+  ])('is no line of the card with %s', (_, clock) => {
     const items = [in301(), classAt(TUESDAY, '13:00', '13:50', '자연과학관6')];
 
-    expect(clockFact(clock, items)).toEqual(plain('clock', '13:00 수업 전까지 머물 시간이 없어요'));
+    expect(clockFact(clock, items)).toBeUndefined();
   });
 
-  it('runs to the start of a next Class without a Place, with no walk on', () => {
-    const items = [in301(), { ...classAt(TUESDAY, '13:00', '13:50', '자연과학관6'), placeId: null }];
-
-    const lookup = pressed('학생회관', { items });
-
-    expect(facts(lookup)[1]).toEqual(plain('clock', '13:00 수업 전까지 35분 머물 수 있어요'));
-    expect(lookup.chips[1]).toEqual({ kind: 'until', text: '13:00 수업까지', userId: null });
-  });
-
-  it('names a Sub Quest next as an item, not a Class', () => {
+  it('leaves the next item in the chips', () => {
     const items = [in301(), { ...classAt(TUESDAY, '13:00', '13:50', '자연과학관6'), name: '파티', isClass: false }];
 
-    const lookup = pressed('학생회관', { items });
-
-    expect(facts(lookup)[1]).toEqual(plain('clock', '13:00 일정 전까지 34분 머물 수 있어요'));
-    expect(lookup.chips[1]).toEqual({ kind: 'until', text: '13:00까지', userId: null });
+    expect(pressed('학생회관', { items }).chips[1]).toEqual({ kind: 'until', text: '13:00까지', userId: null });
   });
 });
 

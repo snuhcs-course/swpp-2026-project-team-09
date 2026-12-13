@@ -3,6 +3,7 @@
  *
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -34,7 +35,7 @@ export class LateService {
     const now = this.ways.now();
     const { result, holderIds } = await this.quests.inQuest(userId, questId, async (tx, holder) => {
       const quest = await tx.quest.findUniqueOrThrow({ where: { id: questId }, include: QUEST_INCLUDE });
-      const { gathered } = this.ways.stepsOf(quest, userId, now);
+      const { gathered } = this.ways.stepsOf(quest, now);
       if (gathered === null) {
         throw conflict('QUEST_NOT_GATHERING', 'No step of this Quest ahead has a time and a Place.');
       }

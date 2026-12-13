@@ -1,0 +1,70 @@
+{
+  "screenshot": "snutt-s08-save-light-android-기본.png",
+  "app": "SNUTT",
+  "title": null,
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "10:00",
+      "end": "12:50",
+      "name": "(공유)데이터베이스",
+      "roomLine": null,
+      "building": null,
+      "room": null
+    },
+    {
+      "weekday": "monday",
+      "start": "15:00",
+      "end": "17:50",
+      "name": "인공지능시스템설계 프로젝트",
+      "roomLine": "301-207",
+      "building": "301",
+      "room": "207"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "15:00",
+      "end": "17:50",
+      "name": "인공지능시스템설계 프로젝트",
+      "roomLine": "301-207",
+      "building": "301",
+      "room": "207"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "10:00",
+      "end": "12:50",
+      "name": "(공유)데이터베이스",
+      "roomLine": null,
+      "building": null,
+      "room": null
+    },
+    {
+      "weekday": "wednesday",
+      "start": "15:00",
+      "end": "17:50",
+      "name": "인공지능시스템설계 프로젝트",
+      "roomLine": "301-207",
+      "building": "301",
+      "room": "207"
+    },
+    {
+      "weekday": "thursday",
+      "start": "15:00",
+      "end": "17:50",
+      "name": "인공지능시스템설계 프로젝트",
+      "roomLine": "301-207",
+      "building": "301",
+      "room": "207"
+    },
+    {
+      "weekday": "friday",
+      "start": "10:00",
+      "end": "12:50",
+      "name": "(공유)데이터베이스",
+      "roomLine": null,
+      "building": null,
+      "room": null
+    }
+  ]
+}

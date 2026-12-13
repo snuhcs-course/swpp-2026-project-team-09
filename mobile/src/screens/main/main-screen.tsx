@@ -28,6 +28,8 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -52,6 +54,7 @@ import { RoomRequestInbox } from './room-consent';
 import { type MainLayers, useMainLayers } from './use-main-layers';
 import { type MainMap, useMainMap } from './use-main-map';
 import { type Me, useMe } from './use-me';
+import { useCardRoute } from './route-with-card';
 import { useActivePartyRoom } from './use-active-party-room';
 import { useMapCovered } from './map-cover';
 import { useAskedByAddress } from './use-asked-card';
@@ -196,6 +199,8 @@ type MainParts = {
   // attached as the chat's context (P06 ticket 85).
   atBottom: { away: Away; cardAsk: CardAsk };
   view: MapView;
+  // The route as the open card asks for it: kept with the card and fitted above it (P06-189).
+  cardRoute: MainRoute;
 } & ReturnType<typeof useFramedRoom>;
 
 // Everything the main screen holds, and what its map draws: the everyday map, an answer, or a 새내기 가이드 quest's
@@ -224,13 +229,37 @@ function useMainParts(): MainParts {
   const guide = useGuideMap({ flow: tutorial, map, room, me: me.position, route: route.line, overMap });
   const view = useMapView(chat, map, room, { me, ...routeLines, cards, selection, guide }, unasked);
   const away = useLoweredAway(framedRoom.room);
-  const cardAsk = useCardAsk(selection, layers.chat.said, layers.chat.framed);
-  return { map, me, layers, selection, party, tutorial, guided, view, atBottom: { away, cardAsk }, ...framedRoom };
+  const cardAsk = useCardAsk(selection, layers.chat.said, layers.chat.framed, tutorial.tutorial?.quests);
+  const cardRoute = useCardRoute(layers.route, selection, room);
+  return {
+    map,
+    me,
+    layers,
+    selection,
+    party,
+    tutorial,
+    guided,
+    view,
+    atBottom: { away, cardAsk },
+    cardRoute,
+    ...framedRoom,
+  };
+}
+
+// What stands over the whole screen: the explanation before the location is asked for, and a room request that came.
+function OverStage({ me }: { me: ReturnType<typeof useMainParts>['me'] }): ReactElement {
+  return (
+    <>
+      <LocationExplanation blocked={me.blocked} onAllow={me.allow} onLater={me.later} visible={me.explaining} />
+      <RoomRequestInbox />
+    </>
+  );
 }
 
 // `eventSheets`: the sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
 function MainStage(): ReactElement {
-  const { map, me, layers, selection, party, tutorial, guided, view, atBottom, ...framedRoom } = useMainParts();
+  const { map, me, layers, selection, party, tutorial, guided, view, atBottom, cardRoute, ...framedRoom } =
+    useMainParts();
   const { stack, shuttle, chat, route } = layers;
   const { unasked, framed, taken, firstRun, room, ...bottom } = framedRoom;
   const eventSheets = useEventSheetsOver();
@@ -250,7 +279,7 @@ function MainStage(): ReactElement {
               onActiveParty={party.open}
               onEventParties={eventSheets.open}
               onHeight={bottom.setCardHeight}
-              route={route}
+              route={cardRoute}
               scene={unasked.scene}
               tutorial={tutorial}
               selection={selection}
@@ -274,8 +303,7 @@ function MainStage(): ReactElement {
       </View>
       {party.sheet}
       {eventSheets.sheet}
-      <LocationExplanation blocked={me.blocked} onAllow={me.allow} onLater={me.later} visible={me.explaining} />
-      <RoomRequestInbox />
+      <OverStage me={me} />
     </View>
   );
 }

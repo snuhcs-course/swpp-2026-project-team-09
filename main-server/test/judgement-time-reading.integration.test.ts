@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { CLOCK, type Clock } from '../src/quests/clock.js';
@@ -34,7 +35,13 @@ afterAll(async () => {
 // A post of the time line, judged with the session's values, quoting `quoted` for its times.
 async function judged(timeLine: string, start: string, end: string, quoted = timeLine): Promise<number> {
   world.scripted.script(
-    answer([answeredSession({ start, end, lines: { start: [quoted], end: [quoted], place: [PLACE_LINE] } })]),
+    answer([
+      answeredSession({
+        start,
+        end,
+        lines: { start: [quoted], end: [quoted], place: [PLACE_LINE], name: [], period: [] },
+      }),
+    ]),
   );
   const postNumber = newPost();
   await world.collected(draftPost(postNumber, { start: '2081-03-04', description: `${timeLine}\n${PLACE_LINE}` }));

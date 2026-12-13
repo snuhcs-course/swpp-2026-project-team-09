@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The check timesConsistent, on posts of a few lines written for these tests: each session quotes the first line, and the
@@ -20,15 +21,16 @@ function session(quoted: string, start: string, end: string | null): AnsweredSes
     start,
     end,
     place: '301동 117호',
-    overPeriod: false,
-    lines: { start: [quoted], end: end === null ? [] : [quoted], place: [PLACE_LINE] },
+    name: null,
+    period: null,
+    lines: { start: [quoted], end: end === null ? [] : [quoted], place: [PLACE_LINE], name: [], period: [] },
   };
 }
 
 // The checks each session fails, on a post of `lines` and the place line.
 function failing(lines: string[], sessions: AnsweredSession[]): JudgementCheck[][] {
   return checkedSessions(
-    { announcesEvent: true, sessions },
+    { isEvent: true, sessions },
     {
       post: { title: '공개 강연', text: [...lines, PLACE_LINE].join('\n') },
       source: POST_SOURCES.snu_events,

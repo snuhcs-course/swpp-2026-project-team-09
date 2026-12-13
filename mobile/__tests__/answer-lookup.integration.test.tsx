@@ -12,6 +12,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -114,7 +115,8 @@ describe('the map of a way to a Place (q1)', () => {
     await pass(500);
 
     expect(findWalkingRoute).toHaveBeenLastCalledWith(ON_CAMPUS, CULTURE_HALL);
-    expect(screen.getByText('문화관(73동)까지 길 안내')).toBeVisible();
+    // No toast for a way drawn (P06-189).
+    expect(screen.queryByText(/까지 길 안내/u)).toBeNull();
     expect(screen.queryByTestId('answer-caption')).toBeNull();
     expect(mapLines()).toContain('walking-route');
   });

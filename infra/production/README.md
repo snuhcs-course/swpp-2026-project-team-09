@@ -809,15 +809,15 @@ run at its first step.
 
 ```bash
 git fetch origin
-commit=$(gh run list --workflow ci.yml --branch 4.0/Main --event push --status success --limit 1 \
+commit=$(gh run list --workflow ci.yml --branch main --event push --status success --limit 1 \
   --json headSha --jq '.[0].headSha')
 git ls-remote --tags origin 'refs/tags/snunow/main-server/26.11.13-*'
 git tag snunow/main-server/26.11.13-1 "$commit"
 git push origin snunow/main-server/26.11.13-1
 ```
 
-A Release is tagged on the newest commit of the iteration branch, here `4.0/Main`, whose full CI run passed, which the
-second line finds. The merge queue runs only the basic checks, and the iteration branch's own push the full level, every
+A Release is tagged on the newest commit of `main` whose full CI run passed, which the
+second line finds. The merge queue runs only the basic checks, and `main`'s own push the full level, every
 test but the app's and the main server's integration tests ([Running the tests](../../README.md#running-the-tests) has the kinds of run). That
 push's run goes one at a time on the newest commit and covers every commit merged before it; a run still waiting when a
 newer commit lands is replaced by the newer one's. The app's and the main server's integration tests run at the nightly

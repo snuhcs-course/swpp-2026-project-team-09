@@ -5,6 +5,8 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -91,7 +93,8 @@ describe('the row above the input beside a lunch the User holds', () => {
   it('puts 그대로 두기 at the left of 바꾸기 on one row, in two equal cells', async () => {
     await askOnMap(server, replyWith(OWN));
 
-    const choices = screen.getByTestId('button-row');
+    // ButtonRow lays its cells out on the inner view (P06 ticket 142); their one width is button-row.unit's.
+    const choices = within(screen.getByTestId('button-row')).getByTestId('button-row-cells');
     expect(StyleSheet.flatten(choices.props.style)).toMatchObject({ flexDirection: 'row' });
     const [left, right] = within(choices).getAllByRole('button');
     expect(left).toHaveTextContent('그대로 두기');
@@ -108,7 +111,7 @@ describe('an answer beside a lunch the User holds alone', () => {
     expect(dock().getByText(LINE)).toBeVisible();
     expect(beside().getByRole('button', { name: '그대로 두기' })).toBeVisible();
     expect(beside().getByRole('button', { name: '바꾸기' })).toBeEnabled();
-    expect(screen.queryByRole('button', { name: '일정에 넣기' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '퀘스트에 넣기' })).toBeNull();
   });
 
   it('makes the new Plan from 바꾸기, which the main server puts in place of the held one', async () => {

@@ -6,6 +6,8 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -17,7 +19,7 @@ import { pass, screen } from './support/app';
 import {
   answerFirstRun,
   cardsShown,
-  finishOnboarding,
+  finishOnboardingPastTour,
   FRIEND,
   type Held,
   HINT,
@@ -31,7 +33,7 @@ import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, PHONE_NOW } from './support/server';
 
 // The answers to the first run's three cards against the fake main server (P05 ticket 09): a Class added on 시간표,
-// the chosen chips kept as watched interests, an Invite Link through the share sheet, and the line over the input
+// a topic chosen on 관심사, an Invite Link through the share sheet, and the line over the input
 // that opens the interests card again.
 
 jest.mock('expo-location');
@@ -79,7 +81,7 @@ describe('the Timetable card', () => {
       held.classes = [OPERATING_SYSTEMS];
       return { status: 201, body: OPERATING_SYSTEMS };
     });
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
 
     await user.press(screen.getByRole('button', { name: '시간표 넣기' }));
     await pass(500);
@@ -100,43 +102,57 @@ describe('the Timetable card', () => {
   });
 });
 
+// Opens 관심사 from the interests card, chooses a topic there, and comes back to the map.
+async function chooseTopic(user: User, topic: string): Promise<void> {
+  await user.press(screen.getByRole('button', { name: '관심 주제 고르기' }));
+  await pass(500);
+  await user.press(screen.getByRole('button', { name: topic }));
+  await pass(500);
+  await user.press(screen.getByRole('button', { name: '뒤로' }));
+  await pass(500);
+}
+
 describe('the interests card', () => {
-  it('keeps the chosen chips through the interests route, and passes on', async () => {
-    const user = await finishOnboarding();
+  it('opens 관심사, and is answered once the User comes back with a topic chosen', async () => {
+    const user = await finishOnboardingPastTour();
     await later(user);
-    expect(screen.getByRole('button', { name: '맡기기' })).toBeDisabled();
+    expect(screen.getByText('맞는 행사와 모집이 새로 뜨면 알려 드려요')).toBeVisible();
+    expect(screen.getByText('고른 주제는 내 정보 → 관심사에서 언제든 바꿀 수 있어요')).toBeVisible();
 
-    await user.press(screen.getByRole('button', { name: '채용' }));
-    await user.press(screen.getByRole('button', { name: '스터디' }));
-    await user.press(screen.getByRole('button', { name: '2개 맡기기' }));
-    await pass(500);
+    await chooseTopic(user, '운동');
 
-    expect(server.received('POST /interests').map(({ body }) => body)).toEqual([
-      { words: '채용' },
-      { words: '스터디' },
-    ]);
+    expect(server.received('POST /interests').map(({ body }) => body)).toEqual([{ words: '운동' }]);
     expect(cardsShown()).toEqual([FRIEND]);
     await later(user);
     expect(screen.queryByRole('button', { name: HINT })).toBeNull();
   });
 
-  it('stays and says so when a chip is not kept', async () => {
-    server.on('POST /interests', 'no-answer');
-    const user = await finishOnboarding();
+  it('stays when the User comes back with no topic chosen', async () => {
+    const user = await finishOnboardingPastTour();
     await later(user);
 
-    await user.press(screen.getByRole('button', { name: '채용' }));
-    await user.press(screen.getByRole('button', { name: '1개 맡기기' }));
+    await user.press(screen.getByRole('button', { name: '관심 주제 고르기' }));
+    await pass(500);
+    await user.press(screen.getByRole('button', { name: '뒤로' }));
     await pass(500);
 
-    expect(screen.getByText('관심을 맡기지 못했어요')).toBeOnTheScreen();
     expect(cardsShown()).toEqual([INTERESTS]);
+  });
+
+  it('passes on with 나중에, keeping nothing', async () => {
+    const user = await finishOnboardingPastTour();
+    await later(user);
+
+    await later(user);
+
+    expect(server.received('POST /interests')).toEqual([]);
+    expect(cardsShown()).toEqual([FRIEND]);
   });
 });
 
 describe('the line over the input', () => {
   it('opens the interests card again for a User with no interest, and goes once one is kept', async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
     await later(user);
     await later(user);
@@ -146,18 +162,16 @@ describe('the line over the input', () => {
     expect(cardsShown()).toEqual([INTERESTS]);
     expect(screen.queryByRole('button', { name: HINT })).toBeNull();
 
-    await user.press(screen.getByRole('button', { name: '러닝' }));
-    await user.press(screen.getByRole('button', { name: '1개 맡기기' }));
-    await pass(500);
+    await chooseTopic(user, '운동');
 
-    expect(server.received('POST /interests').map(({ body }) => body)).toEqual([{ words: '러닝' }]);
+    expect(server.received('POST /interests').map(({ body }) => body)).toEqual([{ words: '운동' }]);
     expect(cardsShown()).toEqual([]);
     expect(screen.queryByRole('button', { name: HINT })).toBeNull();
   });
 
   // A04 ticket 12 (asked by the user on 2026-11-29): the bar's middle lowers the line with the AI input, out of sight.
   it("goes with the AI input when the bar's middle lowers it, and comes back with it", async () => {
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
     await later(user);
     await later(user);
@@ -175,7 +189,7 @@ describe('the Friend card', () => {
   it('makes an Invite Link and opens the share sheet, as 친구 추가 does', async () => {
     const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
     server.on('POST /invite-links', { status: 201, body: { url: LINK, expiresAt: '2026-10-07T04:00:00.000Z' } });
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
     await later(user);
 
@@ -190,7 +204,7 @@ describe('the Friend card', () => {
   it('stays and says so when the Invite Link cannot be made', async () => {
     const share = jest.spyOn(Share, 'share');
     server.on('POST /invite-links', 'no-answer');
-    const user = await finishOnboarding();
+    const user = await finishOnboardingPastTour();
     await later(user);
     await later(user);
 

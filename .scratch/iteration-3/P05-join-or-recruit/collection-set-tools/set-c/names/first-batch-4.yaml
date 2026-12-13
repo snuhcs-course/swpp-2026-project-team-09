@@ -1,0 +1,282 @@
+items:
+  - id: c-151
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-152
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-153
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-154
+    sessions:
+      - n: 1
+        name: '연기'
+    periods: []
+  - id: c-155
+    sessions:
+      - n: 1
+        name: '의료 AI 개발과 임상 현장 적용'
+    periods: []
+  - id: c-156
+    sessions:
+      - n: 1
+        name: 'IRB 심의의뢰서 작성법'
+    periods: []
+  - id: c-157
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+      - n: 6
+        name: null
+      - n: 7
+        name: null
+      - n: 8
+        name: null
+    periods: []
+  - id: c-158
+    sessions:
+      - n: 1
+        name: 'DIY Crafts'
+    periods: []
+  - id: c-159
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-160
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-161
+    sessions:
+      - n: 1
+        name: '학문의 경계를 넘어: 융복합연구에서 가족학자의 역할'
+    periods: []
+  - id: c-162
+    sessions:
+      - n: 1
+        name: 'AI시대, 기업의 AI-Native 전환 전략'
+    periods: []
+  - id: c-163
+    sessions:
+      - n: 1
+        name: '기초'
+      - n: 2
+        name: '심화'
+    periods: []
+  - id: c-164
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-168
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-169
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-170
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-171
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-172
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-173
+    sessions:
+      - n: 1
+        name: '어반드로잉'
+    periods: []
+  - id: c-174
+    sessions:
+      - n: 1
+        name: 'AI 신뢰성에 대한 기술적 담론'
+    periods: []
+  - id: c-175
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-176
+    sessions:
+      - n: 1
+        name: '아크릴화'
+    periods: []
+  - id: c-177
+    sessions:
+      - n: 1
+        name: '의료 인공지능 최신 동향 및 국내 시장에 대한 시사점'
+    periods: []
+  - id: c-178
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-179
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-181
+    sessions:
+      - n: 1
+        name: '보컬'
+    periods: []
+  - id: c-182
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-183
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+      - n: 6
+        name: null
+      - n: 7
+        name: null
+      - n: 8
+        name: null
+    periods: []
+  - id: c-184
+    sessions:
+      - n: 1
+        name: '소리의 기본 원리와 성대구조 이해'
+      - n: 2
+        name: '호흡의 중요성과 실전 적용'
+      - n: 3
+        name: '성대 접촉과 발성 균형 잡기'
+      - n: 4
+        name: '공명과 소리의 울림'
+      - n: 5
+        name: '감정표현과 보컬 퍼포먼스'
+      - n: 6
+        name: '고음발성의 원리와 확장 방법'
+    periods: []
+  - id: c-185
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+    periods: []
+  - id: c-186
+    sessions:
+      - n: 1
+        name: 'Made for Later Life: Designing a Program for Older Adults'
+    periods: []
+  - id: c-188
+    sessions:
+      - n: 1
+        name: '디지털 헬스케어는 어떻게 비즈니스가 되는가'
+    periods: []
+  - id: c-189
+    sessions:
+      - n: 1
+        name: 'Beyond Your Major, What Problems Can You Solve?'
+    periods: []
+  - id: c-190
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-191
+    sessions:
+      - n: 1
+        name: '보컬'
+    periods: []
+  - id: c-192
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-193
+    sessions:
+      - n: 1
+        name: 'AI를 활용한 미디어아트 만들기'
+    periods: []
+  - id: c-194
+    sessions:
+      - n: 1
+        name: '인크레틴 비만 치료제 시대의 영양'
+    periods: []
+  - id: c-195
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-196
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-197
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-198
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-199
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-200
+    sessions:
+      - n: 1
+        name: '좋은 어른이 되고싶은 엘리트들에게'
+      - n: 2
+        name: '감사의 시각에서 본 사회공헌 관련 리스크'
+    periods: []

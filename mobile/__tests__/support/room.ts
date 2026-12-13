@@ -8,6 +8,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, type userEvent, within } from '@testing-library/react-native';
@@ -47,7 +48,6 @@ export const PICNIC: Quest = {
       place: { placeId: null, label: '301동 앞', latitude: 37.45091, longitude: 126.95289 },
       completion: 'by_hand',
       cancelled: false,
-      done: false,
       ended: false,
     },
     {
@@ -59,7 +59,6 @@ export const PICNIC: Quest = {
       place: { placeId: 'pz', label: '자하연', latitude: 37.4607, longitude: 126.9521 },
       completion: 'by_time',
       cancelled: false,
-      done: false,
       ended: false,
     },
   ],

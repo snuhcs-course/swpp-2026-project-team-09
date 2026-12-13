@@ -2,6 +2,8 @@
  * AI-generated with Claude
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
@@ -10,15 +12,15 @@ import { answerSchema } from '../src/timetable-reading/reading-model.js';
 
 // P05 tickets 90 and 92: the user's 에브리타임 timetable (dark, 1032 × 2000), whose Friday class, a long name over seven
 // lines at the picture's right edge, was left out. The answer is the server's model's (Claude Haiku 5.5 through
-// OpenRouter) on the grid the phone finds on that picture now, saved on 2026-11-28; the app's test of the same picture
-// is timetable-ocr-everytime-dark-2.unit.test.ts.
+// OpenRouter) on the grid found on that picture, saved on 2026-11-28; the grid's own test is
+// timetable-grid-everytime-dark-2.unit.test.ts.
 
 const ANSWER = answerSchema.parse(
   JSON.parse(readFileSync(new URL('fixtures/timetable/everytime-dark-2.answer.json', import.meta.url), 'utf8')),
 );
 
 describe('the user’s 에브리타임 timetable', () => {
-  it('reads all six classes, Friday’s cut to 30 characters, and leaves nothing out', () => {
+  it('reads all six classes, Friday’s whole as far as it is printed, and leaves nothing out', () => {
     const reading = checkedReading(ANSWER);
 
     expect(reading.kind === 'read' ? reading.leftOut : null).toEqual([]);
@@ -38,7 +40,7 @@ describe('the user’s 에브리타임 timetable', () => {
       ['공학수학 2', ['tuesday 11:00–12:15 301-118', 'thursday 11:00–12:15 301-118']],
       ['한국정치의 분석과 이해', ['tuesday 12:30–13:45 83-404', 'thursday 12:30–13:45 83-404']],
       ['체력단련', ['wednesday 13:00–14:50 -']],
-      ['인공지능특강 (멀티모달 인공지능을 위한 파운데이션 모델', ['friday 13:00–15:50 302-106']],
+      ['인공지능특강 (멀티모달 인공지능을 위한 파운데이션 모델과 피지컬 월', ['friday 13:00–15:50 302-106']],
     ]);
   });
 });

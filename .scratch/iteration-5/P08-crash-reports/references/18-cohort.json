@@ -1,0 +1,39 @@
+{
+  "name": "집계 대상 테스터",
+  "description": "P08 ticket 18: 첫 app_opened가 2026-12-07~12-09 (서울 시각)인 사람, 팀·테스트 계정(Internal / Test users) 제외. 대시보드의 쿼리는 같은 정의를 HogQL로 직접 씀.",
+  "is_static": false,
+  "filters": {
+    "properties": {
+      "type": "AND",
+      "values": [
+        {
+          "type": "AND",
+          "values": [
+            {
+              "key": "app_opened",
+              "type": "behavioral",
+              "value": "performed_event_first_time",
+              "event_type": "events",
+              "explicit_datetime": "2026-12-06T15:00:00Z",
+              "negation": false
+            },
+            {
+              "key": "app_opened",
+              "type": "behavioral",
+              "value": "performed_event_first_time",
+              "event_type": "events",
+              "explicit_datetime": "2026-12-09T15:00:00Z",
+              "negation": true
+            },
+            {
+              "key": "id",
+              "type": "cohort",
+              "value": 761690,
+              "negation": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

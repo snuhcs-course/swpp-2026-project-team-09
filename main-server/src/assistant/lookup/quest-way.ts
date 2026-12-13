@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Position } from '../../common/geometry.js';
@@ -129,8 +130,11 @@ function wayBasis({ way, byShuttle }: Visit, base: Lookup): string[] {
   if (!byShuttle || shuttle === null || shuttle === 'not running') {
     return base.basis;
   }
-  const { toStopMinutes, rideMinutes, fromStopMinutes, comes, passed, waitMinutes, arrival } = shuttle.trip;
-  const waiting = passed === null ? `기다림 약 ${waitMinutes}분` : `${clockOf(comes)} 셔틀`;
+  const { toStopMinutes, rideMinutes, fromStopMinutes, comes, passed, waitMinutes, extraWaitMinutes, arrival } =
+    shuttle.trip;
+  const caught =
+    extraWaitMinutes > 0 ? `${clockOf(comes)} 셔틀 · 기다림 ${extraWaitMinutes}분` : `${clockOf(comes)} 셔틀`;
+  const waiting = passed === null ? `기다림 약 ${waitMinutes}분` : caught;
   const lines = [
     `셔틀: 정류장까지 ${toStopMinutes}분 · ${waiting} · 타기 ${rideMinutes}분 · 내려서 ${fromStopMinutes}분`,
     `걸으면 ${way.walkMinutes}분 · ${clockOf(way.arrival)} 도착이라 셔틀이 ${minutesBetween(arrival, way.arrival)}분 빨라요`,

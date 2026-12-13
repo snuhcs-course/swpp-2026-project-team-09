@@ -4,6 +4,7 @@
  * 2026-10-06  Opus 5.5   prompted by fyoon46
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -86,8 +87,8 @@ const routes: [string, Route][] = [
   ['adding a Sub Quest', (user, { questId }) => addSubQuest(app, user, questId, { title: '카페' })],
   ['editing a Sub Quest', (user, path) => editSubQuest(app, user, path, { title: '카페' })],
   ['cancelling a Sub Quest', (user, path) => cancelSubQuest(app, user, path)],
-  ['marking a Sub Quest done', (user, path) => markDone(app, user, path)],
-  ['undoing a mark of done', (user, path) => unmarkDone(app, user, path)],
+  ['marking it done', (user, { questId }) => markDone(app, user, questId)],
+  ['undoing a mark of done', (user, { questId }) => unmarkDone(app, user, questId)],
   ['joining it', (user, { questId }) => joinQuest(app, user, questId)],
   ['asking to join it', (user, { questId }) => askToJoin(app, user, questId)],
   ['changing its settings', (user, { questId }) => changeQuest(app, user, questId, { capacity: 2 })],

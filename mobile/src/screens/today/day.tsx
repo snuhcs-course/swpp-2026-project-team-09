@@ -6,10 +6,13 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
+import { noteTodayPressed } from '@/telemetry';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, useFontScale } from '@/design-system/scaled-text';
 import { now } from '@/clock';
@@ -27,6 +30,7 @@ import { KIND_WORDS } from '@/features/quests/kind-words';
 // room request is out to that answer, each by the main screen's address, so that the map is in front in one move; any
 // other row opens the Quest's room above the tabs.
 function pressRow(row: QuestRowView): void {
+  noteTodayPressed(row.kind === 'class' ? 'class_row' : 'quest_row');
   if (row.kind === 'class') {
     router.navigate({ pathname: '/main', params: { quest: row.id } });
   } else if (row.reopens === true) {
@@ -137,13 +141,13 @@ function pastItems(rows: readonly QuestRowView[], week: readonly ClassBlockView[
   return [...classes, ...quests].toSorted((one, other) => one.time.localeCompare(other.time));
 }
 
-// The rows over by now, folded into "지난 일정 N개 ▾", which opens them.
+// The rows over by now, folded into "지난 퀘스트 N개 ▾", which opens them.
 function PastRows({ items }: { items: readonly PastItem[] }): ReactElement | null {
   const [open, setOpen] = useState(false);
   if (items.length === 0) {
     return null;
   }
-  const label = `지난 일정 ${String(items.length)}개`;
+  const label = `지난 퀘스트 ${String(items.length)}개`;
   return (
     <>
       <Pressable
@@ -163,7 +167,7 @@ function PastRows({ items }: { items: readonly PastItem[] }): ReactElement | nul
   );
 }
 
-// 오늘 일정: today's Quests, classes included, in time order, the rows over folded above the ones to come, with no line
+// 오늘 퀘스트 (P06 ticket 180): today's Quests, classes included, in time order, the rows over folded above the ones to come, with no line
 // for now between them (A04 ticket 26), and one line for tomorrow. The classes already over and tomorrow's classes come from the timetable (#800's review, decided
 // 2026-11-29). The 새내기 가이드's quests are none of the User's Quests, so they are not here, as on the map. A seat's
 // stay whose booking 예약 lists is left out (`hidden`, A04 ticket 11).
@@ -182,11 +186,11 @@ export function Day({ hidden }: { hidden: ReadonlySet<string> }): ReactElement {
   const empty = rows !== undefined && coming.length === 0 && past.length === 0;
   return (
     <View style={styles.section} testID="today-day">
-      <SectionHeader>오늘 일정</SectionHeader>
+      <SectionHeader>오늘 퀘스트</SectionHeader>
       <View style={[cardStyles.card, styles.dayCard]}>
         {rows === undefined && isPending ? <LoadingState /> : null}
         {rows === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
-        {empty ? <Text style={styles.none}>오늘 일정 없음</Text> : null}
+        {empty ? <Text style={styles.none}>오늘 퀘스트 없음</Text> : null}
         {rows === undefined || empty ? null : (
           <>
             <PastRows items={past} />

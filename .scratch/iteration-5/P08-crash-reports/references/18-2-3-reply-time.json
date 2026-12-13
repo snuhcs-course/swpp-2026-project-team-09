@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')), r as (select e.properties.answer_kind as k, toFloat(e.properties.duration_ms) as ms from events e join testers t on e.person_id = t.person_id where e.event = 'assistant_reply_completed' and e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and isNotNull(e.properties.duration_ms)) select * from ( select multiIf(k = 'plan', '일정 (plan)', k = 'party', '파티 (party)', k = 'event', '행사 (event)', k = 'lookup', '찾아보기 (lookup)', k = 'study', '공부 공간 (study)', k = 'library', '도서관 (library)', k = 'fresh_guide', '새내기 가이드 (fresh_guide)', k = 'text', '글 답 (text)', toString(k)) as `답 종류`, count() as `답`, round(quantile(0.5)(ms) / 1000, 1) as `p50 (초)`, round(quantile(0.95)(ms) / 1000, 1) as `p95 (초)` from r group by k union all select '전체', count(), round(quantile(0.5)(ms) / 1000, 1), round(quantile(0.95)(ms) / 1000, 1) from r) order by `답` desc",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

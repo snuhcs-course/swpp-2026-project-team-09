@@ -4,6 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -13,6 +14,7 @@ import type { CardView } from '@/features/map/adapter';
 import { useNotReadyToast } from '@/design-system';
 import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
+import { useSetQuestDone } from '@/features/quests/use-quest-done';
 import { withSceneAction } from './answer/quest-scene-frame';
 import type { ChatSheetControl } from './chat-sheet';
 import { ROUTE_PADDING } from './layout';
@@ -47,7 +49,7 @@ export interface SelectedCardProps {
   tutorial: TutorialFlow;
 }
 
-// What the buttons of the selected thing's card do. "길찾기" closes the card once the route is asked for.
+// What the buttons of the selected thing's card do. "길찾기" draws the way above the card, which stays (P06-189).
 // "메뉴 보기" opens the menu panel at the restaurant. 관정관's "좌석 현황" closes the card and opens the chat on the app's
 // own turn with its first room's seats card, sending nothing to the Assistant. "노선 보기" brings the shuttle's whole line into view and closes
 // the card. "파티 열기" opens a Quest's room, a recruiting 파티's "참여하기" asks to join it in place (`useMapJoin`),
@@ -58,7 +60,7 @@ export interface SelectedCardProps {
 function usePrimaryPress(props: SelectedCardProps, join: MapJoin, guide: GuideCard): (card: CardView) => void {
   const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat } = props;
   const showNotReady = useNotReadyToast();
-  const openPartyCreate = useOpenPartyCreate();
+  const openPartyCreate = useOpenPartyCreate({ readsAgain: false });
   const onClose = selection.close;
   return (card) => {
     const { primary } = card;
@@ -92,10 +94,11 @@ function usePrimaryPress(props: SelectedCardProps, join: MapJoin, guide: GuideCa
       openPartyCreate(primary.eventId);
     } else if (primary.action === 'private-party') {
       router.push({ pathname: '/party-form', params: { friendId: primary.userId } });
-    } else if (primary.action !== 'route') {
+    } else if (primary.action === 'route') {
+      // The card stays: the way is drawn above it, and goes with it (P06-189).
+      route.routeTo(card);
+    } else {
       showNotReady();
-    } else if (route.routeTo(card)) {
-      onClose();
     }
   };
 }
@@ -129,10 +132,16 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin })
   const card = guide.cardOf(props.card);
   const press = usePrimaryPress(props, join, guide);
   const meet = useMeet(join.cardOf(card), chat);
+  const setDone = useSetQuestDone();
+  // "완료" closes the card, and the Quest's mark and way leave the map (P06 ticket 190).
+  const markDone = (questId: string): void => {
+    selection.close();
+    setDone({ questId, done: true });
+  };
   return (
     <>
       <CardOrSeen
-        {...withSceneAction(meet, props.scene)}
+        {...withSceneAction(meet, props.scene, markDone)}
         onDetail={(detail) => {
           if (!guide.onDetail(detail)) {
             openCardDetail(detail);
@@ -146,9 +155,7 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin })
         {...(ROUTED.has(card.kind)
           ? {
               onRoute: (): void => {
-                if (route.routeTo(card)) {
-                  selection.close();
-                }
+                route.routeTo(card);
               },
             }
           : {})}

@@ -25,7 +25,6 @@ import { type ReactElement, useCallback, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import Reanimated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { dismissKeyboard } from '@/hooks/use-keyboard-height';
-import { space } from '@/design-system';
 import { stepShowsCard } from '@/features/assistant/step-choice';
 import { turnOf } from '@/features/assistant/turn';
 import { lastReply } from '@/features/assistant/use-shown-answer';
@@ -45,6 +44,7 @@ import { KeptCards } from './kept-scene';
 import { SlotHeld } from './sentence-slot';
 import { WaitingReply } from './failed-and-waiting';
 import { CONTENT_TOP, contentMaxOf, FrameCard } from './frame-card';
+import { OPEN_EDGE } from './frame-card-parts';
 import { MarkCard } from './mark-card';
 import { PickTimeSheet } from './pick-time-sheet';
 import { LeaveRow } from './leave-button';
@@ -285,7 +285,7 @@ export function AnswerFrame(props: AnswerFrameProps): ReactElement | null {
   const { control, inputTop, keyboardUp, onHeight, onBarHeight, room } = props;
   return control.framed ? (
     <Framed
-      barRoom={inputTop + space[3]}
+      barRoom={inputTop + OPEN_EDGE}
       control={control}
       keyboardUp={keyboardUp}
       onBarHeight={onBarHeight}

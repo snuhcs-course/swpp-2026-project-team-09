@@ -7,6 +7,7 @@
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen } from '@testing-library/react-native';
@@ -157,7 +158,8 @@ describe('the buttons of an event taken alone', () => {
         .slice(before)
         .map(({ query }) => query.endLatitude),
     ).toEqual([String(CULTURE_HALL.latitude)]);
-    expect(screen.getByText('문화관까지 길 안내')).toBeVisible();
+    // No toast for a way drawn (P06-189).
+    expect(screen.queryByText('문화관까지 길 안내')).toBeNull();
     expect(screen.queryByTestId('answer-caption')).toBeNull();
   });
 

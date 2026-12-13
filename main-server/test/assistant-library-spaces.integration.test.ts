@@ -4,6 +4,7 @@
  * 2026-11-02  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { inject } from 'vitest';
@@ -43,6 +44,23 @@ describe('findLibrarySpace asking', () => {
       result: 'unsupported',
       reason: '아직 미구현이에요.',
       supported: expect.stringContaining('열람실') as unknown,
+    });
+  });
+});
+
+// "관정관 몇 시까지 열어?" names the library and no space of it: the answer was 미구현, and the reply said the hours
+// could not be told (the 2026-12-13 run of the chat suite, grid-study-card-kwanjeong-hours).
+describe('findLibrarySpace on the library’s own name', () => {
+  it.each(['관정관', '관정', '관정 도서관'])('answers %s with the hours of the spaces bookable here', async (words) => {
+    expect(await stage.result(user, find([], words))).toMatchObject({
+      result: 'found',
+      spaces: [],
+      building: {
+        name: '관정도서관',
+        hours: expect.arrayContaining([
+          { open: '07:00', close: '23:00', spaces: expect.arrayContaining(['7층 열람실']) as unknown },
+        ]) as unknown,
+      },
     });
   });
 });

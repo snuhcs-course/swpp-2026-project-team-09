@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-07  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { practiceOn } from '@/api/practice-on';
 import { QUESTS_KEY } from '@/api/queries';
 import { keep, readKept } from '@/storage/kept';
 
@@ -31,13 +33,17 @@ function rewrite(change: (ids: readonly string[]) => string[]): void {
     .catch(() => null);
 }
 
-// Changes the ids on the phone and, once read, those the app holds.
+// Changes the ids on the phone and, once read, those the app holds. In the Tour's Practice (ADR 0016) only those the
+// app holds change: Practice's Quests are examples, so every id the phone keeps looks ended there, and a Quest made in
+// Practice is none of the User's. What the app holds in Practice is gone when Practice ends.
 function useChangeIds(): (change: (ids: readonly string[]) => string[]) => void {
   const queryClient = useQueryClient();
   return useCallback(
     (change) => {
       queryClient.setQueryData<string[]>(MADE_QUESTS_KEY, (ids) => (ids === undefined ? undefined : change(ids)));
-      rewrite(change);
+      if (!practiceOn()) {
+        rewrite(change);
+      }
     },
     [queryClient],
   );

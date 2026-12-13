@@ -6,6 +6,7 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { itemClock } from '../free-time/item-words.js';
@@ -13,7 +14,7 @@ import { itemKind } from '../free-time/item-words.js';
 import { type Position } from '../../common/geometry.js';
 import { type PlaceDto } from '../../places/dto/place.dto.js';
 import { type EventsInput, type MapScene, type PlacePoint, type TimeBand } from '../dto/answer.dto.js';
-import { clockOf, type DayItem } from '../free-time/free-time.js';
+import { apartFrom, clockOf, type DayItem } from '../free-time/free-time.js';
 import { type AnswerPerson, placeLabelOf, withAnd } from '../gathering/answer-words.js';
 import { skippedBand } from '../free-time/left-out-classes.js';
 import { busyIn, busyLabel } from '../gathering/meal-scene.js';
@@ -186,7 +187,7 @@ export function bandOf(
     lanes: [{ ...asker, name: '나' }, ...others].map(({ userId, name, items }) => ({
       userId,
       name,
-      busy: busyIn(items, from, until, (placeId) => naming.placeLabel(placeId)),
+      busy: busyIn(apartFrom(items, event.globalEventId), from, until, (placeId) => naming.placeLabel(placeId)),
     })),
     ...skippedBand(asker.skipped, (item) => busyLabel(item, (placeId) => naming.placeLabel(placeId))),
     startAt: koreaTime(start),

@@ -1,0 +1,1355 @@
+items:
+  - id: c-201
+    title: "[한국정책지식센터]제1171회「정책&지식」포럼 개최 안내(10월 13일(화))"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=176909"
+    file: posts/snu-176909.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-13T11:50
+        end: 2026-10-13T13:00
+        place: "57 행정대학원"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: true
+    evidence:
+      - "일시: 2026년 10월 13일(화)"
+      - "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+      - "장소: 서울대학교 행정대학원 57동 203호(하이브리드 진행)"
+    note: "End is approximate: \"오후 1시경 종료 예정\" (labelled 13:00). Hybrid, Webex link given."
+  - id: c-202
+    title: "연구총서 Book Talk 개최 안내(2026년 11월 26일)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179861"
+    file: posts/snu-179861.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-26T11:30
+        end: 2026-11-26T12:50
+        place: "57 행정대학원"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "2026년 11월 26일(목), 북 토크를 개최합니다."
+      - "시 간 11시30분~12시50분"
+      - "장 소 서울대학교 행정대학원 57동 204호"
+    note: "Sign-up by poster QR, anyone; \"온라인과 오프라인 모두 참석 가능\"."
+  - id: c-203
+    title: "간호플러스세미나 안내 AI 기반 노인 돌봄서비스의 건강효과"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179678"
+    file: posts/snu-179678.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-25T12:00
+        end: 2026-11-25T13:00
+        place: "none"
+        online: true
+        placeText: "서울대학교 간호대학 본관 408호"
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "■ 일시: 2026. 11. 25.(수) 12:00~13:00"
+      - "■ 장소: 서울대학교 간호대학 본관 408호 (Zoom 병행)"
+    note: "Nursing college main building is not a Gwanak Place; hybrid with Zoom. Pre-registration open to all."
+  - id: c-204
+    title: "[학부대학X일본연구소]일본생활세계 탐구교실 공개특강 〈코믹마켓의 역사로 보는 일본 오타쿠문화의 변용〉 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=176855"
+    file: posts/snu-176855.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-14T18:45
+        end: 2026-10-14T21:00
+        place: "140-2 국제회의동"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "- 일정: 2026년 10월 14일(수) 18:45-21:00"
+      - "- 장소: 서울대 국제대학원 140-2동 201호"
+    note: "Open to any SNU undergraduate who pre-registers by form; one of 6 lectures, only this one counted."
+  - id: c-205
+    title: "[국가미래전략원]\"청년이 말하는 지역의 삶\" 청년패널토크 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178214"
+    file: posts/snu-178214.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-13T14:00
+        end: 2026-11-13T16:00
+        place: "223 우석경제관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "□ 일시: 2026년 11월 13일 (금) 14:00-16:00"
+      - "□ 장소: 서울대학교 우석경제관(223동) 504호"
+    note: null
+  - id: c-206
+    title: "음악학과 공동주최 학술 워크숍 〈다시 보는 화성학 실습〉 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=176687"
+    file: posts/snu-176687.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-11T13:00
+        end: none
+        place: "none"
+        online: false
+        placeText: "낙원악기상가 405호 (서울 종로구 삼일대로 428)"
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "• 일시 : 2026.10.11.(일) 13:00 (약 120분)"
+      - "• 장소 : 낙원악기상가 405호 (서울 종로구 삼일대로 428)"
+    note: "Off campus (Jongno). Free, open reservation link. End not labelled: only \"약 120분\"."
+  - id: c-207
+    title: "미술대학 80주년 심포지엄 〈10년의 기록 - 10년의 비전〉"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=176882"
+    file: posts/snu-176882.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-16T09:30
+        end: 2026-10-16T18:10
+        place: "74 예술복합연구동"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "□ 일시(기간): 2026. 10. 16.(금) 09:30 ~ 18:10"
+      - "□ 장소: 예술복합연구동(74동) 2층 오디토리움"
+    note: null
+  - id: c-208
+    title: "[해피아워]SNU OGA_HAPPY HOUR (2026-11-19, Thu, 16:00~17:00) Invitation (2026 Fall)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179525"
+    file: posts/snu-179525.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-19T16:00
+        end: 2026-11-19T17:00
+        place: "152 CJ인터내셔널센터"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "□ 일시: 2026. 11. 19.(목) 16:00~17:00"
+      - "□ 장소: 국제처 1층 라운지(152동, CJ International Center)"
+    note: "The special program (자개거울 만들기, same hour, 1st-floor seminar room) is only for students whose sign-up was confirmed and sign-up is closed, so it is not counted as a separate sitting."
+  - id: c-209
+    title: "Nature Masterclasses Expert Trainer-led(NMT) 라이브 워크숍 참가자 모집"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178352"
+    file: posts/snu-178352.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-10T15:30
+        end: 2026-11-10T17:30
+        place: "none"
+        online: true
+        placeText: null
+        name: "Responsible use of generative AI for researchers"
+      - n: 2
+        start: 2026-11-10T18:00
+        end: 2026-11-10T20:00
+        place: "none"
+        online: true
+        placeText: null
+        name: "Context engineering"
+      - n: 3
+        start: 2026-11-11T15:30
+        end: 2026-11-11T17:30
+        place: "none"
+        online: true
+        placeText: null
+        name: "Generative AI in academic writing"
+      - n: 4
+        start: 2026-11-11T18:00
+        end: 2026-11-11T20:00
+        place: "none"
+        online: true
+        placeText: null
+        name: "Successful submission strategies"
+      - n: 5
+        start: 2026-11-12T15:30
+        end: 2026-11-12T17:30
+        place: "none"
+        online: true
+        placeText: null
+        name: "Navigating editorial decisions & peer review"
+      - n: 6
+        start: 2026-11-12T18:00
+        end: 2026-11-12T20:00
+        place: "none"
+        online: true
+        placeText: null
+        name: "Maximizing discoverability"
+      - n: 7
+        start: 2026-11-17T15:30
+        end: 2026-11-17T17:30
+        place: "none"
+        online: true
+        placeText: null
+        name: "Storytelling and preparing posters"
+      - n: 8
+        start: 2026-11-17T18:00
+        end: 2026-11-17T20:00
+        place: "none"
+        online: true
+        placeText: null
+        name: "Preparing slides"
+      - n: 9
+        start: 2026-11-18T15:30
+        end: 2026-11-18T17:30
+        place: "none"
+        online: true
+        placeText: null
+        name: "Professional presentation skills"
+    periods: []
+    irregular: false
+    evidence:
+      - "11. 10.(화) 15:30–17:30 Responsible use of generative AI for researchers / Maybelline Yeo"
+      - "10.(화) 18:00–20:00 Context engineering / Harry Shirley"
+      - "11.(수) 15:30–17:30 Generative AI in academic writing / Maybelline Yeo"
+      - "11. 11.(수) 18:00–20:00 Successful submission strategies / Harry Shirley"
+      - "12.(목) 15:30–17:30 Navigating editorial decisions & peer review / Maybelline Yeo"
+      - "12.(목) 18:00–20:00 Maximizing discoverability / Harry Shirley"
+      - "11. 17.(화) 15:30–17:30 Storytelling and preparing posters / Jeffrey Robens"
+      - "17.(화) 18:00–20:00 Preparing slides / Harry Shirley"
+      - "18.(수) 15:30–17:30 Professional presentation skills / Jeffrey Robens"
+    note: "9 online sessions (3 workshops x 3), SNU members only, register per workshop with no cap or selection; viewers may pick which workshops to join but each sitting is a sitting. The 2nd/3rd lines of each workshop omit the month, read from the workshop header dates."
+  - id: c-210
+    title: "시흥캠퍼스 컬처 프로젝트 〈융복합쇼케이스〉"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=177665"
+    file: posts/snu-177665.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-24T14:00
+        end: none
+        place: "none"
+        online: false
+        placeText: "시흥캠퍼스 103호"
+        name: "워크샵 - 아모른직다"
+      - n: 2
+        start: 2026-10-24T16:00
+        end: none
+        place: "none"
+        online: false
+        placeText: "시흥캠퍼스 103호"
+        name: "포럼 - 국제문화교류"
+      - n: 3
+        start: 2026-10-24T18:00
+        end: none
+        place: "none"
+        online: false
+        placeText: "시흥캠퍼스 로비"
+        name: "쇼케이스 - SONG Project"
+      - n: 4
+        start: 2026-10-25T11:00
+        end: none
+        place: "none"
+        online: false
+        placeText: "시흥캠퍼스 102호"
+        name: "포스터전시 오픈"
+      - n: 5
+        start: 2026-10-25T14:00
+        end: none
+        place: "none"
+        online: false
+        placeText: "시흥캠퍼스 102호"
+        name: "프레젠테이션"
+      - n: 6
+        start: 2026-10-25T15:00
+        end: none
+        place: "none"
+        online: false
+        placeText: "시흥캠퍼스 스페이스_B1"
+        name: "쇼케이스 - 융복합음악"
+    periods: []
+    irregular: false
+    evidence:
+      - "· 14:00 워크샵 - 아모른직다 (103호)"
+      - "· 16:00 포럼 - 국제문화교류 (103호)"
+      - "· 18:00 쇼케이스 - SONG Project (로비)"
+      - "· 11:00 포스터전시 오픈 (102호)"
+      - "· 14:00 프레젠테이션 (102호)"
+      - "· 15:00 쇼케이스 - 융복합음악 (스페이스_B1)"
+    note: "Siheung campus (title 시흥캠퍼스), not a Gwanak Place, so place none with placeText. Free, no sign-up. The \"포스터전시 오픈\" is counted as the 11:00 sitting."
+  - id: c-211
+    title: "[서울대기술지주]AI와 함께 만들어보는 창업로드맵 Bootcamp"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179528"
+    file: posts/snu-179528.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-26T14:00
+        end: 2026-11-26T17:00
+        place: "943 SK텔레콤"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "- 일시: 2026년 11월 26일(목) 14:00~17:00"
+      - "- 장소: 서울대학교 연구공원 943동 1층 대형 세미나실"
+    note: "Judgement: \"선착순 25명\" with \"신청 순서와 참여 대상 적합성을 고려해 선정\" - first come is the stated rule, so event."
+  - id: c-212
+    title: "한국여성학회 추계학술대회 〈매끄러움에 마찰하기: AI 시대 페미니즘적 개입과 재배치〉"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178568"
+    file: posts/snu-178568.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-07T09:00
+        end: 2026-11-07T18:00
+        place: "223 우석경제관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "-일시: 2026.11.07(토) 09:00~18:00"
+      - "-장소: 서울대학교 우석경제관"
+    note: "Registration fee but anyone may register; session rooms/program are in the attachment."
+  - id: c-213
+    title: "KOSSDA 연구데이터 주간 2026 ─ “KOSSDA 20주년, 데이터의 다음을 쓰다” 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178058"
+    file: posts/snu-178058.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-23T14:00
+        end: 2026-10-23T17:00
+        place: "62 중앙도서관 본관"
+        online: true
+        placeText: null
+        name: "데이터 페어: “AI 활용과 연구방법론 2: 학문 전통의 시선”"
+      - n: 2
+        start: 2026-10-30T14:00
+        end: 2026-10-30T16:30
+        place: "101 아시아연구소"
+        online: true
+        placeText: null
+        name: "데이터 큐레이션 ON: “다시 읽고 쓰는 데이터: 연구데이터 재이용 사례와 조건”"
+      - n: 3
+        start: 2026-11-04T14:00
+        end: 2026-11-04T15:30
+        place: "101 아시아연구소"
+        online: true
+        placeText: null
+        name: "서울대 SDC 데이터 톺아보기: “인구통계등록부 통합분석 DB”"
+      - n: 4
+        start: 2026-11-06T13:00
+        end: 2026-11-06T16:20
+        place: "125-1 컨벤션센타"
+        online: false
+        placeText: null
+        name: "대학생 데이터 시각화 공모전 2026 수상작 발표회: “대학생, 데이터로 말하다”"
+      - n: 5
+        start: 2026-11-06T09:30
+        end: 2026-11-06T18:30
+        place: "125-1 컨벤션센타"
+        online: false
+        placeText: null
+        name: "KOSSDA 20주년 기념 세미나 및 기념식"
+    periods: []
+    irregular: false
+    evidence:
+      - "(10. 23.(금) 14:00 ~ 17:00, 서울대 중앙도서관 양두석홀+YouTube)"
+      - "(10. 30.(금) 14:00 ~ 16:30, 서울대 아시아연구소 삼익홀+YouTube)"
+      - "(11. 04.(수) 14:00 ~ 15:30, 서울대 아시아연구소 303호+ZOOM)"
+      - "(11. 06.(금) 13:00 ~ 16:20, 호암교수회관 삼성컨벤션센터 스튜디오3)"
+      - "(11. 06.(금) 09:30 ~ 18:30, 호암교수회관 삼성컨벤션센터 스튜디오2 / 본관 마로니에)"
+    note: "\"누구나 무료로 참가(단, 개원 20주년 기념식 제외)\": the commemoration ceremony is not open but the seminar part is, so session 5 is counted. 양두석홀 assumed in 62 본관 (could be 62-1 관정관); 삼성컨벤션센터 mapped to 125-1 컨벤션센타 (sessions 4-5; session 5 also lists 본관 마로니에)."
+  - id: c-214
+    title: "\"책임을 묻는 法, 학습하는 社會: 반복되는 재난과 책임 귀속의 재구성\" 콜로키움(11.26. 목, 19시, 온라인)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178853"
+    file: posts/snu-178853.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-26T19:00
+        end: 2026-11-26T21:00
+        place: "none"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "* 일시: 2026년 11월 26일 목요일 오후 7:00 ~ 9:00"
+    note: "Zoom only, sign-up by form open to all."
+  - id: c-215
+    title: "GSES & IIASA Colloquium on Energy, Climate, and Air Quality"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=176927"
+    file: posts/snu-176927.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-16T09:00
+        end: 2026-10-16T12:00
+        place: "82 환경대학원"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "- 일시: 2026년 10월 16일(금) 09:00–12:00"
+      - "- 장소: 서울대학교 환경대학원 82동 113호"
+    note: null
+  - id: c-216
+    title: "제 5회 공공역사 영화 상영회 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178931"
+    file: posts/snu-178931.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-20T16:00
+        end: 2026-11-20T19:00
+        place: "8 두산인문관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "- 일시 : 2026년 11월 20일(금) 16:00~19:00"
+      - "- 장소 : 서울대학교 8동 101호(연강홀)"
+    note: null
+  - id: c-217
+    title: "Nature Masterclasses 웨비나 안내 –Community Insights: AI in Academic Wri(11.11~11.12)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=177386"
+    file: posts/snu-177386.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: none
+        end: none
+        place: "none"
+        online: true
+        placeText: null
+        name: null
+      - n: 2
+        start: none
+        end: none
+        place: "none"
+        online: true
+        placeText: null
+        name: null
+      - n: 3
+        start: none
+        end: none
+        place: "none"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: true
+    evidence: []
+    note: "poster: unread. Three webinar sittings (choose one) on 11.11~11.12 per the title; the session table with times is only in the poster/attachment, so each day/time is not given in the text. Online (Zoom), free, registration open."
+  - id: c-218
+    title: "[한국정책지식센터]제1176회「정책&지식」포럼 개최 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179408"
+    file: posts/snu-179408.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-17T11:50
+        end: 2026-11-17T13:00
+        place: "57 행정대학원"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: true
+    evidence:
+      - "일시: 2026년 11월 17일(화)"
+      - "시간: 오전 11시 50분 발제 시작 / 오후 1시경 종료 예정"
+      - "장소: 서울대학교 행정대학원 57동 203호(하이브리드 진행)"
+    note: "End is approximate: \"오후 1시경 종료 예정\" (labelled 13:00). Hybrid."
+  - id: c-219
+    title: "[SNUCKS]Riding the Korean Wave in China: The Afterlives of Korea Screen Culture"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178583"
+    file: posts/snu-178583.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-27T10:00
+        end: 2026-11-27T11:30
+        place: "none"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시: 2026년 11월 27일(금) 10:00–11:30 (KST)"
+    note: "Zoom only."
+  - id: c-220
+    title: "SNUBIC Colloquium: 김성신 교수 초청 강연"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180041"
+    file: posts/snu-180041.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-30T13:00
+        end: none
+        place: "25-1 자연대강의및실험연구동"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "오는 11월 30일(월) 오후 1시"
+      - "※ 이번 강연은 25-1동 103호 국제회의실에서 열립니다."
+    note: "No pre-registration needed."
+  - id: c-221
+    title: "[SNU 그랜드퀘스트 커넥트 참가 신청]전공이 다르면, 같은 질문도 다르게 보일까? (~10/28)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=176789"
+    file: posts/snu-176789.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-04T17:00
+        end: 2026-11-04T19:00
+        place: "38 글로벌공학교육센터"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "• 일시 2026년 11월 4일(수) 17:00~19:00"
+      - "• 장소 서울대학교 38동 513호"
+    note: "Judgement: sign-up open to all students; groups are formed from the form and \"참가 확정 여부\" is mailed, but no selection is stated."
+  - id: c-222
+    title: "2026 SNU 그랜드퀘스트 챌린지 콜로퀴엄"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178913"
+    file: posts/snu-178913.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-26T09:30
+        end: none
+        place: "62 중앙도서관 본관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시: 2026년 11월 26일(목) 09:30~"
+      - "장소: 서울대학교 SNU Commons 중앙도서관 1층"
+    note: "SNU Commons taken as the library main building 1st floor. End not given."
+  - id: c-223
+    title: "가족이라는 사치: 저자와 M세대·Z세대의 대담 (12/11, 보건대학원)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180296"
+    file: posts/snu-180296.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-12-11T16:00
+        end: 2026-12-11T17:20
+        place: "221 보건대학원"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "- 일시 : 2026년 12월 11일(금) 16:00 ~ 17:20"
+      - "- 장소 : 서울대학교 보건대학원(221동) 100호 컨퍼런스룸"
+    note: null
+  - id: c-224
+    title: "제 29회 렉쳐: \"도선(道宣)과 천인(天人)의 대화 : 성자(聖者) 전승 전통의 형성\""
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179072"
+    file: posts/snu-179072.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-12T16:00
+        end: 2026-11-12T18:00
+        place: "4 신양인문학술정보관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시 | 2026년 11월 12일(목) 오후 4시-6시"
+      - "장소 | 서울대학교 인문대학 4동 309호"
+    note: "\"4동\" read as building number 4."
+  - id: c-225
+    title: "미국독립혁명과 근대세계의 격동: 라틴아메리카와 유럽, 서인도제도의 시선에서"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179423"
+    file: posts/snu-179423.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-27T11:00
+        end: 2026-11-27T13:00
+        place: "152-1 롯데국제교육관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "11/27 (금) 오전 11시-오후1시, 서울대학교 152-1동 (롯데국제교육관) 208호"
+    note: "Year 2026 from the header date. Open pre-registration."
+  - id: c-226
+    title: "[환경대학원 제269차 콜로키움]Urban cooling research and policy development in Sydney, Aust"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180215"
+    file: posts/snu-180215.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-12-02T16:00
+        end: 2026-12-02T17:00
+        place: "82 환경대학원"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시: 2026년 12월 2일(수) 16:00~17:00"
+      - "장소: 서울대학교 환경대학원 82동 113호"
+    note: null
+  - id: c-227
+    title: "[2026 한반도 평화관광 전문가 심포지엄]격변의 국제 질서와 환동해 평화관광의 가능성"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178211"
+    file: posts/snu-178211.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-30T09:30
+        end: 2026-10-30T18:00
+        place: "none"
+        online: false
+        placeText: "한국프레스센터 19층 기자회견장"
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "- 일시: 2026년 10월 30일(금) 09:30~18:00"
+      - "- 장소: 한국프레스센터 19층 기자회견장"
+    note: "Off campus. Open pre-registration."
+  - id: c-228
+    title: "2027 공익·인권 모의재판 경연대회 개최 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180497"
+    file: posts/snu-180497.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: "Contest: submission of papers/teams; the final round (2027-02-20) is only for teams that pass the preliminary screening, so no open sitting."
+  - id: c-229
+    title: "서울대 구성원을 위한_즉흥공감극장_알고리즘과 선택"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178859"
+    file: posts/snu-178859.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-26T19:00
+        end: none
+        place: "none"
+        online: false
+        placeText: "서울대학교 인문소극장"
+        name: null
+      - n: 2
+        start: 2026-11-27T14:00
+        end: none
+        place: "none"
+        online: false
+        placeText: "서울대학교 인문소극장"
+        name: null
+      - n: 3
+        start: 2026-11-27T17:00
+        end: none
+        place: "none"
+        online: false
+        placeText: "서울대학교 인문소극장"
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "- 일정: 2026. 11. 26.(목) 오후 7시 / 11. 27.(금) 오후 2시, 5시"
+      - "- 장소: 서울대학교 인문소극장"
+    note: "Three showings; 인문소극장 is not a Place in the list. Sign-up open to SNU members, free."
+  - id: c-230
+    title: "\"자민당 체제의 변용과 일본의 보수화: 위태로운 거대 여당의 생존 전략\" 강연 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=177464"
+    file: posts/snu-177464.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-22T16:00
+        end: 2026-10-22T18:00
+        place: "4 신양인문학술정보관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시 | 2026년 10월 22일(목) 오후 4시-6시"
+      - "장소 | 서울대학교 인문대학 4동 302호"
+    note: "\"4동\" read as building number 4."
+  - id: c-231
+    title: "SNU 연구실 안전 동영상 공모전"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180278"
+    file: posts/snu-180278.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: "Video contest: submission only, no sitting."
+  - id: c-232
+    title: "2026 Data Science Colloquium 10/23(금) 윤상웅 교수(UNIST)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=177725"
+    file: posts/snu-177725.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-23T11:00
+        end: none
+        place: "43 데이터사이언스대학원 및 공과대학 강의동 1"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시: 2026년 10월 23일 금요일 오전 11시"
+      - "장소: 서울대학교 43동 B102호"
+    note: null
+  - id: c-233
+    title: "SNUDataScienceSeminar 12.2(수)9시: Learning Biochemistry from Partial Data, 양수정 박사"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180308"
+    file: posts/snu-180308.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-12-02T09:00
+        end: 2026-12-02T10:30
+        place: "none"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "Time: 2026. 12. 02. (Wed) 09:00 ~ 10:30"
+    note: "Zoom only, no sign-up stated."
+  - id: c-234
+    title: "🍀COSS그린바이오🍀제5회 그린백 세미나 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=176798"
+    file: posts/snu-176798.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-29T12:00
+        end: 2026-10-29T13:00
+        place: "201 농업생명과학대학환경관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "-2026.10.29.(목) 12-13시 ※ 오프라인 세미나 사전신청 시 다과 박스 제공"
+      - "-서울대학교 201동 101호"
+    note: "\"오프라인 세미나\" hints at an online option but no link or statement is in the text, so online false."
+  - id: c-235
+    title: "Distinguished Lecture: How the Brain Makes Sense of Natural Speech"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=177134"
+    file: posts/snu-177134.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-21T13:30
+        end: none
+        place: "4 신양인문학술정보관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시 : 2026년 10월 21일 (수) 13시 30분"
+      - "장소 : 신양인문학술정보관 4동 302호"
+    note: null
+  - id: c-236
+    title: "2026 〈파주시 대학 체험 캠프〉 공학계열 진로캠프 멘토 및 운영조교 모집 (~10/25(일) 20:00)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=176771"
+    file: posts/snu-176771.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: "Recruiting mentors/assistants for a camp (선발 인원); not an open sitting."
+  - id: c-237
+    title: "[2026년 10월 화요음악회 안내]🎬이지수 (Composition)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=177143"
+    file: posts/snu-177143.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-20T19:00
+        end: none
+        place: "49 예술관연구동"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시 : 2026. 10. 20. (화) 7PM"
+      - "장소 : 서울대학교 음악대학 49동 예술관 콘서트홀"
+    note: "Free, first come, no sign-up; about 70 min, not an end time."
+  - id: c-238
+    title: "일본전문가 초청세미나 〈보편의 언어와 주권의 그늘: 1960년대 재일조선인·대만인의 정치망명 재판이 묻는 것〉"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179444"
+    file: posts/snu-179444.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-24T12:00
+        end: 2026-11-24T14:00
+        place: "140 국제대학원"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일 시 : 2026년 11월 24일 (화요일) 12:00-14:00 (강의 시작 12:30)"
+      - "장 소 : 서울대 국제대학원 140동 GL룸 / ZOOM을 통한 온라인 진행"
+    note: "Sitting starts at the 일시 line time 12:00 (lunch), lecture 12:30. Hybrid; on-site without sign-up."
+  - id: c-239
+    title: "11/17(화) 사회과학연구원 방법론 세미나 \"정치적 폭력 연구의 방법론적 과제\" (싱가포르 국립대학교 손상용 교수)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178502"
+    file: posts/snu-178502.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-17T12:00
+        end: 2026-11-17T13:30
+        place: "223 우석경제관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시: 11월 17일(화) 12:00-13:30"
+      - "장소 : 우석경제관(223동) 504호"
+    note: null
+  - id: c-240
+    title: "서울대학교 규장각한국학연구원 인문사회연구소 제10회 집담회 알림"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=177761"
+    file: posts/snu-177761.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-23T15:00
+        end: none
+        place: "103 규장각한국학연구원"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시: 2026년 10월 23일 금요일 오후 3시"
+      - "장소: 서울대학교 규장각한국학연구원 444호"
+    note: null
+  - id: c-241
+    title: "[학부대학X일본연구소]일본문화특강 다도체험회 (10/21) 참가자 모집 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=176912"
+    file: posts/snu-176912.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-21T18:00
+        end: 2026-10-21T20:00
+        place: "140-2 국제회의동"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "1. 일정: 2026년 10월 21일(수) 18:00-20:00"
+      - "2. 장소: 서울대 국제대학원 140-2동 201호"
+    note: "Sign-up by form, may close early (first come). The after-party off campus is not counted."
+  - id: c-242
+    title: "[중앙도서관]제30회 중앙도서관 작은 전시회 「2026 서울대학교 서예회 신인전」 개최"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179234"
+    file: posts/snu-179234.html
+    isEvent: true
+    sessions: []
+    periods:
+      - n: 1
+        from: 2026-11-16
+        to: 2026-11-27
+        weekdays: all
+        hours: none
+        except: []
+        place: "62-1 중앙도서관 관정관"
+        online: false
+        placeText: null
+        name: null
+    irregular: false
+    evidence:
+      - "● 기간: 2026. 11. 16. ~ 11. 27."
+      - "● 장소: 중앙도서관 관정관 1층 관정 갤러리"
+    note: "Exhibition, no opening days or hours stated, so weekdays all."
+  - id: c-243
+    title: "AI 교육 프로그램 - 'AI Agent로 만드는 나만의 업무 자동화' 교육생 모집(~10/27) ※선착순 모집"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=177419"
+    file: posts/snu-177419.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-30T09:00
+        end: 2026-10-30T18:00
+        place: "none"
+        online: true
+        placeText: "창업히어로3 B1 세미나실 (서울시 관악구 신림로 117)"
+        name: null
+      - n: 2
+        start: 2026-11-13T09:00
+        end: 2026-11-13T18:00
+        place: "32-1 해동학술문화관"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: true
+    evidence:
+      - "| 일시: 10/30(금) 9:00~18:00"
+      - "| 장소: 창업히어로3 B1 세미나실 (서울시 관악구 신림로 117) / 온라인"
+      - "| 일시: 11/13(금) 9:00~18:00"
+      - "| 장소: 서울대학교 해동학술문화관(32-1동) 4층 해동홀 / 온라인"
+    note: "Participants attend only one of the two runs (\"1회차 또는 2회차 중 1회 참여 가능\"). Judgement: 선착순 접수 with \"최종 참여자 선정\" mailed, first come is stated, so event. Year 2026 from header."
+  - id: c-244
+    title: "사회과학연구원 고전강좌(26-2학기) 일정 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=176813"
+    file: posts/snu-176813.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-28T12:00
+        end: 2026-10-28T13:30
+        place: "223 우석경제관"
+        online: false
+        placeText: null
+        name: "마이클 올리버의 『장애화의 정치』: 장애의 사회적 모델이 바꾼 세계, 그리고 그 이후"
+      - n: 2
+        start: 2026-12-02T12:00
+        end: 2026-12-02T13:30
+        place: "223 우석경제관"
+        online: false
+        placeText: null
+        name: "애덤스미스의 『도덕감정론』과 『국부론』에서의 인간과 사회"
+    periods: []
+    irregular: false
+    evidence:
+      - "일자: 10월 28일(수) 12:00-13:30"
+      - "일자: 12월 2일(수) 12:00-13:30"
+      - "장소: 우석경제관 504호 (223동 504호)"
+    note: null
+  - id: c-245
+    title: "\"돌봄이 이끄는 자리: 모두를 위한 의료와 보살피는 삶의 인류학\" (10.27 화 오전 9시 30분 / 장애와돌봄연구센터 연속세미나 2회차 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=177410"
+    file: posts/snu-177410.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-27T09:30
+        end: 2026-10-27T11:30
+        place: "101 아시아연구소"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "- 일시: 2026년 10월 27일 (화) 오전 9:30~11:30"
+      - "- 장소: 아시아연구소 507호"
+    note: null
+  - id: c-246
+    title: "서울대 과학학과 특별 콜로키움(토론토대 Elise K. Burton 교수 초청)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179345"
+    file: posts/snu-179345.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-12-07T15:30
+        end: 2026-12-07T18:00
+        place: "25-1 자연대강의및실험연구동"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시: 2026년 12월 7일 (월) 15:30 – 18:00"
+      - "장소: 서울대학교 25-1동 국제회의실"
+    note: "Part 1 (15:30) conversation and part 2 (16:40) lecture are parts of one sitting."
+  - id: c-247
+    title: "서울대학교 음악대학 SNU 심포니 오케스트라 연주회"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179594"
+    file: posts/snu-179594.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-21T17:00
+        end: none
+        place: "49 예술관연구동"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "2026년 11월 21일(토) 오후 5시"
+      - "서울대학교 예술관 콘서트홀"
+    note: "Building number not written; 49동 inferred for 예술관 콘서트홀 (as in another concert post). Free entry."
+  - id: c-248
+    title: "[환경대학원 제263차 콜로키움]LLMs as Urban Simulators: A Preliminary Exploration"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179435"
+    file: posts/snu-179435.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-20T15:00
+        end: 2026-11-20T16:00
+        place: "none"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시: 2026년 11월 20일(금) 15:00~16:00"
+    note: "Zoom only."
+  - id: c-249
+    title: "2027 서울대학교 대학원생 주도 국제 심포지엄 “Intergenerational Learning in East Asia” 안내"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178019"
+    file: posts/snu-178019.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2027-01-07
+        end: none
+        place: "62 중앙도서관 본관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "* 본 심포지엄: 2027년 1월 7일(목)"
+      - "* 장소: 서울대학교 중앙도서관(62동)"
+    note: "Header date spans 2027-01-06~08 but only 01-07 is stated; no time given."
+  - id: c-250
+    title: "[국제문제연구소]Christopher Paik 교수 초청강연 (12월 15일)"
+    url: "https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180548"
+    file: posts/snu-180548.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-12-15T12:00
+        end: 2026-12-15T13:30
+        place: "84 근대법학교육100주년기념관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "일시 2026년 12월 15일(화) 12:00~13:30"
+      - "장소 서울대학교 근대법학교육백주년기념관 최종길홀(84동 101호)"
+    note: "Sign-up only for the optional lunch."
+  - id: c-251
+    title: "학술 영어 프레젠테이션 훈련(심화)"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012001945"
+    file: posts/extra-PGM012001945.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-07-29T13:00
+        end: 2026-07-29T16:00
+        place: "none"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "[1회차] 기간: 2026.07.29. 13:00 ~ 2026.07.29. 16:00 / 장소: zoom을 활용한 비대면 강의"
+    note: "Judgement: 선착순 모집 for 100 graduate students; \"대상자 선정 후 ZOOM링크\" refers to the first-come list."
+  - id: c-252
+    title: "[정원 25명] 대학원생 업무 역량 향상을 위한 경영전략 시뮬레이션 워크숍"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002473"
+    file: posts/extra-PGM012002473.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: "\"선착순 선발이 아닌 신청서의 작성 내용을 바탕으로한 직접선발 방식으로 최종 참여자(25명 내외)를 선정합니다\": participants are picked."
+  - id: c-253
+    title: "[첨단융합학부 - 2026 SNUTI Into Future #4]건강한 자신과 소통하기 그리고 타인과 소통하기(김창옥 대표)"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002012"
+    file: posts/extra-PGM012002012.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-16T19:00
+        end: 2026-09-16T20:30
+        place: "18 자연과학관1"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "[1회차] 기간: 2026.09.16. 19:00 ~ 2026.09.16. 20:30 / 장소: 첨단융합학부(18동) 312호"
+    note: null
+  - id: c-254
+    title: "[LnL 학생만 신청가능] 9/9,10/7,10/21,10/28 보컬"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002063"
+    file: posts/extra-PGM012002063.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-09T19:00
+        end: 2026-09-09T21:00
+        place: "920 관악사후생관"
+        online: false
+        placeText: null
+        name: null
+      - n: 2
+        start: 2026-10-07T19:00
+        end: 2026-10-07T21:00
+        place: "920 관악사후생관"
+        online: false
+        placeText: null
+        name: null
+      - n: 3
+        start: 2026-10-21T19:00
+        end: 2026-10-21T21:00
+        place: "920 관악사후생관"
+        online: false
+        placeText: null
+        name: null
+      - n: 4
+        start: 2026-10-28T19:00
+        end: 2026-10-28T21:00
+        place: "920 관악사후생관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "[LnL 학생만 신청가능] 9/9,10/7,10/21,10/28 보컬"
+      - "[1회차] 기간: 2026.09.09. 19:00 ~ 2026.10.28. 21:00 / 장소: 920동 1층 아고리움"
+    note: "Days read from the title; hours 19:00-21:00 taken from the table row start/end time for every day. Sign-up limited to LnL students, no selection stated."
+  - id: c-255
+    title: "새내기대학 멘토단"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002423"
+    file: posts/extra-PGM012002423.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: "Mentor recruitment with document and interview screening (선발); the later sittings are for the chosen mentors."
+  - id: c-256
+    title: "2026 하반기 입사지원서 및 자소서 작성법 특강"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002019"
+    file: posts/extra-PGM012002019.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: "Only the application period is given; no day people gather."
+  - id: c-257
+    title: "멘토링 바우처 5회 제공! SNU PENTA Build-up 멘토링 프로그램"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012001956"
+    file: posts/extra-PGM012001956.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-08-26
+        end: none
+        place: "none"
+        online: false
+        placeText: null
+        name: "특강 및 밋업데이"
+      - n: 2
+        start: 2026-11-25
+        end: none
+        place: "none"
+        online: false
+        placeText: null
+        name: "최종 성과공유회 및 투자자 밋업"
+    periods: []
+    irregular: false
+    evidence:
+      - "· 8월 26일(수) : 특강 및 밋업데이"
+      - "·11월 25일(수): 최종 성과공유회 및 투자자 밋업"
+    note: "Uncertain: mentoring program applied for by form with no stated selection, so event; only the two days given are sessions, no time or place; the 9-11월 mentoring is per team online and not counted. Year 2026 from the table."
+  - id: c-258
+    title: "힐링요가 (3차)"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002336"
+    file: posts/extra-PGM012002336.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: "Only a program span (2026-06-22 ~ 08-21) and no day people gather."
+  - id: c-259
+    title: "SNU Commons 특임석좌교수 강연 시리즈"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002451"
+    file: posts/extra-PGM012002451.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-12-18T11:30
+        end: 2026-12-18T13:00
+        place: "60 행정관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "○ 일시: 2026. 12. 18.(금) 11:30 - 13:00"
+      - "○ 장소: SNU Commons 행정관 1층 렉처홀"
+    note: "Table row says 11:30~15:00; body line says 11:30-13:00, followed the body."
+  - id: c-260
+    title: "LnL 별보기"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012001936"
+    file: posts/extra-PGM012001936.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: "Only a program span (2026-05-05 ~ 05-26) and no day people gather."
+  - id: c-261
+    title: "[LnL 학생만 신청가능] 10/12, 10/26 색연필화"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002067"
+    file: posts/extra-PGM012002067.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-12T19:00
+        end: 2026-10-12T21:00
+        place: "906 (관악사)대학원 생활관"
+        online: false
+        placeText: null
+        name: null
+      - n: 2
+        start: 2026-10-26T19:00
+        end: 2026-10-26T21:00
+        place: "906 (관악사)대학원 생활관"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "[LnL 학생만 신청가능] 10/12, 10/26 색연필화"
+      - "[1회차] 기간: 2026.10.12. 19:00 ~ 2026.10.26. 21:00 / 장소: 906동 3층 세미나실"
+    note: "Days read from the title; hours 19:00-21:00 from the table row. Sign-up limited to LnL students."
+  - id: c-262
+    title: "2026 찾아가는 멘토링-장흥 \"꿈을 펼치는 장, 흥미를 깨우다\""
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002251"
+    file: posts/extra-PGM012002251.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: "Recruiting volunteers/mentors with screening and interview (선발); the camp is for the chosen members."
+  - id: c-263
+    title: "[학부대학X일본연구소] 일본 생활세계 탐구교실 공개특강 <중견국 한국이 주도하는 한일관계 대전환>"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002189"
+    file: posts/extra-PGM012002189.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-16T18:45
+        end: 2026-09-16T21:00
+        place: "140-2 국제회의동"
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "- 일정: 2026년 9월 16일(수) 18:45-21:00"
+      - "- 장소: 서울대 국제대학원 140-2동 201호"
+    note: null
+  - id: c-264
+    title: "LnL 힐링 요가 (26-1 1차)"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012001925"
+    file: posts/extra-PGM012001925.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: "Only a program span (2026-03-10 ~ 04-07) and no day people gather."
+  - id: c-265
+    title: "질적자료 분석 실습"
+    url: "https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002239"
+    file: posts/extra-PGM012002239.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-06T14:00
+        end: 2026-10-06T17:00
+        place: "none"
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - "<일정>10.6.(화) 14:00-17:00 (비대면 ZOOM)"
+    note: "Capacity 100, first come."

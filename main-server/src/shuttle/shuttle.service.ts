@@ -5,6 +5,7 @@
  * 2026-10-03  Opus 5.5   prompted by fyoon46
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-10-18  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { ConflictException, Inject, Injectable, Logger } from '@nestjs/common';
@@ -15,6 +16,7 @@ import { CollectionService } from '../collection/collection.service.js';
 import { MESSAGING_CLIENT } from '../common/messaging.module.js';
 import { PrismaService } from '../common/prisma.service.js';
 import { REDIS } from '../common/redis.module.js';
+import { arrivalsOf, type StoredVehicle, storedVehicleSchema } from './arrivals.js';
 import { ShuttleStop, Source } from '../generated/prisma/client.js';
 import { ShuttleRouteDto, toShuttleStopDto } from './dto/shuttle-route.dto.js';
 import { type ShuttleStopsCollectedMessage } from './dto/shuttle-stops-collected.dto.js';
@@ -22,8 +24,8 @@ import { type ShuttleVehicleDto, shuttleVehicleSchema } from './dto/shuttle-vehi
 import { type ShuttleVehiclesCollectedMessage } from './dto/shuttle-vehicles-collected.dto.js';
 import { ROUTE_NUMBER } from './shuttle.seed.js';
 
-// The Redis key of the latest set of vehicles, as it is served. A state replaced every 15 seconds and gone after a
-// minute, so no table holds it.
+// The Redis key of the latest set of vehicles, as it is served, with when each car was first reported at its stop. A
+// state replaced every 15 seconds and gone after a minute, so no table holds it, and every pod reads the same.
 const VEHICLES_KEY = 'shuttle:vehicles';
 
 // The key expires this long after its set was stored, so that the vehicles disappear when the service ends or the
@@ -66,14 +68,14 @@ export class ShuttleService {
   }
 
   async vehicles(): Promise<ShuttleVehicleDto[]> {
-    return (await this.reportedVehicles()) ?? [];
+    return ((await this.reportedVehicles()) ?? []).map((vehicle) => shuttleVehicleSchema.parse(vehicle));
   }
 
   // The vehicles of the set stored last, or null when no set was stored in the last minute: the worker collects none
   // outside the service hours, or has stopped. An empty set is the operator reporting no vehicle.
-  async reportedVehicles(): Promise<ShuttleVehicleDto[] | null> {
+  async reportedVehicles(): Promise<StoredVehicle[] | null> {
     const stored = await this.redis.get(VEHICLES_KEY);
-    return stored === null ? null : z.array(shuttleVehicleSchema).parse(JSON.parse(stored));
+    return stored === null ? null : z.array(storedVehicleSchema).parse(JSON.parse(stored));
   }
 
   // The stops of the page must be those of the seed, in its loop order. Any other list means that the page changed,
@@ -100,7 +102,8 @@ export class ShuttleService {
   }
 
   // A set replaces the vehicles as a whole, as the operator's page redraws them on each answer: a vehicle the operator
-  // no longer reports is gone at once. In the loop order of their stops.
+  // no longer reports is gone at once. In the loop order of their stops. Each car's first report at its stop is carried
+  // from the set stored before; the worker sends a set every 15 seconds, so two sets are not stored at once.
   async storeVehicles({ collectedAt, vehicles }: ShuttleVehiclesCollectedMessage): Promise<void> {
     const receivedAt = new Date(collectedAt);
     const stops = await this.prisma.shuttleStop.findMany();
@@ -112,7 +115,8 @@ export class ShuttleService {
         stop: toShuttleStopDto(stop),
         receivedAt: receivedAt.toISOString(),
       }));
-    await this.redis.set(VEHICLES_KEY, JSON.stringify(sent), 'PX', POSITION_LIFETIME);
+    const stored = arrivalsOf(await this.reportedVehicles(), sent);
+    await this.redis.set(VEHICLES_KEY, JSON.stringify(stored), 'PX', POSITION_LIFETIME);
     this.messaging.emit('shuttle-vehicles-updated', sent).subscribe({
       error: (error: unknown) => {
         this.logger.warn(`The socket server was not given the shuttle's vehicles: ${String(error)}`);

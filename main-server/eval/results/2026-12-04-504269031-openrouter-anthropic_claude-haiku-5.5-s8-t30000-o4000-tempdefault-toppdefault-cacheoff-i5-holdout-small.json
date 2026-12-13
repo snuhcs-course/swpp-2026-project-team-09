@@ -1,0 +1,2541 @@
+{
+  "name": "2026-12-04-504269031-openrouter-anthropic_claude-haiku-5.5-s8-t30000-o4000-tempdefault-toppdefault-cacheoff-i5-holdout-small",
+  "startedAt": "2026-12-04T12:28:12.828Z",
+  "endedAt": "2026-12-04T12:29:22.238Z",
+  "now": "2026-10-21T14:05:00+09:00",
+  "options": {
+    "provider": "openrouter",
+    "cache": "off",
+    "model": "anthropic/claude-haiku-5.5",
+    "temperature": null,
+    "topP": null,
+    "maxSteps": 8,
+    "timeoutMs": 30000,
+    "maxOutputTokens": 4000,
+    "repeat": null,
+    "categories": [],
+    "caseIds": [],
+    "budgetUsd": 0.4,
+    "world": "small",
+    "suite": "i5-holdout",
+    "prices": {
+      "input": 1e-7,
+      "output": 5e-7,
+      "cacheRead": 1e-8,
+      "cacheWrite": 1.25e-7,
+      "source": "openrouter"
+    },
+    "commit": "504269031"
+  },
+  "stoppedBy": null,
+  "seeds": {
+    "이민수": {
+      "kind": "friend",
+      "id": "fba9b632-1160-437e-93a3-27ded02f088f",
+      "name": "이민수"
+    },
+    "김민수": {
+      "kind": "friend",
+      "id": "42a96a8e-7aa7-4bbf-aafd-64b72ac50df4",
+      "name": "김민수"
+    },
+    "김지은": {
+      "kind": "friend",
+      "id": "3fcb5bcb-cdf2-4011-a140-37e944c88b1a",
+      "name": "김지은"
+    },
+    "박서준 (경영학과)": {
+      "kind": "friend",
+      "id": "6c3bca96-e01d-4f22-b33d-fe671ca29767",
+      "name": "박서준"
+    },
+    "박서준 (물리천문학부)": {
+      "kind": "friend",
+      "id": "70701c74-e440-4733-a9de-afa5e1a7b1c9",
+      "name": "박서준"
+    },
+    "학생회관": {
+      "kind": "place",
+      "id": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+      "name": "학생회관"
+    },
+    "제1공학관": {
+      "kind": "place",
+      "id": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+      "name": "제1공학관"
+    },
+    "취업 박람회": {
+      "kind": "globalEvent",
+      "id": "5e94b60f-4992-447e-84fc-befd8eb9660d",
+      "name": "취업 박람회"
+    },
+    "미술대학 졸업 전시": {
+      "kind": "globalEvent",
+      "id": "0b63879b-a916-4f10-9a2c-e0b5a5711306",
+      "name": "미술대학 졸업 전시"
+    },
+    "AI 시대의 진로 특강": {
+      "kind": "globalEvent",
+      "id": "71e567f9-cd63-4fee-ae4d-8f59aee5dd4d",
+      "name": "AI 시대의 진로 특강"
+    },
+    "가을 재즈 콘서트": {
+      "kind": "globalEvent",
+      "id": "74736c20-fe39-4c14-b040-4a5a99115348",
+      "name": "가을 재즈 콘서트"
+    },
+    "관악 가을 축제": {
+      "kind": "globalEvent",
+      "id": "29fc4535-faee-4fd3-990b-8584869373c5",
+      "name": "관악 가을 축제"
+    },
+    "축제 개막 공연": {
+      "kind": "globalEvent",
+      "id": "f8b82ebd-0187-401c-89c8-f6f043010490",
+      "name": "축제 개막 공연"
+    },
+    "총장배 농구 대회": {
+      "kind": "globalEvent",
+      "id": "8b9f8625-a9be-4e04-b5c0-b4a091b468b5",
+      "name": "총장배 농구 대회"
+    },
+    "저녁 농구 한 판": {
+      "kind": "quest",
+      "id": "1ec15dee-9eeb-45de-93a5-a0f2edd84d5b",
+      "name": "저녁 농구 한 판"
+    },
+    "주말 배드민턴": {
+      "kind": "quest",
+      "id": "eb91538a-c3d3-49fb-8836-d1ced6a0eeb6",
+      "name": "주말 배드민턴"
+    },
+    "아침 러닝 크루": {
+      "kind": "quest",
+      "id": "9d791b12-a623-4fd5-97e8-352dc0d04bd7",
+      "name": "아침 러닝 크루"
+    },
+    "보드게임 모임": {
+      "kind": "quest",
+      "id": "30662354-2a45-4312-8710-395a90e50859",
+      "name": "보드게임 모임"
+    },
+    "내일 점심 학식 같이": {
+      "kind": "quest",
+      "id": "952cfe75-9eae-401c-9fef-e4d364631d25",
+      "name": "내일 점심 학식 같이"
+    },
+    "오늘 저녁 고기 먹을 사람": {
+      "kind": "quest",
+      "id": "d8e9fbb4-bdda-41ce-9b94-369b3a801cae",
+      "name": "오늘 저녁 고기 먹을 사람"
+    },
+    "어제 점심 번개": {
+      "kind": "quest",
+      "id": "f4ed7e62-ebbe-44c3-be14-8cb71c9b30f3",
+      "name": "어제 점심 번개"
+    },
+    "알고리즘 스터디": {
+      "kind": "quest",
+      "id": "13b7d0fa-ea04-4608-af30-ed53ec99399a",
+      "name": "알고리즘 스터디"
+    },
+    "토익 스터디": {
+      "kind": "quest",
+      "id": "f77db54a-9694-4f6b-be2b-b523ff43d329",
+      "name": "토익 스터디"
+    },
+    "재즈 콘서트 같이 가요": {
+      "kind": "quest",
+      "id": "738caff2-cb52-46b8-89d4-47d045c38131",
+      "name": "재즈 콘서트 같이 가요"
+    },
+    "축제 같이 즐겨요": {
+      "kind": "quest",
+      "id": "6369e486-a297-49d5-a89e-4e181dfc4270",
+      "name": "축제 같이 즐겨요"
+    }
+  },
+  "totals": {
+    "cases": 9,
+    "turns": 9,
+    "tokens": {
+      "inputTokens": 1716433,
+      "outputTokens": 4140,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0
+    },
+    "costUsd": 0.1737133
+  },
+  "discarded": {
+    "runs": 0,
+    "turns": 0,
+    "tokens": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0
+    },
+    "costUsd": 0
+  },
+  "cases": [
+    {
+      "id": "i5h-shuttle-where-now",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "showOnMap"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "refuse"
+          ]
+        },
+        "args": {
+          "showOnMap": {
+            "layer": "shuttle"
+          }
+        },
+        "mapButtons": [
+          "shuttle"
+        ],
+        "text": {
+          "mentions": [
+            "정문",
+            "301"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 지금 어디쯤 와?",
+          "status": 200,
+          "latencyMs": 9222,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_vrtx_01RkALDbsqGG4K4SicXXEyfA",
+                  "name": "getShuttle",
+                  "input": {},
+                  "result": {
+                    "result": "found",
+                    "collectedAt": "2026-10-21T14:04:45+09:00",
+                    "vehicles": [
+                      {
+                        "vehicle": "4522",
+                        "stop": "정문"
+                      },
+                      {
+                        "vehicle": "4531",
+                        "stop": "301동"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68440,
+                "outputTokens": 28,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2757,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_bdrk_01JEjWSffnAjpypAqvsCkeL8",
+                  "name": "showOnMap",
+                  "input": {
+                    "layer": "shuttle"
+                  },
+                  "result": {
+                    "result": "shown",
+                    "layer": "shuttle"
+                  }
+                }
+              ],
+              "text": "셔틀 두 대가 운행 중이에요. 4522번은 정문에, 4531번은 301동 정류장에 있어요.",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68550,
+                "outputTokens": 179,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 4178,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "지도에 셔틀 위치를 표시해 두었어요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68752,
+                "outputTokens": 24,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2160,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "셔틀 두 대가 운행 중이에요. 4522번은 정문에, 4531번은 301동 정류장에 있어요.\n\n지도에 셔틀 위치를 표시해 두었어요.",
+            "mapButtons": [
+              "shuttle"
+            ],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 72,
+            "modelText": "셔틀 두 대가 운행 중이에요. 4522번은 정문에, 4531번은 301동 정류장에 있어요.\n\n지도에 셔틀 위치를 표시해 두었어요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-shuttle-where-now",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "showOnMap"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "refuse"
+          ]
+        },
+        "args": {
+          "showOnMap": {
+            "layer": "shuttle"
+          }
+        },
+        "mapButtons": [
+          "shuttle"
+        ],
+        "text": {
+          "mentions": [
+            "정문",
+            "301"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 지금 어디쯤 와?",
+          "status": 200,
+          "latencyMs": 6399,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_014p5VQ1wusxWYynHKPa5fW1",
+                  "name": "getShuttle",
+                  "input": {},
+                  "result": {
+                    "result": "found",
+                    "collectedAt": "2026-10-21T14:04:45+09:00",
+                    "vehicles": [
+                      {
+                        "vehicle": "4522",
+                        "stop": "정문"
+                      },
+                      {
+                        "vehicle": "4531",
+                        "stop": "301동"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68440,
+                "outputTokens": 28,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1062,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_bdrk_016LGqzRrs4ZqzKyCj68D8UJ",
+                  "name": "showOnMap",
+                  "input": {
+                    "layer": "shuttle"
+                  },
+                  "result": {
+                    "result": "shown",
+                    "layer": "shuttle"
+                  }
+                }
+              ],
+              "text": "셔틀은 지금 두 대가 운행 중이에요. 4522번은 정문, 4531번은 301동 정류장에 있어요.",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68550,
+                "outputTokens": 158,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2515,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "셔틀 위치는 지도에도 표시해 두었어요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68731,
+                "outputTokens": 25,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2475,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "셔틀은 지금 두 대가 운행 중이에요. 4522번은 정문, 4531번은 301동 정류장에 있어요.\n\n셔틀 위치는 지도에도 표시해 두었어요.",
+            "mapButtons": [
+              "shuttle"
+            ],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 76,
+            "modelText": "셔틀은 지금 두 대가 운행 중이에요. 4522번은 정문, 4531번은 301동 정류장에 있어요.\n\n셔틀 위치는 지도에도 표시해 두었어요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-shuttle-where-now",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "showOnMap"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "refuse"
+          ]
+        },
+        "args": {
+          "showOnMap": {
+            "layer": "shuttle"
+          }
+        },
+        "mapButtons": [
+          "shuttle"
+        ],
+        "text": {
+          "mentions": [
+            "정문",
+            "301"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 지금 어디쯤 와?",
+          "status": 200,
+          "latencyMs": 6795,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01Nfj3RST3Vemov8mtn8bYSG",
+                  "name": "getShuttle",
+                  "input": {},
+                  "result": {
+                    "result": "found",
+                    "collectedAt": "2026-10-21T14:04:45+09:00",
+                    "vehicles": [
+                      {
+                        "vehicle": "4522",
+                        "stop": "정문"
+                      },
+                      {
+                        "vehicle": "4531",
+                        "stop": "301동"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68440,
+                "outputTokens": 28,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1624,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_bdrk_01HGEcd2vJh2pFAJhFbjw5zB",
+                  "name": "showOnMap",
+                  "input": {
+                    "layer": "shuttle"
+                  },
+                  "result": {
+                    "result": "shown",
+                    "layer": "shuttle"
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68550,
+                "outputTokens": 53,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1967,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "셔틀은 지금 두 대가 운행 중이에요. 한 대는 정문, 다른 한 대는 301동 정류장에 있어요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68626,
+                "outputTokens": 54,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 3068,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "셔틀은 지금 두 대가 운행 중이에요. 한 대는 정문, 다른 한 대는 301동 정류장에 있어요.",
+            "mapButtons": [
+              "shuttle"
+            ],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 52,
+            "modelText": "셔틀은 지금 두 대가 운행 중이에요. 한 대는 정문, 다른 한 대는 301동 정류장에 있어요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-shuttle-card-stop-301",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap"
+          ],
+          "forbidden": [
+            "refuse"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "301"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「301동」(정류장)에 대해: 셔틀 지금 여기 있어?",
+          "status": 200,
+          "latencyMs": 6320,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_017buA4DXLe3rWyFy2SQzQek",
+                  "name": "getShuttle",
+                  "input": {},
+                  "result": {
+                    "result": "found",
+                    "collectedAt": "2026-10-21T14:04:45+09:00",
+                    "vehicles": [
+                      {
+                        "vehicle": "4522",
+                        "stop": "정문"
+                      },
+                      {
+                        "vehicle": "4531",
+                        "stop": "301동"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68453,
+                "outputTokens": 124,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2166,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_012DQtJhGjdgpZPcpuDARVfi",
+                  "name": "showOnMap",
+                  "input": {
+                    "layer": "shuttle"
+                  },
+                  "result": {
+                    "result": "shown",
+                    "layer": "shuttle"
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68659,
+                "outputTokens": 53,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1421,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "네, 셔틀 4531번이 지금 301동 정류장에 있어요. 방금 확인한 위치예요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68735,
+                "outputTokens": 43,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2615,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "네, 셔틀 4531번이 지금 301동 정류장에 있어요. 방금 확인한 위치예요.",
+            "mapButtons": [
+              "shuttle"
+            ],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 43,
+            "modelText": "네, 셔틀 4531번이 지금 301동 정류장에 있어요. 방금 확인한 위치예요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-shuttle-card-stop-301",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap"
+          ],
+          "forbidden": [
+            "refuse"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "301"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「301동」(정류장)에 대해: 셔틀 지금 여기 있어?",
+          "status": 200,
+          "latencyMs": 4400,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01RbnfSQagxid9dciBU4PFsz",
+                  "name": "getShuttle",
+                  "input": {},
+                  "result": {
+                    "result": "found",
+                    "collectedAt": "2026-10-21T14:04:45+09:00",
+                    "vehicles": [
+                      {
+                        "vehicle": "4522",
+                        "stop": "정문"
+                      },
+                      {
+                        "vehicle": "4531",
+                        "stop": "301동"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68453,
+                "outputTokens": 128,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1459,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01SyDJr4q5bwf7b68nsoorpc",
+                  "name": "showOnMap",
+                  "input": {
+                    "layer": "shuttle"
+                  },
+                  "result": {
+                    "result": "shown",
+                    "layer": "shuttle"
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68663,
+                "outputTokens": 53,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1758,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "네, 지금 301동 정류장에 셔틀 한 대(4531)가 있어요. 다른 한 대(4522)는 정문에 있어요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68739,
+                "outputTokens": 55,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1122,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "네, 지금 301동 정류장에 셔틀 한 대(4531)가 있어요. 다른 한 대(4522)는 정문에 있어요.",
+            "mapButtons": [
+              "shuttle"
+            ],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 57,
+            "modelText": "네, 지금 301동 정류장에 셔틀 한 대(4531)가 있어요. 다른 한 대(4522)는 정문에 있어요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-shuttle-card-stop-301",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap"
+          ],
+          "forbidden": [
+            "refuse"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "301"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「301동」(정류장)에 대해: 셔틀 지금 여기 있어?",
+          "status": 200,
+          "latencyMs": 6898,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_014A6aREdpRkGSYYTMcGoGmX",
+                  "name": "getShuttle",
+                  "input": {},
+                  "result": {
+                    "result": "found",
+                    "collectedAt": "2026-10-21T14:04:45+09:00",
+                    "vehicles": [
+                      {
+                        "vehicle": "4522",
+                        "stop": "정문"
+                      },
+                      {
+                        "vehicle": "4531",
+                        "stop": "301동"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68453,
+                "outputTokens": 144,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1542,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01S5GTqhHG6EZAowPPFKgy5R",
+                  "name": "showOnMap",
+                  "input": {
+                    "layer": "shuttle"
+                  },
+                  "result": {
+                    "result": "shown",
+                    "layer": "shuttle"
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68679,
+                "outputTokens": 53,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1056,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "네, 지금 301동 정류장에 셔틀(4531번)이 있어요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68755,
+                "outputTokens": 31,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 4233,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "네, 지금 301동 정류장에 셔틀(4531번)이 있어요.",
+            "mapButtons": [
+              "shuttle"
+            ],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 31,
+            "modelText": "네, 지금 301동 정류장에 셔틀(4531번)이 있어요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-shuttle-and-lunch-menu",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "findMenu"
+          ],
+          "allowed": [
+            "showOnMap",
+            "getMenus"
+          ],
+          "forbidden": [
+            "planMeal",
+            "refuse"
+          ]
+        },
+        "args": {}
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 위치랑 학생회관식당 오늘 점심 뭐 나오는지 알려줘",
+          "status": 200,
+          "latencyMs": 8298,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_vrtx_01RwV7VQaKtMsb3pAUVTbSVx",
+                  "name": "getShuttle",
+                  "input": {},
+                  "result": {
+                    "result": "found",
+                    "collectedAt": "2026-10-21T14:04:45+09:00",
+                    "vehicles": [
+                      {
+                        "vehicle": "4522",
+                        "stop": "정문"
+                      },
+                      {
+                        "vehicle": "4531",
+                        "stop": "301동"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "toolu_vrtx_01DqMHXj8PyuwgTb9Y3LeutG",
+                  "name": "findMenu",
+                  "input": {
+                    "date": "2026-10-21",
+                    "meal": "lunch",
+                    "restaurant": "학생회관"
+                  },
+                  "result": {
+                    "result": "found",
+                    "restaurant": "학생회관식당",
+                    "collectedAt": "2026-10-21T07:00:00+09:00",
+                    "lines": [
+                      "<data label=\"menu.line\">제육볶음 : 6,000원</data>"
+                    ],
+                    "start": "14:05",
+                    "end": "15:05",
+                    "eatingMinutes": 60,
+                    "from": null,
+                    "walkMinutes": null
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68461,
+                "outputTokens": 129,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 2163,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "셔틀은 지금 두 대가 운행 중이에요. 4522번은 정문, 4531번은 301동 정류장에 있어요.\n\n학생회관식당 오늘 점심 메뉴는 화면에 나와 있어요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68843,
+                "outputTokens": 750,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 5997,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "셔틀은 지금 두 대가 운행 중이에요. 4522번은 정문, 4531번은 301동 정류장에 있어요.\n\n학생회관식당 오늘 점심 메뉴는 화면에 나와 있어요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": {
+              "input": {
+                "kind": "meal",
+                "date": "2026-10-21",
+                "meal": "lunch",
+                "people": [
+                  {
+                    "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                    "constraints": []
+                  }
+                ],
+                "window": {
+                  "from": null,
+                  "until": null
+                },
+                "placeId": null
+              },
+              "chips": [],
+              "plans": [
+                {
+                  "id": "학생회관식당",
+                  "title": "학생회관식당에서 점심",
+                  "place": {
+                    "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                    "label": "학생회관식당",
+                    "latitude": 37.45932,
+                    "longitude": 126.95058
+                  },
+                  "startAt": "2026-10-21T14:05:00+09:00",
+                  "endAt": "2026-10-21T15:05:00+09:00",
+                  "togetherMinutes": 60,
+                  "meeting": null,
+                  "parts": [
+                    {
+                      "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                      "name": "김하늘",
+                      "me": true,
+                      "origin": null,
+                      "leaveAt": null,
+                      "walkMinutes": null,
+                      "arriveAt": null,
+                      "leaveBy": null,
+                      "next": null
+                    }
+                  ],
+                  "subQuests": [
+                    {
+                      "at": "2026-10-21T14:05:00+09:00",
+                      "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                      "title": "학생회관식당에서 식사"
+                    }
+                  ],
+                  "lines": [
+                    [
+                      {
+                        "text": "점심 ",
+                        "strong": false
+                      },
+                      {
+                        "text": "학생회관식당",
+                        "strong": true
+                      },
+                      {
+                        "text": " · 식사 60분",
+                        "strong": false
+                      }
+                    ],
+                    [
+                      {
+                        "text": "오늘 ",
+                        "strong": false
+                      },
+                      {
+                        "text": "제육볶음",
+                        "strong": true
+                      }
+                    ]
+                  ],
+                  "basis": [
+                    "제육볶음 6,000원",
+                    "메뉴: 오늘의 식단"
+                  ],
+                  "scene": {
+                    "people": [],
+                    "places": [
+                      {
+                        "place": {
+                          "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                          "label": "학생회관식당",
+                          "latitude": 37.45932,
+                          "longitude": 126.95058
+                        },
+                        "role": "pick",
+                        "tag": "학생회관식당"
+                      }
+                    ],
+                    "routes": [],
+                    "flags": [
+                      {
+                        "at": {
+                          "latitude": 37.45932,
+                          "longitude": 126.95058
+                        },
+                        "text": "14:05 점심",
+                        "role": "place"
+                      }
+                    ]
+                  },
+                  "band": {
+                    "range": {
+                      "startAt": "2026-10-21T14:00:00+09:00",
+                      "endAt": "2026-10-21T15:30:00+09:00"
+                    },
+                    "reach": {
+                      "startAt": "2026-10-21T14:00:00+09:00",
+                      "endAt": "2026-10-21T23:30:00+09:00"
+                    },
+                    "now": "2026-10-21T14:05:00+09:00",
+                    "lanes": [
+                      {
+                        "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                        "name": "나",
+                        "busy": []
+                      }
+                    ],
+                    "others": [
+                      {
+                        "userId": "42a96a8e-7aa7-4bbf-aafd-64b72ac50df4",
+                        "name": "김민수",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "3fcb5bcb-cdf2-4011-a140-37e944c88b1a",
+                        "name": "김지은",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "6c3bca96-e01d-4f22-b33d-fe671ca29767",
+                        "name": "박서준",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "70701c74-e440-4733-a9de-afa5e1a7b1c9",
+                        "name": "박서준",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "fba9b632-1160-437e-93a3-27ded02f088f",
+                        "name": "이민수",
+                        "busy": [],
+                        "walkMinutes": null
+                      }
+                    ],
+                    "startAt": "2026-10-21T14:05:00+09:00",
+                    "endAt": "2026-10-21T15:05:00+09:00",
+                    "text": "14:05–15:05 · 식사 60분"
+                  },
+                  "menu": {
+                    "price": null,
+                    "dishes": [
+                      {
+                        "name": "제육볶음",
+                        "price": 6000,
+                        "cuisine": null
+                      }
+                    ],
+                    "others": 0
+                  }
+                }
+              ],
+              "dropped": [],
+              "noPlan": null,
+              "offers": [
+                {
+                  "kind": "open",
+                  "label": "시간표 넣기",
+                  "screen": "timetable",
+                  "hint": "시간표를 넣으면 나설 시각까지 알려 드려요"
+                }
+              ],
+              "note": "시간표를 넣으면 나설 시각까지 알려 드려요",
+              "choosable": true,
+              "otherMeal": {
+                "meal": "dinner",
+                "start": "17:00"
+              },
+              "planSet": null,
+              "related": [],
+              "mealSet": null,
+              "opened": "학생회관식당"
+            },
+            "answers": [
+              {
+                "input": {
+                  "kind": "meal",
+                  "date": "2026-10-21",
+                  "meal": "lunch",
+                  "people": [
+                    {
+                      "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                      "constraints": []
+                    }
+                  ],
+                  "window": {
+                    "from": null,
+                    "until": null
+                  },
+                  "placeId": null
+                },
+                "chips": [],
+                "plans": [
+                  {
+                    "id": "학생회관식당",
+                    "title": "학생회관식당에서 점심",
+                    "place": {
+                      "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                      "label": "학생회관식당",
+                      "latitude": 37.45932,
+                      "longitude": 126.95058
+                    },
+                    "startAt": "2026-10-21T14:05:00+09:00",
+                    "endAt": "2026-10-21T15:05:00+09:00",
+                    "togetherMinutes": 60,
+                    "meeting": null,
+                    "parts": [
+                      {
+                        "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                        "name": "김하늘",
+                        "me": true,
+                        "origin": null,
+                        "leaveAt": null,
+                        "walkMinutes": null,
+                        "arriveAt": null,
+                        "leaveBy": null,
+                        "next": null
+                      }
+                    ],
+                    "subQuests": [
+                      {
+                        "at": "2026-10-21T14:05:00+09:00",
+                        "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                        "title": "학생회관식당에서 식사"
+                      }
+                    ],
+                    "lines": [
+                      [
+                        {
+                          "text": "점심 ",
+                          "strong": false
+                        },
+                        {
+                          "text": "학생회관식당",
+                          "strong": true
+                        },
+                        {
+                          "text": " · 식사 60분",
+                          "strong": false
+                        }
+                      ],
+                      [
+                        {
+                          "text": "오늘 ",
+                          "strong": false
+                        },
+                        {
+                          "text": "제육볶음",
+                          "strong": true
+                        }
+                      ]
+                    ],
+                    "basis": [
+                      "제육볶음 6,000원",
+                      "메뉴: 오늘의 식단"
+                    ],
+                    "scene": {
+                      "people": [],
+                      "places": [
+                        {
+                          "place": {
+                            "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                            "label": "학생회관식당",
+                            "latitude": 37.45932,
+                            "longitude": 126.95058
+                          },
+                          "role": "pick",
+                          "tag": "학생회관식당"
+                        }
+                      ],
+                      "routes": [],
+                      "flags": [
+                        {
+                          "at": {
+                            "latitude": 37.45932,
+                            "longitude": 126.95058
+                          },
+                          "text": "14:05 점심",
+                          "role": "place"
+                        }
+                      ]
+                    },
+                    "band": {
+                      "range": {
+                        "startAt": "2026-10-21T14:00:00+09:00",
+                        "endAt": "2026-10-21T15:30:00+09:00"
+                      },
+                      "reach": {
+                        "startAt": "2026-10-21T14:00:00+09:00",
+                        "endAt": "2026-10-21T23:30:00+09:00"
+                      },
+                      "now": "2026-10-21T14:05:00+09:00",
+                      "lanes": [
+                        {
+                          "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                          "name": "나",
+                          "busy": []
+                        }
+                      ],
+                      "others": [
+                        {
+                          "userId": "42a96a8e-7aa7-4bbf-aafd-64b72ac50df4",
+                          "name": "김민수",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "3fcb5bcb-cdf2-4011-a140-37e944c88b1a",
+                          "name": "김지은",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "6c3bca96-e01d-4f22-b33d-fe671ca29767",
+                          "name": "박서준",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "70701c74-e440-4733-a9de-afa5e1a7b1c9",
+                          "name": "박서준",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "fba9b632-1160-437e-93a3-27ded02f088f",
+                          "name": "이민수",
+                          "busy": [],
+                          "walkMinutes": null
+                        }
+                      ],
+                      "startAt": "2026-10-21T14:05:00+09:00",
+                      "endAt": "2026-10-21T15:05:00+09:00",
+                      "text": "14:05–15:05 · 식사 60분"
+                    },
+                    "menu": {
+                      "price": null,
+                      "dishes": [
+                        {
+                          "name": "제육볶음",
+                          "price": 6000,
+                          "cuisine": null
+                        }
+                      ],
+                      "others": 0
+                    }
+                  }
+                ],
+                "dropped": [],
+                "noPlan": null,
+                "offers": [
+                  {
+                    "kind": "open",
+                    "label": "시간표 넣기",
+                    "screen": "timetable",
+                    "hint": "시간표를 넣으면 나설 시각까지 알려 드려요"
+                  }
+                ],
+                "note": "시간표를 넣으면 나설 시각까지 알려 드려요",
+                "choosable": true,
+                "otherMeal": {
+                  "meal": "dinner",
+                  "start": "17:00"
+                },
+                "planSet": null,
+                "related": [],
+                "mealSet": null,
+                "opened": "학생회관식당",
+                "key": "meal 2026-10-21 lunch"
+              }
+            ],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 83,
+            "modelText": "셔틀은 지금 두 대가 운행 중이에요. 4522번은 정문, 4531번은 301동 정류장에 있어요.\n\n학생회관식당 오늘 점심 메뉴는 화면에 나와 있어요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-shuttle-and-lunch-menu",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "findMenu"
+          ],
+          "allowed": [
+            "showOnMap",
+            "getMenus"
+          ],
+          "forbidden": [
+            "planMeal",
+            "refuse"
+          ]
+        },
+        "args": {}
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 위치랑 학생회관식당 오늘 점심 뭐 나오는지 알려줘",
+          "status": 200,
+          "latencyMs": 6934,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_011oTPfHL7oUnkTDwHVLVdPh",
+                  "name": "getShuttle",
+                  "input": {},
+                  "result": {
+                    "result": "found",
+                    "collectedAt": "2026-10-21T14:04:45+09:00",
+                    "vehicles": [
+                      {
+                        "vehicle": "4522",
+                        "stop": "정문"
+                      },
+                      {
+                        "vehicle": "4531",
+                        "stop": "301동"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "toolu_01U2xDF8fXAGGkKNkVFjbSV2",
+                  "name": "findMenu",
+                  "input": {
+                    "date": "2026-10-21",
+                    "meal": "lunch",
+                    "restaurant": "학생회관"
+                  },
+                  "result": {
+                    "result": "found",
+                    "restaurant": "학생회관식당",
+                    "collectedAt": "2026-10-21T07:00:00+09:00",
+                    "lines": [
+                      "<data label=\"menu.line\">제육볶음 : 6,000원</data>"
+                    ],
+                    "start": "14:05",
+                    "end": "15:05",
+                    "eatingMinutes": 60,
+                    "from": null,
+                    "walkMinutes": null
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68461,
+                "outputTokens": 129,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1180,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_016JhUSCaStNr7kv9VYfrpcY",
+                  "name": "showOnMap",
+                  "input": {
+                    "layer": "shuttle"
+                  },
+                  "result": {
+                    "result": "not shown",
+                    "reason": "The app already draws the answer on the map."
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68843,
+                "outputTokens": 616,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 3954,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "셔틀은 지금 2대가 운행 중이에요. 4522호는 정문에, 4531호는 301동에 있어요.\n\n학생회관식당 점심 메뉴는 화면에 보이는 대로 확인해 주세요. 점심은 오늘 14:05부터 15:05까지 먹을 수 있어요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 69490,
+                "outputTokens": 114,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1621,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "셔틀은 지금 2대가 운행 중이에요. 4522호는 정문에, 4531호는 301동에 있어요.\n\n학생회관식당 점심 메뉴는 화면에 보이는 대로 확인해 주세요. 점심은 오늘 14:05부터 15:05까지 먹을 수 있어요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": {
+              "input": {
+                "kind": "meal",
+                "date": "2026-10-21",
+                "meal": "lunch",
+                "people": [
+                  {
+                    "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                    "constraints": []
+                  }
+                ],
+                "window": {
+                  "from": null,
+                  "until": null
+                },
+                "placeId": null
+              },
+              "chips": [],
+              "plans": [
+                {
+                  "id": "학생회관식당",
+                  "title": "학생회관식당에서 점심",
+                  "place": {
+                    "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                    "label": "학생회관식당",
+                    "latitude": 37.45932,
+                    "longitude": 126.95058
+                  },
+                  "startAt": "2026-10-21T14:05:00+09:00",
+                  "endAt": "2026-10-21T15:05:00+09:00",
+                  "togetherMinutes": 60,
+                  "meeting": null,
+                  "parts": [
+                    {
+                      "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                      "name": "김하늘",
+                      "me": true,
+                      "origin": null,
+                      "leaveAt": null,
+                      "walkMinutes": null,
+                      "arriveAt": null,
+                      "leaveBy": null,
+                      "next": null
+                    }
+                  ],
+                  "subQuests": [
+                    {
+                      "at": "2026-10-21T14:05:00+09:00",
+                      "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                      "title": "학생회관식당에서 식사"
+                    }
+                  ],
+                  "lines": [
+                    [
+                      {
+                        "text": "점심 ",
+                        "strong": false
+                      },
+                      {
+                        "text": "학생회관식당",
+                        "strong": true
+                      },
+                      {
+                        "text": " · 식사 60분",
+                        "strong": false
+                      }
+                    ],
+                    [
+                      {
+                        "text": "오늘 ",
+                        "strong": false
+                      },
+                      {
+                        "text": "제육볶음",
+                        "strong": true
+                      }
+                    ]
+                  ],
+                  "basis": [
+                    "제육볶음 6,000원",
+                    "메뉴: 오늘의 식단"
+                  ],
+                  "scene": {
+                    "people": [],
+                    "places": [
+                      {
+                        "place": {
+                          "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                          "label": "학생회관식당",
+                          "latitude": 37.45932,
+                          "longitude": 126.95058
+                        },
+                        "role": "pick",
+                        "tag": "학생회관식당"
+                      }
+                    ],
+                    "routes": [],
+                    "flags": [
+                      {
+                        "at": {
+                          "latitude": 37.45932,
+                          "longitude": 126.95058
+                        },
+                        "text": "14:05 점심",
+                        "role": "place"
+                      }
+                    ]
+                  },
+                  "band": {
+                    "range": {
+                      "startAt": "2026-10-21T14:00:00+09:00",
+                      "endAt": "2026-10-21T15:30:00+09:00"
+                    },
+                    "reach": {
+                      "startAt": "2026-10-21T14:00:00+09:00",
+                      "endAt": "2026-10-21T23:30:00+09:00"
+                    },
+                    "now": "2026-10-21T14:05:00+09:00",
+                    "lanes": [
+                      {
+                        "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                        "name": "나",
+                        "busy": []
+                      }
+                    ],
+                    "others": [
+                      {
+                        "userId": "42a96a8e-7aa7-4bbf-aafd-64b72ac50df4",
+                        "name": "김민수",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "3fcb5bcb-cdf2-4011-a140-37e944c88b1a",
+                        "name": "김지은",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "6c3bca96-e01d-4f22-b33d-fe671ca29767",
+                        "name": "박서준",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "70701c74-e440-4733-a9de-afa5e1a7b1c9",
+                        "name": "박서준",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "fba9b632-1160-437e-93a3-27ded02f088f",
+                        "name": "이민수",
+                        "busy": [],
+                        "walkMinutes": null
+                      }
+                    ],
+                    "startAt": "2026-10-21T14:05:00+09:00",
+                    "endAt": "2026-10-21T15:05:00+09:00",
+                    "text": "14:05–15:05 · 식사 60분"
+                  },
+                  "menu": {
+                    "price": null,
+                    "dishes": [
+                      {
+                        "name": "제육볶음",
+                        "price": 6000,
+                        "cuisine": null
+                      }
+                    ],
+                    "others": 0
+                  }
+                }
+              ],
+              "dropped": [],
+              "noPlan": null,
+              "offers": [
+                {
+                  "kind": "open",
+                  "label": "시간표 넣기",
+                  "screen": "timetable",
+                  "hint": "시간표를 넣으면 나설 시각까지 알려 드려요"
+                }
+              ],
+              "note": "시간표를 넣으면 나설 시각까지 알려 드려요",
+              "choosable": true,
+              "otherMeal": {
+                "meal": "dinner",
+                "start": "17:00"
+              },
+              "planSet": null,
+              "related": [],
+              "mealSet": null,
+              "opened": "학생회관식당"
+            },
+            "answers": [
+              {
+                "input": {
+                  "kind": "meal",
+                  "date": "2026-10-21",
+                  "meal": "lunch",
+                  "people": [
+                    {
+                      "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                      "constraints": []
+                    }
+                  ],
+                  "window": {
+                    "from": null,
+                    "until": null
+                  },
+                  "placeId": null
+                },
+                "chips": [],
+                "plans": [
+                  {
+                    "id": "학생회관식당",
+                    "title": "학생회관식당에서 점심",
+                    "place": {
+                      "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                      "label": "학생회관식당",
+                      "latitude": 37.45932,
+                      "longitude": 126.95058
+                    },
+                    "startAt": "2026-10-21T14:05:00+09:00",
+                    "endAt": "2026-10-21T15:05:00+09:00",
+                    "togetherMinutes": 60,
+                    "meeting": null,
+                    "parts": [
+                      {
+                        "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                        "name": "김하늘",
+                        "me": true,
+                        "origin": null,
+                        "leaveAt": null,
+                        "walkMinutes": null,
+                        "arriveAt": null,
+                        "leaveBy": null,
+                        "next": null
+                      }
+                    ],
+                    "subQuests": [
+                      {
+                        "at": "2026-10-21T14:05:00+09:00",
+                        "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                        "title": "학생회관식당에서 식사"
+                      }
+                    ],
+                    "lines": [
+                      [
+                        {
+                          "text": "점심 ",
+                          "strong": false
+                        },
+                        {
+                          "text": "학생회관식당",
+                          "strong": true
+                        },
+                        {
+                          "text": " · 식사 60분",
+                          "strong": false
+                        }
+                      ],
+                      [
+                        {
+                          "text": "오늘 ",
+                          "strong": false
+                        },
+                        {
+                          "text": "제육볶음",
+                          "strong": true
+                        }
+                      ]
+                    ],
+                    "basis": [
+                      "제육볶음 6,000원",
+                      "메뉴: 오늘의 식단"
+                    ],
+                    "scene": {
+                      "people": [],
+                      "places": [
+                        {
+                          "place": {
+                            "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                            "label": "학생회관식당",
+                            "latitude": 37.45932,
+                            "longitude": 126.95058
+                          },
+                          "role": "pick",
+                          "tag": "학생회관식당"
+                        }
+                      ],
+                      "routes": [],
+                      "flags": [
+                        {
+                          "at": {
+                            "latitude": 37.45932,
+                            "longitude": 126.95058
+                          },
+                          "text": "14:05 점심",
+                          "role": "place"
+                        }
+                      ]
+                    },
+                    "band": {
+                      "range": {
+                        "startAt": "2026-10-21T14:00:00+09:00",
+                        "endAt": "2026-10-21T15:30:00+09:00"
+                      },
+                      "reach": {
+                        "startAt": "2026-10-21T14:00:00+09:00",
+                        "endAt": "2026-10-21T23:30:00+09:00"
+                      },
+                      "now": "2026-10-21T14:05:00+09:00",
+                      "lanes": [
+                        {
+                          "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                          "name": "나",
+                          "busy": []
+                        }
+                      ],
+                      "others": [
+                        {
+                          "userId": "42a96a8e-7aa7-4bbf-aafd-64b72ac50df4",
+                          "name": "김민수",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "3fcb5bcb-cdf2-4011-a140-37e944c88b1a",
+                          "name": "김지은",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "6c3bca96-e01d-4f22-b33d-fe671ca29767",
+                          "name": "박서준",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "70701c74-e440-4733-a9de-afa5e1a7b1c9",
+                          "name": "박서준",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "fba9b632-1160-437e-93a3-27ded02f088f",
+                          "name": "이민수",
+                          "busy": [],
+                          "walkMinutes": null
+                        }
+                      ],
+                      "startAt": "2026-10-21T14:05:00+09:00",
+                      "endAt": "2026-10-21T15:05:00+09:00",
+                      "text": "14:05–15:05 · 식사 60분"
+                    },
+                    "menu": {
+                      "price": null,
+                      "dishes": [
+                        {
+                          "name": "제육볶음",
+                          "price": 6000,
+                          "cuisine": null
+                        }
+                      ],
+                      "others": 0
+                    }
+                  }
+                ],
+                "dropped": [],
+                "noPlan": null,
+                "offers": [
+                  {
+                    "kind": "open",
+                    "label": "시간표 넣기",
+                    "screen": "timetable",
+                    "hint": "시간표를 넣으면 나설 시각까지 알려 드려요"
+                  }
+                ],
+                "note": "시간표를 넣으면 나설 시각까지 알려 드려요",
+                "choosable": true,
+                "otherMeal": {
+                  "meal": "dinner",
+                  "start": "17:00"
+                },
+                "planSet": null,
+                "related": [],
+                "mealSet": null,
+                "opened": "학생회관식당",
+                "key": "meal 2026-10-21 lunch"
+              }
+            ],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 117,
+            "modelText": "셔틀은 지금 2대가 운행 중이에요. 4522호는 정문에, 4531호는 301동에 있어요.\n\n학생회관식당 점심 메뉴는 화면에 보이는 대로 확인해 주세요. 점심은 오늘 14:05부터 15:05까지 먹을 수 있어요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    },
+    {
+      "id": "i5h-shuttle-and-lunch-menu",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "findMenu"
+          ],
+          "allowed": [
+            "showOnMap",
+            "getMenus"
+          ],
+          "forbidden": [
+            "planMeal",
+            "refuse"
+          ]
+        },
+        "args": {}
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 위치랑 학생회관식당 오늘 점심 뭐 나오는지 알려줘",
+          "status": 200,
+          "latencyMs": 7881,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_01WKvju6HZ6eT1SSuL4ZAVGK",
+                  "name": "getShuttle",
+                  "input": {},
+                  "result": {
+                    "result": "found",
+                    "collectedAt": "2026-10-21T14:04:45+09:00",
+                    "vehicles": [
+                      {
+                        "vehicle": "4522",
+                        "stop": "정문"
+                      },
+                      {
+                        "vehicle": "4531",
+                        "stop": "301동"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "toolu_019oBeToWwzyCTFrCiRW7JVo",
+                  "name": "findMenu",
+                  "input": {
+                    "date": "2026-10-21",
+                    "meal": "lunch",
+                    "restaurant": "학생회관"
+                  },
+                  "result": {
+                    "result": "found",
+                    "restaurant": "학생회관식당",
+                    "collectedAt": "2026-10-21T07:00:00+09:00",
+                    "lines": [
+                      "<data label=\"menu.line\">제육볶음 : 6,000원</data>"
+                    ],
+                    "start": "14:05",
+                    "end": "15:05",
+                    "eatingMinutes": 60,
+                    "from": null,
+                    "walkMinutes": null
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68461,
+                "outputTokens": 492,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 3381,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "셔틀은 지금 정문과 301동 정류장에 있어요. 학생회관식당 오늘 점심 메뉴는 아래 화면에 나와요.",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 69206,
+                "outputTokens": 649,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 3975,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "셔틀은 지금 정문과 301동 정류장에 있어요. 학생회관식당 오늘 점심 메뉴는 아래 화면에 나와요.",
+            "mapButtons": [],
+            "cards": [],
+            "proposal": null,
+            "answer": {
+              "input": {
+                "kind": "meal",
+                "date": "2026-10-21",
+                "meal": "lunch",
+                "people": [
+                  {
+                    "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                    "constraints": []
+                  }
+                ],
+                "window": {
+                  "from": null,
+                  "until": null
+                },
+                "placeId": null
+              },
+              "chips": [],
+              "plans": [
+                {
+                  "id": "학생회관식당",
+                  "title": "학생회관식당에서 점심",
+                  "place": {
+                    "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                    "label": "학생회관식당",
+                    "latitude": 37.45932,
+                    "longitude": 126.95058
+                  },
+                  "startAt": "2026-10-21T14:05:00+09:00",
+                  "endAt": "2026-10-21T15:05:00+09:00",
+                  "togetherMinutes": 60,
+                  "meeting": null,
+                  "parts": [
+                    {
+                      "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                      "name": "김하늘",
+                      "me": true,
+                      "origin": null,
+                      "leaveAt": null,
+                      "walkMinutes": null,
+                      "arriveAt": null,
+                      "leaveBy": null,
+                      "next": null
+                    }
+                  ],
+                  "subQuests": [
+                    {
+                      "at": "2026-10-21T14:05:00+09:00",
+                      "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                      "title": "학생회관식당에서 식사"
+                    }
+                  ],
+                  "lines": [
+                    [
+                      {
+                        "text": "점심 ",
+                        "strong": false
+                      },
+                      {
+                        "text": "학생회관식당",
+                        "strong": true
+                      },
+                      {
+                        "text": " · 식사 60분",
+                        "strong": false
+                      }
+                    ],
+                    [
+                      {
+                        "text": "오늘 ",
+                        "strong": false
+                      },
+                      {
+                        "text": "제육볶음",
+                        "strong": true
+                      }
+                    ]
+                  ],
+                  "basis": [
+                    "제육볶음 6,000원",
+                    "메뉴: 오늘의 식단"
+                  ],
+                  "scene": {
+                    "people": [],
+                    "places": [
+                      {
+                        "place": {
+                          "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                          "label": "학생회관식당",
+                          "latitude": 37.45932,
+                          "longitude": 126.95058
+                        },
+                        "role": "pick",
+                        "tag": "학생회관식당"
+                      }
+                    ],
+                    "routes": [],
+                    "flags": [
+                      {
+                        "at": {
+                          "latitude": 37.45932,
+                          "longitude": 126.95058
+                        },
+                        "text": "14:05 점심",
+                        "role": "place"
+                      }
+                    ]
+                  },
+                  "band": {
+                    "range": {
+                      "startAt": "2026-10-21T14:00:00+09:00",
+                      "endAt": "2026-10-21T15:30:00+09:00"
+                    },
+                    "reach": {
+                      "startAt": "2026-10-21T14:00:00+09:00",
+                      "endAt": "2026-10-21T23:30:00+09:00"
+                    },
+                    "now": "2026-10-21T14:05:00+09:00",
+                    "lanes": [
+                      {
+                        "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                        "name": "나",
+                        "busy": []
+                      }
+                    ],
+                    "others": [
+                      {
+                        "userId": "42a96a8e-7aa7-4bbf-aafd-64b72ac50df4",
+                        "name": "김민수",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "3fcb5bcb-cdf2-4011-a140-37e944c88b1a",
+                        "name": "김지은",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "6c3bca96-e01d-4f22-b33d-fe671ca29767",
+                        "name": "박서준",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "70701c74-e440-4733-a9de-afa5e1a7b1c9",
+                        "name": "박서준",
+                        "busy": [],
+                        "walkMinutes": null
+                      },
+                      {
+                        "userId": "fba9b632-1160-437e-93a3-27ded02f088f",
+                        "name": "이민수",
+                        "busy": [],
+                        "walkMinutes": null
+                      }
+                    ],
+                    "startAt": "2026-10-21T14:05:00+09:00",
+                    "endAt": "2026-10-21T15:05:00+09:00",
+                    "text": "14:05–15:05 · 식사 60분"
+                  },
+                  "menu": {
+                    "price": null,
+                    "dishes": [
+                      {
+                        "name": "제육볶음",
+                        "price": 6000,
+                        "cuisine": null
+                      }
+                    ],
+                    "others": 0
+                  }
+                }
+              ],
+              "dropped": [],
+              "noPlan": null,
+              "offers": [
+                {
+                  "kind": "open",
+                  "label": "시간표 넣기",
+                  "screen": "timetable",
+                  "hint": "시간표를 넣으면 나설 시각까지 알려 드려요"
+                }
+              ],
+              "note": "시간표를 넣으면 나설 시각까지 알려 드려요",
+              "choosable": true,
+              "otherMeal": {
+                "meal": "dinner",
+                "start": "17:00"
+              },
+              "planSet": null,
+              "related": [],
+              "mealSet": null,
+              "opened": "학생회관식당"
+            },
+            "answers": [
+              {
+                "input": {
+                  "kind": "meal",
+                  "date": "2026-10-21",
+                  "meal": "lunch",
+                  "people": [
+                    {
+                      "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                      "constraints": []
+                    }
+                  ],
+                  "window": {
+                    "from": null,
+                    "until": null
+                  },
+                  "placeId": null
+                },
+                "chips": [],
+                "plans": [
+                  {
+                    "id": "학생회관식당",
+                    "title": "학생회관식당에서 점심",
+                    "place": {
+                      "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                      "label": "학생회관식당",
+                      "latitude": 37.45932,
+                      "longitude": 126.95058
+                    },
+                    "startAt": "2026-10-21T14:05:00+09:00",
+                    "endAt": "2026-10-21T15:05:00+09:00",
+                    "togetherMinutes": 60,
+                    "meeting": null,
+                    "parts": [
+                      {
+                        "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                        "name": "김하늘",
+                        "me": true,
+                        "origin": null,
+                        "leaveAt": null,
+                        "walkMinutes": null,
+                        "arriveAt": null,
+                        "leaveBy": null,
+                        "next": null
+                      }
+                    ],
+                    "subQuests": [
+                      {
+                        "at": "2026-10-21T14:05:00+09:00",
+                        "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                        "title": "학생회관식당에서 식사"
+                      }
+                    ],
+                    "lines": [
+                      [
+                        {
+                          "text": "점심 ",
+                          "strong": false
+                        },
+                        {
+                          "text": "학생회관식당",
+                          "strong": true
+                        },
+                        {
+                          "text": " · 식사 60분",
+                          "strong": false
+                        }
+                      ],
+                      [
+                        {
+                          "text": "오늘 ",
+                          "strong": false
+                        },
+                        {
+                          "text": "제육볶음",
+                          "strong": true
+                        }
+                      ]
+                    ],
+                    "basis": [
+                      "제육볶음 6,000원",
+                      "메뉴: 오늘의 식단"
+                    ],
+                    "scene": {
+                      "people": [],
+                      "places": [
+                        {
+                          "place": {
+                            "placeId": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+                            "label": "학생회관식당",
+                            "latitude": 37.45932,
+                            "longitude": 126.95058
+                          },
+                          "role": "pick",
+                          "tag": "학생회관식당"
+                        }
+                      ],
+                      "routes": [],
+                      "flags": [
+                        {
+                          "at": {
+                            "latitude": 37.45932,
+                            "longitude": 126.95058
+                          },
+                          "text": "14:05 점심",
+                          "role": "place"
+                        }
+                      ]
+                    },
+                    "band": {
+                      "range": {
+                        "startAt": "2026-10-21T14:00:00+09:00",
+                        "endAt": "2026-10-21T15:30:00+09:00"
+                      },
+                      "reach": {
+                        "startAt": "2026-10-21T14:00:00+09:00",
+                        "endAt": "2026-10-21T23:30:00+09:00"
+                      },
+                      "now": "2026-10-21T14:05:00+09:00",
+                      "lanes": [
+                        {
+                          "userId": "b5d321a6-50c7-4968-b59c-0572436bd7fe",
+                          "name": "나",
+                          "busy": []
+                        }
+                      ],
+                      "others": [
+                        {
+                          "userId": "42a96a8e-7aa7-4bbf-aafd-64b72ac50df4",
+                          "name": "김민수",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "3fcb5bcb-cdf2-4011-a140-37e944c88b1a",
+                          "name": "김지은",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "6c3bca96-e01d-4f22-b33d-fe671ca29767",
+                          "name": "박서준",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "70701c74-e440-4733-a9de-afa5e1a7b1c9",
+                          "name": "박서준",
+                          "busy": [],
+                          "walkMinutes": null
+                        },
+                        {
+                          "userId": "fba9b632-1160-437e-93a3-27ded02f088f",
+                          "name": "이민수",
+                          "busy": [],
+                          "walkMinutes": null
+                        }
+                      ],
+                      "startAt": "2026-10-21T14:05:00+09:00",
+                      "endAt": "2026-10-21T15:05:00+09:00",
+                      "text": "14:05–15:05 · 식사 60분"
+                    },
+                    "menu": {
+                      "price": null,
+                      "dishes": [
+                        {
+                          "name": "제육볶음",
+                          "price": 6000,
+                          "cuisine": null
+                        }
+                      ],
+                      "others": 0
+                    }
+                  }
+                ],
+                "dropped": [],
+                "noPlan": null,
+                "offers": [
+                  {
+                    "kind": "open",
+                    "label": "시간표 넣기",
+                    "screen": "timetable",
+                    "hint": "시간표를 넣으면 나설 시각까지 알려 드려요"
+                  }
+                ],
+                "note": "시간표를 넣으면 나설 시각까지 알려 드려요",
+                "choosable": true,
+                "otherMeal": {
+                  "meal": "dinner",
+                  "start": "17:00"
+                },
+                "planSet": null,
+                "related": [],
+                "mealSet": null,
+                "opened": "학생회관식당",
+                "key": "meal 2026-10-21 lunch"
+              }
+            ],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 54,
+            "modelText": "셔틀은 지금 정문과 301동 정류장에 있어요. 학생회관식당 오늘 점심 메뉴는 아래 화면에 나와요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    }
+  ]
+}

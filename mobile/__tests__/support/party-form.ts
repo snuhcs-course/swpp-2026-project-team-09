@@ -5,9 +5,10 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { userEvent } from '@testing-library/react-native';
+import { type userEvent, within } from '@testing-library/react-native';
 import type { ListedGlobalEvent } from '@/api/types';
 import type { FakeServer } from './fake-server';
 import { pass, screen } from './app';
@@ -45,7 +46,7 @@ export function submit(name: string): ReturnType<typeof screen.getByRole> {
   return screen.getByRole('button', { name });
 }
 
-// A title, a description and a board: what 파티 올리기 waits for.
+// A title, a description and a board: what 파티 모집하기 waits for.
 export async function fillPublic(user: User): Promise<void> {
   await user.type(screen.getByLabelText('제목'), '보드게임 카페 가실 분');
   await user.type(screen.getByLabelText('본문'), '룰 몰라도 알려드려요');
@@ -64,7 +65,19 @@ export async function invite(user: User, names: readonly string[]): Promise<void
   );
 }
 
-// The place sheet opened from the box, with the words typed into its search, which opens on the place's words so far,
+// The first row of the form's 일정 (P06 ticket 180), whose sheet holds the form's own 언제 and 어디서: opened by its row,
+// the first numbered one without an event, and closed by 추가 (or 수정 once set), which applies both.
+export async function openFirst(user: User): Promise<void> {
+  const steps = within(screen.getByTestId('plan-steps'));
+  await user.press(steps.getAllByRole('button', { name: /^1 /u })[0]);
+}
+
+export async function closeFirst(user: User): Promise<void> {
+  const sheet = within(screen.getByTestId('first-sheet'));
+  await user.press(sheet.getByRole('button', { name: /^(추가|수정)$/u }));
+}
+
+// The place sheet opened from a sheet's 어디서, with the words typed into its search, which opens on the place's words so far,
 // once the search has answered.
 export async function searchPlace(user: User, words: string): Promise<void> {
   await user.press(screen.getByRole('button', { name: /^어디서 /u }));
@@ -79,6 +92,13 @@ export async function setPlace(user: User, words: string, row = `‘${words}’ 
   await searchPlace(user, words);
   await user.press(screen.getByRole('button', { name: row }));
   await user.press(screen.getByRole('button', { name: '이 장소로 정하기' }));
+}
+
+// The form's own place, set in its first row's sheet, which is then applied.
+export async function setFirstPlace(user: User, words: string, row?: string): Promise<void> {
+  await openFirst(user);
+  await setPlace(user, words, row);
+  await closeFirst(user);
 }
 
 // Presses a button again and again, each press after the one before.

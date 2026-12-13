@@ -6,12 +6,14 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { NoticeLine, space } from '@/design-system';
 import { type HintName, hintSeen, keepHintSeen } from '@/storage/sheet-hint';
+import { useTourHolds } from '@/features/tour/use-tour';
 
 // The answer sheet's first-time hint (P04 ticket 61, boards u1 and u2): one translucent line over the grip, with no
 // button, while the card stands low with more to show. It leaves after a few seconds or at the first touch of the card,
@@ -44,7 +46,9 @@ function useHintOnce(name: HintName, canShow: boolean): { shown: boolean; leave:
       live = false;
     };
   }, [name]);
-  const shown = canShow && kept === 'unseen' && !left;
+  // While the Tour (P09) holds the screen a hint waits for the User's own answers: Practice's do not spend it.
+  const held = useTourHolds();
+  const shown = canShow && !held && kept === 'unseen' && !left;
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
     if (shown) {

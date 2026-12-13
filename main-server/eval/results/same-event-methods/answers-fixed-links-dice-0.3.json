@@ -1,0 +1,19 @@
+{
+ "calls": {
+  "judgements": {},
+  "choices": {}
+ },
+ "hangsha": {},
+ "raw": {},
+ "usage": {
+  "calls": 0,
+  "tokens": {
+   "inputTokens": 0,
+   "outputTokens": 0,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0
+  },
+  "costUsd": 0
+ },
+ "modelIds": []
+}

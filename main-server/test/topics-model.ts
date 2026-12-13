@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MockLanguageModelV4 } from 'ai/test';
@@ -14,11 +15,11 @@ const NO_USAGE: Result['usage'] = {
   outputTokens: { total: undefined, text: undefined, reasoning: undefined },
 };
 
-// Topics for a text that no test names, so that what other files stored is read once and left.
-const OTHER_TOPICS = ['기타'];
+// No list topic for a text that no test names, so that what other files stored is read once and left.
+const OTHER_TOPICS: string[] = [];
 
-// The topics, 'fail' for a failed call, or the topics given for the topics in use the call lists.
-type Answer = string[] | 'fail' | ((inUse: readonly string[]) => string[]);
+// The list topics, or 'fail' for a failed call.
+type Answer = string[] | 'fail';
 
 function messageOf({ prompt }: CallOptions): string {
   const message = prompt.findLast(({ role }) => role === 'user');
@@ -26,19 +27,14 @@ function messageOf({ prompt }: CallOptions): string {
   return content.map((part) => (part.type === 'text' ? part.text : '')).join('');
 }
 
+// A post's title and description, or a User's words.
 function textOf(call: CallOptions): string {
   const whole = messageOf(call);
-  return whole.slice(whole.indexOf('Text:\n') + 'Text:\n'.length);
+  return whole.startsWith('Words: ') ? whole.slice('Words: '.length) : whole.slice('Text:\n'.length);
 }
 
-function inUseOf(call: CallOptions): string[] {
-  const whole = messageOf(call);
-  const listed = whole.slice('Topics in use: '.length, whole.indexOf('\nText:\n'));
-  return listed === 'none' ? [] : listed.split(', ');
-}
-
-// Stands for the model of the topics call: it answers what is given for the longest text the call's text starts with,
-// and keeps each text it was asked about.
+// Stands for the model of the topics calls: it answers what is given for the longest text the call's post or words
+// start with, and keeps each text it was asked about.
 export class TopicsModel {
   private readonly answers = new Map<string, Answer>();
 
@@ -50,9 +46,8 @@ export class TopicsModel {
       if (answer === 'fail') {
         return Promise.reject(new Error('The provider failed'));
       }
-      const topics = typeof answer === 'function' ? answer(inUseOf(options)) : answer;
       return Promise.resolve({
-        content: [{ type: 'text', text: JSON.stringify({ topics }) }],
+        content: [{ type: 'text', text: JSON.stringify({ topics: answer }) }],
         finishReason: { unified: 'stop', raw: undefined },
         usage: NO_USAGE,
         warnings: [],

@@ -8,6 +8,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -18,8 +19,8 @@ import { startsFromFirstState } from '@/dev-settings';
 export interface Kept {
   signedIn: boolean;
   // The User agreed to the legal documents on this phone, as versions before P08 ticket 11 kept it. Nothing writes it
-  // true any more. It is read once, to carry the consent over to an account that holds none (`consentScreenAsks`), and
-  // the consent's answer sets it false. A sign-out leaves it as it is.
+  // true any more. It stood for version 1 and was carried over to an account that held none; since version 2 (ticket 18)
+  // nothing reads it, and the consent's answer sets it false. A sign-out leaves it as it is.
   consented: boolean;
   // The phone's copy of the account's consent (`src/consent/`), from the sign-in's answer, each Lobby, the consent's
   // answer and the switch "사용 기록 보내기". Emptied at a sign-out and at a Session's end.

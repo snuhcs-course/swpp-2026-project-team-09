@@ -6,6 +6,7 @@
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -121,7 +122,7 @@ describe('taking a Friend out', () => {
     expect(mapThings()).toContain(ALONE_PICK);
     expect(mapThings()).not.toContain('민수');
     const beside = within(screen.getByTestId('ai-input-beside'));
-    expect(beside.getByRole('button', { name: '일정에 넣기' })).toBeVisible();
+    expect(beside.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
   });
 });
 

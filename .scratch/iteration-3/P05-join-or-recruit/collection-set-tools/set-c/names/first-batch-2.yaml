@@ -1,0 +1,242 @@
+items:
+  - id: c-048
+    sessions:
+      - n: 1
+        name: '한국사회의 메타문제, 정치와 행정 관계'
+    periods: []
+  - id: c-050
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-051
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-052
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-053
+    sessions:
+      - n: 1
+        name: 'AI 신약 개발과 페미니스트 과학철학'
+    periods: []
+  - id: c-054
+    sessions:
+      - n: 1
+        name: '동서독과 남북한 비교, 그 차이가 주는 함의'
+    periods: []
+  - id: c-055
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-056
+    sessions:
+      - n: 1
+        name: '학령인구 감소 시대의 학교 체제 변화와 정책 대응 과제'
+    periods: []
+  - id: c-057
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-058
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-059
+    sessions:
+      - n: 1
+        name: '전공을 고르지 마세요, 질문을 고르세요'
+      - n: 2
+        name: '늦게 피어도 꽃은 핀다: 정체기를 지나 성장하는 법'
+      - n: 3
+        name: 'Beyond Your Major, What Problems Can You Solve?'
+    periods: []
+  - id: c-060
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+    periods:
+      - n: 1
+        name: null
+  - id: c-062
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-063
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-064
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-065
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-066
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-067
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-068
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-070
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-071
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-072
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-073
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-074
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-075
+    sessions:
+      - n: 1
+        name: '오프닝 및 강연'
+    periods:
+      - n: 1
+        name: null
+  - id: c-076
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-077
+    sessions:
+      - n: 1
+        name: '유전자변형 작물 상업화 30년과 유전자교정 작물의 새로운 미래'
+    periods: []
+  - id: c-078
+    sessions:
+      - n: 1
+        name: '공모전 설명회'
+    periods: []
+  - id: c-079
+    sessions:
+      - n: 1
+        name: '시선, 매개, 픽션 – 보들레르의 「창문들」과 이창동의 《버닝》'
+    periods: []
+  - id: c-081
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-082
+    sessions:
+      - n: 1
+        name: 'Understanding consumer demand with a microeconomic model'
+    periods: []
+  - id: c-083
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-084
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-085
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-086
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-087
+    sessions:
+      - n: 1
+        name: '기억은 어떻게 고쳐지는가: 해마와 언어모델 사이에서'
+    periods: []
+  - id: c-088
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-090
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-091
+    sessions:
+      - n: 1
+        name: '도서관 정책의 현황과 전망'
+    periods: []
+  - id: c-092
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-093
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-094
+    sessions:
+      - n: 1
+        name: '왕부지의 유학 체계(The Outline of Wang Fuzhi’s Confucian System)'
+    periods: []
+  - id: c-095
+    sessions:
+      - n: 1
+        name: 'Simple Ideas in Visual AI: Beyond Scaling and Complexity'
+    periods: []
+  - id: c-096
+    sessions:
+      - n: 1
+        name: '한중 관계의 구조적 전환과 불안정한 균형'
+    periods: []
+  - id: c-097
+    sessions:
+      - n: 1
+        name: null
+    periods: []

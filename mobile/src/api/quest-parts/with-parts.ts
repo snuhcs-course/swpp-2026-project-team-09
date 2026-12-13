@@ -11,6 +11,7 @@
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ChatCard } from '@/api/assistant-types';
@@ -22,7 +23,6 @@ import { now } from '@/clock';
 import type { Build } from './build';
 import { facesOfQuest, facesOfSummary } from './faces';
 import { pastQuestsOf } from './past-quests';
-import { hidePost, listHiddenPosts } from './hidden-posts';
 import { joinOfficialRecruiting, listOfficialRecruiting } from './official';
 import { noteOf } from './notes';
 import { askCompanionSeeker, listCompanionSeekers } from './seekers';
@@ -75,8 +75,8 @@ export function withQuestParts(client: ApiClient, build: Build): ShownClient {
     getQuest: async (questId) => questWithParts(await client.getQuest(questId)),
     joinQuest: async (questId) => questWithParts(await client.joinQuest(questId)),
     makeQuest: async (making, idempotencyKey) => questWithParts(await client.makeQuest(making, idempotencyKey)),
-    attendGlobalEvent: async (globalEventId, title) =>
-      questWithParts(await client.attendGlobalEvent(globalEventId, title)),
+    attendGlobalEvent: async (globalEventId, title, alone) =>
+      questWithParts(await client.attendGlobalEvent(globalEventId, title, alone)),
     changeQuest: async (questId, change) => questWithParts(await client.changeQuest(questId, change)),
     acceptInvitation: async (invitationId) => questWithParts(await client.acceptInvitation(invitationId)),
     listRecruitingQuests: async (filter) =>
@@ -103,8 +103,6 @@ function mockedOnly(build: Build): Pick<ShownClient, MockedOnly> {
     listPastQuests: (me) => Promise.resolve(pastQuestsOf(me, now(), build).map((quest) => questWithParts(quest))),
     listOfficialRecruiting: () => listOfficialRecruiting(build),
     joinOfficialRecruiting,
-    listHiddenPosts,
-    hidePost,
     listCompanionSeekers: () => listCompanionSeekers(build),
     askCompanionSeeker,
   };
@@ -114,7 +112,5 @@ type MockedOnly =
   | 'listPastQuests'
   | 'listOfficialRecruiting'
   | 'joinOfficialRecruiting'
-  | 'listHiddenPosts'
-  | 'hidePost'
   | 'listCompanionSeekers'
   | 'askCompanionSeeker';

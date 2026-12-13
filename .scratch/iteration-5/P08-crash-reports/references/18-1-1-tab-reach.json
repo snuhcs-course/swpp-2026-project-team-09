@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')), reach as (select t.person_id as pid, max(e.properties.route in ('/main', '/today', '/events', '/party', '/me')) as set_up, max(e.properties.route = '/main') as r1, max(e.properties.route = '/party') as r2, max(e.properties.route = '/events') as r3, max(e.properties.route = '/today') as r4, max(e.properties.route = '/me') as r5, max(e.properties.route = '/events/event-sheet') as r6, max(e.properties.route = '/party-form') as r7, max(e.properties.route = '/room/:id') as r8 from events e join testers t on e.person_id = t.person_id where e.event = 'screen_viewed' and e.properties.source = 'app' and e.timestamp >= t.first_open and e.timestamp < t.first_open + interval 3 day group by pid) select tupleElement(x, 2) as `곳`, sum(tupleElement(x, 3)) as `3일 안에 본 테스터`, count() as `처음 설정을 마친 테스터`, round(sum(tupleElement(x, 3)) / count(), 3) as `접근률` from (select arrayJoin([(1, '메인 탭', r1), (2, '파티 탭', r2), (3, '행사 탭', r3), (4, '오늘 탭', r4), (5, '내 정보 탭', r5), (6, '행사 시트', r6), (7, '파티 만들기', r7), (8, '파티 방', r8), (9, '여덟 곳 모두', r1 * r2 * r3 * r4 * r5 * r6 * r7 * r8)]) as x from reach where set_up = 1) group by tupleElement(x, 1), tupleElement(x, 2) order by tupleElement(x, 1)",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

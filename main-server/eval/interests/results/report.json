@@ -1,0 +1,1657 @@
+{
+  "meta": {
+    "date": "2026-12-03T15:51:01.760Z",
+    "commit": "00378b4829b04636082d7cd5ccab87d11c879329",
+    "command": "pnpm eval:interests (in main-server, with OPENROUTER_API_KEY)",
+    "model": "openrouter anthropic/claude-haiku-5.5; provider defaults for temperature and top-p, no seed; at most 4000 output tokens, 30000 ms",
+    "prompts": "src/interests/topics.ts 1381d8a9f, eval/interests/methods.ts d220253dd",
+    "embeddings": "openai/text-embedding-3-small",
+    "runs": 3,
+    "spentUsd": 0.4236
+  },
+  "rows": [
+    {
+      "method": "today",
+      "kind": "topics",
+      "group": "events",
+      "counts": {
+        "shownFit": 74,
+        "shownNotFit": 75,
+        "notShownFit": 70,
+        "unclearShown": 6,
+        "unclearNotShown": 24
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 74,
+          "shownNotFit": 75,
+          "notShownFit": 70,
+          "unclearShown": 6,
+          "unclearNotShown": 24
+        },
+        "precision": 0.4966442953020134,
+        "recall": 0.5138888888888888
+      },
+      "macroPrecision": 0.5468106303859479,
+      "macroRecall": 0.5329861111111112
+    },
+    {
+      "method": "today",
+      "kind": "topics",
+      "group": "파티",
+      "counts": {
+        "shownFit": 39,
+        "shownNotFit": 56,
+        "notShownFit": 15,
+        "unclearShown": 0,
+        "unclearNotShown": 6
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 39,
+          "shownNotFit": 56,
+          "notShownFit": 15,
+          "unclearShown": 0,
+          "unclearNotShown": 6
+        },
+        "precision": 0.4105263157894737,
+        "recall": 0.7222222222222222
+      },
+      "macroPrecision": 0.6579414023673986,
+      "macroRecall": 0.7430555555555555
+    },
+    {
+      "method": "today",
+      "kind": "topics",
+      "group": "all",
+      "counts": {
+        "shownFit": 113,
+        "shownNotFit": 131,
+        "notShownFit": 85,
+        "unclearShown": 6,
+        "unclearNotShown": 30
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 113,
+          "shownNotFit": 131,
+          "notShownFit": 85,
+          "unclearShown": 6,
+          "unclearNotShown": 30
+        },
+        "precision": 0.46311475409836067,
+        "recall": 0.5707070707070707
+      },
+      "macroPrecision": 0.6038702936198692,
+      "macroRecall": 0.5716791979949875
+    },
+    {
+      "method": "today",
+      "kind": "words",
+      "group": "events",
+      "counts": {
+        "shownFit": 27,
+        "shownNotFit": 147,
+        "notShownFit": 9,
+        "unclearShown": 6,
+        "unclearNotShown": 3
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 27,
+          "shownNotFit": 147,
+          "notShownFit": 9,
+          "unclearShown": 6,
+          "unclearNotShown": 3
+        },
+        "precision": 0.15517241379310345,
+        "recall": 0.75
+      },
+      "macroPrecision": 0.177729044834308,
+      "macroRecall": 0.8333333333333334
+    },
+    {
+      "method": "today",
+      "kind": "words",
+      "group": "파티",
+      "counts": {
+        "shownFit": 30,
+        "shownNotFit": 109,
+        "notShownFit": 0,
+        "unclearShown": 3,
+        "unclearNotShown": 0
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 30,
+          "shownNotFit": 109,
+          "notShownFit": 0,
+          "unclearShown": 3,
+          "unclearNotShown": 0
+        },
+        "precision": 0.2158273381294964,
+        "recall": 1
+      },
+      "macroPrecision": 0.3428571428571429,
+      "macroRecall": 1
+    },
+    {
+      "method": "today",
+      "kind": "words",
+      "group": "all",
+      "counts": {
+        "shownFit": 57,
+        "shownNotFit": 256,
+        "notShownFit": 9,
+        "unclearShown": 9,
+        "unclearNotShown": 3
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 57,
+          "shownNotFit": 256,
+          "notShownFit": 9,
+          "unclearShown": 9,
+          "unclearNotShown": 3
+        },
+        "precision": 0.18210862619808307,
+        "recall": 0.8636363636363636
+      },
+      "macroPrecision": 0.28386464899622793,
+      "macroRecall": 0.9102564102564101
+    },
+    {
+      "method": "list",
+      "kind": "topics",
+      "group": "events",
+      "counts": {
+        "shownFit": 144,
+        "shownNotFit": 38,
+        "notShownFit": 0,
+        "unclearShown": 23,
+        "unclearNotShown": 7
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 144,
+          "shownNotFit": 38,
+          "notShownFit": 0,
+          "unclearShown": 23,
+          "unclearNotShown": 7
+        },
+        "precision": 0.7912087912087912,
+        "recall": 1
+      },
+      "macroPrecision": 0.7048575849437919,
+      "macroRecall": 1
+    },
+    {
+      "method": "list",
+      "kind": "topics",
+      "group": "파티",
+      "counts": {
+        "shownFit": 50,
+        "shownNotFit": 26,
+        "notShownFit": 4,
+        "unclearShown": 4,
+        "unclearNotShown": 2
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 50,
+          "shownNotFit": 26,
+          "notShownFit": 4,
+          "unclearShown": 4,
+          "unclearNotShown": 2
+        },
+        "precision": 0.6578947368421053,
+        "recall": 0.9259259259259259
+      },
+      "macroPrecision": 0.7864583333333334,
+      "macroRecall": 0.9236111111111112
+    },
+    {
+      "method": "list",
+      "kind": "topics",
+      "group": "all",
+      "counts": {
+        "shownFit": 194,
+        "shownNotFit": 64,
+        "notShownFit": 4,
+        "unclearShown": 27,
+        "unclearNotShown": 9
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 194,
+          "shownNotFit": 64,
+          "notShownFit": 4,
+          "unclearShown": 27,
+          "unclearNotShown": 9
+        },
+        "precision": 0.751937984496124,
+        "recall": 0.9797979797979798
+      },
+      "macroPrecision": 0.7392583060070745,
+      "macroRecall": 0.9678362573099415
+    },
+    {
+      "method": "list",
+      "kind": "words",
+      "group": "events",
+      "counts": {
+        "shownFit": 36,
+        "shownNotFit": 165,
+        "notShownFit": 0,
+        "unclearShown": 8,
+        "unclearNotShown": 1
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 36,
+          "shownNotFit": 165,
+          "notShownFit": 0,
+          "unclearShown": 8,
+          "unclearNotShown": 1
+        },
+        "precision": 0.1791044776119403,
+        "recall": 1
+      },
+      "macroPrecision": 0.20472225187715742,
+      "macroRecall": 1
+    },
+    {
+      "method": "list",
+      "kind": "words",
+      "group": "파티",
+      "counts": {
+        "shownFit": 27,
+        "shownNotFit": 84,
+        "notShownFit": 3,
+        "unclearShown": 3,
+        "unclearNotShown": 0
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 27,
+          "shownNotFit": 84,
+          "notShownFit": 3,
+          "unclearShown": 3,
+          "unclearNotShown": 0
+        },
+        "precision": 0.24324324324324326,
+        "recall": 0.9
+      },
+      "macroPrecision": 0.22815934065934065,
+      "macroRecall": 0.8571428571428571
+    },
+    {
+      "method": "list",
+      "kind": "words",
+      "group": "all",
+      "counts": {
+        "shownFit": 63,
+        "shownNotFit": 249,
+        "notShownFit": 3,
+        "unclearShown": 11,
+        "unclearNotShown": 1
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 63,
+          "shownNotFit": 249,
+          "notShownFit": 3,
+          "unclearShown": 11,
+          "unclearNotShown": 1
+        },
+        "precision": 0.20192307692307693,
+        "recall": 0.9545454545454546
+      },
+      "macroPrecision": 0.24225348320625417,
+      "macroRecall": 0.9230769230769231
+    },
+    {
+      "method": "judge",
+      "kind": "topics",
+      "group": "events",
+      "counts": {
+        "shownFit": 144,
+        "shownNotFit": 31,
+        "notShownFit": 0,
+        "unclearShown": 17,
+        "unclearNotShown": 13
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 144,
+          "shownNotFit": 31,
+          "notShownFit": 0,
+          "unclearShown": 17,
+          "unclearNotShown": 13
+        },
+        "precision": 0.8228571428571428,
+        "recall": 1
+      },
+      "macroPrecision": 0.7836024448093414,
+      "macroRecall": 1
+    },
+    {
+      "method": "judge",
+      "kind": "topics",
+      "group": "파티",
+      "counts": {
+        "shownFit": 52,
+        "shownNotFit": 5,
+        "notShownFit": 2,
+        "unclearShown": 3,
+        "unclearNotShown": 3
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 52,
+          "shownNotFit": 5,
+          "notShownFit": 2,
+          "unclearShown": 3,
+          "unclearNotShown": 3
+        },
+        "precision": 0.9122807017543859,
+        "recall": 0.9629629629629629
+      },
+      "macroPrecision": 0.9375,
+      "macroRecall": 0.9652777777777777
+    },
+    {
+      "method": "judge",
+      "kind": "topics",
+      "group": "all",
+      "counts": {
+        "shownFit": 196,
+        "shownNotFit": 36,
+        "notShownFit": 2,
+        "unclearShown": 20,
+        "unclearNotShown": 16
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 196,
+          "shownNotFit": 36,
+          "notShownFit": 2,
+          "unclearShown": 20,
+          "unclearNotShown": 16
+        },
+        "precision": 0.8448275862068966,
+        "recall": 0.98989898989899
+      },
+      "macroPrecision": 0.830112330198537,
+      "macroRecall": 0.9853801169590642
+    },
+    {
+      "method": "judge",
+      "kind": "words",
+      "group": "events",
+      "counts": {
+        "shownFit": 36,
+        "shownNotFit": 13,
+        "notShownFit": 0,
+        "unclearShown": 9,
+        "unclearNotShown": 0
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 36,
+          "shownNotFit": 13,
+          "notShownFit": 0,
+          "unclearShown": 9,
+          "unclearNotShown": 0
+        },
+        "precision": 0.7346938775510204,
+        "recall": 1
+      },
+      "macroPrecision": 0.7531746031746032,
+      "macroRecall": 1
+    },
+    {
+      "method": "judge",
+      "kind": "words",
+      "group": "파티",
+      "counts": {
+        "shownFit": 30,
+        "shownNotFit": 0,
+        "notShownFit": 0,
+        "unclearShown": 2,
+        "unclearNotShown": 1
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 30,
+          "shownNotFit": 0,
+          "notShownFit": 0,
+          "unclearShown": 2,
+          "unclearNotShown": 1
+        },
+        "precision": 1,
+        "recall": 1
+      },
+      "macroPrecision": 1,
+      "macroRecall": 1
+    },
+    {
+      "method": "judge",
+      "kind": "words",
+      "group": "all",
+      "counts": {
+        "shownFit": 66,
+        "shownNotFit": 13,
+        "notShownFit": 0,
+        "unclearShown": 11,
+        "unclearNotShown": 1
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 66,
+          "shownNotFit": 13,
+          "notShownFit": 0,
+          "unclearShown": 11,
+          "unclearNotShown": 1
+        },
+        "precision": 0.8354430379746836,
+        "recall": 1
+      },
+      "macroPrecision": 0.9071005917159762,
+      "macroRecall": 1
+    },
+    {
+      "method": "score ≥ 60",
+      "kind": "topics",
+      "group": "events",
+      "counts": {
+        "shownFit": 129,
+        "shownNotFit": 3,
+        "notShownFit": 15,
+        "unclearShown": 7,
+        "unclearNotShown": 23
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 129,
+          "shownNotFit": 3,
+          "notShownFit": 15,
+          "unclearShown": 7,
+          "unclearNotShown": 23
+        },
+        "precision": 0.9772727272727273,
+        "recall": 0.8958333333333334
+      },
+      "macroPrecision": 0.9411764705882353,
+      "macroRecall": 0.9241898148148148
+    },
+    {
+      "method": "score ≥ 60",
+      "kind": "topics",
+      "group": "파티",
+      "counts": {
+        "shownFit": 46,
+        "shownNotFit": 0,
+        "notShownFit": 8,
+        "unclearShown": 1,
+        "unclearNotShown": 5
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 46,
+          "shownNotFit": 0,
+          "notShownFit": 8,
+          "unclearShown": 1,
+          "unclearNotShown": 5
+        },
+        "precision": 1,
+        "recall": 0.8518518518518519
+      },
+      "macroPrecision": 1,
+      "macroRecall": 0.8541666666666667
+    },
+    {
+      "method": "score ≥ 60",
+      "kind": "topics",
+      "group": "all",
+      "counts": {
+        "shownFit": 175,
+        "shownNotFit": 3,
+        "notShownFit": 23,
+        "unclearShown": 8,
+        "unclearNotShown": 28
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 175,
+          "shownNotFit": 3,
+          "notShownFit": 23,
+          "unclearShown": 8,
+          "unclearNotShown": 28
+        },
+        "precision": 0.9831460674157303,
+        "recall": 0.8838383838383839
+      },
+      "macroPrecision": 0.95,
+      "macroRecall": 0.8783486494012811
+    },
+    {
+      "method": "score ≥ 60",
+      "kind": "words",
+      "group": "events",
+      "counts": {
+        "shownFit": 35,
+        "shownNotFit": 1,
+        "notShownFit": 1,
+        "unclearShown": 5,
+        "unclearNotShown": 4
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 35,
+          "shownNotFit": 1,
+          "notShownFit": 1,
+          "unclearShown": 5,
+          "unclearNotShown": 4
+        },
+        "precision": 0.9722222222222222,
+        "recall": 0.9722222222222222
+      },
+      "macroPrecision": 0.9821428571428572,
+      "macroRecall": 0.9791666666666667
+    },
+    {
+      "method": "score ≥ 60",
+      "kind": "words",
+      "group": "파티",
+      "counts": {
+        "shownFit": 30,
+        "shownNotFit": 1,
+        "notShownFit": 0,
+        "unclearShown": 0,
+        "unclearNotShown": 3
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 30,
+          "shownNotFit": 1,
+          "notShownFit": 0,
+          "unclearShown": 0,
+          "unclearNotShown": 3
+        },
+        "precision": 0.967741935483871,
+        "recall": 1
+      },
+      "macroPrecision": 0.875,
+      "macroRecall": 1
+    },
+    {
+      "method": "score ≥ 60",
+      "kind": "words",
+      "group": "all",
+      "counts": {
+        "shownFit": 65,
+        "shownNotFit": 2,
+        "notShownFit": 1,
+        "unclearShown": 5,
+        "unclearNotShown": 7
+      },
+      "runs": 3,
+      "score": {
+        "counts": {
+          "shownFit": 65,
+          "shownNotFit": 2,
+          "notShownFit": 1,
+          "unclearShown": 5,
+          "unclearNotShown": 7
+        },
+        "precision": 0.9701492537313433,
+        "recall": 0.9848484848484849
+      },
+      "macroPrecision": 0.9183673469387755,
+      "macroRecall": 0.9871794871794872
+    },
+    {
+      "method": "embed ≥ 0.3",
+      "kind": "topics",
+      "group": "events",
+      "counts": {
+        "shownFit": 39,
+        "shownNotFit": 80,
+        "notShownFit": 9,
+        "unclearShown": 3,
+        "unclearNotShown": 7
+      },
+      "runs": 1,
+      "score": {
+        "counts": {
+          "shownFit": 39,
+          "shownNotFit": 80,
+          "notShownFit": 9,
+          "unclearShown": 3,
+          "unclearNotShown": 7
+        },
+        "precision": 0.3277310924369748,
+        "recall": 0.8125
+      },
+      "macroPrecision": 0.5779882154882154,
+      "macroRecall": 0.7534722222222222
+    },
+    {
+      "method": "embed ≥ 0.3",
+      "kind": "topics",
+      "group": "파티",
+      "counts": {
+        "shownFit": 7,
+        "shownNotFit": 3,
+        "notShownFit": 11,
+        "unclearShown": 1,
+        "unclearNotShown": 1
+      },
+      "runs": 1,
+      "score": {
+        "counts": {
+          "shownFit": 7,
+          "shownNotFit": 3,
+          "notShownFit": 11,
+          "unclearShown": 1,
+          "unclearNotShown": 1
+        },
+        "precision": 0.7,
+        "recall": 0.3888888888888889
+      },
+      "macroPrecision": 0.7619047619047619,
+      "macroRecall": 0.4041666666666667
+    },
+    {
+      "method": "embed ≥ 0.3",
+      "kind": "topics",
+      "group": "all",
+      "counts": {
+        "shownFit": 46,
+        "shownNotFit": 83,
+        "notShownFit": 20,
+        "unclearShown": 4,
+        "unclearNotShown": 8
+      },
+      "runs": 1,
+      "score": {
+        "counts": {
+          "shownFit": 46,
+          "shownNotFit": 83,
+          "notShownFit": 20,
+          "unclearShown": 4,
+          "unclearNotShown": 8
+        },
+        "precision": 0.35658914728682173,
+        "recall": 0.696969696969697
+      },
+      "macroPrecision": 0.5939989177489177,
+      "macroRecall": 0.7068086883876358
+    },
+    {
+      "method": "embed ≥ 0.3",
+      "kind": "words",
+      "group": "events",
+      "counts": {
+        "shownFit": 5,
+        "shownNotFit": 9,
+        "notShownFit": 7,
+        "unclearShown": 1,
+        "unclearNotShown": 2
+      },
+      "runs": 1,
+      "score": {
+        "counts": {
+          "shownFit": 5,
+          "shownNotFit": 9,
+          "notShownFit": 7,
+          "unclearShown": 1,
+          "unclearNotShown": 2
+        },
+        "precision": 0.35714285714285715,
+        "recall": 0.4166666666666667
+      },
+      "macroPrecision": 0.425,
+      "macroRecall": 0.4166666666666667
+    },
+    {
+      "method": "embed ≥ 0.3",
+      "kind": "words",
+      "group": "파티",
+      "counts": {
+        "shownFit": 8,
+        "shownNotFit": 2,
+        "notShownFit": 2,
+        "unclearShown": 0,
+        "unclearNotShown": 1
+      },
+      "runs": 1,
+      "score": {
+        "counts": {
+          "shownFit": 8,
+          "shownNotFit": 2,
+          "notShownFit": 2,
+          "unclearShown": 0,
+          "unclearNotShown": 1
+        },
+        "precision": 0.8,
+        "recall": 0.8
+      },
+      "macroPrecision": 0.7857142857142857,
+      "macroRecall": 0.8571428571428571
+    },
+    {
+      "method": "embed ≥ 0.3",
+      "kind": "words",
+      "group": "all",
+      "counts": {
+        "shownFit": 13,
+        "shownNotFit": 11,
+        "notShownFit": 9,
+        "unclearShown": 1,
+        "unclearNotShown": 3
+      },
+      "runs": 1,
+      "score": {
+        "counts": {
+          "shownFit": 13,
+          "shownNotFit": 11,
+          "notShownFit": 9,
+          "unclearShown": 1,
+          "unclearNotShown": 3
+        },
+        "precision": 0.5416666666666666,
+        "recall": 0.5909090909090909
+      },
+      "macroPrecision": 0.5750000000000001,
+      "macroRecall": 0.6410256410256411
+    }
+  ],
+  "steadiness": [
+    {
+      "method": "today",
+      "runs": 3,
+      "all": {
+        "cells": 2882,
+        "p": 0.944367337497108,
+        "passAtK": 0.9819569743233866,
+        "passHatK": 0.8965995836224844
+      },
+      "fits": {
+        "cells": 88,
+        "p": 0.6439393939393938,
+        "passAtK": 0.7954545454545454,
+        "passHatK": 0.4659090909090909
+      },
+      "notFits": {
+        "cells": 2794,
+        "p": 0.953829634931997,
+        "passAtK": 0.9878310665712241,
+        "passHatK": 0.9101646385110952
+      },
+      "sameShown": 0.11594202898550725,
+      "sameTopics": 0.028985507246376812
+    },
+    {
+      "method": "list",
+      "runs": 3,
+      "all": {
+        "cells": 2882,
+        "p": 0.962988665278741,
+        "passAtK": 0.970853573907009,
+        "passHatK": 0.9514226231783484
+      },
+      "fits": {
+        "cells": 88,
+        "p": 0.9734848484848485,
+        "passAtK": 0.9772727272727273,
+        "passHatK": 0.9659090909090909
+      },
+      "notFits": {
+        "cells": 2794,
+        "p": 0.9626580768313048,
+        "passAtK": 0.9706513958482462,
+        "passHatK": 0.9509663564781675
+      },
+      "sameShown": 0.5797101449275363,
+      "sameTopics": 0.6521739130434783
+    },
+    {
+      "method": "judge",
+      "runs": 3,
+      "all": {
+        "cells": 2882,
+        "p": 0.9941013185287995,
+        "passAtK": 0.9972241498959056,
+        "passHatK": 0.9906315058986814
+      },
+      "fits": {
+        "cells": 88,
+        "p": 0.9924242424242425,
+        "passAtK": 1,
+        "passHatK": 0.9772727272727273
+      },
+      "notFits": {
+        "cells": 2794,
+        "p": 0.9941541398234313,
+        "passAtK": 0.9971367215461704,
+        "passHatK": 0.9910522548317824
+      },
+      "sameShown": 0.7246376811594203,
+      "sameTopics": null
+    },
+    {
+      "method": "score ≥ 60",
+      "runs": 3,
+      "all": {
+        "cells": 2882,
+        "p": 0.9966458477908862,
+        "passAtK": 0.9989590562109646,
+        "passHatK": 0.9937543372657877
+      },
+      "fits": {
+        "cells": 88,
+        "p": 0.9090909090909091,
+        "passAtK": 0.9659090909090909,
+        "passHatK": 0.8409090909090909
+      },
+      "notFits": {
+        "cells": 2794,
+        "p": 0.9994034836554522,
+        "passAtK": 1,
+        "passHatK": 0.9985683607730852
+      },
+      "sameShown": 0.7391304347826086,
+      "sameTopics": null
+    }
+  ],
+  "sweeps": [
+    {
+      "method": "score",
+      "unit": "score 0–100",
+      "rows": [
+        {
+          "threshold": 10,
+          "all": {
+            "counts": {
+              "shownFit": 264,
+              "shownNotFit": 702,
+              "notShownFit": 0,
+              "unclearShown": 48,
+              "unclearNotShown": 0
+            },
+            "precision": 0.2732919254658385,
+            "recall": 1
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 198,
+              "shownNotFit": 492,
+              "notShownFit": 0,
+              "unclearShown": 36,
+              "unclearNotShown": 0
+            },
+            "precision": 0.28695652173913044,
+            "recall": 1
+          },
+          "words": {
+            "counts": {
+              "shownFit": 66,
+              "shownNotFit": 210,
+              "notShownFit": 0,
+              "unclearShown": 12,
+              "unclearNotShown": 0
+            },
+            "precision": 0.2391304347826087,
+            "recall": 1
+          },
+          "eventsPerWeek": 6.567865241334629,
+          "partiesPerTen": 0.8055555555555556
+        },
+        {
+          "threshold": 20,
+          "all": {
+            "counts": {
+              "shownFit": 264,
+              "shownNotFit": 317,
+              "notShownFit": 0,
+              "unclearShown": 48,
+              "unclearNotShown": 0
+            },
+            "precision": 0.45438898450946646,
+            "recall": 1
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 198,
+              "shownNotFit": 216,
+              "notShownFit": 0,
+              "unclearShown": 36,
+              "unclearNotShown": 0
+            },
+            "precision": 0.4782608695652174,
+            "recall": 1
+          },
+          "words": {
+            "counts": {
+              "shownFit": 66,
+              "shownNotFit": 101,
+              "notShownFit": 0,
+              "unclearShown": 12,
+              "unclearNotShown": 0
+            },
+            "precision": 0.39520958083832336,
+            "recall": 1
+          },
+          "eventsPerWeek": 3.8062844185293168,
+          "partiesPerTen": 0.6309523809523809
+        },
+        {
+          "threshold": 30,
+          "all": {
+            "counts": {
+              "shownFit": 262,
+              "shownNotFit": 179,
+              "notShownFit": 2,
+              "unclearShown": 38,
+              "unclearNotShown": 10
+            },
+            "precision": 0.5941043083900227,
+            "recall": 0.9924242424242424
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 196,
+              "shownNotFit": 114,
+              "notShownFit": 2,
+              "unclearShown": 27,
+              "unclearNotShown": 9
+            },
+            "precision": 0.632258064516129,
+            "recall": 0.98989898989899
+          },
+          "words": {
+            "counts": {
+              "shownFit": 66,
+              "shownNotFit": 65,
+              "notShownFit": 0,
+              "unclearShown": 11,
+              "unclearNotShown": 1
+            },
+            "precision": 0.5038167938931297,
+            "recall": 1
+          },
+          "eventsPerWeek": 2.810171687722708,
+          "partiesPerTen": 0.5238095238095238
+        },
+        {
+          "threshold": 40,
+          "all": {
+            "counts": {
+              "shownFit": 262,
+              "shownNotFit": 96,
+              "notShownFit": 2,
+              "unclearShown": 34,
+              "unclearNotShown": 14
+            },
+            "precision": 0.7318435754189944,
+            "recall": 0.9924242424242424
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 196,
+              "shownNotFit": 66,
+              "notShownFit": 2,
+              "unclearShown": 23,
+              "unclearNotShown": 13
+            },
+            "precision": 0.7480916030534351,
+            "recall": 0.98989898989899
+          },
+          "words": {
+            "counts": {
+              "shownFit": 66,
+              "shownNotFit": 30,
+              "notShownFit": 0,
+              "unclearShown": 11,
+              "unclearNotShown": 1
+            },
+            "precision": 0.6875,
+            "recall": 1
+          },
+          "eventsPerWeek": 2.243278263686427,
+          "partiesPerTen": 0.45634920634920634
+        },
+        {
+          "threshold": 50,
+          "all": {
+            "counts": {
+              "shownFit": 255,
+              "shownNotFit": 44,
+              "notShownFit": 9,
+              "unclearShown": 25,
+              "unclearNotShown": 23
+            },
+            "precision": 0.8528428093645485,
+            "recall": 0.9659090909090909
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 190,
+              "shownNotFit": 31,
+              "notShownFit": 8,
+              "unclearShown": 15,
+              "unclearNotShown": 21
+            },
+            "precision": 0.8597285067873304,
+            "recall": 0.9595959595959596
+          },
+          "words": {
+            "counts": {
+              "shownFit": 65,
+              "shownNotFit": 13,
+              "notShownFit": 1,
+              "unclearShown": 10,
+              "unclearNotShown": 2
+            },
+            "precision": 0.8333333333333334,
+            "recall": 0.9848484848484849
+          },
+          "eventsPerWeek": 1.7978620019436347,
+          "partiesPerTen": 0.40476190476190477
+        },
+        {
+          "threshold": 60,
+          "all": {
+            "counts": {
+              "shownFit": 240,
+              "shownNotFit": 5,
+              "notShownFit": 24,
+              "unclearShown": 13,
+              "unclearNotShown": 35
+            },
+            "precision": 0.9795918367346939,
+            "recall": 0.9090909090909091
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 175,
+              "shownNotFit": 3,
+              "notShownFit": 23,
+              "unclearShown": 8,
+              "unclearNotShown": 28
+            },
+            "precision": 0.9831460674157303,
+            "recall": 0.8838383838383839
+          },
+          "words": {
+            "counts": {
+              "shownFit": 65,
+              "shownNotFit": 2,
+              "notShownFit": 1,
+              "unclearShown": 5,
+              "unclearNotShown": 7
+            },
+            "precision": 0.9701492537313433,
+            "recall": 0.9848484848484849
+          },
+          "eventsPerWeek": 1.457725947521866,
+          "partiesPerTen": 0.30952380952380953
+        },
+        {
+          "threshold": 70,
+          "all": {
+            "counts": {
+              "shownFit": 219,
+              "shownNotFit": 2,
+              "notShownFit": 45,
+              "unclearShown": 5,
+              "unclearNotShown": 43
+            },
+            "precision": 0.9909502262443439,
+            "recall": 0.8295454545454546
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 156,
+              "shownNotFit": 1,
+              "notShownFit": 42,
+              "unclearShown": 2,
+              "unclearNotShown": 34
+            },
+            "precision": 0.9936305732484076,
+            "recall": 0.7878787878787878
+          },
+          "words": {
+            "counts": {
+              "shownFit": 63,
+              "shownNotFit": 1,
+              "notShownFit": 3,
+              "unclearShown": 3,
+              "unclearNotShown": 9
+            },
+            "precision": 0.984375,
+            "recall": 0.9545454545454546
+          },
+          "eventsPerWeek": 1.2228701004211207,
+          "partiesPerTen": 0.2976190476190476
+        },
+        {
+          "threshold": 80,
+          "all": {
+            "counts": {
+              "shownFit": 197,
+              "shownNotFit": 0,
+              "notShownFit": 67,
+              "unclearShown": 1,
+              "unclearNotShown": 47
+            },
+            "precision": 1,
+            "recall": 0.7462121212121212
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 137,
+              "shownNotFit": 0,
+              "notShownFit": 61,
+              "unclearShown": 0,
+              "unclearNotShown": 36
+            },
+            "precision": 1,
+            "recall": 0.6919191919191919
+          },
+          "words": {
+            "counts": {
+              "shownFit": 60,
+              "shownNotFit": 0,
+              "notShownFit": 6,
+              "unclearShown": 1,
+              "unclearNotShown": 11
+            },
+            "precision": 1,
+            "recall": 0.9090909090909091
+          },
+          "eventsPerWeek": 1.0366051182377714,
+          "partiesPerTen": 0.2777777777777778
+        },
+        {
+          "threshold": 90,
+          "all": {
+            "counts": {
+              "shownFit": 171,
+              "shownNotFit": 0,
+              "notShownFit": 93,
+              "unclearShown": 0,
+              "unclearNotShown": 48
+            },
+            "precision": 1,
+            "recall": 0.6477272727272727
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 116,
+              "shownNotFit": 0,
+              "notShownFit": 82,
+              "unclearShown": 0,
+              "unclearNotShown": 36
+            },
+            "precision": 1,
+            "recall": 0.5858585858585859
+          },
+          "words": {
+            "counts": {
+              "shownFit": 55,
+              "shownNotFit": 0,
+              "notShownFit": 11,
+              "unclearShown": 0,
+              "unclearNotShown": 12
+            },
+            "precision": 1,
+            "recall": 0.8333333333333334
+          },
+          "eventsPerWeek": 0.8503401360544218,
+          "partiesPerTen": 0.2619047619047619
+        }
+      ]
+    },
+    {
+      "method": "embed",
+      "unit": "cosine, openai/text-embedding-3-small",
+      "rows": [
+        {
+          "threshold": 0.2,
+          "all": {
+            "counts": {
+              "shownFit": 79,
+              "shownNotFit": 888,
+              "notShownFit": 9,
+              "unclearShown": 13,
+              "unclearNotShown": 3
+            },
+            "precision": 0.08169596690796277,
+            "recall": 0.8977272727272727
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 60,
+              "shownNotFit": 582,
+              "notShownFit": 6,
+              "unclearShown": 10,
+              "unclearNotShown": 2
+            },
+            "precision": 0.09345794392523364,
+            "recall": 0.9090909090909091
+          },
+          "words": {
+            "counts": {
+              "shownFit": 19,
+              "shownNotFit": 306,
+              "notShownFit": 3,
+              "unclearShown": 3,
+              "unclearNotShown": 1
+            },
+            "precision": 0.05846153846153846,
+            "recall": 0.8636363636363636
+          },
+          "eventsPerWeek": 18.75607385811467,
+          "partiesPerTen": 2.4761904761904763
+        },
+        {
+          "threshold": 0.25,
+          "all": {
+            "counts": {
+              "shownFit": 70,
+              "shownNotFit": 302,
+              "notShownFit": 18,
+              "unclearShown": 11,
+              "unclearNotShown": 5
+            },
+            "precision": 0.1881720430107527,
+            "recall": 0.7954545454545454
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 52,
+              "shownNotFit": 240,
+              "notShownFit": 14,
+              "unclearShown": 9,
+              "unclearNotShown": 3
+            },
+            "precision": 0.1780821917808219,
+            "recall": 0.7878787878787878
+          },
+          "words": {
+            "counts": {
+              "shownFit": 18,
+              "shownNotFit": 62,
+              "notShownFit": 4,
+              "unclearShown": 2,
+              "unclearNotShown": 2
+            },
+            "precision": 0.225,
+            "recall": 0.8181818181818182
+          },
+          "eventsPerWeek": 7.8231292517006805,
+          "partiesPerTen": 0.726190476190476
+        },
+        {
+          "threshold": 0.3,
+          "all": {
+            "counts": {
+              "shownFit": 59,
+              "shownNotFit": 94,
+              "notShownFit": 29,
+              "unclearShown": 5,
+              "unclearNotShown": 11
+            },
+            "precision": 0.38562091503267976,
+            "recall": 0.6704545454545454
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 46,
+              "shownNotFit": 83,
+              "notShownFit": 20,
+              "unclearShown": 4,
+              "unclearNotShown": 8
+            },
+            "precision": 0.35658914728682173,
+            "recall": 0.696969696969697
+          },
+          "words": {
+            "counts": {
+              "shownFit": 13,
+              "shownNotFit": 11,
+              "notShownFit": 9,
+              "unclearShown": 1,
+              "unclearNotShown": 3
+            },
+            "precision": 0.5416666666666666,
+            "recall": 0.5909090909090909
+          },
+          "eventsPerWeek": 3.3284742468415938,
+          "partiesPerTen": 0.25
+        },
+        {
+          "threshold": 0.35,
+          "all": {
+            "counts": {
+              "shownFit": 37,
+              "shownNotFit": 28,
+              "notShownFit": 51,
+              "unclearShown": 1,
+              "unclearNotShown": 15
+            },
+            "precision": 0.5692307692307692,
+            "recall": 0.42045454545454547
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 28,
+              "shownNotFit": 25,
+              "notShownFit": 38,
+              "unclearShown": 1,
+              "unclearNotShown": 11
+            },
+            "precision": 0.5283018867924528,
+            "recall": 0.42424242424242425
+          },
+          "words": {
+            "counts": {
+              "shownFit": 9,
+              "shownNotFit": 3,
+              "notShownFit": 13,
+              "unclearShown": 0,
+              "unclearNotShown": 4
+            },
+            "precision": 0.75,
+            "recall": 0.4090909090909091
+          },
+          "eventsPerWeek": 1.457725947521866,
+          "partiesPerTen": 0.07142857142857142
+        },
+        {
+          "threshold": 0.4,
+          "all": {
+            "counts": {
+              "shownFit": 23,
+              "shownNotFit": 3,
+              "notShownFit": 65,
+              "unclearShown": 1,
+              "unclearNotShown": 15
+            },
+            "precision": 0.8846153846153846,
+            "recall": 0.26136363636363635
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 16,
+              "shownNotFit": 3,
+              "notShownFit": 50,
+              "unclearShown": 1,
+              "unclearNotShown": 11
+            },
+            "precision": 0.8421052631578947,
+            "recall": 0.24242424242424243
+          },
+          "words": {
+            "counts": {
+              "shownFit": 7,
+              "shownNotFit": 0,
+              "notShownFit": 15,
+              "unclearShown": 0,
+              "unclearNotShown": 4
+            },
+            "precision": 1,
+            "recall": 0.3181818181818182
+          },
+          "eventsPerWeek": 0.5102040816326531,
+          "partiesPerTen": 0.07142857142857142
+        },
+        {
+          "threshold": 0.45,
+          "all": {
+            "counts": {
+              "shownFit": 9,
+              "shownNotFit": 0,
+              "notShownFit": 79,
+              "unclearShown": 0,
+              "unclearNotShown": 16
+            },
+            "precision": 1,
+            "recall": 0.10227272727272728
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 5,
+              "shownNotFit": 0,
+              "notShownFit": 61,
+              "unclearShown": 0,
+              "unclearNotShown": 12
+            },
+            "precision": 1,
+            "recall": 0.07575757575757576
+          },
+          "words": {
+            "counts": {
+              "shownFit": 4,
+              "shownNotFit": 0,
+              "notShownFit": 18,
+              "unclearShown": 0,
+              "unclearNotShown": 4
+            },
+            "precision": 1,
+            "recall": 0.18181818181818182
+          },
+          "eventsPerWeek": 0.1457725947521866,
+          "partiesPerTen": 0.03571428571428571
+        },
+        {
+          "threshold": 0.5,
+          "all": {
+            "counts": {
+              "shownFit": 2,
+              "shownNotFit": 0,
+              "notShownFit": 86,
+              "unclearShown": 0,
+              "unclearNotShown": 16
+            },
+            "precision": 1,
+            "recall": 0.022727272727272728
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 0,
+              "shownNotFit": 0,
+              "notShownFit": 66,
+              "unclearShown": 0,
+              "unclearNotShown": 12
+            },
+            "precision": null,
+            "recall": 0
+          },
+          "words": {
+            "counts": {
+              "shownFit": 2,
+              "shownNotFit": 0,
+              "notShownFit": 20,
+              "unclearShown": 0,
+              "unclearNotShown": 4
+            },
+            "precision": 1,
+            "recall": 0.09090909090909091
+          },
+          "eventsPerWeek": 0,
+          "partiesPerTen": 0.023809523809523808
+        },
+        {
+          "threshold": 0.55,
+          "all": {
+            "counts": {
+              "shownFit": 1,
+              "shownNotFit": 0,
+              "notShownFit": 87,
+              "unclearShown": 0,
+              "unclearNotShown": 16
+            },
+            "precision": 1,
+            "recall": 0.011363636363636364
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 0,
+              "shownNotFit": 0,
+              "notShownFit": 66,
+              "unclearShown": 0,
+              "unclearNotShown": 12
+            },
+            "precision": null,
+            "recall": 0
+          },
+          "words": {
+            "counts": {
+              "shownFit": 1,
+              "shownNotFit": 0,
+              "notShownFit": 21,
+              "unclearShown": 0,
+              "unclearNotShown": 4
+            },
+            "precision": 1,
+            "recall": 0.045454545454545456
+          },
+          "eventsPerWeek": 0,
+          "partiesPerTen": 0.011904761904761904
+        },
+        {
+          "threshold": 0.6,
+          "all": {
+            "counts": {
+              "shownFit": 1,
+              "shownNotFit": 0,
+              "notShownFit": 87,
+              "unclearShown": 0,
+              "unclearNotShown": 16
+            },
+            "precision": 1,
+            "recall": 0.011363636363636364
+          },
+          "topics": {
+            "counts": {
+              "shownFit": 0,
+              "shownNotFit": 0,
+              "notShownFit": 66,
+              "unclearShown": 0,
+              "unclearNotShown": 12
+            },
+            "precision": null,
+            "recall": 0
+          },
+          "words": {
+            "counts": {
+              "shownFit": 1,
+              "shownNotFit": 0,
+              "notShownFit": 21,
+              "unclearShown": 0,
+              "unclearNotShown": 4
+            },
+            "precision": 1,
+            "recall": 0.045454545454545456
+          },
+          "eventsPerWeek": 0,
+          "partiesPerTen": 0.011904761904761904
+        }
+      ]
+    }
+  ],
+  "efficiency": [
+    {
+      "method": "today",
+      "efficiency": {
+        "calls": 333,
+        "failures": 0,
+        "costUsd": 0.046719099999999986,
+        "inputTokensPerItem": 1174.623188405797,
+        "outputTokensPerItem": 86.29710144927536,
+        "tokensCounted": 138,
+        "p50Ms": 1313,
+        "p95Ms": 2715
+      }
+    },
+    {
+      "method": "list",
+      "efficiency": {
+        "calls": 267,
+        "failures": 0,
+        "costUsd": 0.05142559999999997,
+        "inputTokensPerItem": 1408.768115942029,
+        "outputTokensPerItem": 158.3768115942029,
+        "tokensCounted": 138,
+        "p50Ms": 1844,
+        "p95Ms": 3412
+      }
+    },
+    {
+      "method": "judge",
+      "efficiency": {
+        "calls": 207,
+        "failures": 0,
+        "costUsd": 0.06720620000000002,
+        "inputTokensPerItem": 1664.768115942029,
+        "outputTokensPerItem": 313.59420289855075,
+        "tokensCounted": 138,
+        "p50Ms": 2579,
+        "p95Ms": 4445
+      }
+    },
+    {
+      "method": "score",
+      "efficiency": {
+        "calls": 207,
+        "failures": 0,
+        "costUsd": 0.14634049999999985,
+        "inputTokensPerItem": 1743.768115942029,
+        "outputTokensPerItem": 1065.1642512077294,
+        "tokensCounted": 207,
+        "p50Ms": 5202,
+        "p95Ms": 6880
+      }
+    },
+    {
+      "method": "embed",
+      "efficiency": {
+        "calls": 111,
+        "failures": 0,
+        "costUsd": 0.0006407199999999992,
+        "inputTokensPerItem": 288.61261261261245,
+        "outputTokensPerItem": 0,
+        "tokensCounted": 69,
+        "p50Ms": 24.63063063063063,
+        "p95Ms": 24.63063063063063
+      }
+    }
+  ]
+}

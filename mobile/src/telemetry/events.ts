@@ -2,9 +2,16 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
+import type { AnswerFacts, FeatureEvents, Timed, Topic, Topics } from './feature-events';
 import { scrubPath } from './scrub';
+
+export type * from './feature-events';
+export { TOPICS } from './feature-events';
+export { type Gate, POLICY, POLICY_CONSENT } from './policy';
 
 // The event registry (README.md, "Usage data"): every event the app may send to PostHog, each with the type of its
 // properties, as the P08 spec's table has them. `track` takes only a name from here and exactly its properties, so a
@@ -40,25 +47,159 @@ export type FriendshipHow = 'request_accepted' | 'invite_link_accepted';
 // An event without properties of its own.
 type None = Record<never, never>;
 
-export interface UsageEvents {
+// A flow's id (P08 ticket 18): a random UUID made on the phone by `flows.ts`, linked to nothing stored.
+export type ContextId = string;
+
+// The version of the events' shape, on every event: 2 since every event carries the envelope (P08 ticket 19), 3 since
+// an answer carries its topic and the features of ticket 21 have their own events. The dictionary of every event is
+// `docs/usage-events.md`, which a unit test holds to this file.
+export const SCHEMA_VERSION = 3;
+
+// Where an action began (P08 ticket 19): a button under an answer of the Assistant, a tapped notification, an invite
+// link, a 새내기 가이드, or else the tab it started under; `unknown` before any tab opened.
+export type Entry =
+  'assistant' | 'push' | 'invite_link' | 'guide' | 'map' | 'party_board' | 'events' | 'today' | 'me' | 'unknown';
+
+// What an action carries: its flow's id, and where it began. A friendship and a timetable import have a flow id only
+// while `POLICY.flowOutsideAssistant` is on; a 파티, a plan and a seat's booking always have one.
+export interface Started {
+  context_id?: ContextId;
+  entry: Entry;
+}
+
+// The main server's id of the request that answered, a UUID from its `X-Request-Id`. Sent only while
+// `POLICY.requestId` is on.
+export interface Answered {
+  request_id?: string;
+}
+
+// Why a kept origin was dropped with no action taking it: its 10 minutes passed, or another tab opened.
+export type DroppedReason = 'expired' | 'tab_changed';
+
+// What kind of answer the Assistant gave (`answerKind`): `text` for none of the seven, a refusal among them.
+export type AnswerKind = 'plan' | 'party' | 'event' | 'lookup' | 'study' | 'library' | 'fresh_guide' | 'text';
+
+// The answer an action started from, or `none`.
+export type Origin = AnswerKind | 'none';
+
+// The conversation's id and the turn of its question, from 1.
+export interface Turn {
+  context_id: ContextId;
+  turn: number;
+}
+
+// What every stage of an action that may start from an answer carries: the answer's kind, the flow's id, the turn of
+// the answer whose button was pressed (none for `origin: none`), and where the action began.
+export interface Flow extends Started {
+  origin: Origin;
+  // The topic of the answer the action started from (P08 ticket 21); none for `origin: none`, and only while
+  // `POLICY.answerTopic` is on.
+  origin_topic?: Topic;
+  turns?: number;
+}
+
+// A button under an answer: the task it starts (`save` a plan kept alone, `create` a 파티 with others, `join`, `book`),
+// or `route` (가는 길), which starts none.
+export type ActionButton = 'create' | 'save' | 'join' | 'book' | 'route';
+
+export type CancelHow = 'stopped' | 'new_conversation' | 'sent_again';
+
+// The set-up steps, in their order.
+export type OnboardingStep = 'onboarding_form' | 'interests' | 'first_run_question' | 'tab_tour';
+
+// The kinds of a tapped push, from the main server's Notification kind.
+export type PushKind = 'invitation' | 'join_request' | 'holder_note' | 'party_news' | 'other';
+
+// The 새내기 가이드's 12 guides, by their keys in the main server's content (`main-server/content/tutorial.yaml`). A key
+// not here sends no `guide_viewed`.
+export const GUIDE_KEYS = [
+  's-card',
+  'thousand-won-meals',
+  'lost-and-found',
+  'laptop-rental',
+  'kwanjeong',
+  'admin-shuttle',
+  'night-shuttle',
+  'health-clinic',
+  'counseling-center',
+  'art-museum',
+  'dure-practice-room',
+  'gwanaksan-engineering-trail',
+] as const;
+
+export type GuideKey = (typeof GUIDE_KEYS)[number];
+
+// What of the 새내기 가이드 was viewed: its list, or one guide.
+export type GuideViewed = 'list' | GuideKey;
+
+// How the Assistant was opened: its input took the focus, or the bar's middle raised it.
+export type AssistantOpenedHow = 'input_focused' | 'sheet_raised';
+
+// What the timetable's import left out, by its counts.
+export interface ImportCounts {
+  classes_added: number;
+  left_out_unsure: number;
+  left_out_rule: number;
+  left_out_over_limit: number;
+}
+
+// The events of ticket 21, the features' own, are in `feature-events.ts`.
+export interface UsageEvents extends FeatureEvents {
   app_opened: None;
   screen_viewed: { route: ScrubbedRoute };
-  assistant_reply_requested: None;
-  assistant_reply_completed: None;
-  assistant_reply_failed: Failure<ServerCode>;
-  party_creation_requested: { visibility: Visibility };
-  party_creation_completed: { visibility: Visibility };
-  party_creation_failed: { visibility: Visibility } & Failure<ServerCode>;
-  party_join_requested: { how: JoinHow };
-  party_join_completed: { how: JoinHow };
-  party_join_failed: { how: JoinHow } & Failure<ServerCode>;
-  friendship_creation_requested: { how: FriendshipHow };
-  friendship_creation_completed: { how: FriendshipHow };
-  friendship_creation_failed: { how: FriendshipHow } & Failure<ServerCode>;
-  seat_booking_requested: None;
-  seat_booking_completed: None;
-  seat_booking_failed: Failure<LibraryCode>;
-  api_request_failed: { route: ScrubbedRoute; method: Method; reason: Reason };
+  assistant_reply_requested: Turn;
+  assistant_reply_completed: Turn &
+    Answered &
+    Topics &
+    AnswerFacts & {
+      answer_kind: AnswerKind;
+      has_action: boolean;
+      steps: number;
+      duration_ms: number;
+    };
+  assistant_reply_failed: Turn & Answered & { duration_ms: number } & Failure<ServerCode>;
+  // An answer recalculated from its changed conditions, with no model (POST /assistant/answers; P08 ticket 19).
+  assistant_answer_requested: Turn;
+  assistant_answer_completed: Turn & Answered & { duration_ms: number };
+  assistant_answer_failed: Turn & Answered & { duration_ms: number } & Failure<ServerCode>;
+  // A pressed button's answer stopped being the origin of the next action, which never came (P08 ticket 19).
+  assistant_origin_dropped: {
+    context_id: ContextId;
+    turns: number;
+    origin: AnswerKind;
+    origin_topic?: Topic;
+    reason: DroppedReason;
+  };
+  assistant_reply_cancelled: Turn & { how: CancelHow };
+  assistant_action_pressed: Turn & Topics & { button: ActionButton; answer_kind: AnswerKind };
+  party_creation_requested: { visibility: Visibility } & Flow;
+  party_creation_completed: { visibility: Visibility } & Flow & Answered & Timed;
+  party_creation_failed: { visibility: Visibility } & Flow & Answered & Timed & Failure<ServerCode>;
+  party_join_requested: { how: JoinHow } & Flow;
+  party_join_completed: { how: JoinHow } & Flow & Answered & Timed;
+  party_join_failed: { how: JoinHow } & Flow & Answered & Timed & Failure<ServerCode>;
+  solo_plan_creation_requested: Flow;
+  solo_plan_creation_completed: Flow & Answered & Timed;
+  solo_plan_creation_failed: Flow & Answered & Timed & Failure<ServerCode>;
+  friendship_creation_requested: { how: FriendshipHow } & Started;
+  friendship_creation_completed: { how: FriendshipHow } & Started & Answered & Timed;
+  friendship_creation_failed: { how: FriendshipHow } & Started & Answered & Timed & Failure<ServerCode>;
+  seat_booking_requested: Flow;
+  seat_booking_completed: Flow & Timed;
+  seat_booking_failed: Flow & Timed & Failure<LibraryCode>;
+  api_request_failed: { route: ScrubbedRoute; method: Method; reason: Reason } & Answered;
+  friend_panel_opened: None;
+  assistant_opened: { how: AssistantOpenedHow };
+  onboarding_step: { step: OnboardingStep; skipped: boolean };
+  timetable_import_requested: Started;
+  timetable_import_completed: ImportCounts & Started & Answered & { duration_ms: number };
+  timetable_import_failed: Started & Answered & { duration_ms: number } & Failure<ServerCode>;
+  timetable_class_added: { from_last_import: boolean };
+  timetable_class_changed: { from_last_import: boolean };
+  timetable_class_deleted: { from_last_import: boolean };
+  // `push_id`: the random id the main server put in the push, only while `POLICY.pushSent` is on.
+  push_opened: { kind: PushKind; push_id?: string };
+  guide_viewed: { guide: GuideViewed };
 }
 
 export type EventName = keyof UsageEvents;
@@ -66,7 +207,9 @@ export type EventName = keyof UsageEvents;
 // What `track` takes after the name: nothing for an event without properties, otherwise exactly its properties.
 export type PropertiesOf<Name extends EventName> = None extends UsageEvents[Name] ? [] : [UsageEvents[Name]];
 
-// What every event carries besides its own properties, added by the layer.
+// What every event carries besides its own properties, added by the layer: the build, and since P08 ticket 19 the
+// over-the-air update, the events' version, the PostHog SDK's own session (the same value as its `$session_id`) and
+// the scrubbed route of the screen the event was sent on, once the root layout told one.
 export interface CommonProperties {
   source: 'app';
   app_version: string;
@@ -74,6 +217,13 @@ export interface CommonProperties {
   release_commit: string;
   runtime_version: string;
   platform: string;
+  ota_update_id: string;
+  schema_version: typeof SCHEMA_VERSION;
+  session_id?: string;
+  screen?: ScrubbedRoute;
+  // The Tour's Practice is on (P08 ticket 21): what the event tells happened on Practice's own data, and the main
+  // server heard none of it. Left out otherwise, and while `POLICY.tour` is off.
+  practice?: true;
 }
 
 // A word of a route, as `scrub.ts` keeps it, and a word of the main server's codes.
@@ -93,6 +243,13 @@ export function scrubbedRoute(pathOrUrl: string): ScrubbedRoute {
 // What `scrubPath` gives: each segment a route word, `:id` or empty.
 function isScrubbed(path: string): path is ScrubbedRoute {
   return path.split('/').every((segment) => segment === '' || segment === ':id' || ROUTE_WORD.test(segment));
+}
+
+const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu;
+
+// A value as an id may be sent: a UUID, in small letters, or null for anything else.
+export function uuidOrNull(value: unknown): string | null {
+  return typeof value === 'string' && UUID.test(value) ? value.toLowerCase() : null;
 }
 
 function isServerCode(code: string): code is ServerCode {
