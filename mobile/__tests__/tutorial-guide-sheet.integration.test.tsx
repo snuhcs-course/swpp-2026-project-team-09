@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -101,12 +102,13 @@ describe("a quest's guide in the sheet", () => {
     expect(row.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
   });
 
-  it('keeps the step’s button in that one row, 길찾기 by its shared word', async () => {
+  // 길찾기 stands at the end of the place line, by its shared word (P06 ticket 146).
+  it('keeps 퀘스트에 넣기 in that row, and 길찾기 by its shared word at the place line', async () => {
     await openGuide('lost-and-found');
 
     const row = within(screen.getByTestId('guide-actions'));
-    expect(row.getByRole('button', { name: '길찾기' })).toBeVisible();
     expect(row.getByRole('button', { name: '퀘스트에 넣기' })).toBeVisible();
+    expect(within(screen.getByTestId('guide-place')).getByRole('button', { name: '길찾기' })).toBeVisible();
   });
 
   // 관정's first step is at a place, so its sheet opens low (P06 ticket 120): one pull closes it.
