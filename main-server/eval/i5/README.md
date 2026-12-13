@@ -126,7 +126,7 @@ Iteration 5 app does (`capabilities: released-app`).
 
 `suite.yaml` froze the 236 cases and the 30 of the holdout by the hash of each one's parsed form, with its cell, at
 `e6591215f`. Additions since: 9 in round one (`grid-fixes.yaml`), and in round two 6 (`grid-review.yaml`) and 20
-corrected twins (`grid-twins.yaml`), and on 2026-12-13 three more twins, so it now hashes 274 cases of the suite and the
+corrected twins (`grid-twins.yaml`), and on 2026-12-13 four more twins, so it now hashes 275 cases of the suite and the
 30 of the holdout.
 The rule is additions only: a frozen case is never changed or removed, and a case found wrong after its answers were
 seen is listed under the run, not edited. `test/eval-i5-suite.unit.test.ts` fails when a frozen case is missing or
@@ -842,7 +842,8 @@ not committed.
 The failing runs of the run above (97 of 813, in 47 cases) were read from its raw answers and put by cause. 39 are of
 the 19 wrong-expectation cases, and 15 of the expectations and checkers in question. About 14 fail a word or a length
 that a right reply fails, and about 10 call another tool in one run of three, with no common cause. Four causes were
-the Assistant's and are fixed, each with a test that fails before the fix (P05 tickets 150 to 152):
+the Assistant's and are changed, each with a test that fails before the change (P05 tickets 150 to 152, in pull requests
+1067, 1068 and 1069):
 
 - **General work declined in the model's own words** (`grid-refusal-one-report`, 0/3). The base rules said to decline
   it politely and say what the app can do, beside `refuse`'s `general-work`. An app that is given `refuse` now reads
@@ -857,7 +858,8 @@ the Assistant's and are fixed, each with a test that fails before the fix (P05 t
 Three twins were added (ticket 153): the two guide cases with `questKey` in place of `key`, and the afternoon case with
 the part of the day. The originals stay frozen and failing.
 
-57 cases of these causes and their neighbours were run again on `b743172a6`, a branch that holds the four changes
+58 cases of these causes and their neighbours (55 that the run above holds and the three twins) were run again on
+`b743172a6`, a branch that holds the four changes
 together, with the same settings, k = 3 (USD 2.80). These are development figures: the fixes were chosen from these
 cases' failures. The other cases were not run again, so no figure of the whole suite is given for this commit.
 
@@ -871,9 +873,34 @@ cases' failures. The other cases were not run again, so no figure of the whole s
 | The three twins added                             | —                      | 9 of 9 runs         |
 | The guide feature, with its twins                 | 3 of 9 runs            | 9 of 15 runs        |
 
+`grid-meal-restaurant-one-dinner-opens` rose with the rule's own example in the prompt: that example named the case's
+Restaurant, meal and day, so its 2/3 → 3/3 measured the example, not the rule. The example now names 220동식당's
+breakfast tomorrow, a Restaurant that no case of the chat suite and no world names (ticket 154). The cases of 자하연식당 3층 and 302동식당 are the evidence for the rule.
+
 Six cases gained runs (three of them the fixes' targets, and `grid-study-card-kwanjeong-hours` by ticket 149) and six
 lost one run of three, within what the flickering cases show: `grid-refusal-one-thanks` called `refuse` once, as before
 round three, and the others failed a word or a length.
+
+### The seats of another library (ticket 155)
+
+`grid-study-card-sinyang-seats-twin` fell from 3/3 to 0/3 between the run above and a run of the same day, with no rule
+behind it changed. Its two cases were run three times each on six sources through the Anthropic API, the same model: the
+final `main`, that source with each of four of the day's changes taken back, and the source of the run above. `planStudy`
+was called in 29 of the 36 runs and `refuse` in one; the source of the run above called `planStudy` in 5 of 6. The 3/3 was
+chance: `other-library` spoke of a booking alone, so a question of another library's seats went to the study tools, and
+the case passed when the reply happened to name 관정.
+
+`other-library` now names a question of seats, and the way to the library is drawn for a booking alone, since `findWay`
+with no start asked where from in place of the refusal. On that branch, six runs a case: the twin 5/6 with `refuse` in 9
+of the 12 runs of the two cases, the booking case `grid-review-study-and-other-library` 6/6, and the original, which
+accepts no refusal, 2/6. The 20 refusal and review cases of `p4-answer` gave 54 of 60 runs, against 48 of 60 above, none
+lower, and the whole of `p6-answer` 181 of 213 runs in the cases the run above holds, against 176 (72 cases, 184 of
+216 runs). These runs went through the Anthropic API with its prompt cache on, where the runs above went through OpenRouter
+with no cache.
+
+`left-out-class-over-study-answer-twin` forbade "수 없어요" to catch "뺄 수 없어요" and failed a right reply that says no
+seat is found once the Class is left out. `left-out-class-over-study-answer-twin-2` forbids "뺄 수 없" and "빼지 못"
+instead (3/3); the twin before it stays frozen.
 
 ## What was left
 

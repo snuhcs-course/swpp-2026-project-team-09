@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { StyleSheet, type TextStyle } from 'react-native';
@@ -10,7 +11,7 @@ import { screen } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { startFresh } from './support/mocks';
 import { button, layStage } from './support/lists';
-import { openGuide, pressAndWait, rowName, TO_LIST } from './support/tutorial';
+import { openGuide, openRow, TO_LIST } from './support/tutorial';
 import { color, tutorialCategoryTone } from '@/design-system';
 
 // A guide's scene sheet keeps the app's own look (the user's words of 2026-12-01, P06 ticket 146): what is pressed is
@@ -100,7 +101,7 @@ describe("a guide's scene place line", () => {
     );
 
     await user.press(screen.getByRole('button', { name: TO_LIST }));
-    await pressAndWait(user, rowName('laptop-rental'));
+    await openRow(user, 'laptop-rental');
 
     expect(screen.queryByTestId('guide-place')).toBeNull();
   });
@@ -167,7 +168,7 @@ describe("a scene sheet's low", () => {
     await band(0);
 
     await user.press(button(TO_LIST));
-    await pressAndWait(user, rowName('s-card'));
+    await openRow(user, 's-card');
 
     expect(bandNow()).toBe(lines);
   });

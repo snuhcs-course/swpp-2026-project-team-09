@@ -48,12 +48,20 @@ describe('Classes left out by a part of the day', () => {
     expect(skippedFor(DAY, { attendClasses: ['오후'] }, ['a', 'c', 'd'])).toEqual({ ids: ['a'] });
   });
 
-  it('asks which Class when the part holds none, as for a start no Class has', () => {
+  // "오늘 수업 다 휴강이래, 점심 뭐 먹지" on a day without Classes answered unknownClass with no Class to choose from, and
+  // no lunch was planned.
+  it('leaves nothing out for a part that holds no Class, on a day with Classes or with none', () => {
     const morning = DAY.slice(0, 2);
 
-    expect(skippedFor(morning, { skipClasses: ['오후'] }, [])).toEqual({
+    expect(skippedFor(morning, { skipClasses: ['오후'] }, [])).toEqual({ ids: [] });
+    expect(skippedFor([], { skipClasses: ['전부'] }, [])).toEqual({ ids: [] });
+    expect(skippedFor(morning, { skipClasses: ['오후', '09:30'] }, [])).toEqual({ ids: ['a'] });
+  });
+
+  it('still asks which Class for a start or a name that no Class has', () => {
+    expect(skippedFor(DAY.slice(0, 2), { skipClasses: ['오후', '14:00'] }, [])).toEqual({
       result: 'unknownClass',
-      unknown: ['오후'],
+      unknown: ['14:00'],
       classes: ['09:30 자료구조', '11:00 선형대수'],
     });
   });

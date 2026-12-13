@@ -92,10 +92,28 @@ describe('General work', () => {
   });
 });
 
+describe('Seats asked of a library other than 관정', () => {
+  // The case spoke of booking alone, so "신양 자리 있어?" from the library's card was planned with planStudy, which
+  // answered with the User's own free time and never said that only 관정's seats are known.
+  it('are refused as other-library, as a booking there is, and not planned as a place to study', () => {
+    const line = REFUSAL_RULES.split('\n').find((one) => one.includes('- other-library:'));
+    expect(line).toContain('or asked whether it has seats free');
+    expect(line).toContain('신양 자리 있어?');
+    expect(line).toContain('Never planStudy, findStudyNearby or a library tool for it');
+    // The way there is drawn for a booking asked, not for a question of seats: findWay with no start asks where
+    // from, and its question took the refusal's place.
+    expect(REFUSAL_RULES).toContain('and when the User asked to book there, also call findWay with it as to');
+  });
+});
+
 describe("A meal's hours that are not recorded", () => {
   // The rule gave no words for it, and "저녁 시작 시간은 데이터에 없어서 확인되지 않아요" spoke of the data.
   it('are said as not known, in words given, never as missing from the data', () => {
-    expect(HOURS_RULES).toContain('"학생회관식당은 오늘 저녁을 하지만, 몇 시부터인지는 확인되지 않아요."');
+    expect(HOURS_RULES).toContain('"220동식당은 내일 아침을 하지만, 몇 시부터인지는 확인되지 않아요."');
+    // The first example was word for word the right answer to the eval case grid-meal-restaurant-one-dinner-opens.
+    expect(HOURS_RULES).not.toContain('학생회관식당은 오늘 저녁을 하지만');
+    // The second was nearly the right answer to restaurant-hours-by-corner-twin. No case or world names 220동식당.
+    expect(HOURS_RULES).not.toContain('예술계식당은 내일 점심을 하지만');
     expect(HOURS_RULES).toContain('Never speak of data, records or collecting (데이터에 없어요');
   });
 });
