@@ -20,6 +20,7 @@ import type { KeptNotification } from '@/api/waiting-types';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
+import { MY_HIKE, RUN } from './support/party';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
@@ -194,6 +195,27 @@ describe('the marks', () => {
     expect(drawn(FRESH_MARK)).toBe(false);
     expect(drawn(MARK)).toBe(false);
     expect(drawn('기업 설명회')).toBe(true);
+  });
+});
+
+// Partitions: a recruiting 파티 a watched interest matches, which the User holds. Expected values: decision of
+// 2026-11-29 (`use-quest-scene.ts`), a Quest of the User's own opens its scene by its card's 퀘스트 보기, whichever
+// way its card was opened; a 파티 of others has no scene (P06 ticket 225).
+describe("a held 파티's mark", () => {
+  it("opens the Quest's own card, with 퀘스트 보기", async () => {
+    server.on('GET /quests/recruiting', { status: 200, body: [RUN] });
+    server.on('GET /quests', { status: 200, body: [{ ...MY_HIKE, id: RUN.id, title: RUN.title }] });
+    server.on('GET /interests/matches', {
+      status: 200,
+      body: { globalEvents: [{ id: JOB_FAIR.id, watched: true }], quests: [{ id: RUN.id, watched: true }] },
+    });
+    const user = await openMain();
+
+    await user.press(screen.getByRole('button', { name: RUN.title }));
+    await pass(500);
+
+    expect(card().getByRole('button', { name: '퀘스트 보기' })).toBeVisible();
+    expect(server.received('POST /assistant/answers')).toEqual([]);
   });
 });
 

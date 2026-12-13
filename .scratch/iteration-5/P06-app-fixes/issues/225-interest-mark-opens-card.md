@@ -17,6 +17,7 @@ A press on a mark goes where a press on any other marker goes: the event's or th
 - Under the keep rule an opened match of a watched interest leaves the map, and a card whose thing leaves the map closes. So the mark's items are held on the map while the open card is the mark's or one of its items', and leave once it closes.
 - `askOf` and the answer's failure toast are gone: nothing else used them.
 - The marks' names, looks and grouping do not change.
+- No new button: an event's card leads on by 같이 갈 사람 찾기, a recruiting 파티 of others by 참여하기, and a Quest of the User's own by 퀘스트 보기 to its scene, also when its card is opened from its mark. A recruiting 파티 of others has no scene (2026-11-29). A 일정 보기 on the cards was tried on 2026-12-13 and reverted for this rule.
 
 | Press on an interest mark | Was                                | Now                                       |
 | ------------------------- | ---------------------------------- | ----------------------------------------- |
@@ -32,10 +33,11 @@ A press on a mark goes where a press on any other marker goes: the event's or th
 - [x] The red dot goes as the card opens; the opened item stays on the map while the card is open.
 - [x] Once the card closes, an opened match of a watched interest leaves the map; a hashtag match stays.
 - [x] `askOf` and its tests are removed.
+- [x] The mark of a 파티 the User holds opens the Quest's own card, with 퀘스트 보기.
 
 ## Comments
 
 ### Agent usage (2026-12-13)
 
-- Agent time: about 45 minutes in one session (an estimate).
+- Agent time: about 100 minutes in one session, the reverted 일정 보기 included (an estimate).
 - Tokens (one session, no subagents; measured before the PR was opened): input about 5.54M, of which 5.43M cache reads, 113K cache writes and 86 uncached; output about 20K.
