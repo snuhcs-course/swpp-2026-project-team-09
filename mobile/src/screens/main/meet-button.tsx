@@ -34,11 +34,11 @@ export function useMeetAsk(
   };
 }
 
-// The words of the button that opens an interest mark's 파티's answer, as a 새내기 가이드 item's does.
+// The words of the button that opens an interest mark's item's answer, as a 새내기 가이드 item's does.
 export const ANSWER_WORDS = '일정 보기';
 
 // A card of the everyday map with its added action, the outlined one beside its own: "만나기" on a Friend's card,
-// beside its "파티 만들기"; "일정 보기" on the card of an interest mark's recruiting 파티, which asks
+// beside its "파티 만들기"; "일정 보기" on the card of an interest mark's event or 파티, which asks
 // the recalculation for it and opens it in the answer frame, as a press on an interest mark did; none on any other.
 export function useMeet<Shown extends { id: string; title: string; answer?: PlanInput }>(
   card: Shown,

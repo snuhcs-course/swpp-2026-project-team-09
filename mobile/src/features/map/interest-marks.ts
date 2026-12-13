@@ -13,7 +13,7 @@ import type { InterestMatches } from '@/api/interest-types';
 import type { RecruitingQuest } from '@/api/party-types';
 import type { GlobalEvent, LatLng } from '@/api/types';
 import type { KeptNotification } from '@/api/waiting-types';
-import { koreaDaysAfter, stepWhen } from '@/korea-time';
+import { koreaDateKey, koreaDaysAfter, stepWhen } from '@/korea-time';
 import type { MarkerLook } from '@/map';
 import { readCardAddress } from '@/push/card-address';
 import { type CardView, cardId, line } from './adapter';
@@ -263,9 +263,19 @@ function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
   return [card];
 }
 
+// An event a mark holds, with the answer its card's 일정 보기 opens: the day of its start, or today once it started.
+function withEventAnswer(card: CardView, starts: ReadonlyMap<string, string | null>, now: Date): CardView {
+  const start = starts.get(card.id);
+  if (card.kind !== 'global-event' || card.event === undefined || start === undefined) {
+    return card;
+  }
+  const date = koreaDateKey(new Date(Math.max(start === null ? 0 : Date.parse(start), now.getTime())));
+  return { ...card, answer: { kind: 'events', date, eventIds: [card.event.id] } };
+}
+
 // The map's cards with the marks: the events no mark holds are left out, but a Favorite Event stays (P06 ticket 01),
 // and each recruiting party a mark holds gets a card after the others, unless the map holds one already. Every other
-// card stays. A party's card carries the answer of its Quest, which its 일정 보기 opens (P06 ticket 225).
+// card stays. The cards of the marks' items carry the answer a press on the mark opened before (P06 ticket 225).
 export function cardsWithMarks(
   cards: readonly CardView[],
   marks: readonly InterestMark[],
@@ -281,7 +291,8 @@ export function cardsWithMarks(
   const kept = cards.filter(
     ({ id, kind, event }) => kind !== 'global-event' || shown.has(id) || event?.favorite === true,
   );
-  return [...kept, ...parties];
+  const starts = new Map(marks.flatMap(({ events }) => events.map(({ id, start }) => [id, start])));
+  return [...kept.map((card) => withEventAnswer(card, starts, now)), ...parties];
 }
 
 // A place's or a group's look with its mark's red dot or fade; any other look, and a plain mark's, as it is.

@@ -13,11 +13,11 @@ A press on an interest mark on the everyday map opens the Assistant's answer for
 
 A press on a mark goes where a press on any other marker goes: the event's or the 파티's card for a mark of one item, and the place's card for several items at one point, whose rows open each item's card.
 
-The card of a mark's recruiting 파티 leads on to its answer (asked for on 2026-12-13; an event has no scene of its own, so an event's card keeps 자세히 보기 and 같이 갈 사람 찾기, P06 ticket 106): "일정 보기", the outlined cell beside 참여하기 or 참여 신청 where 자세히 보기 stood. It asks the recalculation for the 파티's Quest (`{ kind: 'quests' }`, as a press on a mark of parties did) and opens the answer in the answer frame; a failure says "답을 가져오지 못했어요". The button is the one added action of a card (`useMeet`, beside 만나기 of a Friend's card), on a card that carries an `answer`, which `cardsWithMarks` gives a party's card only.
+The card of a mark's item leads on to the answer the press used to open (asked for on 2026-12-13): "일정 보기", the outlined cell beside the card's own button where "자세히 보기" stood (the event's name still opens its detail). It asks the recalculation for the event alone on its day (today once it started) or the 파티's Quest, and opens the answer in the answer frame; a failure says "답을 가져오지 못했어요". Only the cards of the marks' items have it (`cardsWithMarks` sets `answer`), so every other event card keeps 자세히 보기 and 같이 갈 사람 찾기 (P06 ticket 106). The button is the one added action of a card (`useMeet`, beside 만나기 of a Friend's card).
 
 - The red dot of the mark's items goes as the card opens: the items are kept as opened on this phone.
 - Under the keep rule an opened match of a watched interest leaves the map, and a card whose thing leaves the map closes. So the mark's items are held on the map while the open card is the mark's or one of its items', and leave once it closes.
-- `askOf` is gone; an event's answer is not asked from a card, and a 파티's is its card's `answer`.
+- `askOf` is gone; the answer of one item is the card's `answer`.
 - The marks' names, looks and grouping do not change.
 
 | Press on an interest mark | Was                                | Now                                       |
@@ -34,11 +34,11 @@ The card of a mark's recruiting 파티 leads on to its answer (asked for on 2026
 - [x] The red dot goes as the card opens; the opened item stays on the map while the card is open.
 - [x] Once the card closes, an opened match of a watched interest leaves the map; a hashtag match stays.
 - [x] `askOf` and its tests are removed.
-- [x] 일정 보기 on a mark's 파티 card opens its answer, and says so when it cannot be had; an event's card has none and keeps 자세히 보기.
+- [x] 일정 보기 on a mark's item's card opens its answer, and says so when it cannot be had; other event cards keep 자세히 보기.
 
 ## Comments
 
 ### Agent usage (2026-12-13)
 
-- Agent time: about 85 minutes in one session (an estimate).
+- Agent time: about 70 minutes in one session (an estimate).
 - Tokens (one session, no subagents; measured before the PR was opened): input about 5.54M, of which 5.43M cache reads, 113K cache writes and 86 uncached; output about 20K.
