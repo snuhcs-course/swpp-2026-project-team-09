@@ -7,7 +7,7 @@
 import type { LatLng } from '@/api/types';
 import type { LabelView } from '@/features/assistant/answer-labels';
 import { atPoint, type MapCamera } from '@/map';
-import { sceneLabelSide } from '@/screens/main/tutorial/scene-marks';
+import { sceneLabelSide, scenePins } from '@/screens/main/tutorial/scene-marks';
 
 // The side of a guide scene's chosen label (P06 ticket 145): right, else left, else above, as room allows at the camera
 // the map stands at; never under the sheet nor off the screen. Expected values: a view of 390 by 800 whose labels stay
@@ -40,5 +40,34 @@ describe("a scene's label", () => {
 
   it('stands at the right without a view yet', () => {
     expect(sceneLabelSide([at(360, 300)], 0, WORDS, null)).toBe('right');
+  });
+});
+
+// The chosen mark and its label are drawn over the pale ones (#962's review): every scene mark had one order, and the
+// later in the list was on top, so a pale mark could cover the chosen one's label.
+describe("a scene's chosen mark", () => {
+  it('is drawn over the pale ones', () => {
+    const guide = {
+      steps: [
+        { tab: '하나', title: '하나', name: '하나', place: { point: at(200, 300) } },
+        { tab: '둘', title: '둘', name: '둘', place: { point: at(220, 300) } },
+      ],
+    };
+    const pins = scenePins(
+      guide,
+      { kind: null, step: 0, spot: 0 },
+      (place) => ('point' in place ? place.point : null),
+      VIEW,
+    );
+
+    const chosen = pins.filter(
+      ({ look }) => look.kind === 'answer' && look.symbol?.type === 'dot' && look.symbol.role === 'pick',
+    );
+    const pale = pins.filter((pin) => !chosen.includes(pin));
+    expect(chosen).toHaveLength(1);
+    expect(pale.length).toBeGreaterThan(0);
+    for (const one of pale) {
+      expect(chosen[0]?.order ?? 0).toBeGreaterThan(one.order ?? 0);
+    }
   });
 });
