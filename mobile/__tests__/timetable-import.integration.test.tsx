@@ -4,22 +4,22 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import { pass, screen, shownAddress } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
 import { answered, startFresh } from './support/mocks';
-import { lesson, OCR, openMe, read, sixteen, tile, toast, twoClasses, untilToast } from './support/timetable-import';
+import { lesson, openMe, read, sixteen, tile, toast, twoClasses, untilToast } from './support/timetable-import';
 import { ApiError } from '@/api/errors';
 import { mockClient } from '@/api/mock/client';
 import type { Place } from '@/api/types';
-import type { OcrReading } from '@/features/timetable-ocr/native-ocr';
 import type { Reading } from '@/features/timetable-ocr/server-reading';
 import { addEmptyVersion, readVersions } from '@/features/timetable/versions';
 import { agreeToReading } from '@/storage/reading-notice';
 
-// `이미지로 불러오기` on 내 정보's week card (P13-04, P15-52), with a fake native module, a fake picker and a fake main
+// `이미지로 불러오기` on 내 정보's week card (P13-04, P15-52), with a fake picker and a fake main
 // server's reading, against the mocks, which start from one version, `2026-2학기`, with the frame's four classes. The
 // phone never reads the picture itself (P06 ticket 212).
 
@@ -43,11 +43,6 @@ jest.mock('expo-file-system', () => ({
   })),
 }));
 
-let mockReading: () => Promise<OcrReading> = () => Promise.resolve({ kind: 'read', result: OCR });
-jest.mock('@/features/timetable-ocr/native-ocr', () => ({
-  readImageText: (): Promise<OcrReading> => mockReading(),
-}));
-
 // The main server's answer, as the app makes it a reading.
 let mockRead: (places: readonly Place[]) => Reading = () => read(null, []);
 jest.mock('@/features/timetable-ocr/server-reading', () => ({
@@ -62,7 +57,6 @@ beforeEach(async () => {
   await startFresh();
   givePhone({ permission: 'granted', position: ON_CAMPUS });
   await agreeToReading();
-  mockReading = (): Promise<OcrReading> => Promise.resolve({ kind: 'read', result: OCR });
   mockRead = (): Reading => read(null, []);
   mockDeleted.length = 0;
   sent = jest.spyOn(mockClient, 'readTimetableImage').mockResolvedValue({ kind: 'none' });
@@ -110,14 +104,14 @@ describe('reading', () => {
     expect(screen.queryByTestId('timetable-reading')).toBeNull();
   });
 
-  it('sends the picture with the grid its pixels give, and without the native module sends it with none', async () => {
-    mockReading = (): Promise<OcrReading> => Promise.resolve({ kind: 'unavailable' });
+  // P06 ticket 213: the main server finds the class blocks on the picture.
+  it('sends the picture alone', async () => {
     const user = await openMe();
 
     await user.press(tile());
     await untilToast();
 
-    expect(sent).toHaveBeenCalledWith('cGljdHVyZQ==', null);
+    expect(sent).toHaveBeenCalledWith('cGljdHVyZQ==');
   });
 });
 

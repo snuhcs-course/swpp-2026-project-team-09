@@ -13,16 +13,16 @@ A question asked from an event's card ("「해외탐방 설명회」(행사)에 
 
 ## What changes
 
-| | Was | Now |
-| --- | --- | --- |
-| The app's request from an event card | The name in the words only | Also `context.card = { kind: 'event', key: <event id> }` |
-| What the model reads after the message | Nothing for an event | `[Card: event <id>]` |
-| The tool for one event | None: `searchGlobalEvents` by the name | `readGlobalEvent(id)`: one published event that has not ended, its description whole up to 6,000 characters (`descriptionCut: true` past it), times, place, post address; given to every app |
-| The description's wrapping | Others' text | Others' text, unchanged |
-| An unknown, draft, or ended id | (no key) | `result: 'none'` with the reason; the rule says to go by the name then, as for a guide key not found |
-| A card key that is not a UUID | (no key) | The request is refused (400), as a card of an unknown kind is |
-| `searchGlobalEvents`'s candidates | 150 characters each | 150 characters each, unchanged |
-| `CARD_CONTEXT_RULE` | 행사: searchGlobalEvents | 행사: readGlobalEvent with the line's id, else searchGlobalEvents; a question about one event (summary, speaker, how to apply) is answered from the whole description, and when it does not hold the answer the reply says so plainly |
+|                                        | Was                                    | Now                                                                                                                                                                                                                                   |
+| -------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The app's request from an event card   | The name in the words only             | Also `context.card = { kind: 'event', key: <event id> }`                                                                                                                                                                              |
+| What the model reads after the message | Nothing for an event                   | `[Card: event <id>]`                                                                                                                                                                                                                  |
+| The tool for one event                 | None: `searchGlobalEvents` by the name | `readGlobalEvent(id)`: one published event that has not ended, its description whole up to 6,000 characters (`descriptionCut: true` past it), times, place, post address; given to every app                                          |
+| The description's wrapping             | Others' text                           | Others' text, unchanged                                                                                                                                                                                                               |
+| An unknown, draft, or ended id         | (no key)                               | `result: 'none'` with the reason; the rule says to go by the name then, as for a guide key not found                                                                                                                                  |
+| A card key that is not a UUID          | (no key)                               | The request is refused (400), as a card of an unknown kind is                                                                                                                                                                         |
+| `searchGlobalEvents`'s candidates      | 150 characters each                    | 150 characters each, unchanged                                                                                                                                                                                                        |
+| `CARD_CONTEXT_RULE`                    | 행사: searchGlobalEvents               | 행사: readGlobalEvent with the line's id, else searchGlobalEvents; a question about one event (summary, speaker, how to apply) is answered from the whole description, and when it does not hold the answer the reply says so plainly |
 
 The bound: the longest description the collectors parse from their saved campus pages (`worker-server/test/pages/`) is 3,634 characters (an extra.snu.ac.kr programme), and the others are 312 to 1,456. 6,000 keeps any such post whole while a body of many pages cannot fill the model's context.
 

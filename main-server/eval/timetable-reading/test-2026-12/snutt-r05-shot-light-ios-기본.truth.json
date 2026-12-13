@@ -1,0 +1,115 @@
+{
+  "screenshot": "snutt-r05-shot-light-ios-기본.png",
+  "app": "SNUTT",
+  "title": "r5",
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "고급 역학",
+      "roomLine": "28-101",
+      "building": "28",
+      "room": "101"
+    },
+    {
+      "weekday": "monday",
+      "start": "13:30",
+      "end": "15:20",
+      "name": "빅데이터 천문학",
+      "roomLine": "19-210",
+      "building": "19",
+      "room": "210"
+    },
+    {
+      "weekday": "monday",
+      "start": "15:30",
+      "end": "16:45",
+      "name": "고급 양자물리",
+      "roomLine": "28-101",
+      "building": "28",
+      "room": "101"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "인문사회계를 위한 우주천문학",
+      "roomLine": "56-105",
+      "building": "56",
+      "room": "105"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "은하와 우주",
+      "roomLine": "19-210",
+      "building": "19",
+      "room": "210"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "16:00",
+      "end": "17:50",
+      "name": "물리학실험 2",
+      "roomLine": "26-303",
+      "building": "26",
+      "room": "303"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "고급 역학",
+      "roomLine": "28-101",
+      "building": "28",
+      "room": "101"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "13:30",
+      "end": "15:20",
+      "name": "빅데이터 천문학",
+      "roomLine": "19-210",
+      "building": "19",
+      "room": "210"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "15:30",
+      "end": "16:45",
+      "name": "고급 양자물리",
+      "roomLine": "28-101",
+      "building": "28",
+      "room": "101"
+    },
+    {
+      "weekday": "thursday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "인문사회계를 위한 우주천문학",
+      "roomLine": "56-105",
+      "building": "56",
+      "room": "105"
+    },
+    {
+      "weekday": "thursday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "은하와 우주",
+      "roomLine": "19-210",
+      "building": "19",
+      "room": "210"
+    },
+    {
+      "weekday": "thursday",
+      "start": "16:00",
+      "end": "17:50",
+      "name": "물리학실험",
+      "roomLine": "26-306",
+      "building": "26",
+      "room": "306"
+    }
+  ]
+}

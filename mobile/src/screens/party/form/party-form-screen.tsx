@@ -15,6 +15,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -30,7 +31,7 @@ import {
   placesQuery,
   questQuery,
 } from '@/api/queries';
-import { ErrorState, FloorButtons, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
+import { ErrorState, FullScreenPanel, LoadingState, space, useToastAbove } from '@/design-system';
 import { type HeldProposal, heldProposal } from '@/features/party/held-proposal';
 import type { Missing } from '@/features/party/making';
 import { withDay } from '@/features/party/quest-day';
@@ -42,12 +43,11 @@ import { BoardRow, CapacityRow, FriendsRow, VisibilityRows } from './party-form-
 import { FormSectionTitle, FormSteps } from './form-steps';
 import { clearDay, EventDayRows } from './plan-box';
 import { wordsOf } from './form-words';
+import { FormFooter, useFooterLine } from './mark';
 import { PosterRow, TextInPlace, TitleInPlace } from './preview-fields';
 import { proposalStart } from './proposal-start';
 import { eventOfQuest, type FormProps, type FormState, useFormState } from './use-form-state';
 import { noticePlace } from '../../notice-place';
-
-const FOOTER = 81;
 
 type Frames = RefObject<Partial<Record<Missing, View | null>>>;
 
@@ -189,13 +189,15 @@ interface PageProps {
 }
 
 // The form's page. Its button is always pressable, but in an edit only once something changed: with a required field
-// left empty, it marks them and scrolls to the first. Back leaves an edit's changes unsent.
+// left empty, it marks them and scrolls to the first. Over the button a grey line names those fields before any press
+// (P06 ticket 222). Back leaves an edit's changes unsent.
 function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   const scroll = useRef<ScrollView>(null);
   const body = useRef<View>(null);
   const frames: Frames = useRef({});
   const kept = useKeptHeight();
-  useToastAbove(noticePlace({ kind: 'footer', height: FOOTER }, 0).bottom, useIsFocused());
+  const floor = useFooterLine(state.missing);
+  useToastAbove(noticePlace({ kind: 'footer', height: floor.height }, 0).bottom, useIsFocused());
   const words = wordsOf(props.quest, state.form.visibility === 'public', state.alone);
   const submit = (): void => {
     dismissKeyboard();
@@ -207,7 +209,7 @@ function Page({ state, props, onChooseEvent }: PageProps): ReactElement {
   const main = { label: words.submit, onPress: submit, busy: state.saving, disabled: state.editing && !state.changed };
   return (
     <FullScreenPanel
-      footer={<FloorButtons main={main} />}
+      footer={<FormFooter line={floor.line} main={main} />}
       footerHidesForKeyboard
       leave={{ kind: 'back', onPress: router.back }}
       scrollRef={scroll}

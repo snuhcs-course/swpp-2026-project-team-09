@@ -3,6 +3,7 @@
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -68,8 +69,18 @@ function isUsedGrid(value: unknown): value is boolean | undefined {
   return value === undefined || typeof value === 'boolean';
 }
 
+// `times` holds three numbers, or is absent from a server before P06 ticket 213.
+function isTimes(value: unknown): boolean {
+  return (
+    value === undefined || ['findingMs', 'modelMs', 'checksMs'].every((name) => typeof field(value, name) === 'number')
+  );
+}
+
 export function isTimetableReading(value: unknown): value is ServerTimetableReading {
   const kind = field(value, 'kind');
+  if (!isTimes(field(value, 'times'))) {
+    return false;
+  }
   if (kind === 'none') {
     return true;
   }
@@ -92,6 +103,6 @@ export function isTimetableReading(value: unknown): value is ServerTimetableRead
 export const READING_TIMEOUT_MS = 25_000;
 
 export const timetableReadingClient: Pick<ApiClient, 'readTimetableImage'> = {
-  readTimetableImage: (image, grid) =>
-    call('POST', '/timetable/readings', isTimetableReading, { body: { image, grid }, timeoutMs: READING_TIMEOUT_MS }),
+  readTimetableImage: (image) =>
+    call('POST', '/timetable/readings', isTimetableReading, { body: { image }, timeoutMs: READING_TIMEOUT_MS }),
 };

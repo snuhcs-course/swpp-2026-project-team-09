@@ -1,6 +1,6 @@
 categories:
   - { key: life, label: 생활 }
-  - { key: study, label: 공부·학사 }
+  - { key: study, label: 공부 }
 quests:
   - key: s-card
     order: 1

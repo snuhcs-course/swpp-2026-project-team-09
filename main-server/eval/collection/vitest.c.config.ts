@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fileURLToPath } from 'node:url';
@@ -13,7 +14,13 @@ export default defineConfig({
   test: {
     name: 'eval-collection-c',
     root: fileURLToPath(new URL('../..', import.meta.url)),
-    include: ['eval/collection/c.run.ts', 'eval/collection/c-experiments.run.ts'],
+    include: [
+      'eval/collection/c.run.ts',
+      'eval/collection/c-today.run.ts',
+      'eval/collection/c-experiments.run.ts',
+      'eval/collection/c-lab.run.ts',
+      'eval/collection/c-course.run.ts',
+    ],
     testTimeout: 60 * 60 * 1000,
     globals: true,
   },

@@ -3,12 +3,15 @@
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
+import { FriendLevel } from '../generated/prisma/client.js';
 import { levelSeen } from '../location-sharing/friend-level.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { holdOneQuest } from '../usage/party-counts.js';
 import { type FriendshipHow } from '../usage/usage-events.js';
 import { friendsMade, UsageService } from '../usage/usage.service.js';
 
@@ -26,8 +29,20 @@ export class FriendsMadeNotices {
     private readonly usage: UsageService,
   ) {}
 
+  // A Friend's level changed by the User: Location Sharing for that Friend is on above `timetable`. A change to the
+  // same level sends nothing (P08 ticket 18).
+  levelChanged(userId: string, before: FriendLevel, level: FriendLevel): void {
+    if (before === level) {
+      return;
+    }
+    this.usage.sent(userId, 'location_sharing_changed', { what: 'friend', on: level !== FriendLevel.timetable, level });
+  }
+
   async made(accepterId: string, otherId: string, how: FriendshipHow): Promise<void> {
-    friendsMade(this.usage, { userAId: accepterId, userBId: otherId }, how);
+    // Whether the two hold one Quest, read after the commit (P08 ticket 18).
+    friendsMade(this.usage, { userAId: accepterId, userBId: otherId }, how, () =>
+      holdOneQuest(this.prisma, accepterId, otherId),
+    );
     await this.tell(accepterId, otherId);
   }
 

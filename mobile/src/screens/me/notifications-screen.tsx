@@ -13,10 +13,12 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
+import { noteNoticePressed } from '@/telemetry';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import {
@@ -150,6 +152,7 @@ export function NoticeRow({
       fresh={fresh}
       notice={notice}
       onPress={() => {
+        noteNoticePressed(notice.kind);
         press(notice);
       }}
       trailing={trailing}

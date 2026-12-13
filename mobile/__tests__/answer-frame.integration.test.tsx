@@ -7,9 +7,12 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-23  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
+import { color } from '@/design-system';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
@@ -169,15 +172,18 @@ describe('what gives way to the frame', () => {
     expect(screen.getByTestId('map-card')).toBeVisible();
   });
 
-  it('opens no card on a press on a marker', async () => {
+  // While a question is open the everyday map's marks are not drawn (P06 ticket 112), so none can be pressed for a
+  // card; they come back with ✕.
+  it('draws no marker to press for a card, and brings it back with no card after ✕', async () => {
     const user = await openMain();
     await ask(user);
 
-    await press(user, DINNER);
-
+    expect(screen.queryByRole('button', { name: DINNER })).toBeNull();
     expect(screen.queryByTestId('map-card')).toBeNull();
     await user.press(screen.getByRole('button', { name: CLOSE }));
+    await pass(500);
     expect(screen.queryByTestId('map-card')).toBeNull();
+    expect(screen.getByRole('button', { name: DINNER })).toBeOnTheScreen();
   });
 });
 
@@ -303,6 +309,8 @@ describe('the bar and the keyboard', () => {
     await showKeyboard(KEYBOARD);
 
     expect(screen.getByText(NOTICE)).toBeVisible();
+    // P06 ticket 222: the notice's pill has the outline of the example chips over it.
+    expect(screen.getByText(NOTICE).parent).toHaveStyle({ borderWidth: 1, borderColor: color.borderStrong });
   });
 
   it('says it no more once something is asked', async () => {

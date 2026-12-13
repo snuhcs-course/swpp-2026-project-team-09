@@ -13,13 +13,13 @@ Native files: none. Releases: the main server only.
 
 ## Cases
 
-| Asker's starting place | Next item after the meal | Order of the plans | `planned.order` | Reply |
-|---|---|---|---|---|
-| Known (Class before, or location now) | any | Least walking (there and on), largest walk, start, key: unchanged | absent | Why first, as now ("가장 가까워서 …") |
-| Not known | A Class with a Place | Least walking on to that Place first (as before), then earliest start, longest time to eat, key | "Not by nearness: … the least walking on to the User's next item at 〈Place〉." | Never "가까워요"; e.g. "어디서 출발하는지 몰라서 …", may ask "어디서 출발해요?" |
-| Not known | None, or one with no Place | Earliest start, then longest time to eat, then key | "Not by nearness: … the earliest start, then the longest time to eat." | As above |
-| Not known, with a Friend whose way is known | any | The Friend's known walking first, then as above | as above | As above |
-| A Plan with under 30 minutes for someone | any | After those with 30, as now, ordered within by the rows above | as above | As above |
+| Asker's starting place                      | Next item after the meal   | Order of the plans                                                                              | `planned.order`                                                                 | Reply                                                                           |
+| ------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Known (Class before, or location now)       | any                        | Least walking (there and on), largest walk, start, key: unchanged                               | absent                                                                          | Why first, as now ("가장 가까워서 …")                                           |
+| Not known                                   | A Class with a Place       | Least walking on to that Place first (as before), then earliest start, longest time to eat, key | "Not by nearness: … the least walking on to the User's next item at 〈Place〉." | Never "가까워요"; e.g. "어디서 출발하는지 몰라서 …", may ask "어디서 출발해요?" |
+| Not known                                   | None, or one with no Place | Earliest start, then longest time to eat, then key                                              | "Not by nearness: … the earliest start, then the longest time to eat."          | As above                                                                        |
+| Not known, with a Friend whose way is known | any                        | The Friend's known walking first, then as above                                                 | as above                                                                        | As above                                                                        |
+| A Plan with under 30 minutes for someone    | any                        | After those with 30, as now, ordered within by the rows above                                   | as above                                                                        | As above                                                                        |
 
 Chosen: the earliest start, then the longest time to eat (the span until the Restaurant closes or the asker's next item), then the key. The walk on to the next fixed thing was already counted without an origin, so a day with a Class after lunch keeps that order.
 

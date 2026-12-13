@@ -11,6 +11,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { BadRequestException, ConflictException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
@@ -258,15 +259,18 @@ export class FriendsService {
   async setLevel(userId: string, friendUserId: string, level: FriendLevel): Promise<void> {
     const pair = pairOf(userId, friendUserId);
     const data = userId === pair.userAId ? { userALevel: level } : { userBLevel: level };
-    await this.visibility.announceRemovals(userId, async () => {
+    const before = await this.visibility.announceRemovals(userId, async () => {
+      const row = await this.prisma.friendship.findUnique({ where: { userAId_userBId: pair } });
       const { count } = await this.prisma.friendship.updateMany({
         where: { ...pair, acceptedAt: { not: null } },
         data,
       });
-      if (count === 0) {
+      if (count === 0 || row === null) {
         throw friendNotFound();
       }
+      return userId === pair.userAId ? row.userALevel : row.userBLevel;
     });
+    this.made.levelChanged(userId, before, level);
   }
 
   // For other features, such as one that lets a User act only towards a Friend.

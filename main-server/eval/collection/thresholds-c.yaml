@@ -2,13 +2,17 @@
 # AI-generated with Claude
 #
 # 2026-12-03  Opus 5.5   prompted by fyoon46
+# 2026-12-04  Opus 5.5   prompted by fyoon46
 ################################################################################
 
-# A DRAFT of set C's thresholds, for the user to rule on before any model is run on the held-out part. Every value is
-# `proposed`; none counts until the user rules on it and `status` says `ruled`. The measures are those of
-# score-c.ts (README, Set C): per session after periods become days, under the policy named, on the held-out part,
-# for both Sources together and reported per Source. r0, the rules alone, is the baseline: its values on the whole
-# set are in the README.
+# Set C's thresholds, RULED by the user on 2026-12-04 before any model read the held-out part. They were proposed on
+# 2026-12-03, before any result. On 2026-12-04, after the development results and before any held-out call, the user
+# ruled them as proposed except c.found, first proposed at 0.40 / 0.60 and ruled at 0.70 / 0.85: that raise was made
+# knowing the development figure (found 0.74-0.80 over the k = 3 runs), not the held-out one. The measures are those
+# of score-c.ts (SET-C.md): per session after periods become days, under the policy named, on the held-out part, for
+# both Sources together and reported per Source. r0, the rules alone, is the baseline: its values are in SET-C.md.
+status: ruled
+ruledOn: 2026-12-04
 policyScored: time-and-place
 alsoReported: day-alone
 
@@ -18,7 +22,7 @@ thresholds:
     kind: floor
     comparator: '>='
     value: 0.95
-    status: proposed
+    status: ruled
     reasoning: >-
       A wrong session reaches every User as a fact, while a missed one only waits as a Draft. Set A's C2 floor allows
       1/30 wrong (0.967); 0.95 is a little looser because set C is drawn at random and holds posts no hand-picked set
@@ -29,14 +33,15 @@ thresholds:
     kind: target
     comparator: '>='
     value: 0.98
-    status: proposed
+    status: ruled
     reasoning: 'Close to set A’s C2 target of none wrong, while leaving room for one or two in a held-out part of 140 posts.'
   - id: c.found.floor
     measure: 'Sessions published right ÷ sessions that may be published'
     kind: floor
     comparator: '>='
-    value: 0.40
-    status: proposed
+    value: 0.70
+    proposed: 0.40
+    status: ruled
     reasoning: >-
       r0 is 0.207 [0.16, 0.27] on the whole set (SNU Now 0.366, extra.snu 0.078). A floor near twice r0 asks the AI step
       to find more than the rules alone, without asking for posters it cannot read. Set A's C1 floor is 0.25, but set
@@ -45,25 +50,26 @@ thresholds:
     measure: 'Sessions published right ÷ sessions that may be published'
     kind: target
     comparator: '>='
-    value: 0.60
-    status: proposed
-    reasoning: 'Set A’s C1 target. Most of the rest are sittings whose time is only in a poster or a table row.'
+    value: 0.85
+    proposed: 0.60
+    status: ruled
+    reasoning: 'Set A’s C1 target. Most of the rest are sittings whose time is only in a poster or a table row. Ruled at 0.85 on 2026-12-04, after the development runs.'
   - id: c.events-recall.target
     measure: 'Posts with a session published ÷ posts that announce an event'
     kind: target
     comparator: '>='
     value: 0.60
-    status: proposed
+    status: ruled
     reasoning: 'r0 is 0.236. A User should see most of what is announced; a target only, since one post can hold many sittings.'
   - id: c.events-precision.floor
     measure: 'Posts that announce an event ÷ posts with a session published'
     kind: floor
     comparator: '>='
     value: 0.95
-    status: proposed
+    status: ruled
     reasoning: 'r0 is 0.935. A post that announces nothing must not appear on the map; the floor matches the session floor.'
   - id: c.per-source.diagnostic
     measure: 'Every measure above, per Source'
     kind: diagnostic
-    status: proposed
+    status: ruled
     reasoning: 'With about 70 held-out posts per Source the intervals per Source are wide, so a Source is reported, not judged.'

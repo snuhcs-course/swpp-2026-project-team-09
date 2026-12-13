@@ -8,6 +8,7 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -29,6 +30,7 @@ import {
   space,
   text,
 } from '@/design-system';
+import { TourAnchor } from '@/features/tour/anchors';
 import { useTimetableVersions } from '@/features/timetable/use-versions';
 import {
   READING,
@@ -69,10 +71,14 @@ export function WeekCard(): ReactElement {
         <VersionMenu versions={versions} />
       </View>
       <UnfinishedSwitch versions={versions} />
-      {data === undefined ? null : <WeekGrid blocks={data} onOpenClass={openClass} />}
+      {data === undefined ? null : (
+        <TourAnchor name="me.week">
+          <WeekGrid blocks={data} onOpenClass={openClass} />
+        </TourAnchor>
+      )}
       {data === undefined && isPending ? <LoadingState /> : null}
       {data === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
-      <View style={styles.tiles}>
+      <TourAnchor name="me.week.add" style={styles.tiles}>
         {tiles.map(({ icon, label, onPress, busy }) => (
           <Pressable
             accessibilityRole="button"
@@ -85,7 +91,7 @@ export function WeekCard(): ReactElement {
             <Text style={styles.tileWords}>{label}</Text>
           </Pressable>
         ))}
-      </View>
+      </TourAnchor>
       <SendNotice answer={importing.answer} visible={importing.asking} />
       <BottomSheet label="시간표 읽기" onClose={ignore} open={importing.reading}>
         <View style={styles.reading} testID="timetable-reading">

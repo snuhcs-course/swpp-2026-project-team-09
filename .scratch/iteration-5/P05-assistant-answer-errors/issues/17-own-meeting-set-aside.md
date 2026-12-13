@@ -71,13 +71,14 @@ Slice 1 lands in two PRs, each releasable: (1a) reading, below; (1b) `related` a
 
 Reproduced on 5.0/Main at bbc1cfed (a temporary test, not kept). The asker made a meeting with 민수 for tomorrow at 14:00 from a meet Plan: "SK경영관 앞에서 만나기", 민수 invited and not yet answering. Then:
 
-| Asked (planMeet) | Answer today |
-|---|---|
+| Asked (planMeet)                      | Answer today                                                                                                        |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | 민수랑 내일 2시에 보자 (`from` 14:00) | Five new plans from 14:30; the kept meeting fills 14:00–14:30. Nothing names it. Making one makes a second meeting. |
-| 민수랑 내일 3시에 보자 (`from` 15:00) | Five new plans at 15:00. Nothing names the kept one. |
-| 민수랑 내일 보자 | Five new plans 09:00–14:00, ending at the kept one. Nothing names it. |
+| 민수랑 내일 3시에 보자 (`from` 15:00) | Five new plans at 15:00. Nothing names the kept one.                                                                |
+| 민수랑 내일 보자                      | Five new plans 09:00–14:00, ending at the kept one. Nothing names it.                                               |
 
 What exists for changing a Quest: `PUT /plans/:questId` (`BetterPlanService.change`, made for "a better plan after a decline"):
+
 - It is for the Leader only, and refuses a Quest for a Global Event (`ATTENDING_SUB_QUEST`).
 - It refuses unless the plan's people are exactly the Quest's: the Leader, the other Holders, and the waiting invitees (`PLAN_PEOPLE_CHANGED`).
 - It plans again with the Quest's own Sub Quests left out of everyone's day. `PLAN_CHANGED` comes when the shown plan no longer fits.
@@ -99,100 +100,100 @@ Each row: what exists → what is asked → what the answer says and draws → w
 
 ### Who made it
 
-| # | Exists | Asked | Answer | 바꾸기 / making | Told |
-|---|---|---|---|---|---|
-| 1 | My meeting with 민수, tomorrow 14:00 | 민수랑 내일 3시에 보자 | Set aside; plans from 15:00. Line: "이미 내일 14:00 SK경영관 앞에서 민수와 약속이 있어요. 바꿀까요?" `planSet` changeable. | 바꾸기 = `PUT /plans/:questId` with the plan shown: same Quest, new time and place. `POST /plans` (a second one) answers 409 `PLAN_ALREADY_SET` with `questId`. 그대로 두기: the app drops the answer; nothing is made. | 민수 (rows 11–14) |
-| 2 | 민수's meeting with me (I am invited or accepted) | 민수랑 내일 3시에 보자 | Not set aside: an accepted one still fills my time, a waiting one does not. Line: "내일 14:00 민수가 잡은 약속이 있어요. 바꾸려면 그 약속에서 민수에게 말해 주세요." `planSet` not changeable, `leader` 민수. Plans as today, for seeing only. | No 바꾸기. Making answers 409 `PLAN_SET_BY_FRIEND`. | Nobody |
-| 3 | A public 파티 with 민수 and others who joined | 민수랑 내일 보자 | Not the same meeting (other people): it fills its time as today and is named as what fills it when nothing fits. | — | — |
+| #   | Exists                                            | Asked                  | Answer                                                                                                                                                                                                                                         | 바꾸기 / making                                                                                                                                                                                                         | Told              |
+| --- | ------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| 1   | My meeting with 민수, tomorrow 14:00              | 민수랑 내일 3시에 보자 | Set aside; plans from 15:00. Line: "이미 내일 14:00 SK경영관 앞에서 민수와 약속이 있어요. 바꿀까요?" `planSet` changeable.                                                                                                                     | 바꾸기 = `PUT /plans/:questId` with the plan shown: same Quest, new time and place. `POST /plans` (a second one) answers 409 `PLAN_ALREADY_SET` with `questId`. 그대로 두기: the app drops the answer; nothing is made. | 민수 (rows 11–14) |
+| 2   | 민수's meeting with me (I am invited or accepted) | 민수랑 내일 3시에 보자 | Not set aside: an accepted one still fills my time, a waiting one does not. Line: "내일 14:00 민수가 잡은 약속이 있어요. 바꾸려면 그 약속에서 민수에게 말해 주세요." `planSet` not changeable, `leader` 민수. Plans as today, for seeing only. | No 바꾸기. Making answers 409 `PLAN_SET_BY_FRIEND`.                                                                                                                                                                     | Nobody            |
+| 3   | A public 파티 with 민수 and others who joined     | 민수랑 내일 보자       | Not the same meeting (other people): it fills its time as today and is named as what fills it when nothing fits.                                                                                                                               | —                                                                                                                                                                                                                       | —                 |
 
 ### The invited
 
-| # | Exists | Answer | 바꾸기 |
-|---|---|---|---|
-| 4 | 민수 waiting | Same meeting (row 1). | 민수 stays waiting; the invitation shows the new time. No push: they are not a Holder. |
-| 5 | 민수 accepted | Same meeting. | 민수 stays a Holder and is told with `step-changed`; they may leave if the new time does not suit. Their leave-by is forgotten (row 26). |
-| 6 | 민수 declined | Not one of its people: a meeting with 민수 is asked, so it is not the same meeting. It is mine alone, set aside only by a plan for me alone. Line names it as declined: "민수가 거절한 내일 14:00 약속이 있어요." | — |
-| 7 | 민수 accepted, 지은 waiting, 현수 declined | Its people are 나, 민수, 지은. "민수랑 지은이랑 내일 보자" is the same meeting; with 현수 too it is not. | 민수 stays and is told with `step-changed`; 지은 stays waiting and sees the new time. |
+| #   | Exists                                     | Answer                                                                                                                                                                                                            | 바꾸기                                                                                                                                   |
+| --- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 4   | 민수 waiting                               | Same meeting (row 1).                                                                                                                                                                                             | 민수 stays waiting; the invitation shows the new time. No push: they are not a Holder.                                                   |
+| 5   | 민수 accepted                              | Same meeting.                                                                                                                                                                                                     | 민수 stays a Holder and is told with `step-changed`; they may leave if the new time does not suit. Their leave-by is forgotten (row 26). |
+| 6   | 민수 declined                              | Not one of its people: a meeting with 민수 is asked, so it is not the same meeting. It is mine alone, set aside only by a plan for me alone. Line names it as declined: "민수가 거절한 내일 14:00 약속이 있어요." | —                                                                                                                                        |
+| 7   | 민수 accepted, 지은 waiting, 현수 declined | Its people are 나, 민수, 지은. "민수랑 지은이랑 내일 보자" is the same meeting; with 현수 too it is not.                                                                                                          | 민수 stays and is told with `step-changed`; 지은 stays waiting and sees the new time.                                                    |
 
 ### The people asked
 
-| # | Exists | Asked | Answer |
-|---|---|---|---|
-| 8 | Meeting with 민수 | 민수랑 지은이랑 내일 보자 (one more) | A different meeting: not set aside. It fills its time, and is named as the reason when it limits the plans or nothing fits ("내일 14:00엔 민수와 약속이 있어요"). Not offered for change. |
-| 9 | Meeting with 민수 and 지은 | 민수랑 내일 보자 (one fewer) | As row 8. |
-| 10 | Two meetings with 민수 tomorrow, 11:00 and 16:00 | (a) 민수랑 내일 4시 반에 보자 | (a) The one the asked time falls in, or the nearest one after it on that day, is set aside and named. (b) Both are named, nothing is set aside, and no plan is made: "내일 민수와 11:00, 16:00 약속이 있어요. 어느 걸 바꿀까요?" |
-|  |  | (b) 민수랑 내일 보자 | |
+| #   | Exists                                           | Asked                                | Answer                                                                                                                                                                                                                           |
+| --- | ------------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 8   | Meeting with 민수                                | 민수랑 지은이랑 내일 보자 (one more) | A different meeting: not set aside. It fills its time, and is named as the reason when it limits the plans or nothing fits ("내일 14:00엔 민수와 약속이 있어요"). Not offered for change.                                        |
+| 9   | Meeting with 민수 and 지은                       | 민수랑 내일 보자 (one fewer)         | As row 8.                                                                                                                                                                                                                        |
+| 10  | Two meetings with 민수 tomorrow, 11:00 and 16:00 | (a) 민수랑 내일 4시 반에 보자        | (a) The one the asked time falls in, or the nearest one after it on that day, is set aside and named. (b) Both are named, nothing is set aside, and no plan is made: "내일 민수와 11:00, 16:00 약속이 있어요. 어느 걸 바꿀까요?" |
+|     |                                                  | (b) 민수랑 내일 보자                 |                                                                                                                                                                                                                                  |
 
 ### What is asked
 
-| # | Asked | Answer | 바꾸기 |
-|---|---|---|---|
-| 11 | A new time (3시에) | Plans at the time, with it set aside. | Time and place from the plan chosen. |
-| 12 | A new place only (도서관에서 보자) | Plans at that Place, from the kept time: the rules give `from` as the kept start. | Place changes, time kept. |
-| 13 | Both | Plans at both. | Both change. |
-| 14 | Nothing new (민수랑 내일 보자) | Shows the kept meeting; plans none. `plans` is empty, `planSet` names it, and the line says "이미 내일 14:00 SK경영관 앞에서 민수와 약속이 있어요. 시간을 바꿀까요?" The app offers 시간 바꾸기 (asks "몇 시로 바꿀까요?") and 그대로 두기. | — |
+| #   | Asked                              | Answer                                                                                                                                                                                                                                      | 바꾸기                               |
+| --- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 11  | A new time (3시에)                 | Plans at the time, with it set aside.                                                                                                                                                                                                       | Time and place from the plan chosen. |
+| 12  | A new place only (도서관에서 보자) | Plans at that Place, from the kept time: the rules give `from` as the kept start.                                                                                                                                                           | Place changes, time kept.            |
+| 13  | Both                               | Plans at both.                                                                                                                                                                                                                              | Both change.                         |
+| 14  | Nothing new (민수랑 내일 보자)     | Shows the kept meeting; plans none. `plans` is empty, `planSet` names it, and the line says "이미 내일 14:00 SK경영관 앞에서 민수와 약속이 있어요. 시간을 바꿀까요?" The app offers 시간 바꾸기 (asks "몇 시로 바꿀까요?") and 그대로 두기. | —                                    |
 
 ### When
 
-| # | Exists | Answer |
-|---|---|---|
-| 15 | It is over (its end has passed) | Not the same meeting: a new one is planned as today. |
-| 16 | It has started (start ≤ now < end) | Not set aside and not offered for change. It fills its time and is named: "지금 민수와 약속 중이에요." |
-| 17 | It starts in under 30 minutes | Same meeting, changeable. The line adds "곧 시작해요". 민수 is told at once (push). |
-| 18 | "내일" asked at 23:59 and at 00:01 in Korea | The server matches only by the date the model gives. The rules read 내일 against now, so at 00:01 내일 is the day after. An eval case checks both. |
-| 19 | A Class that day | Never set aside: a Class is no Quest the asker made. |
+| #   | Exists                                      | Answer                                                                                                                                             |
+| --- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 15  | It is over (its end has passed)             | Not the same meeting: a new one is planned as today.                                                                                               |
+| 16  | It has started (start ≤ now < end)          | Not set aside and not offered for change. It fills its time and is named: "지금 민수와 약속 중이에요."                                             |
+| 17  | It starts in under 30 minutes               | Same meeting, changeable. The line adds "곧 시작해요". 민수 is told at once (push).                                                                |
+| 18  | "내일" asked at 23:59 and at 00:01 in Korea | The server matches only by the date the model gives. The rules read 내일 against now, so at 00:01 내일 is the day after. An eval case checks both. |
+| 19  | A Class that day                            | Never set aside: a Class is no Quest the asker made.                                                                                               |
 
 ### Kinds crossing
 
-| # | Exists | Asked | Answer |
-|---|---|---|---|
-| 20 | A lunch Quest with 민수 (shared meal) | 민수랑 점심 먹자 | Slice 2: it is my shared lunch, so it is set aside and changed in place like row 1 (`PUT /plans/:questId`), in place of today's 409 `MEAL_ALREADY_SET`. |
-| 21 | A lunch with 민수 | 민수랑 내일 보자 (a meeting) | Different kinds: the lunch is not set aside. It fills its time and is named as the reason when it limits the plans. |
-| 22 | A meeting with 민수 | 민수랑 점심 먹자 | As row 21, the other way. |
-| 23 | "민수와 스터디", a Quest made by hand with 민수 | 민수랑 내일 보자 | Does not count: it was not made from a meet Plan. It is its own activity, titled and planned by hand, and a "보자" should not rewrite it. It fills its time and is named by its title when it limits the plans. |
+| #   | Exists                                          | Asked                        | Answer                                                                                                                                                                                                          |
+| --- | ----------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 20  | A lunch Quest with 민수 (shared meal)           | 민수랑 점심 먹자             | Slice 2: it is my shared lunch, so it is set aside and changed in place like row 1 (`PUT /plans/:questId`), in place of today's 409 `MEAL_ALREADY_SET`.                                                         |
+| 21  | A lunch with 민수                               | 민수랑 내일 보자 (a meeting) | Different kinds: the lunch is not set aside. It fills its time and is named as the reason when it limits the plans.                                                                                             |
+| 22  | A meeting with 민수                             | 민수랑 점심 먹자             | As row 21, the other way.                                                                                                                                                                                       |
+| 23  | "민수와 스터디", a Quest made by hand with 민수 | 민수랑 내일 보자             | Does not count: it was not made from a meet Plan. It is its own activity, titled and planned by hand, and a "보자" should not rewrite it. It fills its time and is named by its title when it limits the plans. |
 
 ### After 바꾸기
 
-| # | What | Done |
-|---|---|---|
-| 24 | The Quest | Same id; its room, links and chat stay. Title and Sub Quests are replaced (as `change` does now). `meet` stays true. |
-| 25 | My leave-by | Kept again for the new plan (`keepTimeToLeave`, which replaces the old one by its identity). |
-| 26 | The others' leave-by | Every Holder's leave-by kept for the old steps is forgotten where `step-changed` is sent (ticket 21), the asker's included and then kept again (row 25). Recomputing each Holder's from their own day is not done. |
-| 27 | Invitees' answers | Nobody goes back to waiting: a Holder stays a Holder, a waiting invitee stays waiting. Declined Friends are not in it. |
-| 28 | What they are told | Each other Holder: `step-changed`, which released apps already show, as the room's 일정 수정 sends it. A waiting invitee: no push; the invitation shows the new time. `quests-changed` as now. No new kind. |
-| 29 | An invitee busy at the new time | The plan was made with their day: a Class or Quest they hold blocks it. A Quest they were invited to and have not accepted does not. If they became busy after the plan was shown, `change` plans again and the shown plan no longer fits: 409 `PLAN_CHANGED`, and the app asks again. |
-| 30 | 그대로 두기 | The app drops the answer and its plans. Nothing is sent; the kept meeting is as it was. |
+| #   | What                            | Done                                                                                                                                                                                                                                                                                   |
+| --- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 24  | The Quest                       | Same id; its room, links and chat stay. Title and Sub Quests are replaced (as `change` does now). `meet` stays true.                                                                                                                                                                   |
+| 25  | My leave-by                     | Kept again for the new plan (`keepTimeToLeave`, which replaces the old one by its identity).                                                                                                                                                                                           |
+| 26  | The others' leave-by            | Every Holder's leave-by kept for the old steps is forgotten where `step-changed` is sent (ticket 21), the asker's included and then kept again (row 25). Recomputing each Holder's from their own day is not done.                                                                     |
+| 27  | Invitees' answers               | Nobody goes back to waiting: a Holder stays a Holder, a waiting invitee stays waiting. Declined Friends are not in it.                                                                                                                                                                 |
+| 28  | What they are told              | Each other Holder: `step-changed`, which released apps already show, as the room's 일정 수정 sends it. A waiting invitee: no push; the invitation shows the new time. `quests-changed` as now. No new kind.                                                                            |
+| 29  | An invitee busy at the new time | The plan was made with their day: a Class or Quest they hold blocks it. A Quest they were invited to and have not accepted does not. If they became busy after the plan was shown, `change` plans again and the shown plan no longer fits: 409 `PLAN_CHANGED`, and the app asks again. |
+| 30  | 그대로 두기                     | The app drops the answer and its plans. Nothing is sent; the kept meeting is as it was.                                                                                                                                                                                                |
 
 ### At once
 
-| # | What | Done |
-|---|---|---|
-| 31 | Two 바꾸기 at the same moment | `change` locks the Quest (`lockLed`). The second plans against the first's result: its shown plan no longer fits, so 409 `PLAN_CHANGED`. |
-| 32 | An invitee accepts while it changes | Accepting locks the same Quest. Accept first: they are a Holder and are told with `step-changed`. Change first: they accept the new time. |
-| 33 | An invitee declines while it changes | Declining first: they are no longer one of its people, so the plan's people differ and `change` refuses (`PLAN_PEOPLE_CHANGED`); the app asks again. Change first: they decline the new time. |
+| #   | What                                 | Done                                                                                                                                                                                          |
+| --- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 31  | Two 바꾸기 at the same moment        | `change` locks the Quest (`lockLed`). The second plans against the first's result: its shown plan no longer fits, so 409 `PLAN_CHANGED`.                                                      |
+| 32  | An invitee accepts while it changes  | Accepting locks the same Quest. Accept first: they are a Holder and are told with `step-changed`. Change first: they accept the new time.                                                     |
+| 33  | An invitee declines while it changes | Declining first: they are no longer one of its people, so the plan's people differ and `change` refuses (`PLAN_PEOPLE_CHANGED`); the app asks again. Change first: they decline the new time. |
 
 ### Words
 
-| # | Rule |
-|---|---|
-| 34 | Only Friends in the plan are named. A busy Friend is named only by when their Class ends or starts, never the course or the room (PLAN_RULES as now). |
-| 35 | The kept meeting is named by its time, its place and its people; a hand-made Quest by its title. Titles and places written by others go inside the delimiters for collected text. |
+| #   | Rule                                                                                                                                                                              |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 34  | Only Friends in the plan are named. A busy Friend is named only by when their Class ends or starts, never the course or the room (PLAN_RULES as now).                             |
+| 35  | The kept meeting is named by its time, its place and its people; a hand-made Quest by its title. Titles and places written by others go inside the delimiters for collected text. |
 
 ### A 파티 made from a Proposal
 
 Asked as "방금 만든 파티 19시로" after 만들기 made it. Ticket 18 only says it is posted and points to 수정 in its room; these rows change it in place. What the room's 일정 수정 does today is the measure: it changes the Sub Quest, pushes `step-changed` to every other Holder, and tells join requesters and invitees nothing.
 
-| # | The made 파티 | Done |
-|---|---|---|
-| 36 | Public or closed, nobody else in it | Changed in place: same Quest, its Sub Quest's time and place; the post stays on its Board. Nobody to tell. |
-| 37 | Public, others joined | Changed in place, as 일정 수정 does: each Holder is told with `step-changed`. The line says who will be told before the button is pressed ("바꾸면 참여한 2명에게 알림이 가요") and after ("참여한 2명에게 알렸어요"). |
-| 38 | Approval, join requests waiting | Changed in place; the requests stay and the requesters are not told. A known gap of the room's own edit, not fixed here. |
-| 39 | Asked for more than time or place ("6명으로", "승인제로", "제목 바꿔줘") | Slice 2 changes time and place only. For the rest the line says it is changed in the room and offers the button that opens the room's 수정; never a new card. By words: slice 4. |
-| 40 | Closed, Friends invited from the Proposal | As row 37, by rule D: one who accepted stays a Holder and is told; one waiting stays waiting. |
-| 41 | Started, or over | Not changed, as rows 15–16: "이미 시작한 파티예요." |
-| 42 | Gone (cancelled), or the User left it | Not changed. The line says it is no longer there and offers to propose it again. |
-| 43 | The User handed over the Leader | Not changed, as row 2: "리더에게 말해 주세요." |
-| 44 | For a Global Event | Only a meeting time before the event, as proposeQuest already refuses a start after it. |
+| #   | The made 파티                                                            | Done                                                                                                                                                                                                                   |
+| --- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 36  | Public or closed, nobody else in it                                      | Changed in place: same Quest, its Sub Quest's time and place; the post stays on its Board. Nobody to tell.                                                                                                             |
+| 37  | Public, others joined                                                    | Changed in place, as 일정 수정 does: each Holder is told with `step-changed`. The line says who will be told before the button is pressed ("바꾸면 참여한 2명에게 알림이 가요") and after ("참여한 2명에게 알렸어요"). |
+| 38  | Approval, join requests waiting                                          | Changed in place; the requests stay and the requesters are not told. A known gap of the room's own edit, not fixed here.                                                                                               |
+| 39  | Asked for more than time or place ("6명으로", "승인제로", "제목 바꿔줘") | Slice 2 changes time and place only. For the rest the line says it is changed in the room and offers the button that opens the room's 수정; never a new card. By words: slice 4.                                       |
+| 40  | Closed, Friends invited from the Proposal                                | As row 37, by rule D: one who accepted stays a Holder and is told; one waiting stays waiting.                                                                                                                          |
+| 41  | Started, or over                                                         | Not changed, as rows 15–16: "이미 시작한 파티예요."                                                                                                                                                                    |
+| 42  | Gone (cancelled), or the User left it                                    | Not changed. The line says it is no longer there and offers to propose it again.                                                                                                                                       |
+| 43  | The User handed over the Leader                                          | Not changed, as row 2: "리더에게 말해 주세요."                                                                                                                                                                         |
+| 44  | For a Global Event                                                       | Only a meeting time before the event, as proposeQuest already refuses a start after it.                                                                                                                                |
 
 ## The app
 

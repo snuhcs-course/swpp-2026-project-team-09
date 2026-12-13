@@ -3,6 +3,7 @@
 #
 # 2026-10-22  Opus 5.5   prompted by TaeHyun79
 # 2026-12-03  Opus 5.5   prompted by fyoon46
+# 2026-12-07  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 # The accept screen of the mock's Invite Link, from-yujian, then accepted: the map says so, and the Friends list under
@@ -19,6 +20,10 @@ appId: com.bonnieandclaude.snunow
 - tapOn: '확인'
 - runFlow: map.yaml
 - tapOn: '내 정보'
+# 내 정보's own tour, on a first visit of the tab, is skipped.
+- tapOn:
+    text: '건너뛰기'
+    optional: true
 - scrollUntilVisible:
     element: '친구 관리.*'
     direction: DOWN

@@ -10,6 +10,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -20,6 +21,7 @@ import { EmptyState, ErrorState, LoadingState, NO_RESULTS, space, useListEnd } f
 import { type BoardFilter, noPostsWords, postsOnBoard } from '@/features/party/finding';
 import type { PostView } from '@/features/party/posts';
 import { useFindPosts, useOfficialRecruiting } from '@/features/party/use-party';
+import { TourAnchor } from '@/features/tour/anchors';
 import { type Ask, ConfirmSheet } from '../room/confirm-sheet';
 import { FindBar } from './find-bar';
 import { FindCard } from './find-card';
@@ -45,9 +47,15 @@ function Posts({ board, search, onOpen }: PostsProps): ReactElement {
       {found === undefined && isPending ? <LoadingState /> : null}
       {found === undefined && !isPending ? <ErrorState onRetry={refetch} /> : null}
       {posts?.length === 0 ? <EmptyState words={search.trim() === '' ? noPostsWords(board) : NO_RESULTS} /> : null}
-      {(posts ?? []).map((post) => (
-        <FindCard key={post.questId} onOpen={onOpen} post={post} />
-      ))}
+      {(posts ?? []).map((post, at) =>
+        at === 0 ? (
+          <TourAnchor key={post.questId} name="party.post">
+            <FindCard onOpen={onOpen} post={post} />
+          </TourAnchor>
+        ) : (
+          <FindCard key={post.questId} onOpen={onOpen} post={post} />
+        ),
+      )}
     </>
   );
 }

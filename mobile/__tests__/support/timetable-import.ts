@@ -3,13 +3,13 @@
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { pass, screen } from './app';
 import { openMain } from './main';
 import type { Place } from '@/api/types';
 import type { ReadClass } from '@/features/timetable-ocr/classes';
-import type { NativeOcrResult } from '@/features/timetable-ocr/native-ocr';
 import type { Reading } from '@/features/timetable-ocr/server-reading';
 
 // `이미지로 불러오기`'s tests: fake readings, and the week card's tile and toast.
@@ -19,13 +19,6 @@ export function read(title: string | null, classes: ReadClass[], leftOut = 0): R
   const left = { weekday: 'monday', name: '?', start: null, end: null, reason: 'end-uncertain' } as const;
   return { kind: 'read', title, classes, leftOut: Array.from({ length: leftOut }, () => left) };
 }
-
-export const OCR: NativeOcrResult = {
-  width: 1320,
-  height: 2868,
-  lines: [],
-  pixels: { width: 330, height: 717, scale: 4, rgba: '' },
-};
 
 export type User = Awaited<ReturnType<typeof openMain>>;
 

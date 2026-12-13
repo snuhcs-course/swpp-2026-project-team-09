@@ -1,0 +1,781 @@
+{
+  "day": "2026-12-04",
+  "routeMode": "SHORTEST",
+  "calls": 129,
+  "answers": [
+    {
+      "pair": "1",
+      "status": "OK",
+      "seconds": 304,
+      "metres": 277
+    },
+    {
+      "pair": "2",
+      "status": "OK",
+      "seconds": 215,
+      "metres": 186
+    },
+    {
+      "pair": "3",
+      "status": "OK",
+      "seconds": 306,
+      "metres": 309
+    },
+    {
+      "pair": "4",
+      "status": "OK",
+      "seconds": 349,
+      "metres": 310
+    },
+    {
+      "pair": "5",
+      "status": "OK",
+      "seconds": 828,
+      "metres": 638
+    },
+    {
+      "pair": "6",
+      "status": "OK",
+      "seconds": 383,
+      "metres": 311
+    },
+    {
+      "pair": "7",
+      "status": "OK",
+      "seconds": 319,
+      "metres": 311
+    },
+    {
+      "pair": "8",
+      "status": "OK",
+      "seconds": 710,
+      "metres": 680
+    },
+    {
+      "pair": "9",
+      "status": "OK",
+      "seconds": 489,
+      "metres": 460
+    },
+    {
+      "pair": "10",
+      "status": "OK",
+      "seconds": 517,
+      "metres": 539
+    },
+    {
+      "pair": "11",
+      "status": "OK",
+      "seconds": 580,
+      "metres": 476
+    },
+    {
+      "pair": "12",
+      "status": "OK",
+      "seconds": 403,
+      "metres": 340
+    },
+    {
+      "pair": "13",
+      "status": "OK",
+      "seconds": 412,
+      "metres": 449
+    },
+    {
+      "pair": "14",
+      "status": "OK",
+      "seconds": 159,
+      "metres": 180
+    },
+    {
+      "pair": "15",
+      "status": "OK",
+      "seconds": 944,
+      "metres": 924
+    },
+    {
+      "pair": "16",
+      "status": "OK",
+      "seconds": 294,
+      "metres": 268
+    },
+    {
+      "pair": "17",
+      "status": "OK",
+      "seconds": 222,
+      "metres": 198
+    },
+    {
+      "pair": "18",
+      "status": "OK",
+      "seconds": 405,
+      "metres": 430
+    },
+    {
+      "pair": "19",
+      "status": "OK",
+      "seconds": 226,
+      "metres": 186
+    },
+    {
+      "pair": "20",
+      "status": "OK",
+      "seconds": 535,
+      "metres": 533
+    },
+    {
+      "pair": "21",
+      "status": "OK",
+      "seconds": 365,
+      "metres": 408
+    },
+    {
+      "pair": "22",
+      "status": "OK",
+      "seconds": 1758,
+      "metres": 1444
+    },
+    {
+      "pair": "23",
+      "status": "OK",
+      "seconds": 1853,
+      "metres": 2078
+    },
+    {
+      "pair": "24",
+      "status": "OK",
+      "seconds": 1638,
+      "metres": 1806
+    },
+    {
+      "pair": "25",
+      "status": "OK",
+      "seconds": 574,
+      "metres": 554
+    },
+    {
+      "pair": "26",
+      "status": "OK",
+      "seconds": 259,
+      "metres": 174
+    },
+    {
+      "pair": "27",
+      "status": "OK",
+      "seconds": 340,
+      "metres": 331
+    },
+    {
+      "pair": "28",
+      "status": "OK",
+      "seconds": 656,
+      "metres": 629
+    },
+    {
+      "pair": "29",
+      "status": "OK",
+      "seconds": 309,
+      "metres": 314
+    },
+    {
+      "pair": "30",
+      "status": "OK",
+      "seconds": 125,
+      "metres": 139
+    },
+    {
+      "pair": "S1",
+      "status": "OK",
+      "seconds": 1088,
+      "metres": 1219
+    },
+    {
+      "pair": "S2",
+      "status": "OK",
+      "seconds": 1295,
+      "metres": 1420
+    },
+    {
+      "pair": "S3",
+      "status": "OK",
+      "seconds": 1891,
+      "metres": 2012
+    },
+    {
+      "pair": "S4",
+      "status": "OK",
+      "seconds": 1190,
+      "metres": 1288
+    },
+    {
+      "pair": "S5",
+      "status": "OK",
+      "seconds": 1269,
+      "metres": 1372
+    },
+    {
+      "pair": "S6",
+      "status": "OK",
+      "seconds": 1456,
+      "metres": 1682
+    },
+    {
+      "pair": "S7",
+      "status": "OK",
+      "seconds": 958,
+      "metres": 1085
+    },
+    {
+      "pair": "S8",
+      "status": "OK",
+      "seconds": 982,
+      "metres": 1065
+    },
+    {
+      "pair": "S9",
+      "status": "OK",
+      "seconds": 1671,
+      "metres": 1704
+    },
+    {
+      "pair": "S10",
+      "status": "OK",
+      "seconds": 1643,
+      "metres": 1563
+    },
+    {
+      "pair": "S11",
+      "status": "OK",
+      "seconds": 1605,
+      "metres": 1809
+    },
+    {
+      "pair": "S12",
+      "status": "OK",
+      "seconds": 1033,
+      "metres": 1149
+    },
+    {
+      "pair": "S13",
+      "status": "OK",
+      "seconds": 1655,
+      "metres": 1683
+    },
+    {
+      "pair": "S14",
+      "status": "OK",
+      "seconds": 1139,
+      "metres": 1207
+    },
+    {
+      "pair": "S15",
+      "status": "OK",
+      "seconds": 995,
+      "metres": 1030
+    },
+    {
+      "pair": "S16",
+      "status": "OK",
+      "seconds": 1625,
+      "metres": 1691
+    },
+    {
+      "pair": "S17",
+      "status": "OK",
+      "seconds": 1289,
+      "metres": 1314
+    },
+    {
+      "pair": "S18",
+      "status": "OK",
+      "seconds": 1231,
+      "metres": 1230
+    },
+    {
+      "pair": "S19",
+      "status": "OK",
+      "seconds": 1377,
+      "metres": 1308
+    },
+    {
+      "pair": "S20",
+      "status": "OK",
+      "seconds": 1427,
+      "metres": 1398
+    },
+    {
+      "pair": "S21",
+      "status": "OK",
+      "seconds": 1115,
+      "metres": 1178
+    },
+    {
+      "pair": "S22",
+      "status": "OK",
+      "seconds": 1567,
+      "metres": 1612
+    },
+    {
+      "pair": "S23",
+      "status": "OK",
+      "seconds": 1967,
+      "metres": 1737
+    },
+    {
+      "pair": "S24",
+      "status": "OK",
+      "seconds": 1215,
+      "metres": 1214
+    },
+    {
+      "pair": "S25",
+      "status": "OK",
+      "seconds": 1762,
+      "metres": 1641
+    },
+    {
+      "pair": "S26",
+      "status": "OK",
+      "seconds": 1505,
+      "metres": 1362
+    },
+    {
+      "pair": "S27",
+      "status": "OK",
+      "seconds": 1780,
+      "metres": 1812
+    },
+    {
+      "pair": "S28",
+      "status": "OK",
+      "seconds": 1294,
+      "metres": 1258
+    },
+    {
+      "pair": "S29",
+      "status": "OK",
+      "seconds": 1868,
+      "metres": 1799
+    },
+    {
+      "pair": "S30",
+      "status": "OK",
+      "seconds": 1455,
+      "metres": 1406
+    },
+    {
+      "pair": "S31",
+      "status": "OK",
+      "seconds": 1508,
+      "metres": 1535
+    },
+    {
+      "pair": "S32",
+      "status": "OK",
+      "seconds": 1402,
+      "metres": 1216
+    },
+    {
+      "pair": "S33",
+      "status": "OK",
+      "seconds": 1781,
+      "metres": 1818
+    },
+    {
+      "pair": "S34",
+      "status": "OK",
+      "seconds": 368,
+      "metres": 403
+    },
+    {
+      "pair": "S35",
+      "status": "OK",
+      "seconds": 882,
+      "metres": 1030
+    },
+    {
+      "pair": "S36",
+      "status": "OK",
+      "seconds": 792,
+      "metres": 807
+    },
+    {
+      "pair": "S37",
+      "status": "OK",
+      "seconds": 822,
+      "metres": 852
+    },
+    {
+      "pair": "S38",
+      "status": "OK",
+      "seconds": 1556,
+      "metres": 1566
+    },
+    {
+      "pair": "S39",
+      "status": "OK",
+      "seconds": 528,
+      "metres": 562
+    },
+    {
+      "pair": "S40",
+      "status": "OK",
+      "seconds": 728,
+      "metres": 740
+    },
+    {
+      "pair": "S41",
+      "status": "OK",
+      "seconds": 614,
+      "metres": 680
+    },
+    {
+      "pair": "S42",
+      "status": "OK",
+      "seconds": 449,
+      "metres": 427
+    },
+    {
+      "pair": "S43",
+      "status": "OK",
+      "seconds": 896,
+      "metres": 979
+    },
+    {
+      "pair": "S44",
+      "status": "OK",
+      "seconds": 580,
+      "metres": 491
+    },
+    {
+      "pair": "S45",
+      "status": "OK",
+      "seconds": 393,
+      "metres": 471
+    },
+    {
+      "pair": "S46",
+      "status": "OK",
+      "seconds": 796,
+      "metres": 828
+    },
+    {
+      "pair": "S47",
+      "status": "OK",
+      "seconds": 1633,
+      "metres": 1601
+    },
+    {
+      "pair": "S48",
+      "status": "OK",
+      "seconds": 1989,
+      "metres": 1945
+    },
+    {
+      "pair": "S49",
+      "status": "OK",
+      "seconds": 583,
+      "metres": 529
+    },
+    {
+      "pair": "S50",
+      "status": "OK",
+      "seconds": 1388,
+      "metres": 1442
+    },
+    {
+      "pair": "S51",
+      "status": "OK",
+      "seconds": 1095,
+      "metres": 1130
+    },
+    {
+      "pair": "S52",
+      "status": "OK",
+      "seconds": 468,
+      "metres": 497
+    },
+    {
+      "pair": "S53",
+      "status": "OK",
+      "seconds": 464,
+      "metres": 507
+    },
+    {
+      "pair": "S54",
+      "status": "OK",
+      "seconds": 376,
+      "metres": 433
+    },
+    {
+      "pair": "S55",
+      "status": "OK",
+      "seconds": 753,
+      "metres": 749
+    },
+    {
+      "pair": "S56",
+      "status": "OK",
+      "seconds": 885,
+      "metres": 836
+    },
+    {
+      "pair": "S57",
+      "status": "OK",
+      "seconds": 476,
+      "metres": 416
+    },
+    {
+      "pair": "S58",
+      "status": "OK",
+      "seconds": 759,
+      "metres": 716
+    },
+    {
+      "pair": "S59",
+      "status": "OK",
+      "seconds": 1208,
+      "metres": 1204
+    },
+    {
+      "pair": "S60",
+      "status": "OK",
+      "seconds": 842,
+      "metres": 720
+    },
+    {
+      "pair": "S61",
+      "status": "OK",
+      "seconds": 914,
+      "metres": 905
+    },
+    {
+      "pair": "S62",
+      "status": "OK",
+      "seconds": 640,
+      "metres": 623
+    },
+    {
+      "pair": "S63",
+      "status": "OK",
+      "seconds": 863,
+      "metres": 767
+    },
+    {
+      "pair": "S64",
+      "status": "OK",
+      "seconds": 1169,
+      "metres": 922
+    },
+    {
+      "pair": "S65",
+      "status": "OK",
+      "seconds": 1461,
+      "metres": 1208
+    },
+    {
+      "pair": "S66",
+      "status": "OK",
+      "seconds": 599,
+      "metres": 615
+    },
+    {
+      "pair": "S67",
+      "status": "OK",
+      "seconds": 309,
+      "metres": 337
+    },
+    {
+      "pair": "S68",
+      "status": "OK",
+      "seconds": 374,
+      "metres": 377
+    },
+    {
+      "pair": "S69",
+      "status": "OK",
+      "seconds": 460,
+      "metres": 393
+    },
+    {
+      "pair": "S70",
+      "status": "OK",
+      "seconds": 345,
+      "metres": 377
+    },
+    {
+      "pair": "S71",
+      "status": "OK",
+      "seconds": 431,
+      "metres": 461
+    },
+    {
+      "pair": "S72",
+      "status": "OK",
+      "seconds": 321,
+      "metres": 297
+    },
+    {
+      "pair": "S73",
+      "status": "OK",
+      "seconds": 333,
+      "metres": 307
+    },
+    {
+      "pair": "S74",
+      "status": "OK",
+      "seconds": 613,
+      "metres": 603
+    },
+    {
+      "pair": "S75",
+      "status": "OK",
+      "seconds": 270,
+      "metres": 274
+    },
+    {
+      "pair": "S76",
+      "status": "OK",
+      "seconds": 337,
+      "metres": 379
+    },
+    {
+      "pair": "S77",
+      "status": "OK",
+      "seconds": 399,
+      "metres": 367
+    },
+    {
+      "pair": "S78",
+      "status": "OK",
+      "seconds": 348,
+      "metres": 330
+    },
+    {
+      "pair": "S79",
+      "status": "OK",
+      "seconds": 200,
+      "metres": 216
+    },
+    {
+      "pair": "S80",
+      "status": "OK",
+      "seconds": 161,
+      "metres": 171
+    },
+    {
+      "pair": "S81",
+      "status": "OK",
+      "seconds": 336,
+      "metres": 325
+    },
+    {
+      "pair": "S82",
+      "status": "OK",
+      "seconds": 227,
+      "metres": 239
+    },
+    {
+      "pair": "S83",
+      "status": "OK",
+      "seconds": 254,
+      "metres": 285
+    },
+    {
+      "pair": "S84",
+      "status": "OK",
+      "seconds": 409,
+      "metres": 440
+    },
+    {
+      "pair": "S85",
+      "status": "OK",
+      "seconds": 696,
+      "metres": 652
+    },
+    {
+      "pair": "S86",
+      "status": "OK",
+      "seconds": 303,
+      "metres": 283
+    },
+    {
+      "pair": "S87",
+      "status": "OK",
+      "seconds": 609,
+      "metres": 586
+    },
+    {
+      "pair": "S88",
+      "status": "OK",
+      "seconds": 228,
+      "metres": 213
+    },
+    {
+      "pair": "S89",
+      "status": "OK",
+      "seconds": 463,
+      "metres": 438
+    },
+    {
+      "pair": "S90",
+      "status": "OK",
+      "seconds": 670,
+      "metres": 574
+    },
+    {
+      "pair": "S91",
+      "status": "OK",
+      "seconds": 260,
+      "metres": 238
+    },
+    {
+      "pair": "S92",
+      "status": "OK",
+      "seconds": 695,
+      "metres": 658
+    },
+    {
+      "pair": "S93",
+      "status": "OK",
+      "seconds": 516,
+      "metres": 449
+    },
+    {
+      "pair": "S94",
+      "status": "OK",
+      "seconds": 446,
+      "metres": 404
+    },
+    {
+      "pair": "S95",
+      "status": "OK",
+      "seconds": 491,
+      "metres": 428
+    },
+    {
+      "pair": "S96",
+      "status": "OK",
+      "seconds": 441,
+      "metres": 284
+    },
+    {
+      "pair": "S97",
+      "status": "OK",
+      "seconds": 908,
+      "metres": 803
+    },
+    {
+      "pair": "S98",
+      "status": "OK",
+      "seconds": 800,
+      "metres": 650
+    },
+    {
+      "pair": "S99",
+      "status": "OK",
+      "seconds": 490,
+      "metres": 392
+    }
+  ]
+}

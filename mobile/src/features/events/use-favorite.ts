@@ -3,10 +3,12 @@
  *
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { noteEventStarred } from '@/telemetry';
 import { apiClient } from '@/api/client';
 import { GLOBAL_EVENTS_KEY, globalEventsQuery } from '@/api/queries';
 import type { ListedGlobalEvent } from '@/api/types';
@@ -43,6 +45,7 @@ export function useFavorite(eventId: string): Favorite {
       // A fetch on its way holds the list from before the change.
       void queryClient.cancelQueries({ queryKey: GLOBAL_EVENTS_KEY });
       show(next);
+      noteEventStarred(next);
       apiClient.setFavoriteEvent(eventId, next).catch(() => {
         show(!next);
         showToast(FAVORITE_NOT_CHANGED, { icon: 'failure' });

@@ -3,6 +3,7 @@
  *
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
@@ -11,8 +12,8 @@ import { answerSchema } from '../src/timetable-reading/reading-model.js';
 
 // P05 tickets 90 and 92: the user's 에브리타임 timetable (dark, 1032 × 2000), whose Friday class, a long name over seven
 // lines at the picture's right edge, was left out. The answer is the server's model's (Claude Haiku 5.5 through
-// OpenRouter) on the grid the phone finds on that picture now, saved on 2026-11-28; the app's test of the same picture
-// is timetable-ocr-everytime-dark-2.unit.test.ts.
+// OpenRouter) on the grid found on that picture, saved on 2026-11-28; the grid's own test is
+// timetable-grid-everytime-dark-2.unit.test.ts.
 
 const ANSWER = answerSchema.parse(
   JSON.parse(readFileSync(new URL('fixtures/timetable/everytime-dark-2.answer.json', import.meta.url), 'utf8')),

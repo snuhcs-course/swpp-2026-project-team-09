@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -21,8 +22,6 @@ describe('A card of the map', () => {
     ['study', 'study'],
     ['dining', 'dining'],
     ['global-event', 'event'],
-    ['party', 'party'],
-    ['shared-quest', 'party'],
     ['shuttle-stop', 'stop'],
     ['place-group', 'building'],
   ] as const)('attaches a %s card as its kind', (kind, context) => {
@@ -49,6 +48,55 @@ describe('A card of the map', () => {
   });
 });
 
+// Demo backlog row 12 (the user's phone, 2026-12-04): asked from the card of 천원의 식사 이용하기, a Quest the User made
+// with the guide's 퀘스트에 넣기, "오늘 언제 갈 수 있어?" went as a 파티's question, and the Assistant searched the
+// recruiting 파티, which never hold a Quest the User holds: "맞는 파티가 없어요". Partitions: a recruiting 파티 the User
+// does not hold, a 파티 the User holds, a Quest held alone, and one made from the 새내기 가이드.
+describe('A card of a Quest on the map', () => {
+  const GUIDES = [
+    { key: 'thousand-won-meals', title: '천원의 식사 이용하기' },
+    { key: 'health-clinic', title: '보건진료소 이용하기' },
+  ];
+  const join = { label: '참여하기', action: 'join', questId: 'q1' } as const;
+  const room = { label: '파티 열기', action: 'room', questId: 'q1' } as const;
+  const route = { label: '길찾기', action: 'route' } as const;
+
+  it('attaches a recruiting 파티 the User does not hold as a 파티', () => {
+    expect(contextOfCard({ id: 'quest:q1', kind: 'party', title: '러닝 크루', primary: join }, GUIDES)).toEqual({
+      kind: 'party',
+      name: '러닝 크루',
+      source: { card: 'quest:q1' },
+    });
+  });
+
+  it.each([
+    ['a 파티 the User holds', 'party', room],
+    ['a closed 파티 the User holds', 'party', route],
+    ['a Quest held with others', 'shared-quest', route],
+    ['a 파티 just joined from its card', 'party', { ...join, done: true }],
+  ] as const)('attaches %s as the User’s Quest', (_, kind, primary) => {
+    expect(contextOfCard({ id: 'quest:q1', kind, title: '러닝 크루', primary }, GUIDES)).toEqual({
+      kind: 'quest',
+      name: '러닝 크루',
+      source: { card: 'quest:q1' },
+    });
+  });
+
+  it('attaches a Quest made from the 새내기 가이드 as its guide item, by its key', () => {
+    const card = { id: 'quest:q1', kind: 'shared-quest', title: '천원의 식사 이용하기', primary: route } as const;
+
+    expect(contextOfCard(card, GUIDES)).toEqual({
+      kind: 'guide',
+      name: '천원의 식사 이용하기',
+      source: { card: 'quest:q1' },
+      sent: { kind: 'guide', key: 'thousand-won-meals' },
+    });
+    expect(askedWith({ kind: 'guide', name: '천원의 식사 이용하기' }, '오늘 언제 갈 수 있어?')).toBe(
+      '「천원의 식사 이용하기」(가이드)에 대해: 오늘 언제 갈 수 있어?',
+    );
+  });
+});
+
 describe('A question about a card', () => {
   it('goes with the card named in front, in the words of its kind', () => {
     expect(askedWith({ kind: 'study', name: '관정관' }, '지금 자리 있어?')).toBe(
@@ -57,7 +105,7 @@ describe('A question about a card', () => {
     expect(askedWith(null, '배고파')).toBe('배고파');
   });
 
-  it.each(['study', 'dining', 'event', 'party', 'stop', 'building'] as ContextKind[])(
+  it.each(['study', 'dining', 'event', 'party', 'quest', 'guide', 'stop', 'building'] as ContextKind[])(
     'reads back as its kind and the User’s own words: %s',
     (kind) => {
       expect(readAsked(askedWith({ kind, name: '정문 (2)' }, '언제 와?'))).toEqual({ kind, words: '언제 와?' });

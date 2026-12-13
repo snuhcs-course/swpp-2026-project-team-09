@@ -6,6 +6,8 @@
  * 2026-10-04  Opus 5.5   prompted by fyoon46
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { PlaceDto } from '../places/dto/place.dto.js';
@@ -86,8 +88,13 @@ const SEPARATOR = /[,，、/&·ㆍ;→⇒]|->|및|또는/gu;
 
 // A part that names nowhere to go: online, or only a room or a floor once the campus is taken out.
 const ONLINE = /zoom|줌|온라인|비대면|화상|webex|웨벡스|유튜브|youtube|teams|google meet|생중계|하이브리드/iu;
-const CAMPUS = /서울대학교|서울대|관악캠퍼스|SNU/giu;
+// SNU Commons is the name the university gives its own shared spaces, such as 학생회관's lounge.
+const CAMPUS = /SNU\s*Commons|서울대학교|서울대|관악캠퍼스|SNU/giu;
 const ROOM_ONLY = /^(?:[\s\d().:~※[\]-]|호|층|지하|[fb])*$/iu;
+// A part that says only that the event is held in person: "대면 · 61동 320호".
+const IN_PERSON = /^\s*(?:대면|현장|오프라인|offline)\s*$/iu;
+// A floor or a room right after a Place's name, which may then name what is in it: "학생회관 5층 대학생활문화원".
+const INSIDE = /^\s*(?:지하\s*)?(?:\d+\s*층|[bf]\d+|\d+\s*호)/iu;
 
 interface Span {
   start: number;
@@ -128,13 +135,34 @@ function seriesOf(place: PlaceDto, places: PlaceDto[]): PlaceDto[] {
   return [place, ...places.filter(({ name }) => series.test(name))];
 }
 
+const MAIN_BUILDING = /^(.+)\s+본관$/u;
+
+// What a floor or a room writes beside a building's name: "1층", "B1", "301호", "지하", "로비".
+const FLOOR_OR_ROOM = /지하|\d+\s*층|[bf]\d+|\d+(?:-\d+)?\s*호|로비/giu;
+
+// A building's main hall goes by the building's name alone: "중앙도서관" is 중앙도서관 본관. Only where the rest of the
+// text is the campus, a floor or a room, since a hall's room may be written by its own name ("중앙도서관 양두석홀" is in
+// 관정관); not where a Place holds that name itself.
+function mainHallNames(text: string, places: PlaceDto[]): { name: string; place: PlaceDto }[] {
+  return places.flatMap((place) => {
+    const head = MAIN_BUILDING.exec(place.name)?.[1];
+    if (head === undefined || places.some(({ name }) => name === head)) return [];
+    const rest = text
+      .replaceAll(wordPattern(head), ' ')
+      .replaceAll(CAMPUS, ' ')
+      .replaceAll(ROOM_NAME, ' ')
+      .replaceAll(FLOOR_OR_ROOM, ' ');
+    return /\p{L}/u.test(rest) ? [] : [{ name: head, place }];
+  });
+}
+
 // Each name of a Place the text holds. A name inside a longer one there does not count, so that 유전공학연구소 신관 is
 // not also 유전공학연구소. A name without a letter, such as OpenStreetMap's 901, would be found in a room number.
 function nameMentions(text: string, places: PlaceDto[]): NameMention[] {
-  const found = places
+  const found = [...places.map((place) => ({ name: place.name, place })), ...mainHallNames(text, places)]
     .filter(({ name }) => /\p{L}/u.test(name))
-    .flatMap((place) =>
-      [...text.matchAll(wordPattern(place.name))].map(({ index, 0: name }) => ({
+    .flatMap(({ name: written, place }) =>
+      [...text.matchAll(wordPattern(written))].map(({ index, 0: name }) => ({
         start: index,
         end: index + name.length,
         place,
@@ -184,7 +212,9 @@ function restOf(part: Span, name: Span, text: string): string {
 function standsAlone(part: Span, names: NameMention[], text: string, assumed: boolean): boolean {
   return names.every((name) => {
     if (assumed) {
-      return ROOM_ONLY.test(restOf(part, name, text));
+      const before = text.slice(part.start, name.start).replaceAll(CAMPUS, '').replaceAll(AROUND, '');
+      const inside = !/\p{L}/u.test(before) && INSIDE.test(text.slice(name.end, part.end));
+      return inside || ROOM_ONLY.test(restOf(part, name, text));
     }
     const before = text.slice(part.start, name.start).replaceAll(CAMPUS, '');
     return !name.generic || !/\p{L}/u.test(before.replaceAll(AROUND, ''));
@@ -213,7 +243,7 @@ function partPlaces(
     return onCampus ? names.flatMap((name) => name.places) : null;
   }
   const rest = part.replaceAll(CAMPUS, '');
-  return ONLINE.test(rest) || ROOM_ONLY.test(rest) ? [] : null;
+  return ONLINE.test(rest) || IN_PERSON.test(rest) || ROOM_ONLY.test(rest) ? [] : null;
 }
 
 // The one Place a place names. With a campus default, a place that names nowhere else is read as on that campus.

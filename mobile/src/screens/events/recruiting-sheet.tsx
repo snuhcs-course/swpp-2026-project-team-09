@@ -8,6 +8,9 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -37,6 +40,7 @@ import {
   useMoreBelow,
 } from '@/design-system';
 import { recruitingCounts, type RecruitRowView, toRecruitRows } from '@/features/events/adapter';
+import { noteSheet, useOpened } from '@/telemetry';
 
 interface RecruitingSheetProps {
   event: { id: string; title: string } | null;
@@ -61,11 +65,13 @@ function Row({ row, onPress }: { row: RecruitRowView; onPress: () => void }): Re
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={styles.line}>
+      <View style={styles.line} testID="recruit-row-line">
         <View style={styles.rowBody}>
           <View style={styles.rowTop}>
             <RowBadge badge={row.badge} />
             <Text style={styles.fill}>{row.fill}</Text>
+            {/* The 파티 form's own words for the Approval policy (the alpha test of 2026-11-30). */}
+            {row.approval ? <Badge tone="neutral">승인 후 참여</Badge> : null}
           </View>
           <Text numberOfLines={1} style={styles.rowTitle}>
             {row.title}
@@ -167,6 +173,9 @@ function Body({
 // The `Events` frame's 파티 찾기/모집: the User's own Quest for the event and the Quests gathering for it, and
 // `+ 파티 모집`.
 export function RecruitingSheet({ event, quests, onClose, onRow, onRecruit }: RecruitingSheetProps): ReactElement {
+  useOpened(event !== null, () => {
+    noteSheet('/events/recruiting-sheet');
+  });
   return (
     <BottomSheet
       head={event === null ? undefined : <RecruitHead event={event} />}

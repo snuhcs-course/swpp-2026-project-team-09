@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Prisma, SessionAttachment, SessionHold } from '../generated/prisma/client.js';
@@ -10,16 +11,13 @@ import {
   candidatesLeft,
   type ComparedSession,
   matchAmong,
-  normalisedTitle,
-  sameEventCandidates,
   TITLE_RULE,
   TITLE_RULE_WITHOUT_PLACE,
 } from './same-event.js';
+import { sameEventCandidates } from './same-event-candidates.js';
 import { appliedChoice, type CandidateEvent } from './same-event-choice.js';
 
 // What the step makes of a session against the events that exist: the title rule, then the answer the AI gave.
-
-const A_MINUTE = 60 * 1000;
 
 // What the settings let the step do. Each may be off while the step still runs.
 export interface StepSwitches {
@@ -28,7 +26,8 @@ export interface StepSwitches {
   choosesByAi: boolean;
 }
 
-// What the comparison says of a session. To attach, also how, and the start of the event it goes to.
+// What the comparison says of a session. To attach, also how, and the start of the event it goes to. A session that is
+// published takes a Draft a Judgement read instead of going to it (`adopts`, P05-141).
 export type Compared =
   | { kind: 'own' }
   | { kind: 'hold'; heldFor: SessionHold }
@@ -38,21 +37,12 @@ export type Compared =
       reason: string | null;
       attachedBy: SessionAttachment;
       target: Date;
+      adopts: boolean;
     };
 
 export const OWN: Compared = { kind: 'own' };
 const SEVERAL: Compared = { kind: 'hold', heldFor: SessionHold.several_matches };
 const UNCHECKED: Compared = { kind: 'hold', heldFor: SessionHold.place_unchecked };
-
-// Whether the AI's choice may attach a session whose place failed the checks (ADR 0014): the starts are equal to the
-// minute, and one normalised title holds the other.
-export function attachesWithoutPlace(session: ComparedSession, chosen: ComparedSession): boolean {
-  const [title, other] = [normalisedTitle(session.title), normalisedTitle(chosen.title)];
-  return (
-    Math.floor(session.startsAt.getTime() / A_MINUTE) === Math.floor(chosen.startsAt.getTime() / A_MINUTE) &&
-    (title.includes(other) || other.includes(title))
-  );
-}
 
 // One event cannot take two sessions of a post, whichever way each came to it.
 async function holdsOneOf(tx: Prisma.TransactionClient, sourcePostId: string, globalEventId: string): Promise<boolean> {
@@ -64,12 +54,18 @@ interface Comparison {
   sourcePostId: string;
   events: CandidateEvent[];
   publishable: boolean;
+  publishes: boolean;
+}
+
+// Whether a session that will be published takes the event, a Draft a Judgement read, rather than going to it.
+function adopts(event: CandidateEvent | undefined, publishable: boolean, publishes: boolean): boolean {
+  return publishable && publishes && event?.readByJudgement === true;
 }
 
 // The answer the AI gave for the candidates the rules left.
 async function chosenByAi(
   tx: Prisma.TransactionClient,
-  { session, sourcePostId, events, publishable }: Comparison,
+  { session, sourcePostId, events, publishable, publishes }: Comparison,
 ): Promise<Compared> {
   const left = candidatesLeft(session, events);
   const stored = await tx.sameEventAnswer.findUnique({
@@ -88,7 +84,7 @@ async function chosenByAi(
     return applied;
   }
   const chosen = applied.kind === 'attach' ? events.find(({ id }) => id === applied.globalEventId) : undefined;
-  if (!publishable && (chosen === undefined || !attachesWithoutPlace(session, chosen))) {
+  if (!publishable && chosen === undefined) {
     return UNCHECKED;
   }
   if (applied.kind !== 'attach') {
@@ -98,7 +94,13 @@ async function chosenByAi(
   const target = chosen?.startsAt ?? session.startsAt;
   return (await holdsOneOf(tx, sourcePostId, applied.globalEventId))
     ? SEVERAL
-    : { ...applied, reason, attachedBy: SessionAttachment.ai, target };
+    : {
+        ...applied,
+        reason,
+        attachedBy: SessionAttachment.ai,
+        target,
+        adopts: adopts(chosen, publishable, publishes),
+      };
 }
 
 // The rules, then the answer the AI gave for the candidates they left. With both switches off nothing is looked at. A
@@ -108,13 +110,13 @@ export async function compared(
   tx: Prisma.TransactionClient,
   session: ComparedSession,
   sourcePostId: string,
-  { comparesTitles, choosesByAi }: StepSwitches,
+  { comparesTitles, choosesByAi, publishes }: StepSwitches,
   publishable = true,
 ): Promise<Compared> {
   if (!comparesTitles && !choosesByAi) {
     return OWN;
   }
-  const events = await sameEventCandidates(tx, session.startsAt, sourcePostId);
+  const events = await sameEventCandidates(tx, session.startsAt, sourcePostId, session.endsAt ?? null);
   const match = comparesTitles ? matchAmong(session, events) : { kind: 'none' as const };
   if (match.kind === 'one') {
     const { globalEventId } = match;
@@ -122,12 +124,19 @@ export async function compared(
     if (choosesByAi && (await holdsOneOf(tx, sourcePostId, globalEventId))) {
       return SEVERAL;
     }
-    const target = events.find((event) => event.id === globalEventId)?.startsAt ?? session.startsAt;
+    const event = events.find(({ id }) => id === globalEventId);
     const reason = publishable ? TITLE_RULE : TITLE_RULE_WITHOUT_PLACE;
-    return { kind: 'attach', globalEventId, reason, attachedBy: SessionAttachment.rule, target };
+    return {
+      kind: 'attach',
+      globalEventId,
+      reason,
+      attachedBy: SessionAttachment.rule,
+      target: event?.startsAt ?? session.startsAt,
+      adopts: adopts(event, publishable, publishes),
+    };
   }
   if (match.kind === 'several') {
     return SEVERAL;
   }
-  return choosesByAi ? chosenByAi(tx, { session, sourcePostId, events, publishable }) : OWN;
+  return choosesByAi ? chosenByAi(tx, { session, sourcePostId, events, publishable, publishes }) : OWN;
 }

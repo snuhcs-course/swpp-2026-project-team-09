@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -148,13 +149,19 @@ describe('The friend sheet at the moment two become Friends', () => {
 });
 
 describe('The friend sheet with the Master Switch off, and again from 오늘', () => {
-  it('says only the Timetable shows while the Master Switch is off, with 켜기', async () => {
+  it('says only the Timetable shows while the Master Switch is off, and what 켜기, a button, would show', async () => {
     await acceptRequest(false);
 
     expect(screen.getByRole('header', { name: TITLE })).toBeVisible();
     expect(screen.queryByText('이제 서로 지도에서 볼 수 있어요')).toBeNull();
-    expect(screen.getByText(/지금은 전체 위치 공유가 꺼져 있어 시간표만 보여요/u)).toBeVisible();
-    expect(screen.getByRole('button', { name: '전체 위치 공유 켜기' })).toBeVisible();
+    expect(
+      screen.getByText(
+        '지금은 전체 위치 공유가 꺼져 있어 서로 시간표만 보여요. 켜면 안진영님도 켜 둔 동안 서로 지금 있는 건물까지 볼 수 있어요.',
+      ),
+    ).toBeVisible();
+    const turnOn = screen.getByRole('button', { name: '전체 위치 공유 켜기' });
+    expect(turnOn).toBeVisible();
+    expect(within(turnOn).getByText('위치 공유 켜기')).toBeVisible();
     expect(levels().getByRole('radio', { name: '정확한 위치' })).toBeDisabled();
   });
 

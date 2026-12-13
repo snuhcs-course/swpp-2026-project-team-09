@@ -14,6 +14,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -44,6 +45,7 @@ import { listRows, LISTS, listsTop, type Room } from './layout';
 import { CollapseButton, RowWindow } from './list-parts';
 import type { MainMap } from './use-main-map';
 import type { Selection } from './use-selection';
+import { TourAnchor } from '@/features/tour/anchors';
 
 interface QuestListProps {
   map: MainMap;
@@ -192,12 +194,14 @@ export function QuestList({ map, selection, room }: QuestListProps): ReactElemen
           open={open}
           pill="right"
         />
-        <QuestPill
-          count={rows === undefined ? null : rows.length}
-          onFullScreen={() => {
-            router.push('/quests');
-          }}
-        />
+        <TourAnchor name="map.quests">
+          <QuestPill
+            count={rows === undefined ? null : rows.length}
+            onFullScreen={() => {
+              router.push('/quests');
+            }}
+          />
+        </TourAnchor>
       </View>
       {open && rows !== undefined ? <Rows rows={questRows(rows, press)} shown={shown} /> : null}
     </View>

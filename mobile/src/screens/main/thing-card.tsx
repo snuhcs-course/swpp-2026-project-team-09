@@ -4,6 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -54,7 +55,7 @@ export interface SelectedCardProps {
 function usePrimaryPress(props: SelectedCardProps, join: MapJoin): (card: CardView) => void {
   const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat } = props;
   const showNotReady = useNotReadyToast();
-  const openPartyCreate = useOpenPartyCreate();
+  const openPartyCreate = useOpenPartyCreate({ readsAgain: false });
   const onClose = selection.close;
   return (card) => {
     const { primary } = card;

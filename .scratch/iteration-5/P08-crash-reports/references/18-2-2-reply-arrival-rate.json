@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')), a as (select toDate(toTimeZone(e.timestamp, 'Asia/Seoul')) as day, countIf(e.event = 'assistant_reply_requested') as req, countIf(e.event = 'assistant_reply_cancelled') as can, countIf(e.event = 'assistant_reply_failed') as fail, countIf(e.event = 'assistant_reply_completed') as comp from events e join testers t on e.person_id = t.person_id where e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and e.event in ('assistant_reply_requested', 'assistant_reply_cancelled', 'assistant_reply_failed', 'assistant_reply_completed') group by day) select * from ( select toString(day) as `날짜`, req as `질문`, can as `취소`, fail as `실패`, comp as `답 받음`, round(1 - fail / nullIf(req - can, 0), 3) as `답 도착률` from a union all select '전체', sum(req), sum(can), sum(fail), sum(comp), round(1 - sum(fail) / nullIf(sum(req) - sum(can), 0), 3) from a) order by `날짜`",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

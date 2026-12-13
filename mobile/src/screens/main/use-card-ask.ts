@@ -4,11 +4,12 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useState } from 'react';
 import type { Tapped } from '@/api/lookup-types';
-import { type CardContext, contextOfCard, contextOfPlace } from '@/features/assistant/card-context';
+import { type CardContext, contextOfCard, contextOfPlace, type GuideItem } from '@/features/assistant/card-context';
 import type { ChatBubble } from '@/features/assistant/use-chat';
 import { type CardView, friendIdOf, memberIdOf } from '@/features/map/adapter';
 import { dismissKeyboard } from '@/hooks/use-keyboard-height';
@@ -55,12 +56,12 @@ interface Held {
 
 // What the hook reads of the map's selection: the open card, a pressed building, and the ways to close and open them.
 export type CardSelection = Pick<Selection, 'place' | 'friend' | 'open' | 'close' | 'select' | 'selectPlace'> & {
-  selected: Pick<CardView, 'id' | 'kind' | 'title' | 'event'> | null;
+  selected: (Pick<CardView, 'id' | 'kind' | 'title' | 'event'> & Partial<Pick<CardView, 'primary'>>) | null;
 };
 
-function openContextOf(selection: CardSelection): CardContext | null {
+function openContextOf(selection: CardSelection, guides: readonly GuideItem[]): CardContext | null {
   if (selection.selected !== null) {
-    return contextOfCard(selection.selected);
+    return contextOfCard(selection.selected, guides);
   }
   return selection.place === null ? null : contextOfPlace(selection.place, placeWords(selection.place));
 }
@@ -94,18 +95,28 @@ function appliedOf(held: Held | null, first: number | null, framed: boolean): Ca
   return applies ? held.context : null;
 }
 
-export function useCardAsk(
-  selection: CardSelection,
-  said: readonly Pick<ChatBubble, 'id'>[],
-  framed: boolean,
-): CardAsk {
+const NO_GUIDES: readonly GuideItem[] = [];
+
+// What is held, kept as the conversation on screen now has it.
+function useHeld(first: number | null, framed: boolean): [Held | null, (next: Held | null) => void] {
   const [held, setHeld] = useState<Held | null>(null);
-  const first = said[0]?.id ?? null;
   const now = heldFor(held, first, framed);
   if (now !== held) {
     setHeld(now);
   }
-  const open = framed ? null : openContextOf(selection);
+  return [now, setHeld];
+}
+
+// `guides` are the 새내기 가이드's items, by which the card of a Quest made from one asks about that item.
+export function useCardAsk(
+  selection: CardSelection,
+  said: readonly Pick<ChatBubble, 'id'>[],
+  framed: boolean,
+  guides: readonly GuideItem[] = NO_GUIDES,
+): CardAsk {
+  const first = said[0]?.id ?? null;
+  const [now, setHeld] = useHeld(first, framed);
+  const open = framed ? null : openContextOf(selection, guides);
   const attached = appliedOf(now, first, framed);
   const source = attached?.source;
   return {

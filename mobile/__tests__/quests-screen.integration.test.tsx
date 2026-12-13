@@ -8,6 +8,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -168,7 +169,9 @@ describe('a press of a row of the Quest list on the whole screen', () => {
     await user.press(screen.getByRole('button', { name: DINNER }));
     await pass(500);
 
-    expect(screen.getByRole('tab', { name: '지도' })).toBeSelected();
+    // The tab bar gives way to a Quest's scene, as it does to the answer frame (useFramedRoom, P06 ticket 89).
+    expect(screen.queryByRole('header', { name: '퀘스트 3' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: '지도' })).toBeNull();
     expect(screen.getByTestId('quest-scene-scene')).toBeOnTheScreen();
   });
 });

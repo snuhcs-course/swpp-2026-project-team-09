@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { PlaceDto } from '../places/dto/place.dto.js';
@@ -27,22 +28,19 @@ import {
   writtenDays,
 } from './judgement-time.js';
 import { isElsewhere, namedPlace } from './named-place.js';
+import { nameInLines, periodInLines, periodQuoted } from './names-and-periods.js';
+import { openDays } from './period-days.js';
+import { hasTimeOfDay } from './time-of-day.js';
+import { enclosingLines, normalised, quotedPieces, withDayAbove } from './quoted-lines.js';
 import { type PostSourceSettings } from './post-sources.js';
 import { verdictOf } from './session-verdict.js';
+import { roughEndDropped } from './rough-ends.js';
 import { sessionNumber, timesConsistent } from './times-consistent.js';
 
 // The server's checks of a Judgement (ADR 0008). The model decides nothing: a session is published only when every
 // check passes, and a check that cannot tell fails.
 
 const HOURS_24_MS = 24 * 60 * 60 * 1000;
-
-// A soft hyphen, a zero-width space and a byte-order mark show nothing, and a quote may have them or not.
-function normalised(text: string): string {
-  return text
-    .replaceAll(/[\u00AD\u200B\uFEFF]/gu, '')
-    .replaceAll(/[\s ]+/gu, ' ')
-    .trim();
-}
 
 // What is being checked: the post as the model read it, one line each, the Source's setting, the Places, and the time.
 export interface CheckContext {
@@ -52,28 +50,27 @@ export interface CheckContext {
   now: Date;
   // The starts of the post's sessions the rules read. An answer covers the whole post, those included.
   readStarts: Date[];
+  // DAY_ONLY_PUBLICATION: whether a day alone passes hasTimeOfDay (P05-130). Off unless given.
+  dayOnly?: boolean;
 }
 
 function postLines({ title, text }: JudgedPost): string[] {
   return [title, ...text.split('\n')].map((line) => normalised(line)).filter((line) => line !== '');
 }
 
-// A quote the model broke over lines counts as each of its lines.
-function quotedPieces(quotes: string[]): string[] {
-  return quotes.flatMap((quote) => quote.split('\n')).map((piece) => normalised(piece));
-}
-
 function allLines({ lines }: AnsweredSession): string[] {
-  return quotedPieces([...lines.start, ...lines.end, ...lines.place]);
+  return quotedPieces([...lines.start, ...lines.end, ...lines.place, ...lines.name, ...lines.period]);
 }
 
 function linesInPost(session: AnsweredSession, lines: string[]): boolean {
-  const { start, end, place } = session;
+  const { start, end, place, name } = session;
   const { lines: quoted } = session;
   const answersEach =
     (start === null || quoted.start.length > 0) &&
     (end === null || quoted.end.length > 0) &&
-    (place === null || quoted.place.length > 0);
+    (place === null || quoted.place.length > 0) &&
+    (name === null || quoted.name.length > 0) &&
+    periodQuoted(session);
   return answersEach && allLines(session).every((piece) => piece !== '' && lines.some((line) => line.includes(piece)));
 }
 
@@ -82,18 +79,23 @@ function daysAmong(quotes: string[]): WrittenDay[] {
 }
 
 // The start's day is in its lines, and the end's in its own, or in the start's when it ends on the day it starts.
-function dateAgrees(session: AnsweredSession, start: JudgedTime | null, end: JudgedTime | null, now: Date): boolean {
+function dateAgrees(
+  session: AnsweredSession,
+  [start, end]: [JudgedTime | null, JudgedTime | null],
+  lines: string[],
+  now: Date,
+): boolean {
   if (start === null || (session.end !== null && end === null)) {
     return false;
   }
-  const startDays = daysAmong(session.lines.start);
+  const startDays = daysAmong(withDayAbove(session.lines.start, lines));
   if (!startDays.some((day) => isWrittenDay(day, start, now))) {
     return false;
   }
   if (end === null) {
     return true;
   }
-  const endDays = daysAmong(session.lines.end);
+  const endDays = daysAmong(withDayAbove(session.lines.end, lines));
   return isSameDay(end, start) || endDays.some((day) => isWrittenDay(day, end, now));
 }
 
@@ -113,12 +115,6 @@ function clockIn(quotes: string[], time: JudgedTime | null): boolean {
   return clock === null || quotedPieces(quotes).some((piece) => isWrittenClock(piece, clock));
 }
 
-// The whole lines the quotes come from: the model chooses what it quotes, so a check of what surrounds a value reads them.
-function enclosingLines(quotes: string[], lines: string[]): string[] {
-  const pieces = quotedPieces(quotes);
-  return lines.filter((line) => pieces.some((piece) => piece !== '' && line.includes(piece)));
-}
-
 // Reads the whole line a quote comes from and the short label above it, so that quoting only the dates of "신청 기간:
 // 11/5 14:00" does not pass.
 function notApplicationPeriod(session: AnsweredSession, lines: string[]): boolean {
@@ -133,16 +129,6 @@ function startBeforeEnd(session: AnsweredSession, start: JudgedTime | null, end:
     return false;
   }
   return end === null || start.at < end.at;
-}
-
-// A day alone is stored at 00:00 and would show as 00:00 on its card, and the site writes 00:00 where it has no time.
-// An end given as a day alone would be stored at 00:00 of that day too.
-function hasTimeOfDay(session: AnsweredSession, start: JudgedTime | null, end: JudgedTime | null): boolean {
-  if (session.overPeriod) {
-    return true;
-  }
-  const startClock = start?.clock ?? null;
-  return startClock !== null && (startClock.hour !== 0 || startClock.minute !== 0) && end?.clock !== null;
 }
 
 // One quoted line holds both days of a session over a period, and they are two: read over one day, a day alone would show
@@ -175,9 +161,9 @@ function length(
   if (!endsAsWritten) {
     return false;
   }
-  return session.overPeriod
-    ? holdsBothDays(session, start, end, now)
-    : end === null || end.at.getTime() - start.at.getTime() <= HOURS_24_MS;
+  return session.period === null
+    ? end === null || end.at.getTime() - start.at.getTime() <= HOURS_24_MS
+    : holdsBothDays(session, start, end, now);
 }
 
 function placeInLines({ place, lines }: AnsweredSession): boolean {
@@ -201,21 +187,21 @@ export function matchedPlace(
 function checksOf(
   session: AnsweredSession,
   position: number,
-  { announcesEvent, isNew, named }: { announcesEvent: boolean; isNew: boolean; named: PlaceDto | null },
-  { post, now }: CheckContext,
+  { isEvent, isNew, named }: { isEvent: boolean; isNew: boolean; named: PlaceDto | null },
+  { post, now, dayOnly }: CheckContext,
 ): Record<JudgementCheck, boolean> {
   const lines = postLines(post);
   const start = session.start === null ? null : readJudgedTime(session.start);
   const end = session.end === null ? null : readJudgedTime(session.end);
   return {
-    announcesEvent,
+    isEvent,
     linesInPost: linesInPost(session, lines),
-    dateAgrees: dateAgrees(session, start, end, now),
+    dateAgrees: dateAgrees(session, [start, end], lines, now),
     weekdayAgrees: weekdayIn(session.lines.start, start) && weekdayIn(session.lines.end, end),
     timeAgrees: clockIn(session.lines.start, start) && clockIn(session.lines.end, end),
     notApplicationPeriod: notApplicationPeriod(session, lines),
     startBeforeEnd: startBeforeEnd(session, start, end),
-    hasTimeOfDay: hasTimeOfDay(session, start, end),
+    hasTimeOfDay: hasTimeOfDay(session, [start, end], lines, dayOnly === true),
     length: length(session, start, end, lines, now),
     placeInLines: placeInLines(session),
     // The model may quote only "301동 117호" from "장소: 연건캠퍼스 301동 117호".
@@ -228,29 +214,40 @@ function checksOf(
       lines,
       now,
     ),
+    nameInLines: nameInLines(session, post.title),
+    periodInLines: periodInLines(
+      session.period,
+      enclosingLines([...session.lines.period, ...session.lines.start, ...session.lines.end], lines),
+      now,
+    ),
   };
 }
 
 // The sessions of an answer with each check. A session is not new when the rules read its start, or when the answer
 // already gave its start and place.
-export function checkedSessions({ announcesEvent, sessions }: JudgementAnswer, context: CheckContext): JudgedSession[] {
+// A passing session over a period becomes one session for each day it is held (`period-days.ts`).
+export function checkedSessions({ isEvent, sessions }: JudgementAnswer, context: CheckContext): JudgedSession[] {
   const seen = new Set<string>();
-  return sessions.map((session, position) => {
+  const checked = sessions.map((session, position): JudgedSession => {
     const at = session.start === null ? null : (readJudgedTime(session.start)?.at ?? null);
     const key = `${at?.toISOString() ?? session.start}|${normalised(session.place ?? '')}`;
     const isNew = !seen.has(key) && !context.readStarts.some((read) => read.getTime() === at?.getTime());
     seen.add(key);
     const named = matchedPlace(session.place, context.source, context.places);
-    const passes = checksOf(session, position, { announcesEvent, isNew, named }, context);
+    const passes = checksOf(session, position, { isEvent, isNew, named }, context);
     const results = JUDGEMENT_CHECKS.map((name) => ({ name, passed: passes[name] }));
     return {
       ...session,
+      overPeriod: session.period !== null,
       placeId: named?.id ?? null,
       checks: results,
       passed: results.every(({ passed }) => passed),
       globalEventId: null,
     };
   });
+  const isNew = (start: string): boolean =>
+    !context.readStarts.some((read) => read.getTime() === readJudgedTime(start)?.at.getTime());
+  return checked.flatMap((session) => openDays(roughEndDropped(session, context.post), isNew));
 }
 
 // Whether a Draft is the one the worker read this session into: it has the session's start, or its day alone.

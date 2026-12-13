@@ -1,0 +1,32 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-03  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# Twenty free words a User might type as an interest instead of a list topic, chosen by an agent to cover the list and
+# the 파티 kinds, including words that fit no topic well (영화, 노래방). Each is labelled against every item directly,
+# like a topic, so that matching a word through the list can be scored against the word itself.
+words:
+  [
+    머신러닝,
+    코테,
+    채용,
+    등산,
+    북한,
+    기후,
+    주식,
+    논문,
+    반도체,
+    재즈,
+    영화,
+    전시,
+    베이킹,
+    축구,
+    헬스,
+    요가,
+    영어,
+    보드게임,
+    노래방,
+    맛집,
+  ]

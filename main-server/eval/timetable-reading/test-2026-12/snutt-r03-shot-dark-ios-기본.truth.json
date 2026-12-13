@@ -1,0 +1,79 @@
+{
+  "screenshot": "snutt-r03-shot-dark-ios-기본.png",
+  "app": "SNUTT",
+  "title": "r03",
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "09:00",
+      "end": "10:50",
+      "name": "생태경제학 및 실습",
+      "roomLine": "200-7218",
+      "building": "200",
+      "room": "7218"
+    },
+    {
+      "weekday": "monday",
+      "start": "11:00",
+      "end": "12:50",
+      "name": "생태경제학 및 실습",
+      "roomLine": "200-7218",
+      "building": "200",
+      "room": "7218"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "09:00",
+      "end": "11:50",
+      "name": "환경재료화학공정",
+      "roomLine": "200-1026",
+      "building": "200",
+      "room": "1026"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "14:00",
+      "end": "15:50",
+      "name": "조림학 및 실습",
+      "roomLine": "200-7218",
+      "building": "200",
+      "room": "7218"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "16:00",
+      "end": "17:50",
+      "name": "조림학 및 실습",
+      "roomLine": "200-7218",
+      "building": "200",
+      "room": "7218"
+    },
+    {
+      "weekday": "thursday",
+      "start": "09:00",
+      "end": "11:50",
+      "name": "스마트산림종자학",
+      "roomLine": "200-1043",
+      "building": "200",
+      "room": "1043"
+    },
+    {
+      "weekday": "thursday",
+      "start": "13:00",
+      "end": "14:50",
+      "name": "재료역학 및 실험",
+      "roomLine": "200-1043",
+      "building": "200",
+      "room": "1043"
+    },
+    {
+      "weekday": "thursday",
+      "start": "15:00",
+      "end": "16:50",
+      "name": "재료역학 및 실험",
+      "roomLine": "200-1043",
+      "building": "200",
+      "room": "1043"
+    }
+  ]
+}

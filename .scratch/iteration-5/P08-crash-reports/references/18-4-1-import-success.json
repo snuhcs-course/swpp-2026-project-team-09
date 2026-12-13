@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')) select countIf(e.event = 'timetable_import_requested') as `요청`, countIf(e.event = 'timetable_import_completed') as `성공`, countIf(e.event = 'timetable_import_failed') as `실패`, round(`성공` / nullIf(`요청`, 0), 3) as `성공률`, countIf(e.event = 'timetable_import_failed' and e.properties.reason = 'network') as `실패: 네트워크`, countIf(e.event = 'timetable_import_failed' and e.properties.reason = 'timeout') as `실패: 시간 초과`, countIf(e.event = 'timetable_import_failed' and e.properties.reason = 'server_error') as `실패: 서버 오류`, countIf(e.event = 'timetable_import_failed' and e.properties.reason = 'refused') as `실패: 거절` from events e join testers t on e.person_id = t.person_id where e.event in ('timetable_import_requested', 'timetable_import_completed', 'timetable_import_failed') and e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC')",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

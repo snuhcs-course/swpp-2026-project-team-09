@@ -6,18 +6,19 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import type { ReactElement } from 'react';
+import { type ReactElement, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { TutorialAction } from '@/api/tutorial-types';
 import type { LatLng } from '@/api/types';
-import { color, font, Icon, iconOrFlag, radius, size, space, tutorialCategoryTone } from '@/design-system';
+import { color, font, Icon, iconOrFlag, radius, size, space } from '@/design-system';
 import { kindOf, stepAt } from '@/features/tutorial/guide';
 import { Actions } from './guide-actions';
 import { GuideBody, stepActionsOf } from './guide-bubble';
-import { LinkButton, RouteRow } from './guide-parts';
+import { LinkButton } from './guide-parts';
 import { type GuideShown, GuideSteps } from './guide-panel';
 import { useGuidePositions } from './guide-places';
 import type { TutorialFlow } from './use-tutorial-flow';
@@ -47,13 +48,13 @@ export function useShownGuide(flow: TutorialFlow): Shown | null {
   if (view === null || quest === undefined || guide === undefined) {
     return null;
   }
-  return { flow, quest, guide, view, tone: tutorialCategoryTone };
+  return { flow, quest, guide, view };
 }
 
-// The one button of the step shown that stands beside 퀘스트에 넣기 in the footer: its first (the audit of
-// 2026-11-30: at most two equal cells).
+// The one button of the step shown that stands beside 퀘스트에 넣기 in the footer: its first but 길찾기, which stands at
+// the end of the place line (P06 ticket 146; the audit of 2026-11-30: at most two cells).
 function footerActionOf({ guide, view }: Shown): TutorialAction | undefined {
-  return stepActionsOf(guide, view)[0];
+  return stepActionsOf(guide, view).find(({ kind }) => kind !== 'route');
 }
 
 // The page's sites as link rows at the end of the sheet: the step's other links, then the quest's own sites, each
@@ -97,7 +98,7 @@ export function GuideItemHead({ shown }: { shown: Shown }): ReactElement {
 
 // The chosen kind's chip, whose press offers the kinds again.
 function KindChip({ shown }: { shown: Shown }): ReactElement | null {
-  const { flow, guide, view, tone } = shown;
+  const { flow, guide, view } = shown;
   const kind = kindOf(guide, view.kind);
   if (kind === null) {
     return null;
@@ -109,47 +110,68 @@ function KindChip({ shown }: { shown: Shown }): ReactElement | null {
       onPress={() => {
         flow.chooseKind(null);
       }}
-      style={[styles.kindChip, { backgroundColor: tone.soft }]}
+      style={styles.kindChip}
     >
-      <Icon color={tone.ink} name={iconOrFlag(kind.icon)} size={14} />
-      <Text style={[styles.kindWords, { color: tone.ink }]}>{kind.label}</Text>
+      <Icon color={color.inkMuted} name={iconOrFlag(kind.icon)} size={14} />
+      <Text style={styles.kindWords}>{kind.label}</Text>
     </Pressable>
   );
 }
 
 // 길찾기 of the step shown: the walking route to its place, or its spot's, named as the guide names it.
-function useRouteOf(shown: Shown, onRoute: GuideActions['onRoute']): { go: () => void; place: string } {
+function useRouteOf(shown: Shown, onRoute: GuideActions['onRoute']): () => void {
   const { guide, view, quest } = shown;
   const positions = useGuidePositions(true);
   const step = stepAt(guide, view)?.step;
   const spot = step?.spots?.[view.spot];
   const place = spot === undefined ? step?.place : spot.place;
   const title = spot?.name ?? step?.name ?? quest.title;
-  return {
-    place: title,
-    go: () => {
-      const position = place === undefined ? null : positions(place);
-      if (position !== null) {
-        onRoute({ title, position });
-      }
-    },
+  return () => {
+    const position = place === undefined ? null : positions(place);
+    if (position !== null) {
+      onRoute({ title, position });
+    }
   };
 }
 
-// What the sheet holds of a quest: its step tabs, the chosen kind's chip, what the step shown says, 길찾기 when the
-// footer's cell holds another button of the step, and its sites.
-export function GuideItemBody({ shown, onRoute }: { shown: Shown; onRoute: GuideActions['onRoute'] }): ReactElement {
-  const { flow, guide, view, tone } = shown;
+// What the sheet holds of a quest: its step tabs, the chosen kind's chip, what the step shown says, 길찾기 at the end of
+// its place line, and its sites. It tells where the step's first line ends (`onLowEnd`), for the sheet's low.
+export function GuideItemBody({
+  shown,
+  onRoute,
+  onLowEnd,
+}: {
+  shown: Shown;
+  onRoute: GuideActions['onRoute'];
+  onLowEnd?: (end: number | null) => void;
+}): ReactElement {
+  const { flow, guide, view } = shown;
   const route = useRouteOf(shown, onRoute);
-  const routeRow = stepActionsOf(guide, view)
-    .slice(1)
-    .some(({ kind }) => kind === 'route');
+  const [bodyTop, setBodyTop] = useState<number | null>(null);
+  // The first line's end with the step it was measured at: another step, or one with no first line, has none, so that
+  // no end is kept into it (#967's review).
+  const shownAt = `${view.key}:${view.kind ?? ''}:${String(view.step)}:${String(view.spot)}`;
+  const [measured, setMeasured] = useState<{ at: string; end: number } | null>(null);
+  const firstEnd = measured?.at === shownAt ? measured.end : null;
+  const end = bodyTop === null || firstEnd === null ? null : bodyTop + firstEnd;
+  useEffect(() => {
+    onLowEnd?.(end);
+  }, [end, onLowEnd]);
   return (
     <View style={styles.body}>
       <GuideSteps {...shown} />
       <KindChip shown={shown} />
-      <GuideBody guide={guide} onKind={flow.chooseKind} onSpot={flow.pickSpot} position={view} tone={tone} />
-      {routeRow ? <RouteRow onPress={route.go} place={route.place} /> : null}
+      <GuideBody
+        guide={guide}
+        onBodyTop={setBodyTop}
+        onFirstLine={(at) => {
+          setMeasured({ at: shownAt, end: at });
+        }}
+        onKind={flow.chooseKind}
+        onRoute={route}
+        onSpot={flow.pickSpot}
+        position={view}
+      />
       {linksOf(shown).map(({ words, url }) => (
         <LinkButton key={url} url={url} words={words} />
       ))}
@@ -157,28 +179,24 @@ export function GuideItemBody({ shown, onRoute }: { shown: Shown; onRoute: Guide
   );
 }
 
-// The quest's buttons over the sheet's bottom: the step's first, or its spot's (길찾기 draws the way to its place; AI로
-// 예약 closes the guide and sends its words), then 퀘스트에 넣기, which makes the quest a Quest of the User's own and then
-// says it did.
+// The quest's buttons over the sheet's bottom, the shared button row (P06 ticket 146): the step's other button, or its
+// spot's (AI로 예약 closes the guide and sends its words), then 퀘스트에 넣기, the one main button, which makes the quest
+// a Quest of the User's own and then says it did.
 export function GuideItemActions({
   shown,
-  onRoute,
   onAsk,
   toQuests,
-}: { shown: Shown; toQuests: GuideQuest } & GuideActions): ReactElement {
-  const { flow, quest, tone } = shown;
+}: { shown: Shown; toQuests: GuideQuest } & Pick<GuideActions, 'onAsk'>): ReactElement {
+  const { flow, quest } = shown;
   const positions = useGuidePositions(true);
-  const route = useRouteOf(shown, onRoute);
   const added = toQuests.added.has(quest.key);
-  const first = footerActionOf(shown);
   return (
     <Actions
-      actions={first === undefined ? [] : [first]}
+      action={footerActionOf(shown) ?? null}
       onAsk={(words) => {
         flow.closeGuide();
         onAsk(words);
       }}
-      onRoute={route.go}
       primary={{
         words: added ? '퀘스트에 넣었어요' : '퀘스트에 넣기',
         disabled: added || toQuests.adding !== null,
@@ -186,7 +204,6 @@ export function GuideItemActions({
           toQuests.add(quest.key, questMakingOf(shown, positions));
         },
       }}
-      tone={tone}
     />
   );
 }
@@ -211,6 +228,8 @@ const styles = StyleSheet.create({
     height: 26,
     paddingHorizontal: 10,
     borderRadius: radius.full,
+    // A tag: neutral, not the guide's rose (P06 ticket 146).
+    backgroundColor: color.surfaceSunken,
   },
-  kindWords: { fontFamily: font.bold, fontSize: 12, lineHeight: 16 },
+  kindWords: { fontFamily: font.bold, fontSize: 12, lineHeight: 16, color: color.ink },
 });

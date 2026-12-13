@@ -13,6 +13,8 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -93,7 +95,8 @@ describe('the sheet of the Quests gathering for an event', () => {
       screen.getByRole('button', { name: /^내 파티 1\/1명 AI 커리어 설명회 18:00 · 301동 대강당/u }),
     ).toBeVisible();
     expect(screen.getByRole('button', { name: /^이서연 2\/4명 AI 커리어 설명회 17:40 · 301동 앞/u })).toBeVisible();
-    expect(screen.getByRole('button', { name: /^윤태오 2\/4명/u })).toBeVisible();
+    // P06 ticket 222: only the row of another's Approval Quest says that joining waits for the Leader.
+    expect(screen.getByRole('button', { name: /^윤태오 2\/4명 승인 후 참여 /u })).toBeVisible();
   });
 
   // P06 ticket 126 (the user, 2026-11-30): no white strip between the head's rule and the first row, the User's own.
@@ -104,7 +107,8 @@ describe('the sheet of the Quests gathering for an event', () => {
     await openSheet(user);
 
     expect(screen.getByTestId('sheet-body')).toHaveStyle({ paddingTop: 0 });
-    expect(screen.getByRole('button', { name: /^내 파티 1\/1명/u })).toHaveStyle({ paddingVertical: space[3] });
+    // The row runs from side to side and its line inside keeps the vertical padding (P06 ticket 130).
+    expect(screen.getAllByTestId('recruit-row-line')[0]).toHaveStyle({ paddingVertical: space[3] });
   });
 
   it('names the Leader of a Quest the User holds and does not lead, as 참여 중', async () => {

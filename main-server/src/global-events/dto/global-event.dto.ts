@@ -5,6 +5,7 @@
  * 2026-10-31  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -44,6 +45,8 @@ export interface PublishedGlobalEventDto {
   description: string;
   startsAt: string | null;
   endsAt: string | null;
+  // False when only its day is known, its start at that day's 00:00: the app says "시간 미정" (P05-130).
+  timeOfDayKnown: boolean;
   place: string | null;
   latitude: number | null;
   longitude: number | null;
@@ -57,6 +60,7 @@ export function toPublishedGlobalEventDto(event: GlobalEventWithOwnPost): Publis
     description: event.description,
     startsAt: event.startsAt?.toISOString() ?? null,
     endsAt: event.endsAt?.toISOString() ?? null,
+    timeOfDayKnown: event.timeOfDayKnown,
     place: event.place,
     latitude: event.latitude,
     longitude: event.longitude,
@@ -86,6 +90,7 @@ export interface ListedGlobalEventDto {
   title: string;
   startsAt: string | null;
   endsAt: string | null;
+  timeOfDayKnown: boolean;
   place: string | null;
   latitude: number | null;
   longitude: number | null;
@@ -114,6 +119,7 @@ export function toListedGlobalEventDto(event: GlobalEventWithOwnPost): ListedGlo
     title: event.title,
     startsAt: event.startsAt?.toISOString() ?? null,
     endsAt: event.endsAt?.toISOString() ?? null,
+    timeOfDayKnown: event.timeOfDayKnown,
     place: event.place,
     latitude: event.latitude,
     longitude: event.longitude,
@@ -145,7 +151,7 @@ export interface JudgementDto {
   outcome: JudgementOutcome | null;
   failure: string | null;
   attempts: number;
-  announcesEvent: boolean | null;
+  isEvent: boolean | null;
   sessions: JudgedSession[];
   modelId: string | null;
   judgedAt: string | null;
@@ -156,7 +162,7 @@ function toJudgementDto(judgement: Judgement): JudgementDto {
     outcome: judgement.outcome,
     failure: judgement.failure,
     attempts: judgement.attempts,
-    announcesEvent: judgement.announcesEvent,
+    isEvent: judgement.isEvent,
     sessions: storedSessions(judgement.sessions),
     modelId: judgement.modelId,
     judgedAt: judgement.judgedAt?.toISOString() ?? null,

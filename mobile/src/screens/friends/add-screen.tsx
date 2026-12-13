@@ -11,12 +11,12 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Fable 5.2  prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { type ReactElement, type ReactNode, useState } from 'react';
-import { Platform, Pressable, StyleSheet, type TextInputProps, View } from 'react-native';
+import { Platform, StyleSheet, type TextInputProps, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import { ApiError } from '@/api/errors';
 import type { UserSummary } from '@/api/types';
@@ -24,7 +24,6 @@ import {
   Avatar,
   Button,
   color,
-  EVEN_FONT,
   FullScreenPanel,
   Icon,
   InputBox,
@@ -41,6 +40,7 @@ import { useBefriend } from '@/features/friends/friend-sheet-asked';
 import { useFriendChanges } from '@/features/friends/use-friend-changes';
 import { useMyFriendId } from '@/features/friends/use-my-friend-id';
 import { useSendInviteLink } from '@/features/friends/use-send-invite-link';
+import { MyFriendId } from './my-friend-id';
 import { alreadyFriends, NO_ANSWER } from './words';
 
 // The toast after a Friend Request links to the list where the Friend shows once they accept (HE H11): 친구 관리.
@@ -100,33 +100,11 @@ function Part({ title, children }: { title: string; children: ReactNode }): Reac
   );
 }
 
-function MyFriendId(): ReactElement {
-  const friendId = useMyFriendId();
-  const showToast = useToast();
+// The User's own Friend ID to give, under its head.
+function MyFriendIdPart(): ReactElement {
   return (
     <Part title="내 친구 ID">
-      <View style={styles.mine} testID="my-friend-id">
-        <Text selectable style={styles.friendId}>
-          {friendId ?? ''}
-        </Text>
-        <Pressable
-          accessibilityLabel="친구 ID 복사"
-          accessibilityRole="button"
-          accessibilityState={{ disabled: friendId === undefined }}
-          disabled={friendId === undefined}
-          hitSlop={COPY_HIT_SLOP}
-          onPress={() => {
-            if (friendId !== undefined) {
-              void Clipboard.setStringAsync(friendId).then(() => {
-                showToast('친구 ID를 복사했어요', { icon: 'success' });
-              });
-            }
-          }}
-          style={({ pressed }) => pressed && styles.pressed}
-        >
-          <Icon color={color.snuBlue} name="copy" size={COPY_ICON} />
-        </Pressable>
-      </View>
+      <MyFriendId />
     </Part>
   );
 }
@@ -284,7 +262,7 @@ export function AddScreen(): ReactElement {
   return (
     <FullScreenPanel leave={{ kind: 'back', onPress: router.back }} title="친구 추가">
       <View style={styles.parts}>
-        <MyFriendId />
+        <MyFriendIdPart />
         <ByFriendId />
         <ByInviteLink />
       </View>
@@ -292,20 +270,12 @@ export function AddScreen(): ReactElement {
   );
 }
 
-const FRIEND_ID_SPACING = 4;
-const COPY_ICON = 20;
-// The copy icon's touch area reaches 44 without moving the Friend ID.
-const COPY_HIT_SLOP = (44 - COPY_ICON) / 2;
 const ERROR_ICON = 14;
 
 const styles = StyleSheet.create({
   parts: { gap: space[6], paddingHorizontal: space[4], paddingBottom: space[8] },
   part: { gap: space[2] },
   box: { gap: space[3], padding: space[4], borderRadius: radius.md, backgroundColor: color.surfaceSubtle },
-  // The ID at the left, its copy button at the row's right end.
-  mine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[3] },
-  friendId: { ...text.display, fontFamily: EVEN_FONT, letterSpacing: FRIEND_ID_SPACING, color: color.ink },
-  pressed: { opacity: 0.5 },
   hint: { ...text.caption, color: color.inkMuted },
   field: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   grow: { flex: 1 },

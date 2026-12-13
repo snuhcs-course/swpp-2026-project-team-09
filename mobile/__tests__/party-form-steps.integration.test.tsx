@@ -3,6 +3,7 @@
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -189,6 +190,30 @@ describe('일정 at 파티 만들기 for an event', () => {
 
     expect(shownAddress()).toBe(`/room/${MY_CAREER.id}`);
     expect(toast()).toHaveTextContent('일부 일정을 저장하지 못했어요');
+  });
+});
+
+describe('일정 at 파티 만들기 for an event, the PATCH', () => {
+  // Production, 2026-12-04: the PATCH after attending carried `subQuests`, which the main server refuses, so the 파티
+  // stayed 비공개 with no board, no description and only the event's step.
+  it('saves the 파티’s fields with no steps in the PATCH, then adds the 일정, and posts it', async () => {
+    server.on('POST /quests', { status: 201, body: MY_CAREER });
+    server.on(`PATCH /quests/${MY_CAREER.id}`, { status: 200, body: MY_CAREER });
+    server.on(`POST /quests/${MY_CAREER.id}/sub-quests`, { status: 201, body: MY_CAREER.subQuests[0] });
+    const user = await openAt(`/party-form?eventId=${CAREER.id}`);
+    await fillPublic(user);
+    await addStep(user, '카페에서 쉬기');
+
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
+    await pass(500);
+
+    const [changed] = server.received(`PATCH /quests/${MY_CAREER.id}`);
+    expect(changed?.body).toMatchObject({ description: '룰 몰라도 알려드려요', board: 'hobby' });
+    expect(changed?.body).not.toHaveProperty('subQuests');
+    expect(changed?.body).not.toHaveProperty('subQuest');
+    const added = server.received(`POST /quests/${MY_CAREER.id}/sub-quests`);
+    expect(added.map(({ body }) => body)).toMatchObject([{ title: '카페에서 쉬기' }]);
+    expect(toast()).toHaveTextContent('파티를 올렸어요');
   });
 });
 

@@ -14,6 +14,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { QuestProposal } from '@/api/assistant-types';
@@ -284,11 +285,13 @@ export function attendingTitleOf(form: PartyForm): string | undefined {
 }
 
 // The PATCH after attending the event: everything the form sets, and the title when the attended Quest has another,
-// as a Quest the User already held for the event does. Its 인원 takes at least the Holders it already has.
+// as a Quest the User already held for the event does. Its 인원 takes at least the Holders it already has. Only the
+// fields PATCH takes: the form's 일정 are added one by one after it (`finishAttended`).
 export function recruitingOf(attended: Quest, form: PartyForm): QuestChange {
-  const { title, subQuest: _subQuest, ...change } = makingOf(form);
-  const capacity = Math.min(Math.max(change.capacity, attended.holders.length), MAX_CAPACITY);
-  return title === attended.title ? { ...change, capacity } : { title, ...change, capacity };
+  const { title, description, joinPolicy, board, ...made } = makingOf(form);
+  const capacity = Math.min(Math.max(made.capacity, attended.holders.length), MAX_CAPACITY);
+  const change: QuestChange = { description, capacity, joinPolicy, ...(board === undefined ? {} : { board }) };
+  return title === attended.title ? change : { title, ...change };
 }
 
 // The Sub Quest `모이기`, when `언제` moved from the event's time, its start or its end (PR 841's review), or when the User

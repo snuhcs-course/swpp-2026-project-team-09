@@ -1,6 +1,6 @@
 # 03: Chapter 1, 지도: what the map shows, and what the Assistant does
 
-Status: ready-for-agent
+Status: wontfix (superseded by 07)
 Blocked by: 01.
 
 Native files: none. Releases: an app OTA update only.
@@ -36,3 +36,9 @@ The Tour's first chapter, without its ★ step (04).
 ## Notes
 
 03, 05 and 02 each change the Tour's script; merge the integration branch before the pull request.
+
+## Comments
+
+### Superseded (2026-12-05)
+
+Built as ticket 07 from the design page, whose chapters are 지도 → AI에게 묻기 → 퀘스트 → 파티.

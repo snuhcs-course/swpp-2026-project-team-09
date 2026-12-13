@@ -1,0 +1,290 @@
+{
+  "options": {
+    "layoutThinking": true,
+    "parallel": false,
+    "fadeReask": true
+  },
+  "screenshot": "snutt-r04-save-light-android-기본",
+  "model": "claude-haiku-5-5",
+  "mode": "picture",
+  "mapped": true,
+  "ms": 10700,
+  "times": {
+    "findingMs": 381,
+    "modelMs": 10318,
+    "checksMs": 1
+  },
+  "inputTokens": 9199,
+  "outputTokens": 1798,
+  "reasoningTokens": 996,
+  "callsThatThought": 1,
+  "calls": 2,
+  "answer": {
+    "title": null,
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["철학개론"],
+        "name": "철학개론",
+        "room": "9-119",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": ["현대사회와 윤리"],
+        "name": "현대사회와 윤리",
+        "room": "14-208",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": ["서양철학의 이해"],
+        "name": "서양철학의 이해",
+        "room": "8-101",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "17:00",
+        "end": "18:15",
+        "nameLines": ["인공지능과 철학"],
+        "name": "인공지능과 철학",
+        "room": "1-103",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": ["성의 철학과", "성윤리"],
+        "name": "성의 철학과 성윤리",
+        "room": "43-1-201",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["철학개론"],
+        "name": "철학개론",
+        "room": "9-119",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": ["현대사회와 윤리"],
+        "name": "현대사회와 윤리",
+        "room": "14-208",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": ["서양철학의 이해"],
+        "name": "서양철학의 이해",
+        "room": "8-101",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "17:00",
+        "end": "18:15",
+        "nameLines": ["인공지능과 철학"],
+        "name": "인공지능과 철학",
+        "room": "1-103",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "14:00",
+        "end": "15:15",
+        "nameLines": ["성의 철학과", "성윤리"],
+        "name": "성의 철학과 성윤리",
+        "room": "43-1-201",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": null,
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18"],
+      "blocks": [
+        {
+          "number": 1,
+          "day": "월",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 2,
+          "day": "월",
+          "start": "14:00",
+          "end": "15:15"
+        },
+        {
+          "number": 3,
+          "day": "월",
+          "start": "15:30",
+          "end": "16:45"
+        },
+        {
+          "number": 4,
+          "day": "월",
+          "start": "17:00",
+          "end": "18:15"
+        },
+        {
+          "number": 5,
+          "day": "화",
+          "start": "14:00",
+          "end": "15:15"
+        },
+        {
+          "number": 6,
+          "day": "수",
+          "start": "11:00",
+          "end": "12:15"
+        },
+        {
+          "number": 7,
+          "day": "수",
+          "start": "14:00",
+          "end": "15:15"
+        },
+        {
+          "number": 8,
+          "day": "수",
+          "start": "15:30",
+          "end": "16:45"
+        },
+        {
+          "number": 9,
+          "day": "수",
+          "start": "17:00",
+          "end": "18:15"
+        },
+        {
+          "number": 10,
+          "day": "목",
+          "start": "14:00",
+          "end": "15:15"
+        }
+      ]
+    },
+    "text": {
+      "title": null,
+      "blocks": [
+        {
+          "number": 1,
+          "nameLines": ["철학개론"],
+          "name": "철학개론",
+          "room": "9-119",
+          "end": null
+        },
+        {
+          "number": 2,
+          "nameLines": ["현대사회와 윤리"],
+          "name": "현대사회와 윤리",
+          "room": "14-208",
+          "end": null
+        },
+        {
+          "number": 3,
+          "nameLines": ["서양철학의 이해"],
+          "name": "서양철학의 이해",
+          "room": "8-101",
+          "end": null
+        },
+        {
+          "number": 4,
+          "nameLines": ["인공지능과 철학"],
+          "name": "인공지능과 철학",
+          "room": "1-103",
+          "end": null
+        },
+        {
+          "number": 5,
+          "nameLines": ["성의 철학과", "성윤리"],
+          "name": "성의 철학과 성윤리",
+          "room": "43-1-201",
+          "end": null
+        },
+        {
+          "number": 6,
+          "nameLines": ["철학개론"],
+          "name": "철학개론",
+          "room": "9-119",
+          "end": null
+        },
+        {
+          "number": 7,
+          "nameLines": ["현대사회와 윤리"],
+          "name": "현대사회와 윤리",
+          "room": "14-208",
+          "end": null
+        },
+        {
+          "number": 8,
+          "nameLines": ["서양철학의 이해"],
+          "name": "서양철학의 이해",
+          "room": "8-101",
+          "end": null
+        },
+        {
+          "number": 9,
+          "nameLines": ["인공지능과 철학"],
+          "name": "인공지능과 철학",
+          "room": "1-103",
+          "end": null
+        },
+        {
+          "number": 10,
+          "nameLines": ["성의 철학과", "성윤리"],
+          "name": "성의 철학과 성윤리",
+          "room": "43-1-201",
+          "end": null
+        }
+      ]
+    },
+    "idText": null,
+    "reasked": {},
+    "again": 0
+  }
+}

@@ -11,6 +11,7 @@
  * 2026-11-15  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { fileURLToPath } from 'node:url';
@@ -21,12 +22,14 @@ import { dotEnv, EVAL_KEYS, runOptionsFromEnv } from './options.ts';
 import { expectSchema } from './expect.ts';
 import { type Names, namesOf } from './normalise.ts';
 import { casesToRun } from './p4/holdout.ts';
+import { seedWalkingTable } from './p4/travel-fixture.ts';
 import { seedP4World } from './p4/world.ts';
 import { seedLargeWorld } from './p5/large-world/world.ts';
 import { seedP5World } from './p5/world.ts';
 import { RawResponses } from './raw-responses.ts';
 import { seedP6World } from './p6/world.ts';
-import { type EvalApp, runCase, RunLog, startEvalApp } from './runner.ts';
+import { RETRIES, RETRY_PAUSE_MS, withRetries } from './retry.ts';
+import { type CaseRun, type EvalApp, runCase, RunLog, startEvalApp } from './runner.ts';
 import { scoreTurn } from './score.ts';
 import { saveScorecard } from './scorecard.ts';
 import { seedWorld, type World } from './world.ts';
@@ -72,6 +75,10 @@ beforeAll(async () => {
   if (options.world === 'p4' || options.world === 'p4-answer') {
     started.evalApp.travel.bind(started.world.seeds);
   }
+  // The worlds of an app that draws answers walk the pairs the frozen fixture lacks, as the product's table gives them.
+  if (options.world === 'p4-answer' || options.world === 'p6-answer') {
+    started.evalApp.travel.walkWhereMissing(seedWalkingTable());
+  }
   started.names = namesOf(started.world.seeds);
   log.keepSeeds(started.world.seeds);
 });
@@ -106,19 +113,27 @@ for (const { evalCase, repetition, name } of runs) {
       if (log.overBudget()) {
         skip(`The budget of USD ${options.budgetUsd} is spent`);
       }
-      await world.refresh();
-      log.add(
-        await runCase(evalApp, world, evalCase, repetition, options, {
+      const once = async (): Promise<CaseRun> => {
+        await world.refresh();
+        return runCase(evalApp, world, evalCase, repetition, options, {
           // A live turn with no expectation of its own goes on.
           passed: (turn, expect) => expect === null || scoreTurn(turn, expectSchema.parse(expect), names).passed,
           turnEnded: (turn) => {
             log.countTurn(turn);
           },
           stop: () => log.overBudget(),
+        });
+      };
+      log.add(
+        await withRetries(once, {
+          stop: () => log.overBudget(),
+          discard: (run) => {
+            log.discard(run);
+          },
         }),
       );
     },
-    // Each turn may take its whole time, and the database a little more.
-    sentTurnsOf(evalCase) * (options.timeoutMs + 30_000),
+    // Each turn may take its whole time, and the database a little more, on every attempt, with the pauses between.
+    (sentTurnsOf(evalCase) * (options.timeoutMs + 30_000) + RETRY_PAUSE_MS) * (RETRIES + 1),
   );
 }

@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')), d as (select e.person_id as pid, toDate(toTimeZone(e.timestamp, 'Asia/Seoul')) as day, max(e.event = 'assistant_reply_requested') as asked from events e join testers t on e.person_id = t.person_id where e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') group by pid, day) select sum(asked) as `질문한 날`, count() as `앱을 쓴 날`, round(sum(asked) / nullIf(count(), 0), 3) as `AI 사용률`, uniqIf(pid, asked = 1) as `질문한 테스터`, uniq(pid) as `앱을 쓴 테스터` from d",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

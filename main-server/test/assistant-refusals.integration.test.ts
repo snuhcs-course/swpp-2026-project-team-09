@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { randomUUID } from 'node:crypto';
@@ -270,14 +271,19 @@ describe('A refusal and a Lookup in one run', () => {
     expect(reply.lookup).not.toBeNull();
   });
 
-  it('leave the Lookup when the refusal comes after it, which is not shown', async () => {
-    const steps = [...(await findCultureHall()), refuse({ kind: 'off-campus' }), { text: '…' }];
+  // The suite's runs: the tools of one message come in either order, and a refusal after the Lookup was not shown, so
+  // the model declined in words of its own. Its words now follow the text either way, and the Lookup stays.
+  it.each([true, false])('say the refusal’s words after the text, the refusal first: %s', async (first) => {
+    const [way, no, text] = [await findCultureHall(), refuse({ kind: 'off-campus' }), { text: '문화관은 6분이에요.' }];
 
-    const reply = await replyTo(steps, '문화관 어디야?', await at301());
+    const reply = await replyTo(
+      first ? [no, ...way, text] : [...way, no, text],
+      '문화관 어디야? 강남역 맛집도',
+      await at301(),
+    );
 
-    expect(reply.refusal).toBeNull();
-    expect(reply.lookup).not.toBeNull();
-    expect(stage.model.toolResults()[2]).toMatchObject({ result: 'not shown' });
+    expect([reply.refusal, reply.lookup === null]).toEqual([null, false]);
+    expect(reply.text).toBe('문화관은 6분이에요. 캠퍼스 안의 일만 도와 드려요.');
   });
 });
 

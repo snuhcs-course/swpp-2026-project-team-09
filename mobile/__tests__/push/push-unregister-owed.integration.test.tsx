@@ -3,6 +3,8 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { Platform } from 'react-native';
@@ -101,7 +103,7 @@ describe('an unregistering that did not go through', () => {
     server.on('POST /lobby', refusal(403, 'ONBOARDING_REQUIRED', { onboarding }));
     await keep({
       signedIn: true,
-      consent: { version: 1, usage: false },
+      consent: { version: 3, usage: false },
       onboardingCompleted: true,
       pushUnregisterOwed: true,
     });

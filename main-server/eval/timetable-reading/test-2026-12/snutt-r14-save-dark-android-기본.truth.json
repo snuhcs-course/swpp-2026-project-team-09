@@ -1,0 +1,106 @@
+{
+  "screenshot": "snutt-r14-save-dark-android-기본.png",
+  "app": "SNUTT",
+  "title": null,
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "미국문화와 현대사회의 이해",
+      "roomLine": "1-203",
+      "building": "1",
+      "room": "203"
+    },
+    {
+      "weekday": "monday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "대학영어 2: 글쓰기",
+      "roomLine": "3-105",
+      "building": "3",
+      "room": "105"
+    },
+    {
+      "weekday": "monday",
+      "start": "17:00",
+      "end": "18:15",
+      "name": "영문학과 몸",
+      "roomLine": "1-101",
+      "building": "1",
+      "room": "101"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "포스트휴머니즘 시대의 영문학",
+      "roomLine": "6-106",
+      "building": "6",
+      "room": "106"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "17:00",
+      "end": "18:15",
+      "name": "대학영어 1",
+      "roomLine": "4-201",
+      "building": "4",
+      "room": "201"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "미국문화와 현대사회의 이해",
+      "roomLine": "1-203",
+      "building": "1",
+      "room": "203"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "대학영어 2: 글쓰기",
+      "roomLine": "3-105",
+      "building": "3",
+      "room": "105"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "17:00",
+      "end": "18:15",
+      "name": "영문학과 몸",
+      "roomLine": "1-101",
+      "building": "1",
+      "room": "101"
+    },
+    {
+      "weekday": "thursday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "포스트휴머니즘 시대의 영문학",
+      "roomLine": "6-106",
+      "building": "6",
+      "room": "106"
+    },
+    {
+      "weekday": "thursday",
+      "start": "17:00",
+      "end": "18:15",
+      "name": "대학영어 1",
+      "roomLine": "4-201",
+      "building": "4",
+      "room": "201"
+    },
+    {
+      "weekday": "friday",
+      "start": "14:00",
+      "end": "14:50",
+      "name": "대학영어 1",
+      "roomLine": "2-102",
+      "building": "2",
+      "room": "102"
+    }
+  ]
+}

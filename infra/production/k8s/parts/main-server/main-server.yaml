@@ -10,6 +10,7 @@
 # 2026-11-24  Opus 5.5   prompted by AhnJinYoung
 # 2026-11-26  Opus 5.5   prompted by AhnJinYoung
 # 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+# 2026-12-04  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 apiVersion: apps/v1
@@ -93,6 +94,8 @@ spec:
               valueFrom: { secretKeyRef: { name: secrets, key: POSTHOG_PROJECT_TOKEN } }
             - name: AUTOMATIC_PUBLICATION
               valueFrom: { configMapKeyRef: { name: settings, key: AUTOMATIC_PUBLICATION } }
+            - name: TOPICS_RELIST
+              valueFrom: { configMapKeyRef: { name: settings, key: TOPICS_RELIST } }
             - name: AUTOMATIC_JUDGEMENT
               valueFrom: { configMapKeyRef: { name: settings, key: AUTOMATIC_JUDGEMENT } }
             - name: SAME_EVENT_TITLE_RULE

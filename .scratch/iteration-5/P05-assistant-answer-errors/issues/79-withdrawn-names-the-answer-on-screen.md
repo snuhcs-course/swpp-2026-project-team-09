@@ -19,18 +19,18 @@ The orchestrating session proposed it on 2026-11-28 and is putting it to the use
 
 A request that ends with none takes off the answer on screen of the same request on another day or with other conditions: the same kind, and for a meal the same meal, for a study the same alone or together. The answers of other requests stay. A refusal plainly not about the plans on screen takes them all off, as `clears` does.
 
-| On screen | Ends with none | Taken off | `clears` |
-|---|---|---|---|
-| tomorrow's lunch | lunch on a day out of reach (A) | tomorrow's lunch | yes |
-| tomorrow's lunch | dinner (B) | nothing | no |
-| today's lunch | today's lunch, over | today's lunch | yes |
-| tomorrow's lunch | a study | nothing | no |
-| tomorrow's lunch | events | nothing | no |
-| tomorrow's lunch | breakfast | nothing. An app before `answers` still takes it off. | no |
-| a study alone | a study together | nothing | no |
-| lunch and dinner as steps | dinner on a day out of reach | dinner's step; lunch stays | no |
-| a seat's booking and dinner as steps | dinner on a day out of reach | dinner's step; the booking stays | no |
-| lunch and dinner as steps | a refusal plainly not about them | both | yes |
+| On screen                            | Ends with none                   | Taken off                                            | `clears` |
+| ------------------------------------ | -------------------------------- | ---------------------------------------------------- | -------- |
+| tomorrow's lunch                     | lunch on a day out of reach (A)  | tomorrow's lunch                                     | yes      |
+| tomorrow's lunch                     | dinner (B)                       | nothing                                              | no       |
+| today's lunch                        | today's lunch, over              | today's lunch                                        | yes      |
+| tomorrow's lunch                     | a study                          | nothing                                              | no       |
+| tomorrow's lunch                     | events                           | nothing                                              | no       |
+| tomorrow's lunch                     | breakfast                        | nothing. An app before `answers` still takes it off. | no       |
+| a study alone                        | a study together                 | nothing                                              | no       |
+| lunch and dinner as steps            | dinner on a day out of reach     | dinner's step; lunch stays                           | no       |
+| a seat's booking and dinner as steps | dinner on a day out of reach     | dinner's step; the booking stays                     | no       |
+| lunch and dinner as steps            | a refusal plainly not about them | both                                                 | yes      |
 
 ## What changes
 

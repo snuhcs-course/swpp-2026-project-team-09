@@ -1,0 +1,185 @@
+# Labels of set C's third held-out sample by an agent that read the posts' poster images, never edited afterwards. Only the posts whose labels said `poster: unread`.
+labeller: claude-agent-poster-2
+labelledOn: 2026-12-04
+items:
+  - id: c-347
+    title: 〈AI와 젠더〉 집중짐담회 2강 개최 안내 (10/13(화)14시)
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=176627
+    file: posts/snu-176627.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-13T14:00
+        end: 2026-10-13T16:00
+        place: none
+        online: true
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - 오는 10월 13일 화요일 14시에는 서울대학교 사회학과 권현지 교수님을 모시고 "AI, 젠더, 노동"을 개최합니다.
+      - 줌주소는 아래와 같습니다.
+      - 'poster: 일시 | 10월 13일(화) 오후 2시'
+      - 'poster: 형식 | 온라인 ZOOM 진행'
+      - 'poster: 2강 AI, 노동, 젠더 … 10월 13일(화) 14:00-16:00 ZOOM'
+    note: "poster: read. The series poster gives the end, 14:00-16:00, and both posters say it is online on ZOOM only, so no room. Only this page's 2nd lecture is labelled."
+  - id: c-359
+    title: 백세범 교수 초청 강연
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179696
+    file: posts/snu-179696.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-23T13:00
+        end: none
+        place: none
+        online: false
+        placeText: 서울대학교 501동 목암홀
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - 서울대학교 뇌영상센터(SNUBIC)에서는 오는 11월 23일(월) 오후 1시, 백세범 교수님(KAIST 뇌인지과학과)을 모시고
+      - 'poster: 2026.11.23(월) 13:00'
+      - 'poster: 장소 서울대학교 501동 목암홀'
+    note: 'poster: read. The poster gives the place, 501동 목암홀; building 501 has no row in places.tsv, so place none with placeText. No end time on the poster either.'
+  - id: c-368
+    title: '[LnL 학생만 신청 가능] 묘한 인연'
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002228
+    file: posts/extra-PGM012002228.html
+    isEvent: true
+    sessions: []
+    periods:
+      - n: 1
+        from: 2026-10-09
+        to: 2026-11-20
+        weekdays:
+          - 금
+        hours: 19:00-22:00
+        except: []
+        place: none
+        online: false
+        placeText: 난곡동 고양이 봉사센터 '길냥이와 동고동락' 및 관악사 근처
+        name: null
+    irregular: false
+    evidence:
+      - "[1회차] 기간: 2026.10.09. 19:00 ~ 2026.11.20. 22:00 / 장소: 난곡동 고양이 봉사센터 '길냥이와 동고동락' 및 관악사 근처"
+      - 'poster: 2026.10.09.(금) ~ 2026.11.20.(금)'
+      - 'poster: 매주 금요일 19:00~22:00 | 총 7회차'
+      - "poster: 난곡동 고양이 봉사센터 '길냥이와 동고동락' 및 관악사 근처"
+    note: 'poster: read. The poster gives the gathering days (매주 금요일 19:00~22:00, 7 Fridays from 10/09 to 11/20), so it becomes an event with a Friday period. LnL students only is an eligibility limit, not a selection (same judgement as c-388). The place is a volunteer centre off campus and near 관악사, so place none.'
+  - id: c-377
+    title: 불안조절 집단상담 프로그램 (화요일 집단)
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002467
+    file: posts/extra-PGM012002467.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence:
+      - 'poster: 신청 페이지를 작성하신 분들께 전화 사전 면담을 통해 … 분들을 최종 선정합니다.'
+    note: 'poster: read. The poster says applicants go through a phone 사전 면담 and are finally 선정, so participants are picked and it is not an event; the six Tuesday sittings are for those chosen.'
+  - id: c-387
+    title: '[2026 AI Native Campus Journey] AI 기업 초청 세미나(8차)'
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002192
+    file: posts/extra-PGM012002192.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-22T14:00
+        end: 2026-09-22T15:30
+        place: 102 정보화본부
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - '[1회차] 기간: ~ 2026.09.22. 14:00 / 장소: 정보화본부 2층 전산강의실(202호)'
+      - 'poster: 2026. 9. 22. (화) 14:00–15:30'
+      - 'poster: 정보화본부 202호 전산교육실'
+    note: 'poster: read. The poster confirms the start 14:00 and adds the end 15:30; same room. The next seminar (10.20) it mentions has its own page.'
+  - id: c-388
+    title: '[LnL 학생만 신청가능] 9/11, 9/18, 10/2, 10/16 연기를 통한 커뮤니케이션'
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002065
+    file: posts/extra-PGM012002065.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-11T19:00
+        end: 2026-09-11T21:00
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+        name: null
+      - n: 2
+        start: 2026-09-18T19:00
+        end: 2026-09-18T21:00
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+        name: null
+      - n: 3
+        start: 2026-10-02T19:00
+        end: 2026-10-02T21:00
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+        name: null
+      - n: 4
+        start: 2026-10-16T19:00
+        end: 2026-10-16T21:00
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - '[LnL 학생만 신청가능] 9/11, 9/18, 10/2, 10/16 연기를 통한 커뮤니케이션'
+      - '[1회차] 기간: 2026.09.11. 19:00 ~ 2026.10.16. 21:00 / 장소: 906동 3층 세미나실'
+    note: 'poster: read. The image is only the course description and learning goals; it adds no time or place. Days from the title, hours 19:00-21:00 from the table row spanning them. LnL students only is an eligibility limit, not a selection; read as an event (judgement call).'
+  - id: c-394
+    title: '[LnL 학생만 신청 가능] 서울대 왔는데, 관악산은 한번 가봐야지'
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002229
+    file: posts/extra-PGM012002229.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-31T09:00
+        end: 2026-10-31T12:00
+        place: none
+        online: false
+        placeText: 대운동장
+        name: null
+      - n: 2
+        start: 2026-11-07T09:00
+        end: 2026-11-07T12:00
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+        name: null
+      - n: 3
+        start: 2026-11-14T09:00
+        end: 2026-11-14T12:00
+        place: none
+        online: false
+        placeText: 관악산
+        name: null
+      - n: 4
+        start: 2026-11-21T09:00
+        end: 2026-11-21T12:00
+        place: none
+        online: false
+        placeText: 관악산
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - '[1회차] 기간: 2026.10.31. 10:00 ~ 2026.11.21. 12:00 / 장소: 906동 세미나실 및 관악산'
+      - 'poster: 2026.10.31.(토) ~ 2026.11.21.(토) 매주 토요일 09:00 ~ 12:00 (총 4회차)'
+      - 'poster: 대운동장(1회차)'
+      - 'poster: 906동 세미나실(2회차)'
+      - 'poster: 관악산(3, 4회차)'
+    note: "poster: read. The poster gives the four Saturdays (09:00 ~ 12:00, 총 4회차) and a place per sitting, so it becomes an event of four sessions. The table row says 10:00 but is a filler span; the poster's 09:00 is followed. 대운동장 has no exact row in places.tsv (종합운동장 is likely but not certain), so place none with placeText. LnL students only is an eligibility limit, not a selection (same judgement as c-388)."

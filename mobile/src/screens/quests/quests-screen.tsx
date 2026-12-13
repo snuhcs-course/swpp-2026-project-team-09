@@ -14,6 +14,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -42,6 +43,8 @@ import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { useCoverMap } from '@/screens/main/map-cover';
 import { rowPressOf } from '@/screens/main/quest-list-rows';
 import { now } from '@/clock';
+import { storyMadeId } from '@/api/practice-story';
+import { TourAnchor } from '@/features/tour/anchors';
 import { QuestRow } from './quest-row';
 
 type Filter = 'all' | 'class' | 'party' | 'alone';
@@ -91,30 +94,45 @@ interface RowsProps {
   rows: readonly QuestRowView[];
   marks: DoneMarks;
   motion: boolean;
+  // The row the Tour lights (P09), if any.
+  lit: string | null;
 }
 
-function Rows({ rows, marks, motion }: RowsProps): ReactElement {
+// The row chapter 퀘스트 of the Tour lights: the Quest the Tour made in Practice, or the first that a press marks done.
+function litRowOf(ahead: readonly QuestRowView[]): string | null {
+  const made = storyMadeId();
+  const open = ahead.filter(({ kind }) => kind !== 'class');
+  return (open.find(({ id }) => id === made) ?? open[0])?.id ?? null;
+}
+
+function Rows({ rows, marks, motion, lit }: RowsProps): ReactElement {
   return (
     <>
-      {rows.map((row) => (
-        <Moving key={row.id} motion={motion}>
+      {rows.map((row) => {
+        const shown = (
           <QuestRow
             checked={marks.shown(row.id, row.done || row.ended)}
             done={row.done || row.ended}
+            lit={row.id === lit}
             onDone={circleOf(row, marks)}
             onPress={() => {
               press(row);
             }}
             row={row}
           />
-        </Moving>
-      ))}
+        );
+        return (
+          <Moving key={row.id} motion={motion}>
+            {row.id === lit ? <TourAnchor name="quests.made">{shown}</TourAnchor> : shown}
+          </Moving>
+        );
+      })}
     </>
   );
 }
 
 // "완료 · N" under the other groups, folded until pressed (P06 ticket 190).
-function DoneGroup({ rows, marks, motion }: RowsProps): ReactElement | null {
+function DoneGroup({ rows, marks, motion }: Omit<RowsProps, 'lit'>): ReactElement | null {
   const [open, setOpen] = useState(false);
   if (rows.length === 0) {
     return null;
@@ -135,12 +153,12 @@ function DoneGroup({ rows, marks, motion }: RowsProps): ReactElement | null {
         <Text style={styles.foldTitle}>{title}</Text>
         <Icon color={color.inkMuted} name={open ? 'chevronUp' : 'chevronDown'} size={18} />
       </Pressable>
-      {open ? <Rows marks={marks} motion={motion} rows={rows} /> : null}
+      {open ? <Rows lit={null} marks={marks} motion={motion} rows={rows} /> : null}
     </Moving>
   );
 }
 
-function Groups({ rows, done, marks, motion }: { done: readonly QuestRowView[] } & RowsProps): ReactElement {
+function Groups({ rows, done, marks, motion, lit }: { done: readonly QuestRowView[] } & RowsProps): ReactElement {
   if (rows.length === 0 && done.length === 0) {
     return <EmptyState words="퀘스트가 없어요" />;
   }
@@ -151,7 +169,7 @@ function Groups({ rows, done, marks, motion }: { done: readonly QuestRowView[] }
           <SectionHeader>
             {group.title === UNTIMED ? `${UNTIMED} · ${String(group.rows.length)}` : group.title}
           </SectionHeader>
-          <Rows marks={marks} motion={motion} rows={group.rows} />
+          <Rows lit={lit} marks={marks} motion={motion} rows={group.rows} />
         </Moving>
       ))}
       <DoneGroup marks={marks} motion={motion} rows={done} />
@@ -207,6 +225,7 @@ export function QuestsScreen(): ReactElement {
       {quests === undefined ? null : (
         <Groups
           done={shown.filter(({ done, ended }) => done || ended)}
+          lit={litRowOf(ahead)}
           marks={marks}
           motion={motion}
           rows={shown.filter(({ done, ended }) => !done && !ended)}

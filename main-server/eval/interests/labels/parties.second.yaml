@@ -1,0 +1,278 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-03  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# The second pass of the parties labels, by an agent working alone (README.md, Labels). Kept as it was written; the
+# gold is in a file of its own.
+labeller: claude-agent-second
+labelledOn: 2026-12-03
+items:
+  - id: p-001
+    fits:
+      밥·맛집: 학식같이드실분
+    unclear: {}
+  - id: p-002
+    fits:
+      스터디: 관정 저녁 스터디 구함
+    unclear: {}
+  - id: p-003
+    fits:
+      노래방: 코노 ㄱ?
+    unclear:
+      공연·음악: 발라드 위주로 부를 예정 🎤 | karaoke is singing, but not everyone counts it as music
+  - id: p-004
+    fits:
+      운동: 배드민턴 칠 사람
+    unclear: {}
+  - id: p-005
+    fits:
+      밥·맛집: 치맥하실분
+      친목·축제: 시험 끝난 기념으로 가볍게 한잔해요
+    unclear:
+      맛집: 치맥하실분 | eating at a named restaurant, but nothing says it is a 맛집
+  - id: p-006
+    fits:
+      진로·취업: 진로특강 같이 들으실 분 구합니다
+    unclear: {}
+  - id: p-007
+    fits:
+      게임: 롤 내전 5명 구함
+    unclear: {}
+  - id: p-008
+    fits:
+      영화: 영화 보실분
+    unclear: {}
+  - id: p-009
+    fits: {}
+    unclear: {}
+  - id: p-010
+    fits:
+      만들기: 베이킹 같이 하실 분
+      베이킹: 베이킹 같이 하실 분
+    unclear: {}
+  - id: p-011
+    fits:
+      밥·맛집: 마라탕ㄱㄱ
+    unclear:
+      맛집: 마라탕ㄱㄱ | eating at a named restaurant, but nothing says it is a 맛집
+  - id: p-012
+    fits:
+      운동: 헬스 메이트 구함 (22학번 이상)
+      헬스: 헬스 메이트 구함 (22학번 이상)
+    unclear: {}
+  - id: p-013
+    fits: {}
+    unclear: {}
+  - id: p-014
+    fits:
+      스터디: 정처기 실기 스터디원 모집합니다
+    unclear:
+      AI·코딩: 정처기 실기 스터디원 모집합니다 | The IT certificate exam has some programming, but it is mostly exam study.
+  - id: p-015
+    fits:
+      운동: 야구직관 같이갈사람
+    unclear: {}
+  - id: p-016
+    fits:
+      밥·맛집: 술 한잔 할 사람~
+      친목·축제: 그냥 가볍게 수다 떨면서 마셔요
+    unclear: {}
+  - id: p-017
+    fits:
+      친목·축제: 축제 공연 같이봐요
+      공연·음악: 축제 공연 같이봐요
+    unclear: {}
+  - id: p-018
+    fits:
+      게임: 보드게임 하실분
+      보드게임: 보드게임 하실분
+    unclear: {}
+  - id: p-019
+    fits:
+      운동: 러닝크루
+    unclear: {}
+  - id: p-020
+    fits:
+      밥·맛집: 자하연 점심
+    unclear: {}
+  - id: p-021
+    fits:
+      만들기: 뜨개질 모임 해요 🧶
+    unclear: {}
+  - id: p-022
+    fits:
+      노래방: 노래방 가실분 구해요
+    unclear:
+      공연·음악: 아이돌 노래 부를 사람 환영 | karaoke is singing, but not everyone counts it as music
+  - id: p-023
+    fits:
+      영화: 심야영화 ㄱ?
+    unclear: {}
+  - id: p-024
+    fits: {}
+    unclear: {}
+  - id: p-025
+    fits:
+      AI·코딩: 백준 골드 문제 하루 2개씩 풀고 코드리뷰
+      코테: 코테 스터디
+      스터디: 코테 스터디
+    unclear: {}
+  - id: p-026
+    fits:
+      밥·맛집: 샤로수길 파스타 먹을 사람
+    unclear:
+      맛집: 샤로수길 파스타 먹을 사람 | eating at a named restaurant, but nothing says it is a 맛집
+  - id: p-027
+    fits:
+      진로·취업: 취업박람회 같이 둘러보실 분
+      채용: 취업박람회 같이 둘러보실 분
+    unclear: {}
+  - id: p-028
+    fits:
+      운동: 운동같이하실분 초보환영
+      헬스: 저도 헬린이에요 기구 사용법 같이 배워요
+    unclear: {}
+  - id: p-029
+    fits:
+      게임: 발로란트 대회 팀원 구함
+    unclear: {}
+  - id: p-030
+    fits: {}
+    unclear:
+      밥·맛집: 커피 수혈하러 가요 | A coffee break is drinking together but not a meal or restaurant outing.
+  - id: p-031
+    fits:
+      운동: 풋살 한명 급구
+    unclear:
+      축구: 풋살 한명 급구 | Futsal is a form of football, but some would keep the two apart.
+  - id: p-032
+    fits:
+      미술·사진: 사진 출사 같이 가실 분 구합니다
+    unclear: {}
+  - id: p-033
+    fits:
+      운동: 국대 경기 큰 화면으로 같이 봐요
+      축구: 축구 펍 응원
+    unclear: {}
+  - id: p-034
+    fits:
+      미술·사진: 미술관 전시 보러가실분
+      전시: 미술관 전시 보러가실분
+    unclear: {}
+  - id: p-035
+    fits:
+      밥·맛집: 국밥 먹을 사람 구함
+    unclear:
+      맛집: 국밥 먹을 사람 구함 | eating at a named restaurant, but nothing says it is a 맛집
+  - id: p-036
+    fits:
+      스터디: 토익 스터디 같이 하실분
+      외국어·교류: 토익 스터디 같이 하실분
+      영어: 토익 스터디 같이 하실분
+    unclear: {}
+  - id: p-037
+    fits:
+      노래방: 코노갈 사람
+    unclear:
+      공연·음악: 코노갈 사람 | karaoke is singing, but not everyone counts it as music
+  - id: p-038
+    fits:
+      공연·음악: 오케스트라 정기공연 같이 가요
+    unclear: {}
+  - id: p-039
+    fits:
+      영화: 애니 영화 같이봐요
+    unclear: {}
+  - id: p-040
+    fits:
+      게임: 보겜카페 ㄱ?
+      보드게임: 보겜카페 ㄱ?
+    unclear: {}
+  - id: p-041
+    fits: {}
+    unclear: {}
+  - id: p-042
+    fits:
+      친목·축제: 종강파티 술모임
+      밥·맛집: 종강파티 술모임
+    unclear: {}
+  - id: p-043
+    fits:
+      책·글쓰기: 독서모임 하실분 있나요
+    unclear: {}
+  - id: p-044
+    fits:
+      운동: 테니스 랠리 상대 구해요
+    unclear: {}
+  - id: p-045
+    fits:
+      밥·맛집: 저녁 같이 드실 분 구합니다
+    unclear: {}
+  - id: p-046
+    fits:
+      AI·코딩: 모각코 하실 분
+    unclear:
+      스터디: 각자 작업하고 막히면 서로 물어봐요 | Coding side by side may be project work rather than studying.
+  - id: p-047
+    fits:
+      게임: 롤드컵 뷰잉파티 같이갈사람
+    unclear: {}
+  - id: p-048
+    fits:
+      운동: 아침 헬스 같이해요 여자만
+      헬스: 아침 헬스 같이해요 여자만
+    unclear: {}
+  - id: p-049
+    fits:
+      창업: 창업 토크콘서트 가실분
+    unclear: {}
+  - id: p-050
+    fits:
+      노래방: 노래방 2차
+    unclear:
+      공연·음악: 랩 하시는분 환영 | karaoke is singing, but not everyone counts it as music
+  - id: p-051
+    fits:
+      미술·사진: 사진전 같이 보러 가실 분
+      전시: 사진전 같이 보러 가실 분
+    unclear: {}
+  - id: p-052
+    fits:
+      게임: 배그 스쿼드 구함
+    unclear: {}
+  - id: p-053
+    fits:
+      영화: 독립영화 상영회 같이 볼사람
+    unclear: {}
+  - id: p-054
+    fits: {}
+    unclear: {}
+  - id: p-055
+    fits:
+      밥·맛집: 와인 한잔 하실 분
+      친목·축제: 조용히 얘기하면서 마실 분
+    unclear: {}
+  - id: p-056
+    fits:
+      밥·맛집: 떡볶이ㄱ
+    unclear:
+      맛집: 떡볶이ㄱ | eating at a named restaurant, but nothing says it is a 맛집
+  - id: p-057
+    fits:
+      공연·음악: 밴드 합주 베이스 구합니다
+    unclear: {}
+  - id: p-058
+    fits:
+      스터디: 기말 벼락치기 같이해요
+    unclear: {}
+  - id: p-059
+    fits:
+      친목·축제: 동아리 박람회 같이 구경가요
+    unclear: {}
+  - id: p-060
+    fits:
+      운동: 관악산 등산 가실분
+      등산: 관악산 등산 가실분
+    unclear: {}

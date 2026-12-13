@@ -3,6 +3,7 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { ConflictException } from '@nestjs/common';
@@ -162,7 +163,7 @@ async function partiesCounted(plans: Plans, questIds: readonly string[], context
 export function showInterestMatches(interests: Matches, plans: Plans): Tool {
   return defineTool({
     description:
-      "Shows on the map what matches the User's interests, their hashtags and the interests they watch: the campus events of the earliest day with such events the User can attend, or the recruiting 파티 they can reach, as the app draws them when the User presses a mark of their interests. With both, the events are drawn and the 파티 counted (partiesNotShown), or the 파티 drawn when no event can be. Answers result 'shown' with events (day, shown, onOtherDays, laterThanAWeek), parties (shown) and partiesNotShown, or result 'none' with the reason.",
+      "Shows on the map what matches the interests the User watches: the campus events of the earliest day with such events the User can attend, or the recruiting 파티 they can reach, as the app draws them when the User presses a mark of their interests. With both, the events are drawn and the 파티 counted (partiesNotShown), or the 파티 drawn when no event can be. Answers result 'shown' with events (day, shown, onOtherDays, laterThanAWeek), parties (shown) and partiesNotShown, or result 'none' with the reason.",
     input: z.object({
       what: z
         .enum(['events', 'parties', 'both'])
@@ -171,9 +172,7 @@ export function showInterestMatches(interests: Matches, plans: Plans): Tool {
     run: async ({ what }, context) => {
       const matches = await interests.interestMatches(context.userId);
       if (!matches.interested) {
-        return noneFound(
-          'The User has no hashtag and watches no interest. Offer to watch one, such as "채용 관련 행사 뜨면 알려 줘".',
-        );
+        return noneFound('The User watches no interest. Offer to watch one, such as "채용 관련 행사 뜨면 알려 줘".');
       }
       const events = what === 'parties' ? [] : matches.events;
       const questIds = what === 'events' ? [] : matches.questIds;

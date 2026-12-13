@@ -9,6 +9,8 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -60,7 +62,9 @@ describe("the main screen's friend list", () => {
     expect(screen.getByTestId('friend-count')).toHaveTextContent('12');
     expect(screen.getAllByRole('button', { name: / 지도에서 보기$/u })).toHaveLength(12);
     expect(button(FRIEND_ROW)).toHaveTextContent('김민준위치 켜짐');
-    expect(button(FRIEND_ROW_OFF)).toHaveTextContent('서지우위치 꺼짐');
+    // The mock's Master Switch starts off, so a Friend who cannot be seen is hidden by the User's own switch (P06
+    // ticket 223).
+    expect(button(FRIEND_ROW_OFF)).toHaveTextContent('서지우내 위치 공유 꺼짐');
   });
 
   it("draws a row's dot in the colour of the Friend's location, on or off", async () => {
@@ -180,7 +184,9 @@ describe("a press on a Friend's row before the map's cards came", () => {
     expect(lookOf(FRIEND)).toBe('person:full:on:f1:selected');
   });
 
-  it('opens nothing when the card was closed or another was asked for before the cards came', async () => {
+  // A class row opens the class card at once, as its mark does (P06 ticket 177): the Friend's card, asked for first,
+  // does not open over it once the cards come.
+  it("opens the one asked for last, not the Friend's, when another was asked for before the cards came", async () => {
     process.env.EXPO_PUBLIC_MOCK_SLOW = 'listGlobalEvents';
     const user = await openMain();
 
@@ -188,7 +194,9 @@ describe("a press on a Friend's row before the map's cards came", () => {
     await press(user, CLASS_ROW);
     await pass(3000);
 
-    expect(screen.queryByTestId('map-card')).toBeNull();
+    expect(screen.getAllByTestId('map-card')).toHaveLength(1);
+    expect(within(screen.getByTestId('map-card')).getByRole('header', { name: '자료구조' })).toBeVisible();
+    expect(screen.queryByRole('header', { name: '김민준' })).toBeNull();
   });
 });
 
