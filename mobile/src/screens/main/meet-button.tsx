@@ -4,8 +4,10 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import type { PlanInput } from '@/api/assistant-types';
 import { myUserId } from '@/auth/sign-in';
 import { now } from '@/clock';
 import type { RowAction } from '@/design-system';
@@ -32,23 +34,43 @@ export function useMeetAsk(
   };
 }
 
-// A card of the everyday map with its added action: "만나기" on a Friend's card, the outlined one beside its
-// "파티 만들기", and none on any other card.
-export function useMeet<Shown extends { id: string; title: string }>(
+// The words of the button that opens an interest mark's item's answer, as a 새내기 가이드 item's does.
+export const ANSWER_WORDS = '일정 보기';
+
+// A card of the everyday map with its added action, the outlined one beside its own: "만나기" on a Friend's card,
+// beside its "파티 만들기"; "일정 보기" on the card of an interest mark's event or 파티, which asks
+// the recalculation for it and opens it in the answer frame, as a press on an interest mark did; none on any other.
+export function useMeet<Shown extends { id: string; title: string; answer?: PlanInput }>(
   card: Shown,
   chat: ChatSheetControl,
 ): { card: Shown; extra: RowAction | undefined } {
   const userId = friendIdOf(card.id);
   const meet = useMeetAsk(chat.chat.addRecalculated, card.title);
-  const extra =
-    userId === null
-      ? undefined
-      : {
-          label: MEET,
-          busy: meet.asking,
-          onPress: (): void => {
-            meet.ask(userId);
-          },
-        };
-  return { card, extra };
+  const plan = usePlanAsk(chat.chat.addRecalculated, card.title);
+  const { answer } = card;
+  if (userId !== null) {
+    return {
+      card,
+      extra: {
+        label: MEET,
+        busy: meet.asking,
+        onPress: (): void => {
+          meet.ask(userId);
+        },
+      },
+    };
+  }
+  if (answer === undefined) {
+    return { card, extra: undefined };
+  }
+  return {
+    card,
+    extra: {
+      label: ANSWER_WORDS,
+      busy: plan.asking,
+      onPress: (): void => {
+        plan.ask({ kind: 'plan', label: ANSWER_WORDS, input: answer });
+      },
+    },
+  };
 }
