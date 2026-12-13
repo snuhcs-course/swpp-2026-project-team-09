@@ -2,11 +2,13 @@
  * AI-generated with Claude
  *
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { INestApplication, Logger } from '@nestjs/common';
 import { Server } from 'node:http';
 import { inject } from 'vitest';
+import { CONSENT_VERSION } from '../src/users/consent.js';
 import { captureLogs } from './assistant.js';
 import { putConsent } from './consent.js';
 import { signInUser, type TestUser } from './friends.js';
@@ -49,7 +51,7 @@ afterEach(() => {
 
 async function chooser(): Promise<TestUser> {
   const user = await signInUser(app);
-  await putConsent(app, user.accessToken, { version: 1, usage: true }).expect(204);
+  await putConsent(app, user.accessToken, { version: CONSENT_VERSION, usage: true }).expect(204);
   return user;
 }
 

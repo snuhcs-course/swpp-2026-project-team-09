@@ -6,6 +6,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useRef, useState } from 'react';
@@ -22,6 +23,11 @@ export interface SharingSwitch {
   on: boolean;
   // `then` runs once the switch is on, after the explanation and the prompt where they come first.
   change: (on: boolean, then?: () => void) => void;
+  // Turns the switch on for a caller that already said what the explanation says, as the first-run ask does (P06
+  // ticket 223): the system's prompt at once where the location was never asked, with no explanation before it. Where
+  // only the phone's settings can allow it, the explanation that leads there. `done` is the toast once it is on. True
+  // once it is on.
+  turnOnExplained: (done?: string) => Promise<boolean>;
   // The explanation before the location prompt, as on the map, and its two answers. `blocked`: it leads to the phone's
   // settings instead.
   explaining: boolean;
@@ -114,7 +120,9 @@ export function useSharingSwitch(): SharingSwitch {
   const master = useMasterSwitch();
   const { on, turn, offAsked } = master;
   const { askOff, ...question } = useOffQuestion(master);
-  const granted = usePosition().permission === 'granted';
+  const { permission, ask } = usePosition();
+  const showToast = useToast();
+  const granted = permission === 'granted';
   const turnOn: TurnOn = (then) => {
     void turn(true).then((taken) => {
       if (taken) {
@@ -135,6 +143,17 @@ export function useSharingSwitch(): SharingSwitch {
       } else {
         void turn(false);
       }
+    },
+    turnOnExplained: async (done) => {
+      if (permission === 'blocked') {
+        explain(null);
+        return false;
+      }
+      if (!granted && (await ask()) !== 'granted') {
+        showToast(NEEDS_PERMISSION, { icon: 'failure' });
+        return false;
+      }
+      return turn(true, done);
     },
     ...explanation,
     ...question,

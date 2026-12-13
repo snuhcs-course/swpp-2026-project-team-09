@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -97,7 +98,11 @@ describe('Attending a Global Event without taking it alone', () => {
     const sent = await usageSpy();
 
     expect((await attend(app, user, globalEventId)).body).toMatchObject(GATHERING);
-    expect(sent).toHaveBeenCalledWith(user.id, 'party_creation_completed', { visibility: 'private' });
+    expect(sent).toHaveBeenCalledWith(user.id, 'party_creation_completed', {
+      visibility: 'private',
+      invited_count: 0,
+      global_event: true,
+    });
   });
 
   it('turns a Quest the User took alone for it into one that gathers others, as before', async () => {

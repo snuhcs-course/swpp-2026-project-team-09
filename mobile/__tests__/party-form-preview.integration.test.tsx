@@ -5,6 +5,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -63,12 +64,18 @@ describe('the preview', () => {
     const user = await openAt('/party-form');
 
     expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();
-    // The placeholders are drawn under the empty fields, with a red asterisk, and read by the fields themselves.
-    expect(screen.getByText(/^제목을 입력하세요/u, HIDDEN)).toHaveTextContent('제목을 입력하세요 *');
-    expect(screen.getByText(/^어떤 파티인지 소개해 주세요/u, HIDDEN)).toHaveTextContent(
-      '어떤 파티인지 소개해 주세요 *',
-    );
+    // The placeholders are drawn under the empty fields and read by the fields themselves. They carry no asterisk:
+    // 필수 is the form's one mark of a required field (P06 ticket 222).
+    expect(screen.getByText(/^제목을 입력하세요/u, HIDDEN)).toHaveTextContent('제목을 입력하세요');
+    expect(screen.getByText(/^어떤 파티인지 소개해 주세요/u, HIDDEN)).toHaveTextContent('어떤 파티인지 소개해 주세요');
     expect(screen.getByPlaceholderText('제목을 입력하세요')).toBe(screen.getByLabelText('제목'));
+    // P06 ticket 222: before any press, the title, the text and 게시판 say 필수, and a line over the button names
+    // what is still empty.
+    for (const box of ['title-box', 'text-box', 'board-box']) {
+      expect(within(screen.getByTestId(box)).getByText('필수')).toBeVisible();
+    }
+    expect(screen.getByTestId('missing-line')).toHaveTextContent('제목, 본문, 게시판이 필요해요');
+    expect(screen.queryByText('제목을 입력해 주세요')).toBeNull();
     const poster = within(screen.getByTestId('poster'));
     expect(poster.getByText('홍길동')).toBeVisible();
     expect(poster.getByText('컴퓨터공학부')).toBeVisible();
@@ -91,6 +98,13 @@ describe('the preview', () => {
     expect(screen.getByLabelText('본문')).toHaveDisplayValue('천천히 뛰어요');
     expect(screen.queryByText(/^제목을 입력하세요/u, HIDDEN)).toBeNull();
     expect(screen.queryByRole('button', { name: '확인' })).toBeNull();
+    // 필수 stays on a field once it is typed in, and the line names only what is left.
+    expect(within(screen.getByTestId('title-box')).getByText('필수')).toBeVisible();
+    expect(screen.getByTestId('missing-line')).toHaveTextContent('게시판이 필요해요');
+
+    await user.press(screen.getByRole('radio', { name: '취미 게시판' }));
+
+    expect(screen.queryByTestId('missing-line')).toBeNull();
   });
 });
 

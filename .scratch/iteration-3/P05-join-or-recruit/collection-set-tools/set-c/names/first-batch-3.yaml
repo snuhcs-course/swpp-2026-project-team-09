@@ -1,0 +1,303 @@
+items:
+  - id: c-098
+    sessions:
+      - n: 1
+        name: '생성형 AI의 환각과 이용자의 신뢰 판단'
+    periods: []
+  - id: c-099
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-100
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-101
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-102
+    sessions:
+      - n: 1
+        name: 'ChatGPT Edu 고급활용법'
+    periods: []
+  - id: c-103
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+      - n: 6
+        name: null
+      - n: 7
+        name: null
+      - n: 8
+        name: null
+    periods: []
+  - id: c-104
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-105
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-106
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+    periods: []
+  - id: c-107
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-108
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-109
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-110
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+      - n: 6
+        name: null
+    periods: []
+  - id: c-111
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+    periods: []
+  - id: c-112
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-113
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-114
+    sessions:
+      - n: 1
+        name: '사회과학데이터 활용법'
+    periods: []
+  - id: c-115
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-116
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-117
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-119
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+    periods: []
+  - id: c-121
+    sessions:
+      - n: 1
+        name: '가족상담학자의 디지털 기술 활용 융합연구 수행'
+    periods: []
+  - id: c-122
+    sessions:
+      - n: 1
+        name: '정보공개청구방법'
+    periods: []
+  - id: c-124
+    sessions:
+      - n: 1
+        name: '사례연구와 (자)문화기술지'
+    periods: []
+  - id: c-125
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-126
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-127
+    sessions:
+      - n: 1
+        name: '기초'
+      - n: 2
+        name: '심화'
+    periods: []
+  - id: c-128
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-129
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-130
+    sessions:
+      - n: 1
+        name: 'Gemini Enterprise 활용법'
+    periods: []
+  - id: c-131
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-132
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-133
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-134
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-135
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-136
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-137
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-138
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+    periods: []
+  - id: c-139
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-140
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-141
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-143
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-144
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-145
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-147
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-149
+    sessions:
+      - n: 1
+        name: null
+    periods: []

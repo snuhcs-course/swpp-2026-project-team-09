@@ -4,6 +4,7 @@
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-02  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { APPLICATION } from '../../src/global-events/application-lines.js';
@@ -243,7 +244,7 @@ function schemaOf(readings: PostReading[]): { schema: Rate | null; failedCalls: 
 }
 
 function announced({ judgement, outputs }: PostReading): boolean {
-  return judgement?.answer?.announcesEvent === true || outputs.some(({ via }) => via === 'rules');
+  return judgement?.answer?.isEvent === true || outputs.some(({ via }) => via === 'rules');
 }
 
 function scoredPosts(golds: GoldPost[], readings: Map<string, PostReading>): Scored[] {

@@ -96,9 +96,28 @@ export function mockMadeQuests(): Quest[] {
   return made;
 }
 
+// The Quests the User marked done on the mock (P06 ticket 190), by id.
+let doneIds = new Set<string>();
+
+export function markMockDone(questId: string, done: boolean): void {
+  const next = new Set(doneIds);
+  if (done) {
+    next.add(questId);
+  } else {
+    next.delete(questId);
+  }
+  doneIds = next;
+}
+
+// The mock's Quests as the User reads them, each with the User's mark of done.
+export function withMockDone(quests: readonly Quest[]): Quest[] {
+  return quests.map((quest) => (doneIds.has(quest.id) ? { ...quest, done: true } : quest));
+}
+
 // For the tests: a new start of the app.
 export function resetMockPlanQuests(): void {
   made = [];
+  doneIds = new Set();
 }
 
 // The better Plan after 지은 declined, and the Quest changed to it, from the stored copies of the main server's real

@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "select * from ( select '끝난 파티 (두 명 이상)' as `무엇`, count() as `전체`, countIf(toFloat(properties.pairs_not_friends) > 0) as `모르는 사이가 있음`, round(countIf(toFloat(properties.pairs_not_friends) > 0) / nullIf(count(), 0), 3) as `비율` from events where event = 'party_closed' and properties.source = 'server' and timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and {filters} and toFloat(properties.members) >= 2 union all select '파티 참여', count(), countIf(toFloat(properties.strangers_in_party) > 0), round(countIf(toFloat(properties.strangers_in_party) > 0) / nullIf(count(), 0), 3) from events where event = 'party_join_completed' and properties.source = 'server' and timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and {filters} and isNotNull(properties.strangers_in_party)) order by `무엇`",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

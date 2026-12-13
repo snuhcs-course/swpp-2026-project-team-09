@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useQuery } from '@tanstack/react-query';
@@ -31,6 +32,7 @@ import {
 import { partyHeldAloneFor } from '@/features/events/adapter';
 import { topicParticle } from '@/features/map/short-name';
 import { joinLabel } from './post-card';
+import { noteSheet, useOpened } from '@/telemetry';
 
 // What the sheet asks the User to join: a post, or official recruiting.
 export interface JoinSubject {
@@ -110,6 +112,9 @@ export function JoinSheet<Subject extends JoinSubject>({
   onClose,
   onJoin,
 }: JoinSheetProps<Subject>): ReactElement {
+  useOpened(post !== null, () => {
+    noteSheet('/party/join-sheet');
+  });
   return (
     <BottomSheet
       head={post === null ? undefined : <JoinHead title={post.title} />}

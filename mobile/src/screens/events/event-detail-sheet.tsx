@@ -8,6 +8,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -32,6 +33,7 @@ import type { EventView } from '@/features/events/adapter';
 import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
 import { type DescriptionLine, descriptionLines } from './description-lines';
 import { FavoriteToggle } from './favorite-toggle';
+import { noteSheet, useOpened } from '@/telemetry';
 
 // "파티 찾기/모집", or "모집 중인 파티 {n}" when recruiting Quests the User can join are there for the event, as the row
 // counts them: short enough to stand beside "원문 보기" (P06 ticket 59), the sheet it opens offering both.
@@ -168,6 +170,9 @@ function Body({ event, action }: { event: EventView; action?: SheetAction }): Re
 // of the screen that opened it. The title stays on top; the time, the place and the description scroll when the
 // description is long, the buttons staying under them.
 export function EventDetailSheet({ event, onClose, action }: EventDetailSheetProps): ReactElement {
+  useOpened(event !== null, () => {
+    noteSheet('/events/event-sheet');
+  });
   return (
     <BottomSheet
       head={event === null ? undefined : <Head event={event} />}

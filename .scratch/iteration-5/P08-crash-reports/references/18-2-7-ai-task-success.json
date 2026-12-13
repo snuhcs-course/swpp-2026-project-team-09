@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')), x as (select if(e.event = 'assistant_action_pressed', toString(e.properties.button), multiIf(e.event like 'solo_plan_creation_%', 'save', e.event like 'party_creation_%', 'create', e.event like 'party_join_%', 'join', e.event like 'seat_booking_%', 'book', '')) as tk, e.event = 'assistant_action_pressed' as pressed from events e join testers t on e.person_id = t.person_id where e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and (e.event = 'assistant_action_pressed' or (e.event in ('solo_plan_creation_completed', 'party_creation_completed', 'party_join_completed', 'seat_booking_completed') and isNotNull(e.properties.origin) and e.properties.origin != 'none'))) select multiIf(tk = 'save', '1. 일정 추가 (save)', tk = 'create', '2. 파티 생성 (create)', tk = 'join', '3. 파티 참여 (join)', tk = 'book', '4. 좌석 예약 (book)', toString(tk)) as `태스크`, countIf(pressed) as `버튼 누름`, countIf(not pressed) as `답에서 끝냄`, round(countIf(not pressed) / nullIf(countIf(pressed), 0), 3) as `성공률` from x where tk in ('save', 'create', 'join', 'book') group by tk order by `태스크`",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

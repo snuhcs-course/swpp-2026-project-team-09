@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import {
@@ -59,6 +60,8 @@ interface ListRowProps {
   // Makes the whole row a button, read by this label.
   onPress?: () => void;
   label?: string;
+  // Dims what it is and its words, but not the end: a Quest marked done on the Quest list (P06 ticket 190).
+  faded?: boolean;
 }
 
 type WordsProps = Pick<ListRowProps, 'title' | 'aside' | 'kicker' | 'lines' | 'large'>;
@@ -111,14 +114,24 @@ export function RowCard({ children, style }: { children: ReactNode; style?: Styl
 }
 
 // One row of a list: what it is at the start, its words, and what it offers at the end, over a line of 1.
-export function ListRow({ leading, trailing, last = false, onPress, label, ...words }: ListRowProps): ReactElement {
+export function ListRow(props: ListRowProps): ReactElement {
+  const { leading, trailing, last = false, onPress, label, faded = false, ...words } = props;
   const inCard = useContext(InCard);
   const minHeight = words.large === true ? 72 : (words.lines ?? []).length > 0 ? 64 : 56;
   const edge = inCard ? styles.inCard : !last && styles.divider;
   const content = (
     <>
-      {leading}
-      <Words {...words} />
+      {faded ? (
+        <View style={[styles.row, styles.faded]}>
+          {leading}
+          <Words {...words} />
+        </View>
+      ) : (
+        <>
+          {leading}
+          <Words {...words} />
+        </>
+      )}
       {trailing === undefined || trailing === null ? null : <Trailing>{trailing}</Trailing>}
     </>
   );
@@ -152,10 +165,13 @@ export function SectionHeader({ children }: { children: string }): ReactElement 
 }
 
 const ROUND = 40;
+// How much of a faded row shows.
+export const FADED = 0.42;
 
 const styles = StyleSheet.create({
   round: { alignItems: 'center', justifyContent: 'center', width: ROUND, height: ROUND, borderRadius: radius.full },
   row: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  faded: { flex: 1, opacity: FADED },
   divider: { borderBottomWidth: 1, borderBottomColor: color.border },
   inCard: { paddingHorizontal: space[4] },
   rowCard: { paddingHorizontal: 0, paddingVertical: 0, overflow: 'hidden' },

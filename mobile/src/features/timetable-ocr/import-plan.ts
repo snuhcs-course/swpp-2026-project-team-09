@@ -2,13 +2,14 @@
  * AI-generated with Claude
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ClassSave } from '@/api/types';
 import { checkedClasses } from '@/features/timetable/version-checks';
 import { newVersionName } from '@/features/timetable/version-parts';
 import { classSaves, compareTimes, type ReadClass } from './classes';
-import type { Reading } from './read-timetable';
+import type { Reading } from './server-reading';
 
 // What an import makes of a reading (P13 spec, "Importing"): the classes the main server takes, at most 15, the first
 // by day and start, and the new version's name.
@@ -23,7 +24,7 @@ export interface ImportPlan {
   cut: boolean;
   // How many classes the main server's rules left, before the cut to 15.
   found: number;
-  // Blocks the pipeline left out, and classes and times that break the main server's rules.
+  // Blocks the reading left out, and classes and times that break the main server's rules.
   leftOut: number;
 }
 

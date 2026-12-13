@@ -6,6 +6,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -14,6 +15,7 @@ import { Text } from '@/design-system/scaled-text';
 import { color, Icon } from '@/design-system';
 import { readAsked } from '@/features/assistant/card-context';
 import { turnOf } from '@/features/assistant/turn';
+import { useTourAnchor } from '@/features/tour/anchors';
 import type { ChatSheetControl } from '../chat-sheet';
 import { KindSquare } from '../kind-square';
 import { MentionWords } from '../mention-words';
@@ -38,6 +40,8 @@ function askedOf({ chat }: ChatSheetControl): string | null {
 // and gives way first, cut with "…" (P04 ticket 52). None when the User asked nothing.
 export function AnswerCaption({ control, listOpen, onList }: AnswerCaptionProps): ReactElement | null {
   const sent = askedOf(control);
+  // The control the Tour (P09) lights to say that a conversation is kept and how to see it again.
+  const anchor = useTourAnchor('answer.history', undefined, sent !== null);
   if (sent === null) {
     return null;
   }
@@ -45,6 +49,8 @@ export function AnswerCaption({ control, listOpen, onList }: AnswerCaptionProps)
   const { kind, words: asked } = readAsked(sent);
   return (
     <Pressable
+      onLayout={anchor.onLayout}
+      ref={anchor.ref}
       accessibilityLabel={`${asked}, 이전 질문 ${listOpen ? '닫기' : '보기'}`}
       accessibilityRole="button"
       accessibilityState={{ expanded: listOpen }}

@@ -1,6 +1,6 @@
 # 01: The Tour's frame: the start card, Practice, the 내 정보 chapter and the end
 
-Status: ready-for-agent
+Status: wontfix (superseded by 07)
 Blocked by: None (can start immediately).
 
 Native files: none. Releases: an app OTA update only.
@@ -57,3 +57,9 @@ A new User who finishes Onboarding is offered the Tour. They can go through its 
 ## Not in this ticket
 
 Resuming a cut-off Tour, the one-time offer to existing Users and Android's back button (02). Chapters 1 and 2, and 행사 (03 to 06).
+
+## Comments
+
+### Superseded (2026-12-05)
+
+Built as ticket 07 from the design page, whose chapters are 지도 → AI에게 묻기 → 퀘스트 → 파티.

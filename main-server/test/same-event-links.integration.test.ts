@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -164,6 +165,28 @@ describe('A post that does not match its link one to one', () => {
     expect(world.scripted.received()).toHaveLength(before);
     expect(await world.judgementOf(Number(post.key))).toBeNull();
     expect((await world.onlySession('snu_events', post)).globalEvent.state).toBe('draft');
+  });
+});
+
+describe('A post with no time of its own read that links a programme (P05-142)', () => {
+  it("goes to the linked programme's first event when the rules read none of its own sessions (P05-142)", async () => {
+    const linked = world.programme(world.uniqueTitle(), { sessions: sessionsOf(2) });
+    await world.collectedOf('extra_snu', linked);
+    const [first] = (await world.sourcePostOf('extra_snu', linked)).sessions;
+    const post = world.snuPost(world.uniqueTitle(), {
+      readFrom: 'header',
+      start: '2027-02-01',
+      description: linkTo(linked),
+    });
+
+    await world.collectedOf('snu_events', post);
+
+    expect(await world.onlySession('snu_events', post)).toMatchObject({
+      globalEventId: first?.globalEventId,
+      attachedBy: 'rule',
+      reason: 'link',
+      heldFor: null,
+    });
   });
 });
 

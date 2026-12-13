@@ -5,9 +5,11 @@
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { useCallback, useRef, useState } from 'react';
+import { newConversation, replyCancelled } from '@/telemetry';
 import { failedBubble } from './assistant-bubble';
 import type { Bubbles, Chat, ChatBubble } from './use-chat';
 
@@ -49,6 +51,10 @@ export function useLetGo(
         add(failedBubble());
       }
       const kept = pending && !keepAsked ? said.current.slice(0, asked) : said.current;
+      if (waitingNow.current) {
+        replyCancelled('new_conversation');
+      }
+      newConversation();
       conversation.current += 1;
       show([]);
       setWaiting(false);
@@ -56,16 +62,24 @@ export function useLetGo(
     },
     [add, conversation, said, setWaiting, show, waitingNow],
   );
-  const stop = useCallback((): void => {
+  const letGo = useCallback((): void => {
     conversation.current += 1;
     const asked = said.current.findLastIndex(({ role }) => role === 'user');
     show(asked < 0 ? said.current : said.current.slice(0, asked));
     setWaiting(false);
   }, [conversation, said, setWaiting, show]);
+  // 그만, which sends its usage event only while a reply is awaited (P08 ticket 18).
+  const stop = useCallback((): void => {
+    if (waitingNow.current) {
+      replyCancelled('stopped');
+    }
+    letGo();
+  }, [letGo, waitingNow]);
   const takeBack = useCallback((): void => {
     if (waitingNow.current) {
-      stop();
+      replyCancelled('sent_again');
+      letGo();
     }
-  }, [stop, waitingNow]);
+  }, [letGo, waitingNow]);
   return { leave, stop, takeBack };
 }

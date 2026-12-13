@@ -18,18 +18,18 @@ Only the model reads the User's words: every tool takes the time already as HH:M
 
 `main-server/src/assistant/bare-hours.ts` computes, in code, what each bare hour 1시–12시 means at the request's time (`nearestBareHour`), and `bareHourRule(now)` writes it as one "Bare hours:" line after the time line: the rule, the three examples, the twelve readings for now, a 반 example in the current hour, and what wins or is left alone. The model only has to see whether the words carry a half-of-the-day word; the arithmetic is done. Because it is in the per-request line, meal, study, seat, group study, meet, events and new party all read the same line.
 
-| | Was | Now |
-|---|---|---|
-| "7시에 공부할거야" at 01:10 | the model's habit (19:00 on the phone) | 07:00 today |
-| "7시" at 08:00 | the model's habit | 19:00 today |
-| "7시" at 20:00 | the model's habit | 07:00 tomorrow |
-| "1시 반" at 01:10 | the model's habit | 01:30 |
-| "12시" at 13:00 | the model's habit | 00:00 tomorrow |
-| "저녁 7시", "아침 7시", "점심 12시", "19시" | the word | the word, unchanged |
-| "내일 7시", "금요일 3시" | the model's reading (daytime, as `meet-at`'s "내일 … 한시" → 13:00) | the same: the line says it does not apply |
-| "1시 수업" (a Class named by its start) | that Class | that Class: the line says so |
-| A span "3시부터 6시까지" | the model's habit | first hour by the rule, the second the first time after it |
-| `findWay`'s `by` descriptions | "2시 in the afternoon is 14:00" | "오후 2시 is 14:00, and a bare 2시 is read by the Bare hours line" |
+|                                             | Was                                                                 | Now                                                                |
+| ------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| "7시에 공부할거야" at 01:10                 | the model's habit (19:00 on the phone)                              | 07:00 today                                                        |
+| "7시" at 08:00                              | the model's habit                                                   | 19:00 today                                                        |
+| "7시" at 20:00                              | the model's habit                                                   | 07:00 tomorrow                                                     |
+| "1시 반" at 01:10                           | the model's habit                                                   | 01:30                                                              |
+| "12시" at 13:00                             | the model's habit                                                   | 00:00 tomorrow                                                     |
+| "저녁 7시", "아침 7시", "점심 12시", "19시" | the word                                                            | the word, unchanged                                                |
+| "내일 7시", "금요일 3시"                    | the model's reading (daytime, as `meet-at`'s "내일 … 한시" → 13:00) | the same: the line says it does not apply                          |
+| "1시 수업" (a Class named by its start)     | that Class                                                          | that Class: the line says so                                       |
+| A span "3시부터 6시까지"                    | the model's habit                                                   | first hour by the rule, the second the first time after it         |
+| `findWay`'s `by` descriptions               | "2시 in the afternoon is 14:00"                                     | "오후 2시 is 14:00, and a bare 2시 is read by the Bare hours line" |
 
 ## Sweep
 

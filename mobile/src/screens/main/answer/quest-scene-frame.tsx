@@ -49,15 +49,19 @@ function MineActions({ quest }: { quest: Quest }): ReactElement {
 }
 
 // "퀘스트 보기" on the map card of a Quest of the User's own opens its scene: the card's main action beside its own
-// 길찾기, or its outlined one beside "파티 열기". A recruiting 파티 of others has no scene of the User's to open.
+// 길찾기, or its outlined one beside "파티 열기". A recruiting 파티 of others has no scene of the User's to open. Beside
+// it as the main, "완료" outlined on the left marks the Quest done (P06 ticket 190), which closes the card.
 export const SCHEDULE_WORDS = '퀘스트 보기';
+
+export const DONE_WORDS = '완료';
 
 const QUEST_CARD = 'party:';
 
 export function withSceneAction<Props extends { card: { id: string }; extra: RowAction | undefined }>(
   props: Props,
   scene: Pick<QuestScene, 'open' | 'owns'>,
-): Props {
+  markDone?: (questId: string) => void,
+): Props & { side?: RowAction } {
   const { card, extra } = props;
   if (extra !== undefined || !card.id.startsWith(QUEST_CARD)) {
     return props;
@@ -72,7 +76,16 @@ export function withSceneAction<Props extends { card: { id: string }; extra: Row
       scene.open(questId);
     },
   };
-  return { ...props, extra: schedule };
+  if (markDone === undefined) {
+    return { ...props, extra: schedule };
+  }
+  const done = {
+    label: DONE_WORDS,
+    onPress: (): void => {
+      markDone(questId);
+    },
+  };
+  return { ...props, extra: schedule, side: done };
 }
 
 interface QuestSceneFrameProps {

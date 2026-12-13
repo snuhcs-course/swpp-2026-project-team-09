@@ -3,6 +3,7 @@
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type JudgedSession, JUDGEMENT_CHECKS } from '../src/global-events/judgement-answer.js';
@@ -13,8 +14,10 @@ function judged(start: string, passed: boolean, isNew = true): JudgedSession {
     start,
     end: null,
     place: '301동',
+    name: null,
+    period: null,
     overPeriod: false,
-    lines: { start: [], end: [], place: [] },
+    lines: { start: [], end: [], place: [], name: [], period: [] },
     placeId: 'b',
     passed,
     globalEventId: null,

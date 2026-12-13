@@ -6,6 +6,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest } from '@/api/types';
@@ -34,7 +35,6 @@ function quest(id: string, startsAt: string | null, endsAt: string | null, class
         place: PLACE,
         completion: 'by_time',
         cancelled: false,
-        done: false,
         ended: false,
       },
     ],

@@ -1,0 +1,115 @@
+{
+  "screenshot": "snutt-r18-save-dark-ios-기본.png",
+  "app": "SNUTT",
+  "title": null,
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "현대대수학 2",
+      "roomLine": "28-102",
+      "building": "28",
+      "room": "102"
+    },
+    {
+      "weekday": "monday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "문명과 수학",
+      "roomLine": "28-102",
+      "building": "28",
+      "room": "102"
+    },
+    {
+      "weekday": "monday",
+      "start": "14:00",
+      "end": "14:50",
+      "name": "수학 2",
+      "roomLine": "25-104",
+      "building": "25",
+      "room": "104"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "해석개론 및 연습 2",
+      "roomLine": "28-102",
+      "building": "28",
+      "room": "102"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "미적분학 2",
+      "roomLine": "24-211",
+      "building": "24",
+      "room": "211"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "19:00",
+      "end": "20:50",
+      "name": "해석개론 및 연습 2",
+      "roomLine": "28-102",
+      "building": "28",
+      "room": "102"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "09:30",
+      "end": "10:45",
+      "name": "현대대수학 2",
+      "roomLine": "28-102",
+      "building": "28",
+      "room": "102"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "문명과 수학",
+      "roomLine": "28-102",
+      "building": "28",
+      "room": "102"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "14:00",
+      "end": "14:50",
+      "name": "수학 2",
+      "roomLine": "25-104",
+      "building": "25",
+      "room": "104"
+    },
+    {
+      "weekday": "thursday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "해석개론 및 연습 2",
+      "roomLine": "28-102",
+      "building": "28",
+      "room": "102"
+    },
+    {
+      "weekday": "thursday",
+      "start": "14:00",
+      "end": "15:15",
+      "name": "미적분학 2",
+      "roomLine": "24-211",
+      "building": "24",
+      "room": "211"
+    },
+    {
+      "weekday": "thursday",
+      "start": "19:00",
+      "end": "20:50",
+      "name": "수학연습 2",
+      "roomLine": "24-112",
+      "building": "24",
+      "room": "112"
+    }
+  ]
+}

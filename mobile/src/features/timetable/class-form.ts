@@ -5,9 +5,12 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
+import { ApiError } from '@/api/errors';
 import type { ClassSave, ClassTime, Place, TimetableClass, Weekday } from '@/api/types';
+import { CLASS_NAME_LENGTH } from './version-checks';
 
 // The class form of the `TimetableClassForm` frame: one course name and one or more time slots. A slot is a set of
 // weekdays with one start and end, one Place and one room; a class whose hours or room differ by day takes a slot for
@@ -109,6 +112,18 @@ export function slotCrossesAnother(draft: ClassDraft, index: number): boolean {
       slot.start < other.end &&
       other.start < slot.end,
   );
+}
+
+export const NAME_TOO_LONG = `과목명은 ${CLASS_NAME_LENGTH}자까지 쓸 수 있어요`;
+
+// Whether the main server refused a save for its course name: a 400 whose message names `courseName`, which only a
+// name past its limit can be once the field keeps to the same limit (an app before the limit was raised).
+export function refusesName(error: unknown): boolean {
+  if (!(error instanceof ApiError) || error.status !== 400 || typeof error.body !== 'object' || error.body === null) {
+    return false;
+  }
+  const { message } = error.body as { message?: unknown };
+  return Array.isArray(message) && message.some((line) => typeof line === 'string' && line.startsWith('courseName'));
 }
 
 export function isReady(draft: ClassDraft): boolean {

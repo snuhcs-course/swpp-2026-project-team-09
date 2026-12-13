@@ -3,6 +3,7 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -57,7 +58,14 @@ function SettingsBody({ quest, onClose }: Omit<SettingsSheetProps, 'open'>): Rea
       <View style={styles.body}>
         <VisibilityRows form={shown} onChange={onChange} />
         {shown.visibility === 'public' ? (
-          <BoardRow board={shown.board} frameRef={null} marked={missing.includes('board')} onChange={onChange} />
+          <BoardRow
+            board={shown.board}
+            frameRef={null}
+            marked={missing.includes('board')}
+            onChange={onChange}
+            // 필수 only where the sheet asks for a board: a 비공개 Quest turned 공개 (`settingsMissing`).
+            required={quest.joinPolicy === 'closed'}
+          />
         ) : null}
         <CapacityRow floor={floorOf(holders, 0, shown, true)} form={shown} least={least} onChange={onChange} />
         {missing.includes('description') ? <Text style={styles.caption}>{NEEDS_TEXT}</Text> : null}

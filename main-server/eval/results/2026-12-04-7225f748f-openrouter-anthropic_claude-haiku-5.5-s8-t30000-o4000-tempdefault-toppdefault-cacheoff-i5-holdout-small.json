@@ -1,0 +1,485 @@
+{
+  "name": "2026-12-04-7225f748f-openrouter-anthropic_claude-haiku-5.5-s8-t30000-o4000-tempdefault-toppdefault-cacheoff-i5-holdout-small",
+  "startedAt": "2026-12-04T04:52:13.823Z",
+  "endedAt": "2026-12-04T04:53:17.788Z",
+  "now": "2026-10-21T14:05:00+09:00",
+  "options": {
+    "provider": "openrouter",
+    "cache": "off",
+    "model": "anthropic/claude-haiku-5.5",
+    "temperature": null,
+    "topP": null,
+    "maxSteps": 8,
+    "timeoutMs": 30000,
+    "maxOutputTokens": 4000,
+    "repeat": null,
+    "categories": [],
+    "caseIds": [],
+    "budgetUsd": 0.5,
+    "world": "small",
+    "suite": "i5-holdout",
+    "prices": {
+      "input": 0.000005,
+      "output": 0.000025,
+      "cacheRead": 5e-7,
+      "cacheWrite": 0.00000625,
+      "source": "fallback"
+    },
+    "commit": "7225f748f"
+  },
+  "stoppedBy": "budget",
+  "seeds": {
+    "이민수": {
+      "kind": "friend",
+      "id": "dfbe1396-bf08-41cb-9a84-730b86c4bf6f",
+      "name": "이민수"
+    },
+    "김민수": {
+      "kind": "friend",
+      "id": "d756f650-e839-4599-a0fe-ea6f08e54105",
+      "name": "김민수"
+    },
+    "김지은": {
+      "kind": "friend",
+      "id": "ef4e0ae5-f6e6-44c8-8ce2-c3fb0ad4e36a",
+      "name": "김지은"
+    },
+    "박서준 (경영학과)": {
+      "kind": "friend",
+      "id": "91acfbc7-c365-4c1c-9692-f7acef47078b",
+      "name": "박서준"
+    },
+    "박서준 (물리천문학부)": {
+      "kind": "friend",
+      "id": "eb2ca974-1c98-4b53-8a4e-b1444a896b94",
+      "name": "박서준"
+    },
+    "학생회관": {
+      "kind": "place",
+      "id": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+      "name": "학생회관"
+    },
+    "제1공학관": {
+      "kind": "place",
+      "id": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+      "name": "제1공학관"
+    },
+    "취업 박람회": {
+      "kind": "globalEvent",
+      "id": "68b8a78e-6ca1-4c62-8ad1-ac2d0f2aa0fb",
+      "name": "취업 박람회"
+    },
+    "미술대학 졸업 전시": {
+      "kind": "globalEvent",
+      "id": "88df5ef7-a4ad-4917-a1e0-266dce587f02",
+      "name": "미술대학 졸업 전시"
+    },
+    "AI 시대의 진로 특강": {
+      "kind": "globalEvent",
+      "id": "92c5fac2-1a63-47f0-b7b8-723bf3268c7a",
+      "name": "AI 시대의 진로 특강"
+    },
+    "가을 재즈 콘서트": {
+      "kind": "globalEvent",
+      "id": "369a5964-3ca5-45d4-a4d9-530f110357e2",
+      "name": "가을 재즈 콘서트"
+    },
+    "관악 가을 축제": {
+      "kind": "globalEvent",
+      "id": "91ac751a-4beb-4e2e-a622-7f6c41117497",
+      "name": "관악 가을 축제"
+    },
+    "축제 개막 공연": {
+      "kind": "globalEvent",
+      "id": "0418ff88-2730-4f7b-aa8c-280dbe13cdd2",
+      "name": "축제 개막 공연"
+    },
+    "총장배 농구 대회": {
+      "kind": "globalEvent",
+      "id": "00425111-5870-41ce-aff8-12422dc4e106",
+      "name": "총장배 농구 대회"
+    },
+    "저녁 농구 한 판": {
+      "kind": "quest",
+      "id": "d450fb8b-ae64-4f79-9f2e-6c688a410107",
+      "name": "저녁 농구 한 판"
+    },
+    "주말 배드민턴": {
+      "kind": "quest",
+      "id": "cfc55e04-f3a5-48f5-bc19-8e4574a7ca0a",
+      "name": "주말 배드민턴"
+    },
+    "아침 러닝 크루": {
+      "kind": "quest",
+      "id": "c1913797-31e3-43d4-a153-d9c7f857ad76",
+      "name": "아침 러닝 크루"
+    },
+    "보드게임 모임": {
+      "kind": "quest",
+      "id": "e0553d95-3dc2-4009-96ed-039ecda83914",
+      "name": "보드게임 모임"
+    },
+    "내일 점심 학식 같이": {
+      "kind": "quest",
+      "id": "809636e1-4b46-4be3-9329-7b8b63511ca3",
+      "name": "내일 점심 학식 같이"
+    },
+    "오늘 저녁 고기 먹을 사람": {
+      "kind": "quest",
+      "id": "934698c4-5ee9-46d9-a9a9-2096c5796b9b",
+      "name": "오늘 저녁 고기 먹을 사람"
+    },
+    "어제 점심 번개": {
+      "kind": "quest",
+      "id": "65902578-c0c2-46d9-a085-fdfe68219405",
+      "name": "어제 점심 번개"
+    },
+    "알고리즘 스터디": {
+      "kind": "quest",
+      "id": "ef8c3f66-4ec7-415e-aa44-f00e9a38e40c",
+      "name": "알고리즘 스터디"
+    },
+    "토익 스터디": {
+      "kind": "quest",
+      "id": "4855c01e-f0f0-47df-b3cd-56645c546d94",
+      "name": "토익 스터디"
+    },
+    "재즈 콘서트 같이 가요": {
+      "kind": "quest",
+      "id": "80c6ce0a-bc40-454d-93bb-767a6e4de103",
+      "name": "재즈 콘서트 같이 가요"
+    },
+    "축제 같이 즐겨요": {
+      "kind": "quest",
+      "id": "d32bd413-ec3d-460a-a1a8-452d80c53871",
+      "name": "축제 같이 즐겨요"
+    }
+  },
+  "totals": {
+    "cases": 4,
+    "turns": 4,
+    "tokens": {
+      "inputTokens": 205112,
+      "outputTokens": 276,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0
+    },
+    "costUsd": 1.03246
+  },
+  "cases": [
+    {
+      "id": "i5h-shuttle-where-now",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "showOnMap"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "refuse"
+          ]
+        },
+        "args": {
+          "showOnMap": {
+            "layer": "shuttle"
+          }
+        },
+        "mapButtons": [
+          "shuttle"
+        ],
+        "text": {
+          "mentions": [
+            "정문",
+            "301"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 지금 어디쯤 와?",
+          "status": 503,
+          "latencyMs": 10706,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 10539,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-shuttle-where-now",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle",
+            "showOnMap"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "refuse"
+          ]
+        },
+        "args": {
+          "showOnMap": {
+            "layer": "shuttle"
+          }
+        },
+        "mapButtons": [
+          "shuttle"
+        ],
+        "text": {
+          "mentions": [
+            "정문",
+            "301"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "셔틀 지금 어디쯤 와?",
+          "status": 503,
+          "latencyMs": 10796,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 10588,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-shuttle-card-stop-301",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap"
+          ],
+          "forbidden": [
+            "refuse"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "301"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「301동」(정류장)에 대해: 셔틀 지금 여기 있어?",
+          "status": 503,
+          "latencyMs": 10710,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 10627,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-shuttle-card-stop-301",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "getShuttle"
+          ],
+          "allowed": [
+            "showOnMap"
+          ],
+          "forbidden": [
+            "refuse"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "301"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「301동」(정류장)에 대해: 셔틀 지금 여기 있어?",
+          "status": 200,
+          "latencyMs": 14905,
+          "steps": [
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_019PnRBcj7u6SfFbMdaWsu6z",
+                  "name": "getShuttle",
+                  "input": {},
+                  "result": {
+                    "result": "found",
+                    "collectedAt": "2026-10-21T14:04:45+09:00",
+                    "vehicles": [
+                      {
+                        "vehicle": "4522",
+                        "stop": "정문"
+                      },
+                      {
+                        "vehicle": "4531",
+                        "stop": "301동"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "text": "",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68183,
+                "outputTokens": 101,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 8293,
+              "ended": true
+            },
+            {
+              "toolCalls": [
+                {
+                  "id": "toolu_015LiUMWkDfcmKrbcdVtUsp8",
+                  "name": "showOnMap",
+                  "input": {
+                    "layer": "shuttle"
+                  },
+                  "result": {
+                    "result": "shown",
+                    "layer": "shuttle"
+                  }
+                }
+              ],
+              "text": "셔틀 4531번이 지금 301동 정류장에 있어요.",
+              "finishReason": "tool-calls",
+              "usage": {
+                "inputTokens": 68366,
+                "outputTokens": 174,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 3519,
+              "ended": true
+            },
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": "stop",
+              "usage": {
+                "inputTokens": 68563,
+                "outputTokens": 1,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0
+              },
+              "latencyMs": 1852,
+              "ended": true
+            }
+          ],
+          "reply": {
+            "text": "셔틀 4531번이 지금 301동 정류장에 있어요.",
+            "mapButtons": [
+              "shuttle"
+            ],
+            "cards": [],
+            "proposal": null,
+            "answer": null,
+            "answers": [],
+            "lookup": null,
+            "refusal": null,
+            "textLength": 27,
+            "modelText": "셔틀 4531번이 지금 301동 정류장에 있어요.",
+            "approvalLine": false
+          },
+          "failure": null,
+          "errorBody": null
+        }
+      ]
+    }
+  ]
+}

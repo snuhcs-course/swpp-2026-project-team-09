@@ -26,7 +26,6 @@ function step(id: string, startsAt: string | null, more: Partial<SubQuest> = {})
     place: null,
     completion: 'by_time',
     cancelled: false,
-    done: false,
     ended: false,
     ...more,
   };

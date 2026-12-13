@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "select round(count() / 2, 1) as `새 친구 (쌍)`, round(countIf(properties.same_party = true) / 2, 1) as `파티로 생긴 친구 (쌍)`, round(countIf(properties.same_party = true) / nullIf(count(), 0), 3) as `비율` from events where event = 'friendship_creation_completed' and properties.source = 'server' and timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and {filters} and isNotNull(properties.same_party)",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

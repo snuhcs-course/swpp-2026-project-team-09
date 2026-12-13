@@ -147,7 +147,6 @@ function eventStep(event: FormEvent): SubQuest {
         : { placeId: null, label: event.place, latitude: event.latitude, longitude: event.longitude },
     completion: 'by_time',
     cancelled: false,
-    done: false,
     ended: false,
   };
 }
@@ -163,7 +162,6 @@ function firstStep(form: PartyForm, where: FormWhere): SubQuest {
     place: shownPlace(where.words.trim(), where.picked),
     completion: 'by_time',
     cancelled: false,
-    done: false,
     ended: false,
   };
 }

@@ -4,6 +4,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-21  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { Platform } from 'react-native';
@@ -11,8 +12,9 @@ import { EVENTS_ANSWER } from '@/api/mock/data/events-answer';
 import { MEAL_ANSWER_REPLY } from '@/api/mock/data/meal-answer';
 import { PLAN_QUEST } from '@/api/mock/data/plan-quest';
 import { takenAloneOf } from '@/api/mock/data/taken-alone';
+import { setPracticeOn } from '@/api/practice-on';
 import type * as PushDevice from '@/push/device';
-import { keep } from '@/storage/kept';
+import { keep, readKeptAfterChanges } from '@/storage/kept';
 import type * as SecureStoreFake from '../support/secure-store';
 import type * as FakeSocketModule from '../support/fake-socket';
 import type * as PushFake from '../support/push';
@@ -66,6 +68,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  setPracticeOn(false);
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
@@ -114,7 +117,7 @@ describe('the sheet after a Plan made into a Quest', () => {
   });
 });
 
-// Partitions: a making that fails; the sheet shown on the phone before.
+// Partitions: a making that fails; the sheet shown on the phone before; the Tour's Practice on.
 describe('no sheet after a Plan made into a Quest', () => {
   it('does not show when the making fails', async () => {
     server.on('POST /plans', { status: 500, body: { statusCode: 500, message: 'Internal' } });
@@ -136,5 +139,18 @@ describe('no sheet after a Plan made into a Quest', () => {
 
     expect(card().getByText('김민수에게 점심 초대를 보냈어요')).toBeVisible();
     expect(sheetShown()).toBe(false);
+  });
+
+  it('does not show during the Tour, and the phone still counts as never asked', async () => {
+    server.on('POST /plans', { status: 201, body: PLAN_QUEST });
+    const user = await askOnMap(server, MEAL_ANSWER_REPLY);
+    setPracticeOn(true);
+
+    await user.press(screen.getByRole('button', { name: '만들고 초대 보내기' }));
+    await pass(500);
+
+    expect(card().getByText('김민수에게 점심 초대를 보냈어요')).toBeVisible();
+    expect(sheetShown()).toBe(false);
+    expect((await readKeptAfterChanges()).pushAsked).toBe(false);
   });
 });

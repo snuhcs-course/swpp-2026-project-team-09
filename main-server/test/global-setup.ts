@@ -24,6 +24,9 @@
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { TestProject } from 'vitest/node';
@@ -83,6 +86,7 @@ const FIXED_SETTINGS = {
   SAME_EVENT_TITLE_RULE: 'off',
   SAME_EVENT_AI_CHOICE: 'off',
   EXTRA_SNU_COLLECTION: 'off',
+  DAY_ONLY_PUBLICATION: 'off',
   JUDGEMENT_TIMEOUT_MS: '60000',
   JUDGEMENT_MAX_OUTPUT_TOKENS: '4000',
   LIBRARY_BOOKING_ENABLED: 'true',
@@ -90,6 +94,9 @@ const FIXED_SETTINGS = {
   // No timers: a test calls NotificationSender.sendDue() itself, and runs the topics step itself.
   NOTIFICATIONS_TICK_SECONDS: '0',
   TOPICS_TICK_SECONDS: '0',
+  // No minute's check of party_closed: test/usage-party-closed.integration.test.ts runs it itself.
+  PARTY_CLOSED_CHECK: 'off',
+  TOPICS_RELIST: 'off',
   // No reading of dishes' kinds of food after a Collection, which would call the scripted model of another test.
   DISH_CUISINES: 'off',
   // Read by src/main.ts only: the tests start the application without its logger.

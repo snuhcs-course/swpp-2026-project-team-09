@@ -5,6 +5,7 @@
  * 2026-10-09  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -17,6 +18,7 @@ import { CLOCK, type Clock } from '../src/quests/clock.js';
 import { signInUser, type TestUser } from './friends.js';
 import {
   connectToDatabase,
+  dropQuest,
   getQuest,
   getQuests,
   markDone,
@@ -65,19 +67,18 @@ async function sharedQuest(): Promise<{ leader: TestUser; member: TestUser; ques
   return { leader, member, questId };
 }
 
-// The Quest's mark for every Holder, and each Holder's own.
-async function marksOf(questId: string): Promise<{ forAll: Date | null; own: Record<string, Date | null> }> {
-  const quest = await prisma.quest.findUniqueOrThrow({ where: { id: questId }, include: { holders: true } });
-  return { forAll: quest.doneAt, own: Object.fromEntries(quest.holders.map(({ userId, doneAt }) => [userId, doneAt])) };
+// Each Holder's own mark.
+async function marksOf(questId: string): Promise<Record<string, Date | null>> {
+  const holders = await prisma.questHolder.findMany({ where: { questId } });
+  return Object.fromEntries(holders.map(({ userId, doneAt }) => [userId, doneAt]));
 }
 
 async function readsOf(user: TestUser, questId: string): Promise<unknown> {
   return (await getQuest(app, user, questId)).body;
 }
 
-const NOT_DONE = { done: false, doneForAll: false };
-const DONE_FOR_ALL = { done: true, doneForAll: true };
-const DONE_ALONE = { done: true, doneForAll: false };
+const NOT_DONE = { done: false };
+const DONE = { done: true };
 
 describe('A Sub Quest with an end time', () => {
   it('is ended once the end time has passed, and not before', async () => {
@@ -126,84 +127,30 @@ describe('A Quest not marked', () => {
   });
 });
 
-describe('The Leader’s mark of done', () => {
-  it('marks the Quest done for every Holder at the clock’s time, and keeps it listed and its steps not ended', async () => {
+describe('A mark of done', () => {
+  it('is the presser’s own, Leader or member, at the clock’s time, and keeps the Quest listed and its steps not ended', async () => {
     const { leader, member, questId } = await sharedQuest();
     const at = new Date(Date.now() + HOUR);
     setClock(at);
 
-    const response = await markDone(app, leader, questId);
+    expect((await markDone(app, leader, questId)).status).toBe(204);
 
-    expect(response.status).toBe(204);
-    expect(await marksOf(questId)).toEqual({ forAll: at, own: { [leader.id]: null, [member.id]: null } });
-    expect(await readsOf(leader, questId)).toMatchObject({ ...DONE_FOR_ALL, subQuests: [{ ended: false }] });
-    expect(await readsOf(member, questId)).toMatchObject(DONE_FOR_ALL);
-    expect((await getQuests(app, member)).body).toMatchObject([{ id: questId, ...DONE_FOR_ALL }]);
+    expect(await marksOf(questId)).toEqual({ [leader.id]: at, [member.id]: null });
+    expect(await readsOf(leader, questId)).toMatchObject({ ...DONE, subQuests: [{ ended: false }] });
+    expect((await getQuests(app, leader)).body).toMatchObject([{ id: questId, ...DONE }]);
   });
 
-  it('is the Quest’s for a Quest held alone, whose one Holder leads it', async () => {
-    const user = await signInUser(app);
-    const { questId } = await questFor(app, user, (await storeEvent(prisma)).id);
-
-    await markDone(app, user, questId);
-
-    expect((await marksOf(questId)).forAll).not.toBeNull();
-    expect(await readsOf(user, questId)).toMatchObject(DONE_FOR_ALL);
-  });
-
-  it('tells every Holder, and a second mark changes nothing and tells nobody', async () => {
+  it('by the Leader does not show done for another Holder and tells only the Leader', async () => {
     const { leader, member, questId } = await sharedQuest();
-    const first = new Date(Date.now() + HOUR);
-    setClock(first);
 
-    const marked = await signalsWhile(app, watcher, 'quests-changed', () => markDone(app, leader, questId));
-    setClock(new Date(first.getTime() + HOUR));
-    const repeated = await signalsWhile(app, watcher, 'quests-changed', () => markDone(app, leader, questId));
+    const signals = await signalsWhile(app, watcher, 'quests-changed', () => markDone(app, leader, questId));
 
-    expect(marked).toEqual([{ name: 'quests-changed', userIds: [leader.id, member.id] }]);
-    expect(repeated).toEqual([]);
-    expect((await marksOf(questId)).forAll).toEqual(first);
-  });
-});
-
-describe('Undoing the Leader’s mark of done', () => {
-  it('is undone by the Leader for every Holder, telling every Holder', async () => {
-    const { leader, member, questId } = await sharedQuest();
-    await markDone(app, leader, questId);
-
-    const signals = await signalsWhile(app, watcher, 'quests-changed', () => unmarkDone(app, leader, questId));
-
-    expect(signals).toEqual([{ name: 'quests-changed', userIds: [leader.id, member.id] }]);
-    expect(await readsOf(leader, questId)).toMatchObject(NOT_DONE);
+    expect(signals).toEqual([{ name: 'quests-changed', userIds: [leader.id] }]);
     expect(await readsOf(member, questId)).toMatchObject(NOT_DONE);
+    expect((await getQuests(app, member)).body).toMatchObject([{ id: questId, ...NOT_DONE }]);
   });
 
-  it('leaves a member who marked their own done when the Leader undoes it', async () => {
-    const { leader, member, questId } = await sharedQuest();
-    await markDone(app, member, questId);
-    await markDone(app, leader, questId);
-
-    await unmarkDone(app, leader, questId);
-
-    expect(await readsOf(member, questId)).toMatchObject(DONE_ALONE);
-    expect(await readsOf(leader, questId)).toMatchObject(NOT_DONE);
-  });
-
-  it('stays when the Leader hands the role over, and the new Leader may undo it', async () => {
-    const { leader, member, questId } = await sharedQuest();
-    await markDone(app, leader, questId);
-
-    expect((await handOver(app, leader, questId, member.id)).status).toBe(204);
-    expect(await readsOf(member, questId)).toMatchObject(DONE_FOR_ALL);
-    await unmarkDone(app, member, questId);
-
-    expect(await readsOf(leader, questId)).toMatchObject(NOT_DONE);
-    expect(await readsOf(member, questId)).toMatchObject(NOT_DONE);
-  });
-});
-
-describe('A member’s mark of done', () => {
-  it('marks the Quest done for the member alone, and tells only them', async () => {
+  it('by a member marks only theirs and tells only them', async () => {
     const { leader, member, questId } = await sharedQuest();
     const at = new Date(Date.now() + HOUR);
     setClock(at);
@@ -211,14 +158,53 @@ describe('A member’s mark of done', () => {
     const signals = await signalsWhile(app, watcher, 'quests-changed', () => markDone(app, member, questId));
 
     expect(signals).toEqual([{ name: 'quests-changed', userIds: [member.id] }]);
-    expect(await marksOf(questId)).toEqual({ forAll: null, own: { [leader.id]: null, [member.id]: at } });
-    expect(await readsOf(member, questId)).toMatchObject(DONE_ALONE);
+    expect(await marksOf(questId)).toEqual({ [leader.id]: null, [member.id]: at });
+    expect(await readsOf(member, questId)).toMatchObject(DONE);
     expect(await readsOf(leader, questId)).toMatchObject(NOT_DONE);
-    expect((await getQuests(app, member)).body).toMatchObject([{ id: questId, ...DONE_ALONE }]);
   });
 
-  it('is undone by the member alone, and a second undoing changes nothing and tells nobody', async () => {
-    const { member, questId } = await sharedQuest();
+  it('is the one Holder’s own for a Quest held alone', async () => {
+    const user = await signInUser(app);
+    const { questId } = await questFor(app, user, (await storeEvent(prisma)).id);
+
+    await markDone(app, user, questId);
+
+    expect((await marksOf(questId))[user.id]).not.toBeNull();
+    expect(await readsOf(user, questId)).toMatchObject(DONE);
+  });
+});
+
+describe('A repeated mark of done', () => {
+  it('changes nothing and tells nobody', async () => {
+    const { leader, questId } = await sharedQuest();
+    const first = new Date(Date.now() + HOUR);
+    setClock(first);
+    await markDone(app, leader, questId);
+    setClock(new Date(first.getTime() + HOUR));
+
+    const repeated = await signalsWhile(app, watcher, 'quests-changed', () => markDone(app, leader, questId));
+
+    expect(repeated).toEqual([]);
+    expect((await marksOf(questId))[leader.id]).toEqual(first);
+  });
+});
+
+describe('Undoing a mark of done', () => {
+  it('clears only the presser’s own, Leader or member, telling only them', async () => {
+    const { leader, member, questId } = await sharedQuest();
+    await markDone(app, member, questId);
+    await markDone(app, leader, questId);
+
+    const signals = await signalsWhile(app, watcher, 'quests-changed', () => unmarkDone(app, leader, questId));
+
+    expect(signals).toEqual([{ name: 'quests-changed', userIds: [leader.id] }]);
+    expect(await readsOf(leader, questId)).toMatchObject(NOT_DONE);
+    expect(await readsOf(member, questId)).toMatchObject(DONE);
+  });
+
+  it('by a member leaves the Leader’s mark, and a second undoing changes nothing and tells nobody', async () => {
+    const { leader, member, questId } = await sharedQuest();
+    await markDone(app, leader, questId);
     await markDone(app, member, questId);
 
     const undone = await signalsWhile(app, watcher, 'quests-changed', () => unmarkDone(app, member, questId));
@@ -229,17 +215,31 @@ describe('A member’s mark of done', () => {
     expect(undone).toEqual([{ name: 'quests-changed', userIds: [member.id] }]);
     expect(again).toEqual([]);
     expect(await readsOf(member, questId)).toMatchObject(NOT_DONE);
+    expect(await readsOf(leader, questId)).toMatchObject(DONE);
+  });
+});
+
+describe('Undoing a mark of done after becoming Leader', () => {
+  it('works for a member who marked done and was then handed the Leader’s role', async () => {
+    const { leader, member, questId } = await sharedQuest();
+    await markDone(app, member, questId);
+    expect((await handOver(app, leader, questId, member.id)).status).toBe(204);
+
+    await unmarkDone(app, member, questId);
+
+    expect(await readsOf(member, questId)).toMatchObject(NOT_DONE);
+    expect((await marksOf(questId))[member.id]).toBeNull();
   });
 
-  it('cannot undo the Leader’s mark: the member’s undoing leaves the Quest done for every Holder', async () => {
+  it('works for a member who marked done and became Leader when the Leader left', async () => {
     const { leader, member, questId } = await sharedQuest();
-    await markDone(app, leader, questId);
+    await markDone(app, member, questId);
+    expect((await dropQuest(app, leader, questId)).status).toBe(204);
 
-    const response = await unmarkDone(app, member, questId);
+    await unmarkDone(app, member, questId);
 
-    expect(response.status).toBe(204);
-    expect((await marksOf(questId)).forAll).not.toBeNull();
-    expect(await readsOf(member, questId)).toMatchObject(DONE_FOR_ALL);
+    expect(await readsOf(member, questId)).toMatchObject(NOT_DONE);
+    expect(await marksOf(questId)).toEqual({ [member.id]: null });
   });
 });
 

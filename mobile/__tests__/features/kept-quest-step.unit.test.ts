@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest, SubQuest } from '@/api/types';
@@ -21,7 +22,6 @@ const step = (id: string, startsAt: string, more: Partial<SubQuest> = {}): SubQu
   place: PLACE,
   completion: 'by_time',
   cancelled: false,
-  done: false,
   ended: true,
   ...more,
 });

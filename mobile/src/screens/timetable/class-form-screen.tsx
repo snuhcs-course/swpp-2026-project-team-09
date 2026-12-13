@@ -8,6 +8,7 @@
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -32,11 +33,14 @@ import {
   EMPTY_DRAFT,
   EMPTY_SLOT,
   isReady,
+  NAME_TOO_LONG,
+  refusesName,
   type SlotDraft,
   withoutSlot,
 } from '@/features/timetable/class-form';
 import { type Timetable, useClassChanges, useTimetable } from '@/features/timetable/use-timetable';
 import { NOT_MOVED } from '@/features/timetable/use-versions';
+import { CLASS_NAME_LENGTH } from '@/features/timetable/version-checks';
 import { VersionsRefusal } from '@/features/timetable/versions';
 import { PlacePicker } from '../places/place-picker';
 import { CrossingWarning } from './class-fields';
@@ -56,6 +60,9 @@ function refusalWords(error: unknown): string {
   }
   if (isRefusal(error, 404, 'PLACE_NOT_FOUND')) {
     return '장소를 다시 골라 주세요';
+  }
+  if (refusesName(error)) {
+    return NAME_TOO_LONG;
   }
   return '저장하지 못했어요. 다시 시도해 주세요';
 }
@@ -189,7 +196,7 @@ function FormFields({ draft, setDraft, crossings, onPickPlace }: FieldsProps): R
     <View style={styles.body}>
       <TextField
         label="과목명"
-        maxLength={30}
+        maxLength={CLASS_NAME_LENGTH}
         onChangeText={(name) => {
           setDraft((held) => ({ ...held, name }));
         }}

@@ -8,12 +8,15 @@
  * 2026-11-26  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
 import { FloatingActionArea, SegmentedTabs } from '@/design-system';
 import { usePartyCounts } from '@/features/party/use-party';
+import { TourAnchor, useTourAnchor } from '@/features/tour/anchors';
+import { useTabTour } from '@/features/tour/use-tab-tours';
 import { TabSwipe } from '@/navigation/tab-swipe';
 import { TabScreen, type TabSearch } from '../shell/tab-screen';
 import { FindTab } from './find-tab';
@@ -63,9 +66,12 @@ function usePartySearch(
 export function PartyScreen({ tab, onTab }: PartyScreenProps): ReactElement {
   const counts = usePartyCounts();
   const { search, toTab } = usePartySearch(tab, onTab);
+  const write = useTourAnchor('party.write');
+  useTabTour('party');
   return (
     <TabScreen search={search} title="파티">
       <FloatingActionArea
+        anchor={write}
         icon="pencil"
         label="파티 만들기"
         onPress={() => {
@@ -73,15 +79,17 @@ export function PartyScreen({ tab, onTab }: PartyScreenProps): ReactElement {
         }}
       >
         <TabSwipe onTab={toTab} tab={tab} tabs={TABS} testID="party-tab-swipe">
-          <SegmentedTabs
-            onSelect={toTab}
-            segments={[
-              { key: 'find', label: '찾기' },
-              { key: 'mine', label: '내 파티', count: counts.mine },
-              { key: 'invites', label: '초대', count: counts.invites, alert: true },
-            ]}
-            selected={tab}
-          />
+          <TourAnchor name="party.tabs">
+            <SegmentedTabs
+              onSelect={toTab}
+              segments={[
+                { key: 'find', label: '찾기' },
+                { key: 'mine', label: '내 파티', count: counts.mine },
+                { key: 'invites', label: '초대', count: counts.invites, alert: true },
+              ]}
+              selected={tab}
+            />
+          </TourAnchor>
           {tab === 'find' ? <FindTab search={search.words} /> : null}
           {tab === 'mine' ? <MineTab /> : null}
           {tab === 'invites' ? <InvitesTab /> : null}

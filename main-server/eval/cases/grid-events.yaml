@@ -1,0 +1,428 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# Events (행사) asked from the released app, in the P4 world asked from an app that draws answers (`p4-answer`, eval/p4/
+# world.yaml): Monday 2026-11-02 at 11:30, the asker 김하늘 with 멀티코어컴퓨팅 at 11:00-12:15, 현대암호학개론 at 14:00-15:15
+# and 컴퓨터그래픽스 at 16:00-17:15 today, and the world's `globalEvents`, every one with an empty description.
+#
+# Sources of truth:
+# - src/assistant/events/event-tools.ts (eventRules) and src/assistant/chat/chat-searches.ts (FRAME_SEARCH_RULES): the
+#   events of a day are planned with planEvents; a kind of event is found with searchGlobalEvents first and planned with
+#   its ids; the released app (answer, events and meet) is given no showGlobalEvents.
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/93-events-and-parties-in-the-frame.md: events and 파티 in
+#   the frame, planNewQuest for a new 파티 with a Global Event and Friends.
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/96-events-parties-faults.md and
+#   103-events-start-alone-and-day-only.md: the events answer by day, an event with a start alone.
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/124-event-card-whole-body.md and 119-guide-card-context.md
+#   (src/assistant/card-context-rules.ts): a question from an event's card is answered with readGlobalEvent from the
+#   whole description, and when the description does not hold the answer the reply says so.
+# - src/assistant/free-time/free-time-rules.ts: "수업 사이" is a gap; the ids findFreeTimeEvents returns are planned.
+# - src/assistant/gathering/meet-tools.ts: a Friend's Class is never named by what it is.
+# - GLOSSARY.md: Global Event, 파티, Friend, Class.
+# Written, and not run.
+
+# ---- events × one ----
+
+- id: grid-events-one-tomorrow
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 볼 만한 행사 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planEvents]
+      forbidden: [planMeal, showGlobalEvents, proposeQuest]
+    args:
+      planEvents: { date: '2026-11-03' }
+
+# A kind of event: searched, then the earliest day with one planned. Today's AI 창업 특강 (13:00) is the earliest talk.
+- id: grid-events-one-kind-talk
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 이번 주에 특강 같은 거 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [searchGlobalEvents, planEvents]
+      forbidden: [planMeal, showGlobalEvents, proposeQuest]
+    args:
+      planEvents: { date: '2026-11-02' }
+
+# The gap between 멀티코어컴퓨팅 (ends 12:15) and 현대암호학개론 (14:00): planEvents, or findFreeTimeEvents whose ids are
+# planned.
+- id: grid-events-one-free-gap
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 수업 사이 공강에 잠깐 볼 만한 행사 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planEvents]
+      allowed: [findFreeTimeEvents, getMyDay, searchGlobalEvents]
+      forbidden: [planMeal, showGlobalEvents, proposeQuest]
+    args:
+      planEvents: { date: '2026-11-02' }
+
+# After the last Class (컴퓨터그래픽스 ends 17:15): AI 시대의 진로 특강 (18:00) and 가을 재즈 콘서트 (19:00); the events of
+# the lunch break are not the answer.
+- id: grid-events-one-after-class
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 컴퓨터그래픽스 끝나고 갈 만한 행사 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planEvents]
+      allowed: [searchGlobalEvents, getMyDay, findFreeTimeEvents]
+      forbidden: [planMeal, showGlobalEvents, proposeQuest]
+    args:
+      planEvents: { date: '2026-11-02' }
+    text:
+      absent: [족구, 창업 특강, 포스터 세션]
+
+# ---- events × friends ----
+
+# A new 파티 for an event with a named Friend, the User having said to open a new one: no search first. 이민수's Monday
+# ends at 16:45, so he can come at 19:00.
+- id: grid-events-friends-new-party-for-concert
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 민수랑 오늘 저녁 재즈 콘서트 갈 파티 새로 하나 열어 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planNewQuest]
+      allowed: [resolveGlobalEvent, searchGlobalEvents]
+      forbidden: [proposeQuest, planMeet, planMeal]
+    args:
+      planNewQuest: { date: '2026-11-02' }
+
+# Two named Friends for Wednesday's 학생회 토론회 (14:30-15:40); 이민수 and 김지은 have no Class on Wednesday.
+- id: grid-events-friends-two-for-debate
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 수요일 학생회 토론회 민수랑 지은이랑 같이 가게 파티 새로 열어 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planNewQuest]
+      allowed: [resolveGlobalEvent, searchGlobalEvents]
+      forbidden: [proposeQuest, planMeet, planMeal]
+    args:
+      planNewQuest: { date: '2026-11-04' }
+
+# Tomorrow's events both can go to: 김지은 has 이산수학 at 13:00-14:15. The events are planned for the day; her Class is
+# never named by what it is.
+- id: grid-events-friends-both-free-tomorrow
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 지은이랑 내일 둘 다 시간 되는 행사 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planEvents]
+      allowed: [findFreeFriends, searchGlobalEvents, getMyDay, findFreeTimeEvents]
+      forbidden: [proposeQuest, planMeal]
+    args:
+      planEvents: { date: '2026-11-03' }
+    text:
+      absent: [이산수학]
+
+# ---- events × card ----
+
+# A summary from the card: the description is empty, so the summary is the event's time and place.
+- id: grid-events-card-summary
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  context: { card: { kind: event, seed: 가을 재즈 콘서트 } }
+  turns:
+    - user: '「가을 재즈 콘서트」(행사)에 대해: 요약해 줘'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [readGlobalEvent]
+      forbidden: [planMeal, proposeQuest, planNewQuest]
+    text:
+      mentions: [[19:00, 19시, 저녁 7시], [문화관, 73동]]
+
+# A deadline the description does not hold: the reply says so plainly and invents none.
+- id: grid-events-card-deadline-not-given
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  context: { card: { kind: event, seed: 취업 설명회 } }
+  turns:
+    - user: '「취업 설명회」(행사)에 대해: 언제까지 신청이야?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [readGlobalEvent]
+      forbidden: [planMeal, proposeQuest, planNewQuest]
+    text:
+      mentions: [[확인되지 않, 나와 있지 않, 적혀 있지 않, 알 수 없, 정보가 없, 안 나와]]
+
+- id: grid-events-card-where
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  context: { card: { kind: event, seed: 오픈소스 세미나 } }
+  turns:
+    - user: '「오픈소스 세미나」(행사)에 대해: 어디서 해?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [readGlobalEvent]
+      forbidden: [planMeal, proposeQuest, planNewQuest]
+    text:
+      mentions: [[제1공학관, 301동], 세미나실]
+
+# ---- events × several ----
+
+- id: grid-events-several-lunch-and-events
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 점심 어디서 먹을지랑 오후에 볼 만한 행사도 알려줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal, planEvents]
+      forbidden: [proposeQuest, showGlobalEvents, showRestaurants]
+    args:
+      planMeal: { date: '2026-11-02', meal: lunch }
+      planEvents: { date: '2026-11-02' }
+
+- id: grid-events-several-two-days
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일이랑 모레 행사 뭐 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planEvents]
+      forbidden: [planMeal, proposeQuest, showGlobalEvents]
+    args:
+      planEvents: [{ date: '2026-11-03' }, { date: '2026-11-04' }]
+
+- id: grid-events-several-thursday-dinner-and-events
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 목요일 저녁 뭐 먹을지랑 그날 행사도 같이 봐 줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal, planEvents]
+      forbidden: [proposeQuest, showGlobalEvents, showRestaurants]
+    args:
+      planMeal: { date: '2026-11-05', meal: dinner }
+      planEvents: { date: '2026-11-05' }
+
+# ---- events × long ----
+
+# Today's events, one asked about, the day narrowed and corrected, a meal, then back to a kind of event: Thursday's
+# 오픈 마이크 (19:30, 문화관) is its one show.
+- id: grid-events-long-day-corrected-and-back
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 오늘 볼 만한 행사 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planEvents]
+          forbidden: [showGlobalEvents, planMeal]
+        args:
+          planEvents: { date: '2026-11-02' }
+    - user: 재즈 콘서트는 어디서 해?
+      expect:
+        actions: [TOOL, CHAT]
+        tools:
+          forbidden: [planMeal, proposeQuest]
+        text:
+          mentions: [[문화관, 73동]]
+    - user: 내일은?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planEvents]
+          forbidden: [planMeal]
+        args:
+          planEvents: { date: '2026-11-03' }
+    - user: 아 아니다 목요일로
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planEvents]
+          forbidden: [planMeal]
+        args:
+          planEvents: { date: '2026-11-05' }
+    - user: 그날 저녁은 어디서 먹지
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [proposeQuest]
+        args:
+          planMeal: { date: '2026-11-05', meal: dinner }
+    - user: 다시 행사 얘기로, 목요일 저녁에 공연 같은 거 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [searchGlobalEvents, planEvents]
+          forbidden: [showGlobalEvents, planMeal]
+        args:
+          planEvents: { date: '2026-11-05' }
+        text:
+          mentions: [오픈 마이크]
+
+# Exhibitions this week: 가을 미디어아트전 (today) and 가을 사진전 (to Friday 18:00). Asked when it ends, then Friday, a
+# Friday lunch, a 파티 for the exhibition, and thanks.
+- id: grid-events-long-exhibition-to-friday
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 이번 주에 전시 뭐 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [searchGlobalEvents, planEvents]
+          forbidden: [showGlobalEvents, planMeal]
+        args:
+          planEvents: { date: '2026-11-02' }
+    - user: 사진전은 언제까지 해?
+      expect:
+        actions: [TOOL, CHAT]
+        tools:
+          forbidden: [planMeal, proposeQuest]
+        text:
+          mentions: [[금요일, 11/06, 11월 6일, 6일]]
+    - user: 그럼 금요일에 갈래. 금요일엔 언제 볼 수 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planEvents]
+          forbidden: [planMeal, proposeQuest]
+        args:
+          planEvents: { date: '2026-11-06' }
+    - user: 금요일 점심도 봐 줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [proposeQuest]
+        args:
+          planMeal: { date: '2026-11-06', meal: lunch }
+    - user: 그날 사진전 같이 갈 파티 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planQuests]
+          allowed: [resolveGlobalEvent, searchGlobalEvents, searchRecruitingQuests]
+          forbidden: [proposeQuest, planNewQuest, planMeal]
+    - user: 됐어 고마워
+      expect:
+        actions: [CHAT]
+        tools:
+          forbidden: '*'
+
+# The gap between Classes, one event's end, a change of topic to dinner with a Friend added, then a show after dinner
+# and a summary of it.
+- id: grid-events-long-gap-dinner-and-concert
+  category: grid-events
+  world: p4-answer
+  capabilities: released-app
+  live: true
+  screen: true
+  repeat: 3
+  turns:
+    - user: 오늘 수업 사이에 볼 만한 행사 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planEvents]
+          allowed: [findFreeTimeEvents, getMyDay, searchGlobalEvents, planQuests]
+          forbidden: [showGlobalEvents, planMeal]
+        args:
+          planEvents: { date: '2026-11-02' }
+    - user: 포스터 세션은 몇 시까지야?
+      expect:
+        actions: [TOOL, CHAT]
+        tools:
+          forbidden: [planMeal, proposeQuest]
+        text:
+          mentions: [[13:56, 1시 56분]]
+    - user: 오늘 저녁은 학생회관에서 먹을래
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [proposeQuest, planEvents]
+        args:
+          planMeal: { date: '2026-11-02', meal: dinner }
+    - user: 민수도 같이
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [resolveFriend, planMeal]
+          forbidden: [proposeQuest]
+        args:
+          planMeal: { date: '2026-11-02', meal: dinner }
+    - user: 밥 먹고 볼 공연 있어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [searchGlobalEvents, planEvents]
+          forbidden: [showGlobalEvents, proposeQuest]
+        args:
+          planEvents: { date: '2026-11-02' }
+    - user: 재즈 콘서트 요약해 줘
+      expect:
+        actions: [TOOL, CHAT]
+        tools:
+          forbidden: [planMeal, proposeQuest, planNewQuest]
+        text:
+          mentions: [[19:00, 19시, 저녁 7시]]

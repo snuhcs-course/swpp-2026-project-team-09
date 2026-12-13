@@ -22,7 +22,6 @@ const STEP: SubQuest = {
   place: { placeId: null, label: '68동', latitude: 37.457, longitude: 126.95 },
   completion: 'by_time',
   cancelled: false,
-  done: false,
   ended: false,
 };
 

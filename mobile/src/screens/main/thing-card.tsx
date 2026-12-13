@@ -4,6 +4,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -13,6 +14,7 @@ import type { CardView } from '@/features/map/adapter';
 import { useNotReadyToast } from '@/design-system';
 import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
+import { useSetQuestDone } from '@/features/quests/use-quest-done';
 import { withSceneAction } from './answer/quest-scene-frame';
 import type { ChatSheetControl } from './chat-sheet';
 import { ROUTE_PADDING } from './layout';
@@ -53,7 +55,7 @@ export interface SelectedCardProps {
 function usePrimaryPress(props: SelectedCardProps, join: MapJoin): (card: CardView) => void {
   const { selection, map, route, shuttleLine, onActiveParty, onEventParties, chat } = props;
   const showNotReady = useNotReadyToast();
-  const openPartyCreate = useOpenPartyCreate();
+  const openPartyCreate = useOpenPartyCreate({ readsAgain: false });
   const onClose = selection.close;
   return (card) => {
     const { primary } = card;
@@ -118,10 +120,16 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin })
   const { selection, chat, onHeight, card, join, route } = props;
   const press = usePrimaryPress(props, join);
   const meet = useMeet(join.cardOf(card), chat);
+  const setDone = useSetQuestDone();
+  // "완료" closes the card, and the Quest's mark and way leave the map (P06 ticket 190).
+  const markDone = (questId: string): void => {
+    selection.close();
+    setDone({ questId, done: true });
+  };
   return (
     <>
       <CardOrSeen
-        {...withSceneAction(meet, props.scene)}
+        {...withSceneAction(meet, props.scene, markDone)}
         onChoose={selection.select}
         onHeight={onHeight}
         onPrimary={() => {

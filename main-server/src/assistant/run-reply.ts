@@ -3,12 +3,13 @@
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type Feature, type FeatureReply, type Presented, type ToolContext } from './feature.js';
 import { OFFER_LABEL } from './lookup/quest-way-tools.js';
 import { askedReply } from './past-time.js';
-import { keptRefusal, lookupBeside } from './refusals/refusals.js';
+import { keptRefusal, lookupBeside, withDroppedRefusal } from './refusals/refusals.js';
 import { saidText, warnsOfNoText, wordlessText } from './wordless-reply.js';
 
 // The 새내기 가이드 opens over a reply of words alone (P06 ticket 94): one that draws, shows cards or buttons,
@@ -51,15 +52,17 @@ export async function replyOf(
   if (drawsMore(presented)) {
     delete presented.guide;
   }
+  const declined = (words: string): string => withDroppedRefusal(words, context.presented.refusal, presented.refusal);
   const said = saidText(text, presented);
   if (said !== '') {
-    return { ...wordsOnEmptyAnswer(presented, said), text: said, noTextFinishReason: null };
+    return { ...wordsOnEmptyAnswer(presented, said), text: declined(said), noTextFinishReason: null };
   }
   const wordless = wordlessText(presented);
   if (wordless === null) {
     return null;
   }
-  return { ...presented, text: wordless, noTextFinishReason: warnsOfNoText(presented, wordless) ? finishReason : null };
+  const noTextFinishReason = warnsOfNoText(presented, wordless) ? finishReason : null;
+  return { ...presented, text: declined(wordless), noTextFinishReason };
 }
 
 // An answer with nothing to read, no plan and no line, as "누구 돼?"'s card, carries the model's words as its one line:

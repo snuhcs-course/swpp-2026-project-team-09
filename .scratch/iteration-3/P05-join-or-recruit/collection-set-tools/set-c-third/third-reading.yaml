@@ -1,0 +1,50 @@
+items:
+  - id: c-371
+    title: School-life Mentoring Program (SMP) (2026-2) Mentee
+    url: 'https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012001988'
+    file: posts/extra-PGM012001988.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-04T18:00
+        end: 2026-09-04T21:00
+        place: 63 학생회관
+        online: false
+        placeText: null
+        name: 오리엔테이션(Orientation)
+      - n: 2
+        start: 2026-12-04T18:00
+        end: 2026-12-04T20:00
+        place: none
+        online: false
+        placeText: 대학생활문화원
+        name: 수료식(Completion ceremony)
+    periods: []
+    irregular: false
+    evidence:
+      - '[1회차] 기간: 2026.09.04. 18:00 ~ 2026.09.04. 21:00 / 장소: 학생회관 2층 201호 (Student Center)'
+      - '[2회차] 기간: 2026.12.04. 18:00 ~ 2026.12.04. 20:00 / 장소: 대학생활문화원'
+    note: 'Second labeller''s way: "장소: 대학생활문화원" names an office, and no places.tsv row names it; the post never says which building it is in, so placing it in 63 학생회관 is outside knowledge (rule 8: never guess a place). place none with placeText. isEvent true as both read it: no selection stated.'
+    needsHuman: false
+    reason: null
+  - id: c-380
+    title: 2026학년도 2학기 힐링요가 프로그램(3회차 10/23 금요일)
+    url: 'https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002159'
+    file: posts/extra-PGM012002159.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-23T11:40
+        end: 2026-10-23T12:40
+        place: none
+        online: false
+        placeText: 행정관 앞 잔디광장
+        name: null
+    periods: []
+    irregular: false
+    evidence:
+      - '[1회차] 기간: 2026.10.23. 11:40 ~ 2026.10.23. 12:40 / 장소: 행정관 앞 잔디광장'
+      - '❑ 장소: 행정관 앞 잔디광장'
+    note: 'Second labeller''s way: "장소: 행정관 앞 잔디광장" is the outdoor lawn in front of 행정관, not the building, and no places.tsv row names the lawn; 60 행정관 would be a nearest-Place guess (rule 8). place none with placeText. Only this 3회차 page''s sitting (rule 4).'
+    needsHuman: false
+    reason: null

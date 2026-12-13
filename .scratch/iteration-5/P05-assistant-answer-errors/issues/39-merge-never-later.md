@@ -31,16 +31,16 @@ From the checklist item "중간 합류 시나리오", investigated read-only (no
 
 ## Case table
 
-| Row | Case | Merging Point | Where tested |
-| --- | --- | --- | --- |
-| 1 | The merge gets the Friend there as soon as their own shuttle (12:16 either way) | kept | `gathering-merging-shuttle.unit.test.ts` |
-| 2 | The asker's own leg by the shuttle is faster (6 minutes against 15 on foot) | none; the asker by the shuttle, the Friend on foot | the same file |
-| 3 | The Friend's own leg by the shuttle is faster (6 minutes against 15 through the asker) | none; the asker on foot, the Friend by the shuttle | the same file |
-| 4 | Two Friends, one whose own shuttle is faster | the other Friend still meets the asker | the same file |
-| 5 | The reported case: a Monday lunch at SK경영관, the asker from 301동, a Friend from 302동 | none; both by the shuttle, 13 and 15 minutes, the meal at 11:15 instead of 11:28 | the same file, on the seed's walking table and shuttle timing |
-| 6 | A day without the shuttle (Saturday), the same people and place | kept, on foot, as before | the same file |
-| 7 | A walk under 10 minutes, which never weighs the shuttle | kept, as before | the same file |
-| 8 | A merge on foot with a one-minute detour | kept, as before | the same file; `gathering.unit.test.ts` |
+| Row | Case                                                                                     | Merging Point                                                                    | Where tested                                                  |
+| --- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 1   | The merge gets the Friend there as soon as their own shuttle (12:16 either way)          | kept                                                                             | `gathering-merging-shuttle.unit.test.ts`                      |
+| 2   | The asker's own leg by the shuttle is faster (6 minutes against 15 on foot)              | none; the asker by the shuttle, the Friend on foot                               | the same file                                                 |
+| 3   | The Friend's own leg by the shuttle is faster (6 minutes against 15 through the asker)   | none; the asker on foot, the Friend by the shuttle                               | the same file                                                 |
+| 4   | Two Friends, one whose own shuttle is faster                                             | the other Friend still meets the asker                                           | the same file                                                 |
+| 5   | The reported case: a Monday lunch at SK경영관, the asker from 301동, a Friend from 302동 | none; both by the shuttle, 13 and 15 minutes, the meal at 11:15 instead of 11:28 | the same file, on the seed's walking table and shuttle timing |
+| 6   | A day without the shuttle (Saturday), the same people and place                          | kept, on foot, as before                                                         | the same file                                                 |
+| 7   | A walk under 10 minutes, which never weighs the shuttle                                  | kept, as before                                                                  | the same file                                                 |
+| 8   | A merge on foot with a one-minute detour                                                 | kept, as before                                                                  | the same file; `gathering.unit.test.ts`                       |
 
 ## Acceptance criteria
 

@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')) select if(e.event = 'timetable_import_completed', '성공', '실패') as `결과`, count() as `불러오기`, round(quantile(0.5)(toFloat(e.properties.duration_ms)) / 1000, 1) as `p50 (초)`, round(quantile(0.95)(toFloat(e.properties.duration_ms)) / 1000, 1) as `p95 (초)` from events e join testers t on e.person_id = t.person_id where e.event in ('timetable_import_completed', 'timetable_import_failed') and e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') group by `결과` order by `결과`",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

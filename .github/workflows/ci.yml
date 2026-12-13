@@ -13,6 +13,8 @@
 # 2026-11-21  Opus 5.5   prompted by fyoon46
 # 2026-11-23  Opus 5.5   prompted by TaeHyun79
 # 2026-11-26  Opus 5.5   prompted by fyoon46
+# 2026-12-05  Fable 5.2  prompted by fyoon46
+# 2026-12-05  Opus 5.5   prompted by fyoon46
 ################################################################################
 
 name: CI
@@ -36,10 +38,11 @@ on:
 concurrency:
   # A run at the nightly level has a group of its own, so that it neither waits for nor holds up a Main's pushes.
   group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && 'nightly-' || '' }}${{ github.ref }}
-  # A Main's run in progress is not cancelled, since a job that skips on a branch or in the merge queue leans on its
-  # Main's last full run. A newer push's run replaces one still waiting, so a Main has one full run at a time, on its
-  # newest commit, which covers every commit merged before it. The same holds for a Main's nightly-level runs.
-  cancel-in-progress: ${{ !endsWith(github.ref, '/Main') }}
+  # A run in progress of main, or of a line's Main, is not cancelled, since a job that skips on a branch or in the
+  # merge queue leans on main's last full run. A newer push's run replaces one still waiting, so main has one full run
+  # at a time, on its newest commit, which covers every commit merged before it. The same holds for its nightly-level
+  # runs.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !endsWith(github.ref, '/Main') }}
 
 permissions:
   contents: read
@@ -99,15 +102,18 @@ jobs:
           matrix.project != 'flow-tests' && steps.changes.outputs.run != 'false' &&
           (steps.changes.outputs.tests == 'unit' || matrix.project == 'mobile')
 
-  # The app's integration tests, at the nightly level only: they take about fifty minutes even split across four
-  # runners, packed by each file's measured seconds (.github/ci/app-test-sequencer.cjs). Each keeps Jest's transform
-  # cache for the next runs on its branch. At the basic and full levels the jobs run nothing and still report success,
-  # since the Iteration Main's ruleset requires them by name; the mobile job runs the app's unit tests at every level.
-  # A shard cut by its time limit prints no file's seconds (app-test-times.sh), so the limit leaves room to finish.
+  # The app's integration tests, at the nightly level only: they take about seventy-five minutes even split across four
+  # runners, packed by each file's measured seconds (.github/ci/app-test-sequencer.cjs), and a slow runner takes a fifth
+  # longer. Each keeps Jest's transform cache for the next runs on its branch. At the basic and full levels the jobs
+  # run nothing and still report success, since the Iteration Main's ruleset requires them by name; the mobile job runs
+  # the app's unit tests at every level. A shard cut by its time limit prints no file's seconds (app-test-times.sh), so
+  # the limit leaves room to finish. Under a shard's three workers a case that takes 40 seconds alone can pass Jest's
+  # 60, and the cases after it in its file then fail on its leftovers, so each case here has 150 seconds, unless its
+  # file sets a limit of its own.
   mobile-tests:
     name: mobile-tests (${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -140,7 +146,7 @@ jobs:
           key: mobile-jest-${{ matrix.shard }}-${{ hashFiles('mobile/pnpm-lock.yaml') }}
       - run: >-
           pnpm test:integration --shard=${{ matrix.shard }}/${{ strategy.job-total }} --cacheDirectory=${{ runner.temp }}/jest
-          --testSequencer=${{ github.workspace }}/.github/ci/app-test-sequencer.cjs
+          --testSequencer=${{ github.workspace }}/.github/ci/app-test-sequencer.cjs --testTimeout=150000
         if: steps.changes.outputs.run != 'false' && steps.changes.outputs.tests != 'unit'
 
   # The app's fingerprints under Production's build settings, against the latest native build's in app-version.json:

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // A sheet's body takes a pull down (P06 ticket 53), which on Android takes the finger from a plain ScrollView inside
@@ -52,11 +53,17 @@ describe('the sheets of the app', () => {
   });
 
   // The user (2026-11-28): "어떤 부분은 타이틀 밑에 가로줄이 들어가고 어떤 데는 가로 작대기 바로 밑에 들어가고." Every
-  // sheet reads grip, title, rule, content: its title is its head. Only a sheet with no title has no head, and so no rule.
+  // sheet reads grip, title, rule, content: its title is its head. Only a sheet with no title has no head, and so no rule;
+  // each sheet of a file is checked (P06 ticket 212 gave 내 정보's week card a titled sheet beside its untitled one).
   it('give their title to the sheet as its head, but the two that have none', () => {
     const headless = sourceFiles(SOURCE)
       .map((path) => ({ path: relative(SOURCE, path), source: readFileSync(path, 'utf8') }))
-      .filter(({ source }) => /<BottomSheet[\s>]/u.test(source) && !/<BottomSheet[^>]*\shead=\{/su.test(source))
+      .filter(({ source }) =>
+        source
+          .split(/<BottomSheet(?=[\s>])/u)
+          .slice(1)
+          .some((sheet) => !/^[^>]*\shead=\{/su.test(sheet)),
+      )
       .map(({ path }) => path);
 
     expect(headless).toEqual(['catalogue/screens.tsx', 'screens/me/week-card.tsx']);

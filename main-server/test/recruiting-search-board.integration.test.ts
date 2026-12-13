@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -49,6 +50,7 @@ describe('The search of recruiting Quests', () => {
     const counts = await recruiting.searchCounts(reader.id, { words: [word, other] });
 
     expect(found.map(({ quest }) => quest.id)).toEqual([fresh]);
-    expect(counts).toMatchObject({ total: 1, word: { [word]: 1, [other]: 0 } });
+    // The words only rank, so `total` counts every listed Quest of the shared database; the words' counts are this test's.
+    expect(counts).toMatchObject({ word: { [word]: 1, [other]: 0 } });
   });
 });

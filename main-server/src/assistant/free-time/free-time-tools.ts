@@ -5,6 +5,7 @@
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -65,7 +66,7 @@ export function dayItemsAnswer(items: readonly DayItem[]): object[] {
 function getMyDay(days: UserDayService): Tool {
   return defineTool({
     description:
-      "Answers the User's items of a day from today to a week ahead, their Classes and the timed Sub Quests of the Quests they hold: each with its id, name, kind (class, or quest for a Quest, which is never a 수업), start and end in Korean time. Give the ids to findFreeTimeEvents. Use it to find the Classes the User named, or to learn that they have none that day.",
+      "Answers the User's items of a day from today to a week ahead, their Classes and the timed Sub Quests of the Quests they hold: each with its id, name, kind (class, or quest for a Quest, which is never a 수업), start and end in Korean time. Give the ids to findFreeTimeEvents. Use it to find the Classes the User named, or to learn that they have none that day. When findDay is among your tools, never use getMyDay to tell the User their day or their Free Time: findDay draws it.",
     input: z.object({ date: dateInput }),
     run: async ({ date }, { userId, now }) => {
       if (outOfReach(date, now)) {

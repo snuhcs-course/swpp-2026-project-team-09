@@ -20,6 +20,8 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { freeFriendsCardFor, presentingFreeFriendsCard } from '../gathering/free-friends-card.js';
@@ -72,12 +74,13 @@ import { proposeQuest } from '../tools/propose-quest.js';
 import { proposeQuestChange } from '../tools/propose-quest-change.js';
 import { resolveFriend } from '../tools/resolve-friend.js';
 import { MENTION_RULES } from '../mentions.js';
+import { readGlobalEvent } from '../tools/read-global-event.js';
 import { resolveGlobalEvent } from '../tools/resolve-global-event.js';
 import { resolvePlace } from '../tools/resolve-place.js';
 import { searchGlobalEvents } from '../tools/search-global-events.js';
 import { searchRecruitingQuests } from '../tools/search-recruiting-quests.js';
 import { showGlobalEvents } from '../tools/show-global-events.js';
-import { showOnMap } from '../tools/show-on-map.js';
+import { DRAWN_NO_LAYER, showOnMap } from '../tools/show-on-map.js';
 import { type MadePartyService } from '../tools/made-party.js';
 import { showQuests } from '../tools/show-quests.js';
 import { TutorialService } from '../../tutorial/tutorial.service.js';
@@ -172,7 +175,7 @@ function chatRules(drawsAnswers: boolean, framed: boolean): string {
 - Answer in the language of the User's last message. In Korean, use 해요체.
 - Answer facts about campus, such as menus, the shuttle and events, only from the results your tools returned in this message. Never answer them from memory, and never guess or invent one. When a tool returns result "none", say plainly that there is none and why, ${unsaidSearch(framed)}.
 - Say how fresh collected data is, from its collectedAt, only when it was not collected today: in a few words the way a person says it, relative to now, with no year and no machine date ("어제 저녁 기준이에요", "월요일 10시 기준이에요"), never the stamp itself (never "2026-11-26 10:00에 수집된 정보예요"). Data collected today, the regular daily collection, goes unsaid.
-- After ${drawsAnswers ? 'an answer from getMenus' : 'an answer about menus'}, call showOnMap with dining; after an answer about where the shuttle is, call showOnMap with shuttle. It adds a button that shows that layer on the map, so do not describe the map in words.
+- After ${drawsAnswers ? 'an answer from getMenus' : 'an answer about menus'}, call showOnMap with dining; after an answer about where the shuttle is, call showOnMap with shuttle. It adds a button that shows that layer on the map, so do not describe the map in words.${drawsAnswers ? DRAWN_NO_LAYER : ''}
 ${searchRules(framed)}
 - Name a Friend by full name, and never write a Friend's department, except in the question of which one when resolveFriend answers several.
 ${MENTION_RULES}
@@ -301,6 +304,7 @@ function searchTools(services: ChatAssistantServices, framed: boolean): Record<s
     resolveFriend: resolveFriend(friends),
     resolvePlace: resolvePlace(places),
     resolveGlobalEvent: resolveGlobalEvent(globalEvents),
+    readGlobalEvent: readGlobalEvent(globalEvents),
     proposeQuest: (framed ? proposeQuestChange : proposeQuest)({
       friends,
       places,

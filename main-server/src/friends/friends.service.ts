@@ -10,6 +10,8 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { BadRequestException, ConflictException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
@@ -19,9 +21,9 @@ import { FriendLevel, Prisma, User } from '../generated/prisma/client.js';
 import { levelSeen } from '../location-sharing/friend-level.js';
 import { VisibilityService } from '../location-sharing/visibility.service.js';
 import { RoomRequestSync } from '../library/room-request-sync.service.js';
-import { friendsMade, UsageService } from '../usage/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { checkFellowHolders } from './fellow-holders.js';
+import { FriendsMadeNotices } from './friends-made-notices.js';
 import {
   endOf,
   FriendDto,
@@ -101,7 +103,7 @@ export class FriendsService {
     private readonly signals: SignalsService,
     private readonly visibility: VisibilityService,
     private readonly roomRequests: RoomRequestSync,
-    private readonly usage: UsageService,
+    private readonly made: FriendsMadeNotices,
   ) {}
 
   async ownerOf(friendId: string): Promise<User> {
@@ -147,7 +149,7 @@ export class FriendsService {
       return { status: 'friends' };
     });
     if (sent.status === 'friends') {
-      friendsMade(this.usage, pair, 'requests_crossed');
+      await this.made.made(senderId, receiverId, 'requests_crossed');
     }
     return sent;
   }
@@ -204,7 +206,7 @@ export class FriendsService {
       });
       return count;
     });
-    friendsMade(this.usage, pair, 'request_accepted');
+    await this.made.made(userId, pair.userAId === userId ? pair.userBId : pair.userAId, 'request_accepted');
   }
 
   async decline(userId: string, requestId: string): Promise<void> {
@@ -257,15 +259,18 @@ export class FriendsService {
   async setLevel(userId: string, friendUserId: string, level: FriendLevel): Promise<void> {
     const pair = pairOf(userId, friendUserId);
     const data = userId === pair.userAId ? { userALevel: level } : { userBLevel: level };
-    await this.visibility.announceRemovals(userId, async () => {
+    const before = await this.visibility.announceRemovals(userId, async () => {
+      const row = await this.prisma.friendship.findUnique({ where: { userAId_userBId: pair } });
       const { count } = await this.prisma.friendship.updateMany({
         where: { ...pair, acceptedAt: { not: null } },
         data,
       });
-      if (count === 0) {
+      if (count === 0 || row === null) {
         throw friendNotFound();
       }
+      return userId === pair.userAId ? row.userALevel : row.userBLevel;
     });
+    this.made.levelChanged(userId, before, level);
   }
 
   // For other features, such as one that lets a User act only towards a Friend.

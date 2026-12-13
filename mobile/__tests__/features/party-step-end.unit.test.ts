@@ -31,7 +31,6 @@ function step(more: Partial<SubQuest> = {}): SubQuest {
     place: null,
     completion: 'by_time',
     cancelled: false,
-    done: false,
     ended: false,
     ...more,
   };

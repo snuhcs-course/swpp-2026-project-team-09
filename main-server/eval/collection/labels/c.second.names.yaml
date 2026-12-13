@@ -1,0 +1,1078 @@
+# Set C: the sittings' own names, labelled by an agent, never edited afterwards. The rules are in GUIDE.md, "Set C".
+labeller: claude-agent-2
+labelledOn: 2026-12-03
+items:
+  - id: c-001
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-002
+    sessions:
+      - n: 1
+        name: 포르테피아노, 시간의 음악
+    periods: []
+  - id: c-003
+    sessions:
+      - n: 1
+        name: 'Seeing Walkable Cities Through Street View Images and AI: Why, What, How, and For Whom?'
+    periods: []
+  - id: c-004
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-005
+    sessions:
+      - n: 1
+        name: 'The Great Victims’ Club: Korea, Japan, and the Pursuit of Status in the Indo-Pacific'
+    periods: []
+  - id: c-006
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-007
+    sessions:
+      - n: 1
+        name: '교직, 그리고 젠더: 직업으로서 교직과 젠더화된 노동'
+    periods: []
+  - id: c-008
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-009
+    sessions:
+      - n: 1
+        name: 논문 첫걸음
+      - n: 2
+        name: 국내외 선행연구 검색
+      - n: 3
+        name: 논문 작성법
+      - n: 4
+        name: 논문검색(DBpia)
+      - n: 5
+        name: 논문 투고를 위한 저널 선택과 평가
+      - n: 6
+        name: 논문유사도 검사 서비스 안내
+      - n: 7
+        name: '횡단의 비교사회학: 경계를 조망하는 사회과학하기'
+      - n: 8
+        name: 저널 편집자의 관심을 끄는 논문 구조화 방법
+      - n: 9
+        name: '디자인 개발 연구, 어떻게 논문이 되는가: 논문 설계와 해외 학술대회 발표 경험'
+    periods: []
+  - id: c-010
+    sessions:
+      - n: 1
+        name: 'Digital healthcare for older adults: Evidence and applications in a super-aged society'
+    periods: []
+  - id: c-011
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-012
+    sessions:
+      - n: 1
+        name: 압축적 근대성 - 문화한류와 학문한류
+    periods: []
+  - id: c-013
+    sessions:
+      - n: 1
+        name: 최종 발표 · 시상식
+    periods: []
+  - id: c-014
+    sessions:
+      - n: 1
+        name: 이론편
+      - n: 2
+        name: 실습편
+    periods: []
+  - id: c-015
+    sessions:
+      - n: 1
+        name: Harnessing Foundation Models for Trustworthy Opportunistic AI in Medicine
+    periods: []
+  - id: c-016
+    sessions:
+      - n: 1
+        name: AI 시대의 민속문화
+    periods: []
+  - id: c-017
+    sessions:
+      - n: 1
+        name: From 3D Vision to Embodied Intelligence
+    periods: []
+  - id: c-018
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-019
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-020
+    sessions:
+      - n: 1
+        name: '통신에서 센싱으로: 분포형 광섬유 통신망을 활용한 안전망 구축'
+    periods: []
+  - id: c-021
+    sessions:
+      - n: 1
+        name: 재정환경 변화와 정부의 재정관리과제
+    periods: []
+  - id: c-022
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-023
+    sessions:
+      - n: 1
+        name: 'AI라는 호랑이 등에 올라타기: 소프트웨어를 매개로 한 역사연구의 심화·확대·산학화'
+    periods: []
+  - id: c-024
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-026
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-027
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-028
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-029
+    sessions:
+      - n: 1
+        name: 고전의 탄생, 삼국유사
+    periods: []
+  - id: c-030
+    sessions:
+      - n: 1
+        name: '전후와 탈전후 일본의 아시아태평양 전쟁사 다시 쓰기와 미디어: 탈진실 시대에 다시 보기'
+    periods: []
+  - id: c-031
+    sessions:
+      - n: 1
+        name: 런치설명회
+      - n: 2
+        name: 채용상담회
+    periods: []
+  - id: c-032
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-033
+    sessions:
+      - n: 1
+        name: 공정한 인공지능 관련 최근 연구들 (Recent Studies for Fair AI)
+    periods: []
+  - id: c-034
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-035
+    sessions:
+      - n: 1
+        name: '불교와 ‘힙’ 사이: 동시대 한국불교의 새로운 감각'
+    periods: []
+  - id: c-036
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-037
+    sessions:
+      - n: 1
+        name: Principle of Optimism for Optimal Reinforcement Learning
+    periods: []
+  - id: c-038
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-039
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-040
+    sessions:
+      - n: 1
+        name: Proteomic profiling of the cervical mineralized diaphragm in molar root-incisor malformation
+    periods: []
+  - id: c-041
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-042
+    sessions:
+      - n: 1
+        name: 탈모증의 진단과 치료
+    periods: []
+  - id: c-043
+    sessions:
+      - n: 1
+        name: 시상식 및 수상기념강연회
+    periods: []
+  - id: c-044
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-045
+    sessions:
+      - n: 1
+        name: 자동차 산업의 피지컬 AI 전환 실태와 쟁점
+    periods: []
+  - id: c-046
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-047
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-048
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-050
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-051
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-052
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-053
+    sessions:
+      - n: 1
+        name: AI 신약 개발과 페미니스트 과학철학
+    periods: []
+  - id: c-054
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-055
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-056
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-057
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-058
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-059
+    sessions:
+      - n: 1
+        name: 전공을 고르지 마세요, 질문을 고르세요
+      - n: 2
+        name: '늦게 피어도 꽃은 핀다: 정체기를 지나 성장하는 법'
+      - n: 3
+        name: Beyond Your Major, What Problems Can You Solve?
+    periods: []
+  - id: c-060
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+    periods:
+      - n: 1
+        name: null
+  - id: c-062
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-063
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-064
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-065
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-066
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-067
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-068
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-070
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-071
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-072
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-073
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-074
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-075
+    sessions:
+      - n: 1
+        name: 오프닝 및 강연
+    periods:
+      - n: 1
+        name: null
+  - id: c-076
+    sessions:
+      - n: 1
+        name: The Work of Dieter Rams and a Future of Sustainable and User-Centered Industrial Design
+    periods: []
+  - id: c-077
+    sessions:
+      - n: 1
+        name: GMO 규제정책
+    periods: []
+  - id: c-078
+    sessions:
+      - n: 1
+        name: 공모전 설명회
+    periods: []
+  - id: c-079
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-081
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-082
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-083
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-084
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-085
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-086
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-087
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-088
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-090
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-091
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-092
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-093
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-094
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-095
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-096
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-097
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-098
+    sessions:
+      - n: 1
+        name: 생성형 AI의 환각과 이용자의 신뢰 판단
+    periods: []
+  - id: c-099
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-100
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-101
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-102
+    sessions:
+      - n: 1
+        name: ChatGPT Edu 고급활용법
+    periods: []
+  - id: c-103
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+      - n: 6
+        name: null
+      - n: 7
+        name: null
+      - n: 8
+        name: null
+    periods: []
+  - id: c-104
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-105
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-106
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+    periods: []
+  - id: c-107
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-108
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-109
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-110
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+      - n: 6
+        name: null
+    periods: []
+  - id: c-111
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+    periods: []
+  - id: c-112
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-113
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-114
+    sessions:
+      - n: 1
+        name: 사회과학데이터 활용법
+    periods: []
+  - id: c-115
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-116
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-117
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-119
+    sessions:
+      - n: 1
+        name: 리크루팅 설명회
+      - n: 2
+        name: 리크루팅 설명회
+    periods: []
+  - id: c-121
+    sessions:
+      - n: 1
+        name: 가족상담학자의 디지털 기술 활용 융합연구 수행
+    periods: []
+  - id: c-122
+    sessions:
+      - n: 1
+        name: 정보공개청구방법
+    periods: []
+  - id: c-124
+    sessions:
+      - n: 1
+        name: 사례연구와 (자)문화기술지
+    periods: []
+  - id: c-125
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-126
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-127
+    sessions:
+      - n: 1
+        name: 기초
+      - n: 2
+        name: 심화
+    periods: []
+  - id: c-128
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-129
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-130
+    sessions:
+      - n: 1
+        name: Gemini Enterprise 활용법
+    periods: []
+  - id: c-131
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-132
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-133
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-134
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-135
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-136
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-137
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-138
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+    periods: []
+  - id: c-139
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-140
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-141
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-143
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-144
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-145
+    sessions:
+      - n: 1
+        name: Where to Next? What Might Be the Next Generation of Dementia Caregiver Interventions?
+    periods: []
+  - id: c-147
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-149
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-151
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-152
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-153
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-154
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-155
+    sessions:
+      - n: 1
+        name: 의료 AI 개발과 임상 현장 적용
+    periods: []
+  - id: c-156
+    sessions:
+      - n: 1
+        name: IRB 심의의뢰서 작성법
+    periods: []
+  - id: c-157
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+      - n: 6
+        name: null
+      - n: 7
+        name: null
+      - n: 8
+        name: null
+    periods: []
+  - id: c-158
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-159
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-160
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-161
+    sessions:
+      - n: 1
+        name: '학문의 경계를 넘어: 융복합연구에서 가족학자의 역할'
+    periods: []
+  - id: c-162
+    sessions:
+      - n: 1
+        name: AI시대, 기업의 AI-Native 전환 전략
+    periods: []
+  - id: c-163
+    sessions:
+      - n: 1
+        name: 기초
+      - n: 2
+        name: 심화
+    periods: []
+  - id: c-164
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-168
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-169
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-170
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-171
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-172
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-173
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-174
+    sessions:
+      - n: 1
+        name: AI 신뢰성에 대한 기술적 담론 ― 오류의 발생 원인과 해결 방향
+    periods: []
+  - id: c-175
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-176
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-177
+    sessions:
+      - n: 1
+        name: 의료 인공지능 최신 동향 및 국내 시장에 대한 시사점
+    periods: []
+  - id: c-178
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-179
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+    periods: []
+  - id: c-181
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-182
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-183
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+      - n: 6
+        name: null
+      - n: 7
+        name: null
+      - n: 8
+        name: null
+    periods: []
+  - id: c-184
+    sessions:
+      - n: 1
+        name: 소리의 기본 원리와 성대구조 이해
+      - n: 2
+        name: 호흡의 중요성과 실전 적용
+      - n: 3
+        name: 성대 접촉과 발성 균형 잡기
+      - n: 4
+        name: 공명과 소리의 울림
+      - n: 5
+        name: 감정표현과 보컬 퍼포먼스
+      - n: 6
+        name: 고음발성의 원리와 확장 방법
+    periods: []
+  - id: c-185
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+    periods: []
+  - id: c-186
+    sessions:
+      - n: 1
+        name: 'Made for Later Life: Designing a Program for Older Adults'
+    periods: []
+  - id: c-188
+    sessions:
+      - n: 1
+        name: 디지털 헬스케어는 어떻게 비즈니스가 되는가
+    periods: []
+  - id: c-189
+    sessions:
+      - n: 1
+        name: Beyond Your Major, What Problems Can You Solve?
+    periods: []
+  - id: c-190
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-191
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-192
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-193
+    sessions:
+      - n: 1
+        name: AI를 활용한 미디어아트 만들기
+    periods: []
+  - id: c-194
+    sessions:
+      - n: 1
+        name: 인크레틴 비만 치료제 시대의 영양:식욕이 사라진 시대, 영양을 어떻게 채울 것인가?
+    periods: []
+  - id: c-195
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-196
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-197
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-198
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-199
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-200
+    sessions:
+      - n: 1
+        name: 좋은 어른이 되고싶은 엘리트들에게
+      - n: 2
+        name: 감사의 시각에서 본 사회공헌 관련 리스크
+    periods: []

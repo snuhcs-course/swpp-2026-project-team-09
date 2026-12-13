@@ -13,6 +13,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { useQueries, useQuery } from '@tanstack/react-query';
@@ -39,7 +40,7 @@ import { myUserId } from '@/auth/sign-in';
 import { now } from '@/clock';
 import { declinedPartiesQuery } from '@/features/parties/declined';
 import { findPosts, overlapOf } from './finding';
-import { isParty, type MineCardView, toMineCards } from './mine';
+import { heldParties, type MineCardView, toMineCards } from './mine';
 import { stepsAhead } from '@/features/quests/plan-steps';
 import { entryPost, hasRoom, type KnownFriend, type PostView, questPost } from './posts';
 
@@ -181,13 +182,14 @@ export function useSentRequests(): ScreenData<MyJoinRequest[]> {
   return combined([requests], () => requests.data ?? []);
 }
 
-// The tabs' counts: the User's 파티, as many as 내 파티 shows (`isParty`: no Class Quest and, since P06 ticket 180, no
-// Quest taken alone), and what waits under 초대, the Quest invitations. 0 while they load.
+// The tabs' counts: the User's 파티, as many as 내 파티 shows (`heldParties`), and what waits under 초대, the Quest
+// invitations. 0 while they load.
 export function usePartyCounts(): { mine: number; invites: number } {
-  const quests = useQuery(questsQuery);
-  const invitations = useQuery(questInvitationsQuery);
+  const [quests, myParty, parties, invitations] = useQueries({
+    queries: [questsQuery, myPartyQuery, partiesQuery, questInvitationsQuery],
+  });
   return {
-    mine: (quests.data ?? []).filter((quest) => isParty(quest)).length,
+    mine: heldParties({ quests: quests.data ?? [], myParty: myParty.data ?? null, parties: parties.data ?? [] }).length,
     invites: invitations.data?.length ?? 0,
   };
 }

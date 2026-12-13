@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')), x as (select e.event as ev, if(e.event = 'assistant_reply_completed', e.properties.answer_kind, e.properties.origin) as k, e.properties.has_action = true as ha from events e join testers t on e.person_id = t.person_id where e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and (e.event = 'assistant_reply_completed' or (e.event in ('solo_plan_creation_completed', 'party_creation_completed', 'party_join_completed', 'seat_booking_completed') and isNotNull(e.properties.origin) and e.properties.origin != 'none'))) select multiIf(k = 'plan', '일정 (plan)', k = 'party', '파티 (party)', k = 'event', '행사 (event)', k = 'lookup', '찾아보기 (lookup)', k = 'study', '공부 공간 (study)', k = 'library', '도서관 (library)', k = 'fresh_guide', '새내기 가이드 (fresh_guide)', k = 'text', '글 답 (text)', toString(k)) as `답 종류`, countIf(ev = 'assistant_reply_completed' and ha) as `행동 버튼이 있는 답`, countIf(ev != 'assistant_reply_completed') as `그 답에서 끝낸 행동`, round(countIf(ev != 'assistant_reply_completed') / nullIf(countIf(ev = 'assistant_reply_completed' and ha), 0), 3) as `수락률` from x group by k having `행동 버튼이 있는 답` > 0 or `그 답에서 끝낸 행동` > 0 order by `행동 버튼이 있는 답` desc",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

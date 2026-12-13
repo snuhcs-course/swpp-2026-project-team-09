@@ -2,10 +2,12 @@
  * AI-generated with Claude
  *
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // P15-52 review: a request with a timeout is given up as no answer (status 0) once the time is past, so that the
-// timetable reading falls back to the phone's own reader instead of keeping the User on the sheet.
+// timetable reading tells the User it cannot read now instead of keeping them on the sheet.
 
 import { READING_TIMEOUT_MS, timetableReadingClient } from '@/api/server/timetable-reading-client';
 
@@ -39,7 +41,7 @@ afterEach(() => {
 it('gives up the reading after 25 s as no answer', async () => {
   globalThis.fetch = silentFetch();
   let settled = false;
-  const reading = timetableReadingClient.readTimetableImage('iVBORw0KGgo=', null).finally(() => {
+  const reading = timetableReadingClient.readTimetableImage('iVBORw0KGgo=').finally(() => {
     settled = true;
   });
   const failed = expect(reading).rejects.toMatchObject({ status: 0 });

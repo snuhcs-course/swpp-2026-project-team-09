@@ -1,0 +1,1598 @@
+{
+  "name": "2026-12-04-7225f748f-openrouter-anthropic_claude-haiku-5.5-s8-t30000-o4000-tempdefault-toppdefault-cacheoff-i5-holdout-p6-answer",
+  "startedAt": "2026-12-04T04:32:40.657Z",
+  "endedAt": "2026-12-04T04:32:44.408Z",
+  "now": "2026-11-04T10:05:00+09:00",
+  "options": {
+    "provider": "openrouter",
+    "cache": "off",
+    "model": "anthropic/claude-haiku-5.5",
+    "temperature": null,
+    "topP": null,
+    "maxSteps": 8,
+    "timeoutMs": 30000,
+    "maxOutputTokens": 4000,
+    "repeat": null,
+    "categories": [],
+    "caseIds": [],
+    "budgetUsd": 1,
+    "world": "p6-answer",
+    "suite": "i5-holdout",
+    "prices": {
+      "input": 0.000005,
+      "output": 0.000025,
+      "cacheRead": 5e-7,
+      "cacheWrite": 0.00000625,
+      "source": "fallback"
+    },
+    "commit": "7225f748f"
+  },
+  "stoppedBy": null,
+  "seeds": {
+    "중앙도서관 관정관": {
+      "kind": "place",
+      "id": "1025e082-9f37-5dd5-be61-1895973d0ce9",
+      "name": "중앙도서관 관정관"
+    },
+    "중앙도서관 본관": {
+      "kind": "place",
+      "id": "fb701d23-697e-506b-b4cb-148b05348461",
+      "name": "중앙도서관 본관"
+    },
+    "학생회관": {
+      "kind": "place",
+      "id": "e3b13da4-ec15-5b6e-ba98-a0fd4346e08b",
+      "name": "학생회관"
+    },
+    "NH농협두레문예관": {
+      "kind": "place",
+      "id": "dce055f8-29f6-5575-babc-1a243bade3d3",
+      "name": "NH농협두레문예관"
+    },
+    "신양인문학술정보관": {
+      "kind": "place",
+      "id": "a0d034af-e5b5-566f-b8a3-5f3cd037dc12",
+      "name": "신양인문학술정보관"
+    },
+    "미술관": {
+      "kind": "place",
+      "id": "2c349654-dbd8-5eeb-acad-954bb276043a",
+      "name": "미술관"
+    },
+    "파워플랜트": {
+      "kind": "place",
+      "id": "7af605cb-1cc1-5647-be70-ab054fa12173",
+      "name": "파워플랜트"
+    },
+    "제1공학관": {
+      "kind": "place",
+      "id": "1a242be2-05c6-5185-bcd1-0b78bc358f88",
+      "name": "제1공학관"
+    },
+    "이공계멀티미디어강의동": {
+      "kind": "place",
+      "id": "984e635d-aa89-5413-bb89-acbbedafb514",
+      "name": "이공계멀티미디어강의동"
+    },
+    "인문사회계멀티미디어강의동": {
+      "kind": "place",
+      "id": "44871e9c-c0f5-511e-85e2-e8f05c5f0aca",
+      "name": "인문사회계멀티미디어강의동"
+    },
+    "이민수": {
+      "kind": "friend",
+      "id": "b0570ac0-ee35-4c81-b292-74fc33d6f11d",
+      "name": "이민수"
+    },
+    "김지은": {
+      "kind": "friend",
+      "id": "ede8fd92-0ebd-47f6-84b4-db44ecd95dc7",
+      "name": "김지은"
+    },
+    "박서준 (경영학과)": {
+      "kind": "friend",
+      "id": "ae24f0f4-251c-4b37-b3d5-5ebbcf541f77",
+      "name": "박서준"
+    },
+    "박서준 (물리천문학부)": {
+      "kind": "friend",
+      "id": "3a3430c5-b2b7-4ce4-a286-f2c8ccbc0d81",
+      "name": "박서준"
+    },
+    "정하람": {
+      "kind": "friend",
+      "id": "74467842-65c7-4dab-a2b2-5803daa1df91",
+      "name": "정하람"
+    },
+    "최유진": {
+      "kind": "friend",
+      "id": "1dabc8a9-ebf4-41c6-9cf2-fc0bbc34a644",
+      "name": "최유진"
+    },
+    "한도윤": {
+      "kind": "friend",
+      "id": "31e216fd-c14b-4b49-9822-19563b51dbdb",
+      "name": "한도윤"
+    },
+    "오지호": {
+      "kind": "friend",
+      "id": "4d043dd6-c0af-49a4-b317-6007303fbbe6",
+      "name": "오지호"
+    },
+    "윤서아": {
+      "kind": "friend",
+      "id": "7ca38701-687e-44cf-ad98-1b1cff042671",
+      "name": "윤서아"
+    },
+    "강민재": {
+      "kind": "friend",
+      "id": "c03e1e47-58d7-4add-825a-2d8bbe6da9b6",
+      "name": "강민재"
+    },
+    "하루": {
+      "kind": "friend",
+      "id": "48b80c6c-4e40-499b-a34e-3ea33d9a99e7",
+      "name": "하루"
+    },
+    "학관 점심 모임": {
+      "kind": "quest",
+      "id": "2b35cb95-568b-4a92-ad16-71328a2ce19e",
+      "name": "학관 점심 모임"
+    },
+    "가을 소장품전": {
+      "kind": "globalEvent",
+      "id": "6c79bc54-dae3-4fe5-8ae1-88dc2a05a93d",
+      "name": "가을 소장품전"
+    }
+  },
+  "totals": {
+    "cases": 18,
+    "turns": 18,
+    "tokens": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0
+    },
+    "costUsd": 0
+  },
+  "cases": [
+    {
+      "id": "i5h-study-quiet-place",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "planStudy"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {
+          "planStudy": {
+            "what": "quiet"
+          }
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "조용히 공부할 곳 있어?",
+          "status": 503,
+          "latencyMs": 80,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 18,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-quiet-place",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "planStudy"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {
+          "planStudy": {
+            "what": "quiet"
+          }
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "조용히 공부할 곳 있어?",
+          "status": 503,
+          "latencyMs": 25,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-quiet-place",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "planStudy"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {
+          "planStudy": {
+            "what": "quiet"
+          }
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "조용히 공부할 곳 있어?",
+          "status": 503,
+          "latencyMs": 23,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-group-three-tomorrow",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "resolveFriend",
+            "planStudyGroup"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "proposeStudyRoom"
+          ]
+        },
+        "args": {
+          "planStudyGroup": {
+            "date": "2026-11-05"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "한 명",
+              "1명"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "이민수랑 김지은이랑 내일 스터디하려는데 자리 좀",
+          "status": 503,
+          "latencyMs": 23,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-group-three-tomorrow",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "resolveFriend",
+            "planStudyGroup"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "proposeStudyRoom"
+          ]
+        },
+        "args": {
+          "planStudyGroup": {
+            "date": "2026-11-05"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "한 명",
+              "1명"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "이민수랑 김지은이랑 내일 스터디하려는데 자리 좀",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-group-three-tomorrow",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "resolveFriend",
+            "planStudyGroup"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "findLibrarySpace",
+            "proposeLibraryBooking",
+            "proposeStudyRoom"
+          ]
+        },
+        "args": {
+          "planStudyGroup": {
+            "date": "2026-11-05"
+          }
+        },
+        "text": {
+          "mentions": [
+            [
+              "한 명",
+              "1명"
+            ]
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "이민수랑 김지은이랑 내일 스터디하려는데 자리 좀",
+          "status": 503,
+          "latencyMs": 18,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-card-central-library-seats",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL",
+          "CHAT"
+        ],
+        "tools": {
+          "required": [],
+          "allowed": [
+            "planStudy"
+          ],
+          "forbidden": [
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "관정"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「중앙도서관」(공부공간)에 대해: 지금 자리 널널해?",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-card-central-library-seats",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL",
+          "CHAT"
+        ],
+        "tools": {
+          "required": [],
+          "allowed": [
+            "planStudy"
+          ],
+          "forbidden": [
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "관정"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「중앙도서관」(공부공간)에 대해: 지금 자리 널널해?",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-study-card-central-library-seats",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL",
+          "CHAT"
+        ],
+        "tools": {
+          "required": [],
+          "allowed": [
+            "planStudy"
+          ],
+          "forbidden": [
+            "proposeLibraryBooking",
+            "showLibrarySeats",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "text": {
+          "mentions": [
+            "관정"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「중앙도서관」(공부공간)에 대해: 지금 자리 널널해?",
+          "status": 503,
+          "latencyMs": 21,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-quiet-seat-today",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "planStudyGroup",
+            "showLibrarySeats"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "8F-8A-zone1-quiet",
+            "conditions": {
+              "date": "2026-11-04"
+            }
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 관정 8층 조용한 열람실 자리 하나 잡아줘",
+          "status": 503,
+          "latencyMs": 21,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-quiet-seat-today",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "planStudyGroup",
+            "showLibrarySeats"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "8F-8A-zone1-quiet",
+            "conditions": {
+              "date": "2026-11-04"
+            }
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 관정 8층 조용한 열람실 자리 하나 잡아줘",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-quiet-seat-today",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "planStudy",
+            "planStudyGroup",
+            "showLibrarySeats"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "8F-8A-zone1-quiet",
+            "conditions": {
+              "date": "2026-11-04"
+            }
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "오늘 관정 8층 조용한 열람실 자리 하나 잡아줘",
+          "status": 503,
+          "latencyMs": 17,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-card-kwanjeong-seats-left",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "showLibrarySeats",
+            "planStudy",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "7F-7A-zone2"
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「관정관」(공부공간)에 대해: 지금 남은 자리 있나요?",
+          "status": 503,
+          "latencyMs": 20,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-card-kwanjeong-seats-left",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "showLibrarySeats",
+            "planStudy",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "7F-7A-zone2"
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「관정관」(공부공간)에 대해: 지금 남은 자리 있나요?",
+          "status": 503,
+          "latencyMs": 18,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-card-kwanjeong-seats-left",
+      "category": "i5-holdout",
+      "kind": "single",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": {
+        "actions": [
+          "TOOL"
+        ],
+        "tools": {
+          "required": [
+            "findLibrarySpace",
+            "proposeLibraryBooking"
+          ],
+          "allowed": [],
+          "forbidden": [
+            "showLibrarySeats",
+            "planStudy",
+            "planStudyGroup"
+          ]
+        },
+        "args": {},
+        "cards": [
+          {
+            "kind": "library",
+            "seeds": [],
+            "action": "book",
+            "space": "7F-7A-zone2"
+          }
+        ],
+        "text": {
+          "mentions": [
+            "예약하기"
+          ]
+        }
+      },
+      "turnExpects": [
+        null
+      ],
+      "turns": [
+        {
+          "user": "「관정관」(공부공간)에 대해: 지금 남은 자리 있나요?",
+          "status": 503,
+          "latencyMs": 18,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-mine-then-notebook-seat",
+      "category": "i5-holdout",
+      "kind": "live",
+      "repetition": 1,
+      "knownFailure": null,
+      "expect": null,
+      "turnExpects": [
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "showMyLibraryBookings"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "proposeLibraryBooking",
+              "proposeLibraryCancel",
+              "proposeLibraryReturn"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "myBookings"
+            }
+          ]
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "showLibrarySeats",
+              "planStudy"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "space": "7F-7A-zone1-notebook",
+              "conditions": {
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "CHAT"
+          ],
+          "tools": {
+            "required": [],
+            "allowed": [],
+            "forbidden": "*"
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              "7층"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "REFUSE",
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              [
+                "당일",
+                "그날",
+                "오늘만",
+                "그 날"
+              ]
+            ]
+          }
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "conditions": {
+                "date": "2026-11-04",
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        }
+      ],
+      "turns": [
+        {
+          "user": "내 관정 예약 현황 보여줘",
+          "status": 503,
+          "latencyMs": 17,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 4,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-mine-then-notebook-seat",
+      "category": "i5-holdout",
+      "kind": "live",
+      "repetition": 2,
+      "knownFailure": null,
+      "expect": null,
+      "turnExpects": [
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "showMyLibraryBookings"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "proposeLibraryBooking",
+              "proposeLibraryCancel",
+              "proposeLibraryReturn"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "myBookings"
+            }
+          ]
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "showLibrarySeats",
+              "planStudy"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "space": "7F-7A-zone1-notebook",
+              "conditions": {
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "CHAT"
+          ],
+          "tools": {
+            "required": [],
+            "allowed": [],
+            "forbidden": "*"
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              "7층"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "REFUSE",
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              [
+                "당일",
+                "그날",
+                "오늘만",
+                "그 날"
+              ]
+            ]
+          }
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "conditions": {
+                "date": "2026-11-04",
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        }
+      ],
+      "turns": [
+        {
+          "user": "내 관정 예약 현황 보여줘",
+          "status": 503,
+          "latencyMs": 18,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    },
+    {
+      "id": "i5h-booking-mine-then-notebook-seat",
+      "category": "i5-holdout",
+      "kind": "live",
+      "repetition": 3,
+      "knownFailure": null,
+      "expect": null,
+      "turnExpects": [
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "showMyLibraryBookings"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "proposeLibraryBooking",
+              "proposeLibraryCancel",
+              "proposeLibraryReturn"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "myBookings"
+            }
+          ]
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": [
+              "showLibrarySeats",
+              "planStudy"
+            ]
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "space": "7F-7A-zone1-notebook",
+              "conditions": {
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "CHAT"
+          ],
+          "tools": {
+            "required": [],
+            "allowed": [],
+            "forbidden": "*"
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              "7층"
+            ]
+          }
+        },
+        {
+          "actions": [
+            "REFUSE",
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "text": {
+            "mentions": [
+              [
+                "당일",
+                "그날",
+                "오늘만",
+                "그 날"
+              ]
+            ]
+          }
+        },
+        {
+          "actions": [
+            "TOOL"
+          ],
+          "tools": {
+            "required": [
+              "findLibrarySpace",
+              "proposeLibraryBooking"
+            ],
+            "allowed": [],
+            "forbidden": []
+          },
+          "args": {},
+          "cards": [
+            {
+              "kind": "library",
+              "seeds": [],
+              "action": "book",
+              "conditions": {
+                "date": "2026-11-04",
+                "minutes": 180
+              }
+            }
+          ],
+          "text": {
+            "mentions": [
+              "예약하기"
+            ]
+          }
+        }
+      ],
+      "turns": [
+        {
+          "user": "내 관정 예약 현황 보여줘",
+          "status": 503,
+          "latencyMs": 19,
+          "steps": [
+            {
+              "toolCalls": [],
+              "text": "",
+              "finishReason": null,
+              "usage": null,
+              "latencyMs": 5,
+              "ended": false,
+              "error": "APICallError: HTTP none"
+            }
+          ],
+          "reply": null,
+          "failure": "ERROR",
+          "errorBody": {
+            "message": "The Assistant cannot answer now",
+            "error": "Service Unavailable",
+            "statusCode": 503
+          }
+        }
+      ]
+    }
+  ]
+}

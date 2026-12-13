@@ -5,10 +5,12 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { createContext, type ReactElement, type ReactNode, use, useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { practiceOn } from '@/api/practice-on';
 import { Text } from '@/design-system/scaled-text';
 import { BottomSheet, color, FloorButtons, FooterFloor, SheetTitle, space, text } from '@/design-system';
 import { useSession } from '@/session/session';
@@ -81,7 +83,8 @@ export function PushAskHost({ children }: { children: ReactNode }): ReactElement
   const ready = useSession().status === 'ready';
   const asking = useRef(false);
   const askForPush = useCallback((): void => {
-    if (!pushUsable(ready) || asking.current) {
+    // An action of the Tour is not the person's own, and the sheet would cover what the Tour says to press.
+    if (!pushUsable(ready) || asking.current || practiceOn()) {
       return;
     }
     asking.current = true;

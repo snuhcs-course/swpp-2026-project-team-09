@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-05  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // The publication step with a scripted Judgement, on posts written for these tests: a place that does not name the
@@ -37,7 +38,7 @@ async function judged(lines: string[], place: string): Promise<number> {
         start: '2088-03-04T14:00',
         end: '2088-03-04T16:00',
         place,
-        lines: { start: [timeLine], end: [timeLine], place: [placeLine] },
+        lines: { start: [timeLine], end: [timeLine], place: [placeLine], name: [], period: [] },
       }),
     ]),
   );

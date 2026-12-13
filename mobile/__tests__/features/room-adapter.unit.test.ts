@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions: Open and Closed Quests, led or not, with and without a Leader and a step; the plan's order, grey and
@@ -153,7 +154,7 @@ describe('toRoom plan', () => {
   const plan = [
     noPlace,
     cafe,
-    step('모이기', '2026-10-06T17:40:00+09:00', { done: true }),
+    step('모이기', '2026-10-06T17:40:00+09:00'),
     step('설명회', '2026-10-06T18:00:00+09:00', { endsAt: '2026-10-06T20:00:00+09:00', place: GATE }),
   ];
   // The meeting has no end, so it is behind once 설명회 starts.

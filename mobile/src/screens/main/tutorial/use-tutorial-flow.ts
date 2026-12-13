@@ -9,10 +9,12 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { type TutorialRead, useHidePill, useTutorial } from '@/features/tutorial/use-tutorial';
+import { noteGuide, useOpened } from '@/telemetry';
 import { type TutorialGuideFlow, useGuideFlow } from './use-guide-flow';
 
 // The 새내기 가이드's list: one Tutorial Category's quests; null is the first category.
@@ -62,6 +64,19 @@ function openQuestOf(
   }
 }
 
+// `guide_viewed` (P08 ticket 18): the list each time it opens, and a quest's guide or window each time another opens.
+// A change of category, or of step in a guide, is the same view.
+function useGuideViewed(listOpen: boolean, questKey: string | null): void {
+  useOpened(listOpen, () => {
+    noteGuide('list');
+  });
+  useEffect(() => {
+    if (questKey !== null) {
+      noteGuide(questKey);
+    }
+  }, [questKey]);
+}
+
 export function useTutorialFlow(): TutorialFlow {
   const read = useTutorial();
   const { tutorial, retry } = read;
@@ -87,6 +102,7 @@ export function useTutorialFlow(): TutorialFlow {
   const guide = useGuideFlow(tutorial, (category) => {
     setList({ category });
   });
+  useGuideViewed(list !== null, guide.guide?.key ?? sheet);
   return {
     ...read,
     ...pill,

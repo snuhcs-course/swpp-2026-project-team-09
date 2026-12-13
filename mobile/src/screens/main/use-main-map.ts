@@ -8,9 +8,11 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type RefObject, useCallback, useRef, useState } from 'react';
+import { noteMapReady } from '@/telemetry';
 import type { LatLng } from '@/api/types';
 import {
   CAMPUS_BOUNDS,
@@ -94,12 +96,15 @@ export function useMainMap(): MainMap {
   const [camera, setCamera] = useState<MapCamera | null>(null);
   const [fitZoom, setFitZoom] = useState<number | null>(null);
   const { move, place, fit: fitInto, rested, fitted } = useCameraMoves(ref);
+  // When the screen first drew, for the usage data's time to the map's first rest (P08 ticket 21).
+  const [drawnAt] = useState(() => Date.now());
   const onCameraIdle = useCallback(
     (now: MapCamera) => {
+      noteMapReady(Date.now() - drawnAt);
       setCamera(now);
       rested(now.zoom);
     },
-    [rested],
+    [rested, drawnAt],
   );
   const onFitZoom = useCallback(
     (zoom: number) => {

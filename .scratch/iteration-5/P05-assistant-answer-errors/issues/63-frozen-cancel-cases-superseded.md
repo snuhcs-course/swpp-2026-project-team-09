@@ -13,6 +13,7 @@ Native files: none. Releases: none; the eval only.
 ## What changes
 
 The way ticket 59 handled `p6-bookings-did-i-return`:
+
 - Both cases keep their frozen labels, and a later run fails them by design. `eval/p6/suite.yaml` lists them under `supersededAfterFreeze`, with the date, the tickets and the reason.
 - Dated notes above the two cases in `eval/p6/cases/bookings.yaml`, in `labels-notes.md` and in `rules.md`, whose glossary named the button 취소하기.
 - `library-answer-cancel` and `library-answer-cancel-at-three` (`eval/cases/library-answer.yaml`, world `p6-answer`, the current app) ask the same questions and hold the new words: the cancel card alone, 예약 취소 mentioned, and neither 취소하기 nor a cancel said to be done.

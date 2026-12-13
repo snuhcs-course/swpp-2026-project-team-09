@@ -4,11 +4,10 @@
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
  * 2026-10-22  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Place } from '@/api/types';
-
-import { roomOf, type RoomText } from './block-text';
 
 // Linking a room to a campus building.
 
@@ -36,20 +35,4 @@ export function buildingOf(room: string, places: readonly Place[]): Link | null 
     }
   }
   return null;
-}
-
-// The link of a block's room, when it passes the rules: it matches the room pattern on its whole length, none of its
-// words was cut at the block's sides, it was read inside one OCR element, read whole, and its building is a Place. A
-// misread digit can land on another real building (301 read as 307), and a User must never be sent to the wrong
-// place, while a room left unlinked is harmless. ML Kit's confidence is not read (P15-52): iOS gives none, and Android
-// and iOS follow the same rule.
-export function linkRoom(line: RoomText | null, places: readonly Place[]): Link | null {
-  if (line === null) {
-    return null;
-  }
-  const room = roomOf(line.text);
-  if (room === null) {
-    return null;
-  }
-  return line.unclipped && line.oneElement ? buildingOf(room, places) : null;
 }

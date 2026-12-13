@@ -1,0 +1,242 @@
+items:
+  - id: c-048
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-050
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-051
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-052
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-053
+    sessions:
+      - n: 1
+        name: 'AI 신약 개발과 페미니스트 과학철학'
+    periods: []
+  - id: c-054
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-055
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-056
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-057
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-058
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-059
+    sessions:
+      - n: 1
+        name: '전공을 고르지 마세요, 질문을 고르세요'
+      - n: 2
+        name: '늦게 피어도 꽃은 핀다: 정체기를 지나 성장하는 법'
+      - n: 3
+        name: 'Beyond Your Major, What Problems Can You Solve?'
+    periods: []
+  - id: c-060
+    sessions:
+      - n: 1
+        name: null
+      - n: 2
+        name: null
+      - n: 3
+        name: null
+      - n: 4
+        name: null
+      - n: 5
+        name: null
+    periods:
+      - n: 1
+        name: null
+  - id: c-062
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-063
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-064
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-065
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-066
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-067
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-068
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-070
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-071
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-072
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-073
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-074
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-075
+    sessions:
+      - n: 1
+        name: '오프닝 및 강연'
+    periods:
+      - n: 1
+        name: null
+  - id: c-076
+    sessions:
+      - n: 1
+        name: 'The Work of Dieter Rams and a Future of Sustainable and User-Centered Industrial Design'
+    periods: []
+  - id: c-077
+    sessions:
+      - n: 1
+        name: 'GMO 규제정책'
+    periods: []
+  - id: c-078
+    sessions:
+      - n: 1
+        name: '공모전 설명회'
+    periods: []
+  - id: c-079
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-081
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-082
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-083
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-084
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-085
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-086
+    sessions: []
+    periods:
+      - n: 1
+        name: null
+  - id: c-087
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-088
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-090
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-091
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-092
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-093
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-094
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-095
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-096
+    sessions:
+      - n: 1
+        name: null
+    periods: []
+  - id: c-097
+    sessions:
+      - n: 1
+        name: null
+    periods: []
