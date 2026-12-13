@@ -5,6 +5,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type Tool } from '../feature.js';
@@ -56,7 +57,10 @@ export function libraryTools(
   options?: LibraryToolOptions,
 ): LibraryTools | (LibraryTools & { proposeStudyRoom: Tool }) {
   const tools: LibraryTools = {
-    findLibrarySpace: findLibrarySpace(services, { picksFirstSeat: options?.picksFirstSeat ?? false }),
+    findLibrarySpace: findLibrarySpace(services, {
+      picksFirstSeat: options?.picksFirstSeat ?? false,
+      saysClosedNext: options?.refusesClosedToday ?? false,
+    }),
     findLibraryFreeSlots: findLibraryFreeSlots(services),
     proposeLibraryBooking: proposeLibraryBooking(services, options),
     proposeLibraryCancel: proposeLibraryCancel(services),
