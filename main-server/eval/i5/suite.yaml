@@ -1107,6 +1107,10 @@ cases:
     feature: meal
     situation: one
     hash: 8f727c81adeca6c1
+  left-out-class-over-study-answer-twin-2:
+    feature: study
+    situation: one
+    hash: 65beabfd4ba4b44b
 holdout:
   i5h-meal-dinner-today:
     feature: meal

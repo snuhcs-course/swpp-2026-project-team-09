@@ -92,6 +92,20 @@ describe('General work', () => {
   });
 });
 
+describe('Seats asked of a library other than 관정', () => {
+  // The case spoke of booking alone, so "신양 자리 있어?" from the library's card was planned with planStudy, which
+  // answered with the User's own free time and never said that only 관정's seats are known.
+  it('are refused as other-library, as a booking there is, and not planned as a place to study', () => {
+    const line = REFUSAL_RULES.split('\n').find((one) => one.includes('- other-library:'));
+    expect(line).toContain('or asked whether it has seats free');
+    expect(line).toContain('신양 자리 있어?');
+    expect(line).toContain('Never planStudy, findStudyNearby or a library tool for it');
+    // The way there is drawn for a booking asked, not for a question of seats: findWay with no start asks where
+    // from, and its question took the refusal's place.
+    expect(REFUSAL_RULES).toContain('and when the User asked to book there, also call findWay with it as to');
+  });
+});
+
 describe("A meal's hours that are not recorded", () => {
   // The rule gave no words for it, and "저녁 시작 시간은 데이터에 없어서 확인되지 않아요" spoke of the data.
   it('are said as not known, in words given, never as missing from the data', () => {

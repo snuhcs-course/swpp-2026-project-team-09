@@ -126,7 +126,7 @@ Iteration 5 app does (`capabilities: released-app`).
 
 `suite.yaml` froze the 236 cases and the 30 of the holdout by the hash of each one's parsed form, with its cell, at
 `e6591215f`. Additions since: 9 in round one (`grid-fixes.yaml`), and in round two 6 (`grid-review.yaml`) and 20
-corrected twins (`grid-twins.yaml`), and on 2026-12-13 three more twins, so it now hashes 274 cases of the suite and the
+corrected twins (`grid-twins.yaml`), and on 2026-12-13 four more twins, so it now hashes 275 cases of the suite and the
 30 of the holdout.
 The rule is additions only: a frozen case is never changed or removed, and a case found wrong after its answers were
 seen is listed under the run, not edited. `test/eval-i5-suite.unit.test.ts` fails when a frozen case is missing or
@@ -880,6 +880,27 @@ breakfast tomorrow, a Restaurant that no case of the chat suite and no world nam
 Six cases gained runs (three of them the fixes' targets, and `grid-study-card-kwanjeong-hours` by ticket 149) and six
 lost one run of three, within what the flickering cases show: `grid-refusal-one-thanks` called `refuse` once, as before
 round three, and the others failed a word or a length.
+
+### The seats of another library (ticket 155)
+
+`grid-study-card-sinyang-seats-twin` fell from 3/3 to 0/3 between the run above and a run of the same day, with no rule
+behind it changed. Its two cases were run three times each on six sources through the Anthropic API, the same model: the
+final `main`, that source with each of four of the day's changes taken back, and the source of the run above. `planStudy`
+was called in 29 of the 36 runs and `refuse` in one; the source of the run above called `planStudy` in 5 of 6. The 3/3 was
+chance: `other-library` spoke of a booking alone, so a question of another library's seats went to the study tools, and
+the case passed when the reply happened to name 관정.
+
+`other-library` now names a question of seats, and the way to the library is drawn for a booking alone, since `findWay`
+with no start asked where from in place of the refusal. On that branch, six runs a case: the twin 5/6 with `refuse` in 9
+of the 12 runs of the two cases, the booking case `grid-review-study-and-other-library` 6/6, and the original, which
+accepts no refusal, 2/6. The 20 refusal and review cases of `p4-answer` gave 54 of 60 runs, against 48 of 60 above, none
+lower, and the whole of `p6-answer` 181 of 213 runs in the cases the run above holds, against 176 (72 cases, 184 of
+216 runs). These runs went through the Anthropic API with its prompt cache on, where the runs above went through OpenRouter
+with no cache.
+
+`left-out-class-over-study-answer-twin` forbade "수 없어요" to catch "뺄 수 없어요" and failed a right reply that says no
+seat is found once the Class is left out. `left-out-class-over-study-answer-twin-2` forbids "뺄 수 없" and "빼지 못"
+instead (3/3); the twin before it stays frozen.
 
 ## What was left
 
