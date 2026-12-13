@@ -30,8 +30,10 @@
 # - grid-events-long-exhibition-to-friday-twin: "11/6" read as the date.
 # - grid-review-guide-card-when-can-i-go-twin: getTutorial takes the quest's key as questKey, not key (found in round three).
 # - grid-review-guide-student-card-twin: getTutorial takes the quest's key as questKey, not key (found in round three).
-# - meal-wish-afternoon-classes-cancelled-twin: the afternoon's Classes are passed as the part of the day, 오후, which
-#   the server reads against the day's Classes (P05 ticket 152): the model knows only the Classes ahead of now.
+# - meal-wish-afternoon-classes-cancelled-twin: not a wrong expectation corrected, but the same case under the new
+#   interface: the afternoon's Classes are passed as the part of the day, 오후, which the server reads against the day's
+#   Classes (P05 ticket 152). The original's two starts are still a right call; arguments are compared whole, so the
+#   original and this twin never both pass in one run.
 # Sources: each original's, and the rule or ticket named above.
 
 - id: study-plan-choose-second-twin

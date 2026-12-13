@@ -25,7 +25,7 @@ export function leaveClassesOut(days: Pick<UserDayService, 'classesOn'>): Tool {
   const classesOn = (askerId: string, day: string): Promise<DayItem[]> => days.classesOn(askerId, day);
   return defineTool({
     description:
-      "Leaves the User's own Classes of a day out of the conversation, or puts them back, without planning anything: every later answer, card and time card of the conversation reads that day without them. Answers result 'leftOut' with the Classes now left out that day, or result 'unknownClass' with the day's Classes when a word names none of them, or several.",
+      "Leaves the User's own Classes of a day out of the conversation, or puts them back, without planning anything: every later answer, card and time card of the conversation reads that day without them. Answers result 'leftOut' with the Classes now left out that day, or result 'unknownClass' with the day's Classes when a start or a name names none of them, or several.",
     input,
     run: async (args, { userId, context, presented }) => {
       const { date } = args;
