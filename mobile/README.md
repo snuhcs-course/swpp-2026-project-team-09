@@ -2198,7 +2198,8 @@ Asking and registering happen only on Android, in a build that asks the main ser
 a ready Session. The iOS build has no push entitlement, so nothing is asked or registered there. A mock build never
 asks and never registers, and its `registerPushToken` does nothing.
 
-- **Asking.** Nothing is asked at app start, at sign-in, at Onboarding, or in first run. `PushAskHost`
+- **Asking.** Nothing is asked at app start, at sign-in, at Onboarding, or in first run, nor for an action taken
+  during the Tour (`practiceOn()`), which leaves `pushAsked` unset. `PushAskHost`
   (`src/push/push-ask-host.tsx`, inside the overlay host) shows the sheet of board t17 ("나설 시각을 휴대폰으로 알려
   드릴까요?") once the action that asked went through: a Party sent with at least one Friend invited, from the Party
   form or the Assistant's Proposal card, and a library seat or room booked. Screens ask with `useAskForPush()`. The
