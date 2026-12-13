@@ -29,6 +29,7 @@ import {
   QuestBoard,
   SubQuest,
 } from '../../generated/prisma/client.js';
+import { onBoard } from '../on-board.js';
 import { aloneOf } from '../taken-alone.js';
 import { type QuestRoomRequestDto, type QuestRooms } from './quest-rooms.dto.js';
 
@@ -223,7 +224,12 @@ export function toPlaceDto({
   return placeLabel === null ? null : { placeId: null, label: placeLabel, latitude, longitude };
 }
 
-export function subQuestContentsOf({ title, subQuests, globalEvent, holders }: StoredQuest): SubQuestContent[] {
+export function subQuestContentsOf({
+  title,
+  subQuests,
+  globalEvent,
+  holders,
+}: Pick<StoredQuest, 'title' | 'subQuests' | 'globalEvent' | 'holders'>): SubQuestContent[] {
   const held = { withOthers: holders.length > 1, ...(globalEvent === null ? {} : { globalEventId: globalEvent.id }) };
   return subQuests.map((subQuest) => {
     const { title: _eventTitle, ...content } = contentOf(subQuest, globalEvent);
@@ -327,11 +333,13 @@ export function nextSubQuestOf(
   return stepsAheadOf(quest, now)[0] ?? null;
 }
 
-// Null for a Quest without a Sub Quest ahead, which is not in the list.
+// Null for a Quest the board leaves out (`onBoard`).
 export function toRecruitingQuestDto(quest: StoredQuest, now: Date): RecruitingQuestDto | null {
   const steps = stepsAheadOf(quest, now);
   const [nextSubQuest] = steps;
-  return nextSubQuest === undefined ? null : { ...toQuestSummaryDto(quest), nextSubQuest, steps };
+  return nextSubQuest === undefined || !onBoard(subQuestContentsOf(quest), quest.createdAt, now)
+    ? null
+    : { ...toQuestSummaryDto(quest), nextSubQuest, steps };
 }
 
 export function toQuestSummaryDto(

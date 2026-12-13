@@ -1576,10 +1576,21 @@ and a Closed Quest with one, and naming `description` one over 200 characters) a
 `PATCH /quests/:questId` (below), also for a Quest with a Global Event. The migration checks both rules, so no way of
 storing a Quest breaks them.
 
-**The list of recruiting Quests** holds the `open` and `approval` Quests that the reader does not hold and that have a
-Sub Quest ahead, the newest first, by `createdAt`; `?board=` narrows it to one board, and a board outside the four is
-refused with 400. A Sub Quest is ahead while it is not cancelled and its end time has not passed; a Holder's mark of
-done on the Quest does not count. A `closed` Quest is in no list. Each entry reads:
+**The list of recruiting Quests** holds the `open` and `approval` Quests that the reader does not hold and that the
+board still lists, the newest first, by `createdAt`; `?board=` narrows it to one board, and a board outside the four is
+refused with 400. One function decides whether the board lists a Quest (`onBoard`, `quests/on-board.ts`):
+
+- a timed Sub Quest passes at its end, or at 24:00 Korea time of its start's day when it has no end;
+- a cancelled Sub Quest has passed;
+- a Quest with a timed Sub Quest is listed while one of them has not passed;
+- a Quest with no timed Sub Quest is listed for 7 days after it was made (`UNTIMED_POST_MS`);
+- a Holder's mark of done on the Quest does not count.
+
+Every reader of the list shares the rule, as each goes through `RecruitingService`'s list: an event's recruiting list
+(`?globalEventId=`), the Assistant's tools (`searchRecruitingQuests`, whose counts in `searchCounts` count only the
+Quests the board lists, `showQuests` and the Plan of recruiting Quests), and the interest-new notice. Joining, the room
+and a Holder's own steps go by a Sub Quest being ahead instead: it is ahead while it is not cancelled and its end time
+has not passed, so a start with no end never passes there. A `closed` Quest is in no list. Each entry reads:
 
 ```json
 {
@@ -3312,12 +3323,13 @@ The module (`src/assistant/`) has four parts. Only the adapter knows the SDK:
     characters of its description.
   - `searchRecruitingQuests(window?, board?, globalEventId?, minPlacesLeft?, capacity?, words?, placeId?, radius?)`
     answers, as candidates, the Open and Approval Quests the User could enter, decided in the database query
-    (`quests/recruiting-search.ts`) before the list is cut. It goes by a Quest's first Sub Quest, unlike
-    `GET /quests/recruiting`, which keeps listing a Quest with any Sub Quest ahead and is unchanged. A Quest for a Global
+    (`quests/recruiting-search.ts`) before the list is cut. It goes by a Quest's first Sub Quest, and then leaves out,
+    still before the cut, every Quest that `GET /quests/recruiting` would not list (`onBoard`, above), so that a post the
+    board has dropped takes no candidate's place and is not counted. A Quest for a Global
     Event counts as its event, read as it is now: it is given until the event ends, and in a window while the event's
     span overlaps it; a Quest for a cancelled event is never given. Any other Quest is in a window when it starts in it,
-    and is never given once its start has passed; one without a start falls in no window, and stays, as a step with no
-    start has no end. Never given: a Quest with fewer places left than `minPlacesLeft` (default one, so never a Full one), one the
+    and is never given once its start has passed; one without a start falls in no window, and stays for as long as the board
+    lists it. Never given: a Quest with fewer places left than `minPlacesLeft` (default one, so never a Full one), one the
     User holds or already asked to join, and one for a Global Event of which the User holds a Shared Quest. `capacity` is
     exact. With `placeId`, only the Quests whose position is within `radius` metres of that Place (default 300, at most
     3,000, both ends included), as `metresBetween` reads it: the position is the first Sub Quest's Place, its point on the

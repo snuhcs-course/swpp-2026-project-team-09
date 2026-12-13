@@ -5,6 +5,7 @@
  * 2026-10-06  Fable 5.1  prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -40,6 +41,8 @@ afterAll(async () => {
 });
 
 const HOUR = 60 * 60 * 1000;
+
+const madeAt = (days: number): Date => new Date(Date.now() - days * 24 * HOUR);
 
 const entriesSchema = z.array(z.object({ id: z.string() }).loose());
 
@@ -132,9 +135,29 @@ describe('What the list of recruiting Quests leaves out and shows', () => {
     const [user, reader] = await Promise.all([signInUser(app), signInUser(app)]);
     const ended = new Date(Date.now() - HOUR).toISOString();
     const questId = await ownQuest(app, user, { joinPolicy: 'open', subQuest: stepEndingAt('점심', ended) });
-    const ahead = await subQuestIn(app, user, questId, { title: '카페' });
+    const ahead = await subQuestIn(app, user, questId, stepEndingAt('카페', new Date(Date.now() + HOUR)));
 
     expect(await recruitingAmong(reader, [questId])).toMatchObject([{ nextSubQuest: { id: ahead, title: '카페' } }]);
+  });
+
+  // P06 ticket 200: the board goes by the timed Sub Quests; with none, by when the Quest was made.
+  it('leaves out a Quest whose timed Sub Quests have passed, though an untimed one remains', async () => {
+    const [user, reader] = await Promise.all([signInUser(app), signInUser(app)]);
+    const ended = new Date(Date.now() - HOUR).toISOString();
+    const questId = await ownQuest(app, user, { joinPolicy: 'open', subQuest: stepEndingAt('점심', ended) });
+    await subQuestIn(app, user, questId, { title: '카페' });
+
+    expect(await recruitingAmong(reader, [questId])).toEqual([]);
+  });
+
+  it('keeps a Quest with no timed Sub Quest for 7 days after it was made', async () => {
+    const [user, reader] = await Promise.all([signInUser(app), signInUser(app)]);
+    const recent = await ownQuest(app, user, { joinPolicy: 'open', subQuest: { title: '산책' } });
+    const old = await ownQuest(app, user, { joinPolicy: 'open', subQuest: { title: '산책' } });
+    await prisma.quest.update({ where: { id: recent }, data: { createdAt: madeAt(6) } });
+    await prisma.quest.update({ where: { id: old }, data: { createdAt: madeAt(8) } });
+
+    expect(await recruitingAmong(reader, [recent, old])).toMatchObject([{ id: recent }]);
   });
 });
 
