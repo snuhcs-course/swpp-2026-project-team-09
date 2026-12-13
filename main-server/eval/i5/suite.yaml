@@ -2,6 +2,7 @@
 # AI-generated with Claude
 #
 # 2026-12-04  Opus 5.5   prompted by fyoon46
+# 2026-12-13  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 # The Iteration 5 chat suite, frozen (eval/i5/README.md, "The freeze"). `cases` are the cases of eval/cases/ outside
@@ -1094,6 +1095,18 @@ cases:
     feature: meal
     situation: friends
     hash: e0a66398eb8919fa
+  grid-review-guide-card-when-can-i-go-twin:
+    feature: guide
+    situation: card
+    hash: a71c46840743c28b
+  grid-review-guide-student-card-twin:
+    feature: guide
+    situation: one
+    hash: bb1795f1e1e14172
+  meal-wish-afternoon-classes-cancelled-twin:
+    feature: meal
+    situation: one
+    hash: 8f727c81adeca6c1
 holdout:
   i5h-meal-dinner-today:
     feature: meal

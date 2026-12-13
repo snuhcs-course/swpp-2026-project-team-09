@@ -3154,9 +3154,12 @@ reason stop, 2 cards, 0 map buttons, no Proposal)`. A way or a Place the map dra
     asker's Classes that day is dropped from the answer's `input`, and the field is absent for none. Each Plan's
     `band.skipped` lists them whole as `{ id, startAt, endAt, label }`, in no lane, and the band's range reaches over
     the time they free, to the next item left or the meal's end. `planMeal` names them with `skipClasses` and puts one
-    back with `attendClasses`, by start (`HH:MM`) or by name; a word that names none of the day's Classes, or several,
-    answers `{ "result": "unknownClass", "unknown", "classes" }` and plans nothing. Those of the conditions on screen
-    stay left out for any meal of the same day.
+    back with `attendClasses`, each word by start (`HH:MM`), by name, or by a part of the day (P05 ticket 152). A part
+    names every Class of the asker's that starts in it: 오전 before 12:00, 오후 from 12:00, 저녁 from 18:00, and 전부 the
+    whole day. A Class whose name holds such a word is still found by its name. A start or a name that names none of
+    the day's Classes, or several, and a part that holds no Class, answer
+    `{ "result": "unknownClass", "unknown", "classes" }` and plan nothing. Those of the conditions on screen stay left
+    out for any meal of the same day.
   - **Classes left out, for the conversation and every kind** (P05 ticket 70, `free-time/left-out-classes.ts` and
     `left-out-tools.ts`). A Class left out belongs to the conversation, not to one answer. The request context and
     `POST /assistant/answers` take `skipped: [{ date, classId }]`, and every reply of an app that draws answers gives
