@@ -7,6 +7,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -20,6 +21,7 @@ import { foldedTimeCardOf } from '@/screens/main/answer/card-caps';
 import type { Level } from '@/screens/main/answer/card-levels';
 import { HEADER_HEIGHT } from '@/screens/main/answer/card-header';
 import { FrameCard } from '@/screens/main/answer/frame-card';
+import { OPEN_EDGE } from '@/screens/main/answer/frame-card-parts';
 import { SHEET_HINT } from '@/screens/main/answer/sheet-hint';
 import { listsTop } from '@/screens/main/layout';
 
@@ -27,8 +29,8 @@ import { listsTop } from '@/screens/main/layout';
 // and high; low has one top edge for every footer, the meal answer's, which shows two lines of words, at the phone's
 // font size, over the fade; no words stand under the grip, and a first-time hint says the grip raises it, once a phone.
 // The step the card stands at is read from its translation: the laid-out height of the scrolling part less what shows.
-// Expected values: the meal answer's footer of 132 (the input's 12 and 50, a gap of 8, the main button's row of 50,
-// and 12 over them); the content's top padding of 12, two lines of 24, and the fade of 12 at the usual font size; a
+// Expected values: the meal answer's footer of 136 (the input's 12 and 50, a gap of 8, the main button's row of 50,
+// and OPEN_EDGE, 16, over them, as `AnswerFrame`'s `barRoom` keeps since P06 ticket 187); the content's top padding of 12, two lines of 24, and the fade of 12 at the usual font size; a
 // content of 1000 is taller than every step. Middle covers 60% of the stage less the footer's room, as no status bar or
 // header is laid out here.
 
@@ -44,7 +46,8 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 const STAGE = 800;
-const BAR_ROOM = 132;
+// 136, AnswerFrame's barRoom: 4 more than the 132 before P06 ticket 187, which raises low's edge by 4 over two lines.
+const BAR_ROOM = 12 + 50 + space[2] + 50 + OPEN_EDGE;
 // The header, which the sheet counts from its first render (P06 ticket 134).
 const HEADER = HEADER_HEIGHT + space[2];
 const FADE = 12;
@@ -53,7 +56,7 @@ const MID = STAGE * 0.6 - BAR_ROOM - HEADER;
 // High stands under the folded time card's place; the scrolling part is laid out at more, the most room any top leaves.
 const HIGH = STAGE - listsTop(0) - foldedTimeCardOf(1) - space[2] - BAR_ROOM - HEADER;
 // A footer of the input alone: no main button.
-const BARE_ROOM = 12 + 50 + 12;
+const BARE_ROOM = 12 + 50 + OPEN_EDGE;
 const WORDS = '둘 다 가까운 302동식당을 추천해요.';
 
 const mounts = { content: 0 };

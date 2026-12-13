@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-01  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type BoundFunctions, type queries, screen, within } from '@testing-library/react';
@@ -24,7 +25,7 @@ const SESSION: JudgedSession = {
   },
   placeId: null,
   checks: [
-    { name: 'announcesEvent', passed: true },
+    { name: 'isEvent', passed: true },
     { name: 'timeAgrees', passed: true },
   ],
   passed: true,
@@ -35,7 +36,7 @@ const JUDGED: Judgement = {
   outcome: 'judged',
   failure: null,
   attempts: 1,
-  announcesEvent: true,
+  isEvent: true,
   sessions: [SESSION],
   modelId: 'anthropic/claude-haiku-5-5',
   judgedAt: '2026-11-01T03:00:00.000Z',
@@ -66,7 +67,7 @@ describe('a Judgement with an answer', () => {
     expect(session.getAllByText('일시: 10월 12일(월) 18:30~20:00')).toHaveLength(2);
     expect(session.getByText('장소: 301동 117호')).toBeVisible();
     expect(session.getByText('Passed')).toBeVisible();
-    expect(checksOf(1)).toEqual(['announcesEvent: passed', 'timeAgrees: passed']);
+    expect(checksOf(1)).toEqual(['isEvent: passed', 'timeAgrees: passed']);
   });
 
   it('names the Place the session matched from the list of Places', async () => {
@@ -165,7 +166,7 @@ describe('a post called no event', () => {
   it('says a post was called no event, with the model and the time, and leaves it to publish or discard', async () => {
     await opened({
       ...COLLECTED,
-      judgement: { ...JUDGED, outcome: 'no_event', announcesEvent: false, sessions: [] },
+      judgement: { ...JUDGED, outcome: 'no_event', isEvent: false, sessions: [] },
     });
 
     expect(panel().getByText(/The AI called this post no event/u)).toBeVisible();
@@ -179,7 +180,7 @@ describe('a post called no event', () => {
     await opened({
       ...COLLECTED,
       state: 'discarded',
-      judgement: { ...JUDGED, outcome: 'no_event', announcesEvent: false, sessions: [] },
+      judgement: { ...JUDGED, outcome: 'no_event', isEvent: false, sessions: [] },
     });
 
     expect(panel().getByText('The AI called this post no event, so the Judgement publishes nothing.')).toBeVisible();
@@ -192,13 +193,13 @@ describe('a post called no event', () => {
       judgement: {
         ...JUDGED,
         outcome: 'no_event',
-        announcesEvent: false,
-        sessions: [{ ...SESSION, passed: false, checks: [{ name: 'announcesEvent', passed: false }] }],
+        isEvent: false,
+        sessions: [{ ...SESSION, passed: false, checks: [{ name: 'isEvent', passed: false }] }],
       },
     });
 
     expect(sessionPanel(1).getByText('2026-10-12T18:30')).toBeVisible();
-    expect(checksOf(1)).toEqual(['announcesEvent: failed']);
+    expect(checksOf(1)).toEqual(['isEvent: failed']);
   });
 });
 
@@ -214,7 +215,7 @@ describe('a Judgement without an answer', () => {
         outcome: 'failed',
         failure: 'APICallError: HTTP 402',
         attempts,
-        announcesEvent: null,
+        isEvent: null,
         sessions: [],
         modelId: null,
       },
@@ -229,7 +230,7 @@ describe('a Judgement without an answer', () => {
   it('says a try is running, without the time of the try before it', async () => {
     await opened({
       ...COLLECTED,
-      judgement: { ...JUDGED, outcome: null, attempts: 2, announcesEvent: null, sessions: [], modelId: null },
+      judgement: { ...JUDGED, outcome: null, attempts: 2, isEvent: null, sessions: [], modelId: null },
     });
 
     expect(panel().getByText(/No answer yet: try 2 of 2 is running/u)).toBeVisible();

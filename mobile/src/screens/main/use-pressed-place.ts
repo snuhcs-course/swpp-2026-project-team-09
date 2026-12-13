@@ -6,6 +6,7 @@
  * 2026-11-29  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -45,11 +46,14 @@ const MARK_ID = 'pressed-place';
 const MARK_LOOK: readonly MarkerLook[] = [{ kind: 'pressed' }];
 
 // A tap's answer: the Place found, or, where none is found or the main server cannot answer, a tap on empty map.
-function settle(live: { onPlace: (place: Place) => void; onEmpty: () => void }, place: Place | null): void {
+function settle(
+  live: { onPlace: (place: Place, from?: 'map') => void; onEmpty: () => void },
+  place: Place | null,
+): void {
   if (place === null) {
     live.onEmpty();
   } else {
-    live.onPlace(place);
+    live.onPlace(place, 'map');
   }
 }
 
@@ -60,7 +64,7 @@ function settle(live: { onPlace: (place: Place) => void; onEmpty: () => void }, 
 function usePlaceTap(
   camera: MapCamera | null,
   active: boolean,
-  onPlace: (place: Place) => void,
+  onPlace: (place: Place, from?: 'map') => void,
   onEmpty: () => void,
 ): Pick<PressedPlace, 'touches' | 'keep'> {
   const screenSize = useWindowDimensions();

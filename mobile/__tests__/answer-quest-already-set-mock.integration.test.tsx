@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-22  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -12,7 +13,7 @@ import { startFresh } from './support/mocks';
 
 // P04 ticket 17 over the mocks, as the mock build shows it: a lunch made from 배고파's Plan, then 배고파 again, which
 // the mock answers beside that lunch as the main server does. Without the location permission the mock's Plan is the
-// User's alone (일정에 넣기); with it, the Plan is with 민수 (만들고 초대 보내기), a shared lunch.
+// User's alone (퀘스트에 넣기); with it, the Plan is with 민수 (만들고 초대 보내기), a shared lunch.
 
 jest.mock('expo-location');
 jest.mock('@/hooks/use-reduce-motion', () => ({
@@ -50,7 +51,7 @@ describe('배고파 again over the mocks, beside a lunch made from its Plan', ()
     const user = await openMain();
     await pass(500);
     await say(user, '배고파');
-    await user.press(beside().getByRole('button', { name: '일정에 넣기' }));
+    await user.press(beside().getByRole('button', { name: '퀘스트에 넣기' }));
     await pass(1000);
 
     await say(user, '배고파');

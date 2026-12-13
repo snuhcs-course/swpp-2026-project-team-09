@@ -10,6 +10,7 @@
  * 2026-11-28  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -144,9 +145,10 @@ describe('수정 on a Proposal of a 공개 파티', () => {
     expect(shownAddress()).toBe('/party-form?fromProposal=1');
     expect(screen.getByLabelText('제목')).toHaveDisplayValue(LUNCH.title);
     expect(screen.getByLabelText('본문')).toHaveDisplayValue(LUNCH.description);
-    expect(screen.getByRole('button', { name: '언제 내일 12:00–13:00' })).toBeVisible();
+    // P06 ticket 180: the day is 날짜's, and the time and the place the 일정's first row.
+    expect(screen.getByRole('button', { name: /^날짜 내일 · 10월 7일/u })).toBeVisible();
+    expect(within(screen.getByTestId('plan-steps')).getByText(/^12:00.* · 학생회관$/u)).toBeVisible();
     expect(screen.getByText('5명')).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 학생회관' })).toBeVisible();
     expect(screen.getByRole('radio', { name: '공개' })).toBeChecked();
     expect(screen.getByRole('radio', { name: '승인 후 참여' })).toBeChecked();
     expect(screen.getByRole('radio', { name: '식사 게시판' })).toBeChecked();
@@ -157,7 +159,7 @@ describe('수정 on a Proposal of a 공개 파티', () => {
   it('makes the Quest at the Place and invites the Friend, as the form filled by hand does', async () => {
     const user = await edited(LUNCH);
 
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     expect(bodies('POST /quests/own')).toEqual([
@@ -192,16 +194,22 @@ const MEETING = {
 
 describe('수정 on a Proposal of a 비공개 파티 for an event', () => {
   it('opens the form with the event chosen, its title and meeting time kept, and the Friends still Friends chosen', async () => {
-    await edited(CLOSED);
+    const user = await edited(CLOSED);
 
     expect(screen.getByRole('radio', { name: '비공개' })).toBeChecked();
     expect(screen.queryByRole('radio', { name: /게시판$/u })).toBeNull();
     expect(screen.getByRole('button', { name: `관련 행사 ${CAREER.title}` })).toBeVisible();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue(CLOSED.title);
-    expect(screen.getByRole('button', { name: '언제 오늘 17:00–18:00' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 301동 대강당' })).toBeVisible();
+    // The event gives the day; the meeting the form makes before it is the 일정's first row, which opens its sheet, and
+    // the event's step follows (P06 ticket 180, the review of PR 987).
+    expect(screen.getByLabelText(/^날짜 오늘 · 10월 6일/u)).toBeVisible();
+    const [meeting, event] = screen.getAllByTestId('plan-step');
+    expect(within(meeting ?? screen.getByTestId('plan-steps')).getByText('모이기')).toBeVisible();
+    expect(within(event ?? screen.getByTestId('plan-steps')).getByText('행사 일정이라 행사를 따라가요')).toBeVisible();
     expect(screen.getByText('4명')).toBeVisible();
     expect(screen.getByRole('button', { name: `친구 초대 ${SEO_YEON_HOLDER.name}, ${YU_NA.name}` })).toBeVisible();
+    await user.press(meeting ?? screen.getByTestId('plan-steps'));
+    expect(screen.getByTestId('first-sheet')).toBeVisible();
   });
 
   it('attends the event, sets the Quest, meets before it and invites the Friends still Friends', async () => {
@@ -250,7 +258,7 @@ describe('the frame after 수정', () => {
 
   it('shows the Proposal as made once the form made it, so that it is not made again', async () => {
     const user = await edited(LUNCH);
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
 
     await user.press(screen.getByRole('tab', { name: '지도' }));
@@ -265,7 +273,7 @@ describe('the frame after 수정', () => {
   // P04 ticket 19: the Proposal made in the form goes back with the made 파티's id.
   it("sends the Proposal back with the made 파티's id", async () => {
     const user = await edited(LUNCH);
-    await user.press(screen.getByRole('button', { name: '파티 올리기' }));
+    await user.press(screen.getByRole('button', { name: '파티 모집하기' }));
     await pass(500);
     await user.press(screen.getByRole('tab', { name: '지도' }));
     server.on('POST /assistant/messages', {

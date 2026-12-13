@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { AnswerReply, AssistantReply, Plan } from '@/api/assistant-types';
@@ -70,7 +71,6 @@ function atGym(id: string, title: string): SubQuest {
     place: { placeId: GYM, label: '체육관', latitude: 37.4676, longitude: 126.95238 },
     completion: 'by_time',
     cancelled: false,
-    done: false,
     ended: false,
   };
 }

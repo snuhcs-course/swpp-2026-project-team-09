@@ -8,6 +8,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -16,7 +17,8 @@ import { type NewQuestInput, type Plan, QUEST_IDS_MAX } from '../dto/answer.dto.
 import { NEW_QUEST_CAPACITY } from '../dto/plan-input.dto.js';
 import { defineTool, noneFound, type Tool, type ToolContext } from '../feature.js';
 import { presentAnswer } from '../presented.js';
-import { clockTime, dateInput, outOfReach } from '../free-time/tool-parts.js';
+import { clockTime, dateInput } from '../free-time/tool-parts.js';
+import { dayOutOfReach } from '../recalculation-reach.js';
 import { outOfReachDay } from '../taken-off.js';
 import { koreaDate } from '../korea-time.js';
 import { othersText } from '../others-text.js';
@@ -159,7 +161,7 @@ export function planNewQuest(plans: PlanAnswersService, days: Pick<UserDayServic
     input: newQuestToolInput,
     run: async (given, context) => {
       const { userId, now, context: request, presented } = context;
-      if (outOfReach(given.date, now)) {
+      if (dayOutOfReach(given.date, given.globalEventId !== undefined, now)) {
         return outOfReachDay(given.date, context, { kind: 'new-quest' });
       }
       refuseUnseen(context, given);

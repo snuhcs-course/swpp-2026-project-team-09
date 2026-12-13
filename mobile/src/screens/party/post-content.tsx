@@ -7,6 +7,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
@@ -18,11 +19,10 @@ import { useEventView } from '@/features/events/use-events';
 import { boardName } from '@/features/party/boards';
 import type { PostView } from '@/features/party/posts';
 import type { PostDetailView } from '@/features/party/use-party';
-import { agoWords } from '@/features/quests/room-adapter';
+import { agoWords, stepViewsOf } from '@/features/quests/room-adapter';
 import { EventDetailSheet } from '../events/event-detail-sheet';
-import { PlaceWords, usePlaceOnMap } from '../place-map/place-on-map-sheet';
 import { Fill } from './post-card';
-import { PostReasons } from './post-reasons';
+import { PlanSteps } from '../room/plan-steps';
 
 // What 찾기's cards, 찾기's 모집글 sheet and the 모집글 screen show of a post. The stand-in photo and tags stay off
 // them (P06 ticket 12).
@@ -36,11 +36,23 @@ export function PostTag({ words }: { words: string }): ReactElement {
   );
 }
 
-// The board, small, and the fill at the other end: the top of a card and of the 모집글.
-export function PostTop({ post }: { post: Pick<PostView, 'board' | 'fill'> }): ReactElement {
+// The board, small, and the fill at the other end: the top of a card and of the 모집글. `mine`: 찾기's card of the
+// User's own 파티, tagged 내 파티 in the board's place, as the 행사 tab's recruiting sheet marks it (P06 ticket 180).
+export function PostTop({
+  post,
+  mine = false,
+}: {
+  post: Pick<PostView, 'board' | 'fill'>;
+  mine?: boolean;
+}): ReactElement {
   return (
     <View style={styles.top}>
-      {post.board === null ? null : <PostTag words={boardName(post.board)} />}
+      {mine ? (
+        <View style={[styles.board, styles.mine]}>
+          <Text style={[styles.boardWords, styles.mineWords]}>내 파티</Text>
+        </View>
+      ) : null}
+      {!mine && post.board !== null ? <PostTag words={boardName(post.board)} /> : null}
       <View style={styles.grow} />
       <Fill words={post.fill} />
     </View>
@@ -119,10 +131,10 @@ export function PostHead({ post }: { post: PostView }): ReactElement {
   );
 }
 
-// The 모집글: its head unless `headed` is false (the sheet draws it as its head), the Leader, a grey box with the time,
-// the place, the members and the event, the description and 추천 이유.
-export function PostContent({ post, reasons, headed = true }: PostDetailView & { headed?: boolean }): ReactElement {
-  const placeOnMap = usePlaceOnMap();
+// The 모집글 (P06 ticket 180): its head unless `headed` is false (the sheet draws it as its head), the Leader, the
+// description, the room's `일정` under the Quest's day, whose event step opens the event, the line when a step falls in
+// one of the User's Classes, and the members in a grey box.
+export function PostContent({ post, overlap, headed = true }: PostDetailView & { headed?: boolean }): ReactElement {
   return (
     <View style={styles.content}>
       {headed ? <PostHead post={post} /> : null}
@@ -131,23 +143,17 @@ export function PostContent({ post, reasons, headed = true }: PostDetailView & {
         name={post.leader.name}
         role="모집자"
       />
-      <InfoBox>
-        <InfoLine icon="clock">{post.time}</InfoLine>
-        <PlaceWords onOpen={placeOnMap.open} point={post.point}>
-          {(link) => (
-            <InfoLine icon="pin" link={link}>
-              {post.place}
-            </InfoLine>
-          )}
-        </PlaceWords>
-        <InfoLine icon="users">{post.members}</InfoLine>
-        {post.event === null || post.eventId === null ? null : (
-          <EventLine event={{ id: post.eventId, title: post.event }} />
-        )}
-      </InfoBox>
       {post.description === '' ? null : <Text style={styles.description}>{post.description}</Text>}
-      {reasons === null ? null : <PostReasons reasons={reasons} />}
-      {placeOnMap.sheet}
+      <PlanSteps
+        event={post.eventId === null ? null : { id: post.eventId }}
+        holder={null}
+        questTitle={post.title}
+        steps={stepViewsOf(post.steps, now())}
+      />
+      {overlap === null ? null : <Text style={styles.overlap}>{overlap}</Text>}
+      <InfoBox>
+        <InfoLine icon="users">{post.members}</InfoLine>
+      </InfoBox>
     </View>
   );
 }
@@ -170,6 +176,8 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceSubtle,
   },
   boardWords: { fontFamily: font.medium, fontSize: 11, lineHeight: 14, color: color.inkMuted },
+  mine: { borderColor: color.friendSoft, backgroundColor: color.friendSoft },
+  mineWords: { fontFamily: font.semiBold, color: color.friend },
   content: { gap: space[4] },
   head: { gap: space[2] },
   title: { ...text.titleLg, color: color.ink },
@@ -178,4 +186,5 @@ const styles = StyleSheet.create({
   hostName: { fontFamily: font.semiBold, fontSize: 15, lineHeight: 22, color: color.ink },
   hostLine: { fontFamily: font.medium, fontSize: 12, lineHeight: 16, color: color.inkMuted },
   description: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: color.ink },
+  overlap: { marginTop: -space[2], fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: color.warning },
 });

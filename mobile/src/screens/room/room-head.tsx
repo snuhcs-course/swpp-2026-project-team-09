@@ -3,18 +3,19 @@
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
-import { color, font, Icon, radius, space, StepRound } from '@/design-system';
+import { color, font, Icon, radius, space } from '@/design-system';
 import { heldAlone } from '@/features/quests/adapter';
 import { KIND_WORDS } from '@/features/quests/kind-words';
 import type { RoomView } from '@/features/quests/room-adapter';
 import { ROOM_WORDS } from '@/features/quests/room-words';
-import { EventLine, PostHost } from '../party/post-content';
+import { PostHost } from '../party/post-content';
 import { SettingsSheet } from './settings-sheet';
 
 // The room's head (P06 ticket 90, moved out of `room-screen.tsx` for its length).
@@ -25,24 +26,6 @@ function kindOf(room: RoomView): string {
     return KIND_WORDS.alone;
   }
   return room.quest.joinPolicy === 'closed' ? KIND_WORDS.closedParty : KIND_WORDS.openParty;
-}
-
-// The one line under the title of a Quest of several steps (P06 ticket 90): the next step's number, name and line.
-function Summary({ room }: { room: RoomView }): ReactElement | null {
-  const { summary } = room;
-  if (summary === null) {
-    return null;
-  }
-  const { number, title, line } = summary;
-  return (
-    <View style={styles.next} testID="room-summary">
-      <StepRound number={number} stand="now" />
-      <Text style={styles.nextWords}>
-        {title === null ? null : <Text style={styles.nextName}>{`${title}  `}</Text>}
-        {`다음 · ${line}`}
-      </Text>
-    </View>
-  );
 }
 
 // Whoever may change the Quest: its Leader, also of a Quest taken alone, but not of a seat's stay (P06 ticket 67).
@@ -68,8 +51,8 @@ function Pencil({ room }: { room: RoomView }): ReactElement {
 }
 
 // "파티 설정" with its values in grey, "비공개 · 4명"; with "›" for whoever may change them, a press that opens the
-// settings in the shared bottom sheet.
-function SettingsRow({ room }: { room: RoomView }): ReactElement {
+// settings in the shared bottom sheet. It stands under the room's `일정` (P06 ticket 180).
+export function SettingsRow({ room }: { room: RoomView }): ReactElement {
   const { quest } = room;
   const [open, setOpen] = useState(false);
   const values = `${quest.joinPolicy === 'closed' ? '비공개' : '공개'} · ${String(quest.capacity)}명`;
@@ -111,8 +94,8 @@ function SettingsRow({ room }: { room: RoomView }): ReactElement {
   );
 }
 
-// The kind's chip and the title with its pencil, the maker without a time, the Quest's text, the summary line of a
-// Quest of several steps, the event's line, and '파티 설정' (P06 ticket 90). The app bar's right end is kept for "지도에서 보기" once the Party scene is in.
+// The kind's chip and the title with its pencil, the maker without a time, and the Quest's text (P06 ticket 90). The
+// next step and the event are the `일정`'s rows, and '파티 설정' stands under them (P06 ticket 180).
 export function Head({ room }: { room: RoomView }): ReactElement {
   const { quest, host, text: description } = room;
   return (
@@ -128,9 +111,6 @@ export function Head({ room }: { room: RoomView }): ReactElement {
       </View>
       {host === null ? null : <PostHost line={host.line} name={host.name} />}
       {description === '' ? null : <Text style={styles.description}>{description}</Text>}
-      <Summary room={room} />
-      {quest.globalEvent === null ? null : <EventLine event={quest.globalEvent} />}
-      {quest.classQuest ? null : <SettingsRow room={room} />}
     </View>
   );
 }
@@ -164,8 +144,5 @@ const styles = StyleSheet.create({
     color: color.inkMuted,
   },
   title: { fontFamily: font.bold, fontSize: 22, lineHeight: 30, letterSpacing: -0.33, color: color.ink },
-  next: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
-  nextWords: { flex: 1, fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: color.inkMuted },
-  nextName: { fontFamily: font.semiBold, color: color.ink },
   description: { fontFamily: font.regular, fontSize: 15, lineHeight: 22, color: color.ink },
 });

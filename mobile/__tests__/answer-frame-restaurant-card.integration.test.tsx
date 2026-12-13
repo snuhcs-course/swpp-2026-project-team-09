@@ -6,6 +6,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -194,8 +195,9 @@ describe('파티 만들기 on the Restaurant card', () => {
     expect(shownAddress()).toBe('/party-form?fromProposal=1');
     expect(screen.getByRole('radio', { name: '비공개' })).toBeChecked();
     expect(screen.getByLabelText('제목')).toHaveDisplayValue('학생회관식당에서 점심');
-    expect(screen.getByRole('button', { name: '언제 오늘 13:40–14:40' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '어디서 학생회관식당 (63동)' })).toBeVisible();
+    // P06 ticket 180: the day is 날짜's, and the time and the place the 일정's first row.
+    expect(screen.getByRole('button', { name: /^날짜 오늘 · 10월 6일/u })).toBeVisible();
+    expect(within(screen.getByTestId('plan-steps')).getByText(/^13:40.* · 학생회관식당 \(63동\)$/u)).toBeVisible();
     expect(screen.getByText('3명')).toBeVisible();
     expect(
       screen.getByRole('button', { name: `친구 초대 ${MIN_JUN_HOLDER.name}, ${SEO_YEON_HOLDER.name}` }),

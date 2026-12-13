@@ -9,6 +9,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement, ReactNode, Ref } from 'react';
@@ -20,7 +21,7 @@ import { color, eventText, font, Icon, type IconName, radius, space } from '@/de
 import { BOARDS } from '@/features/party/boards';
 import { MAX_CAPACITY, type PartyForm, type Visibility, withVisibility } from '@/features/party/making';
 import { LineIcon, type LineIconName } from '../line-icon';
-import { MarkLine, markStyles, Required } from './mark';
+import { MarkLine, markStyles, RequiredTag } from './mark';
 import { SmallToggle, StepButton } from './small-controls';
 
 // '파티 설정', changed in place: 인원, 공개 범위, and under 공개 참여 방식 and 게시판, then 친구 초대, the one that opens a
@@ -46,10 +47,12 @@ function Row({ icon, label, required = false, children }: RowProps): ReactElemen
   return (
     <View style={styles.row}>
       <LineIcon name={icon} size={ICON} tint={color.ink} />
-      <Text style={styles.label}>
-        {label}
-        {required ? <Required /> : null}
-      </Text>
+      <Text style={required ? styles.requiredLabel : styles.label}>{label}</Text>
+      {required ? (
+        <View style={styles.tag}>
+          <RequiredTag />
+        </View>
+      ) : null}
       {children}
     </View>
   );
@@ -141,17 +144,24 @@ export function VisibilityRows({ form, onChange }: { form: PartyForm; onChange: 
 
 interface BoardProps {
   board: Board | null;
+  // Whether its owner asks for a board: always in the form under 공개, and in the room's 설정 sheet only for a Quest
+  // that turns 공개.
+  required?: boolean;
   marked: boolean;
   frameRef: Ref<View>;
   onChange: Change;
 }
 
 // `게시판`, required under 공개: the four boards at once as pills, in 찾기's filter look.
-export function BoardRow({ board, marked, frameRef, onChange }: BoardProps): ReactElement {
+export function BoardRow({ board, required = true, marked, frameRef, onChange }: BoardProps): ReactElement {
   return (
     <View style={styles.block}>
-      <View ref={frameRef} style={[markStyles.frame, marked && markStyles.marked, styles.boardFrame]}>
-        <Row icon="clipboard" label="게시판" required>
+      <View
+        ref={frameRef}
+        style={[markStyles.frame, marked && markStyles.marked, styles.boardFrame]}
+        testID="board-box"
+      >
+        <Row icon="clipboard" label="게시판" required={required}>
           {marked ? <MarkLine missing="board" /> : null}
         </Row>
         <View accessibilityLabel="게시판" accessibilityRole="radiogroup" style={styles.pills}>
@@ -218,6 +228,9 @@ const styles = StyleSheet.create({
   block: { borderBottomWidth: 1, borderBottomColor: color.border },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52 },
   label: { flex: 1, fontFamily: font.medium, fontSize: 15, lineHeight: 22, color: color.ink },
+  // A required row's name hugs its words, 필수 right after it, and the rest of the row is what follows.
+  requiredLabel: { fontFamily: font.medium, fontSize: 15, lineHeight: 22, color: color.ink },
+  tag: { flex: 1, marginLeft: -4 },
   under: {
     marginTop: -space[2],
     paddingBottom: space[2],

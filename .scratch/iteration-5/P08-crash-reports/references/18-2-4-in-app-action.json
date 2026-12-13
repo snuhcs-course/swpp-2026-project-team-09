@@ -1,0 +1,10 @@
+{
+  "kind": "DataTableNode",
+  "source": {
+    "kind": "HogQLQuery",
+    "query": "with testers as (select person_id, min(timestamp) as first_open from events where event = 'app_opened' and {filters} group by person_id having first_open >= toDateTime('2026-12-06 15:00:00', 'UTC') and first_open < toDateTime('2026-12-09 15:00:00', 'UTC')), p as (select e.person_id as pid, max(e.event = 'assistant_reply_completed' and e.properties.has_action = true) as got, max(e.event in ('solo_plan_creation_completed', 'party_creation_completed', 'party_join_completed', 'seat_booking_completed') and isNotNull(e.properties.origin) and e.properties.origin != 'none') as acted from events e join testers t on e.person_id = t.person_id where e.properties.source = 'app' and e.timestamp >= toDateTime('2026-12-06 15:00:00', 'UTC') and e.timestamp < toDateTime('2026-12-11 15:00:00', 'UTC') and (e.event = 'assistant_reply_completed' or e.event in ('solo_plan_creation_completed', 'party_creation_completed', 'party_join_completed', 'seat_booking_completed')) group by pid) select countIf(got = 1) as `행동할 수 있는 답을 받은 테스터`, countIf(acted = 1) as `답에서 행동한 테스터`, round(countIf(acted = 1) / nullIf(countIf(got = 1), 0), 3) as `앱 안의 행동 비율` from p",
+    "filters": {
+      "filterTestAccounts": true
+    }
+  }
+}

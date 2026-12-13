@@ -5,6 +5,7 @@
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Plan } from '@/api/assistant-types';
@@ -86,13 +87,37 @@ export function forgetMadeQuest(questId: string): void {
   made = made.filter(({ id }) => id !== questId);
 }
 
+// A Quest 퀘스트 만들기 made, which its room then opens (P06 ticket 180) and the lists show.
+export function keepMadeQuest(quest: Quest): void {
+  made = [...made.filter(({ id }) => id !== quest.id), quest];
+}
+
 export function mockMadeQuests(): Quest[] {
   return made;
+}
+
+// The Quests the User marked done on the mock (P06 ticket 190), by id.
+let doneIds = new Set<string>();
+
+export function markMockDone(questId: string, done: boolean): void {
+  const next = new Set(doneIds);
+  if (done) {
+    next.add(questId);
+  } else {
+    next.delete(questId);
+  }
+  doneIds = next;
+}
+
+// The mock's Quests as the User reads them, each with the User's mark of done.
+export function withMockDone(quests: readonly Quest[]): Quest[] {
+  return quests.map((quest) => (doneIds.has(quest.id) ? { ...quest, done: true } : quest));
 }
 
 // For the tests: a new start of the app.
 export function resetMockPlanQuests(): void {
   made = [];
+  doneIds = new Set();
 }
 
 // The better Plan after 지은 declined, and the Quest changed to it, from the stored copies of the main server's real

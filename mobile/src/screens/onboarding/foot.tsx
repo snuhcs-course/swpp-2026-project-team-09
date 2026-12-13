@@ -6,26 +6,29 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type ReactElement, useState } from 'react';
-import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
-import { Text } from '@/design-system/scaled-text';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, color, radius, shadow, size, space, text, useToastAbove } from '@/design-system';
+import { color, FloorButtons, FooterFloor, space, useToastAbove } from '@/design-system';
 import { useKeyboardShown } from '@/hooks/use-keyboard-height';
 import { noticePlace } from '../notice-place';
 
 interface FootProps {
   // A save or a sign-out is at work: neither button takes a press.
   working: boolean;
+  // More of the form lies below what shows: it fades out over the foot.
+  more: boolean;
   onSave: () => void;
   onOut: () => void;
 }
 
-// The two buttons fixed under the form. A toast sits above them. While the phone's keyboard is up they give their
-// place to the form, which has little of the screen left then; they are back when the keyboard closes.
-export function Foot({ working, onSave, onOut }: FootProps): ReactElement | null {
+// The two buttons fixed under the form, on the footer floor (P06-187): 로그아웃 outlined on the left, the save filling
+// the rest. A toast sits above them. While the phone's keyboard is up they give their place to the form, which has
+// little of the screen left then; they are back when the keyboard closes.
+export function Foot({ working, more, onSave, onOut }: FootProps): ReactElement | null {
   const insets = useSafeAreaInsets();
   const [height, setHeight] = useState(0);
   const hidden = useKeyboardShown();
@@ -41,41 +44,20 @@ export function Foot({ working, onSave, onOut }: FootProps): ReactElement | null
       onLayout={(event) => {
         setHeight(event.nativeEvent.layout.height);
       }}
-      style={[styles.foot, { paddingBottom: insets.bottom + space[3] }]}
+      style={styles.foot}
       testID="onboarding-foot"
     >
-      <Button disabled={working} full onPress={onSave} size="lg">
-        저장하고 시작하기
-      </Button>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: working }}
-        disabled={working}
-        onPress={onOut}
-        style={({ pressed }): StyleProp<ViewStyle> => [styles.out, pressed && styles.outPressed]}
-      >
-        <Text style={styles.outWords}>로그아웃</Text>
-      </Pressable>
+      <FooterFloor bottom={insets.bottom + space[4]} more={more}>
+        <FloorButtons
+          main={{ label: '저장하고 시작하기', onPress: onSave, disabled: working }}
+          other={{ label: '로그아웃', onPress: onOut, disabled: working }}
+        />
+      </FooterFloor>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  foot: {
-    gap: space[1],
-    paddingTop: space[3],
-    paddingHorizontal: space[4],
-    backgroundColor: color.surface,
-    boxShadow: shadow.sheet,
-  },
-  // The frame's quiet way out, in grey: the design system's ghost Button is blue.
-  out: {
-    alignSelf: 'center',
-    justifyContent: 'center',
-    height: size.touchMin,
-    paddingHorizontal: space[4],
-    borderRadius: radius.md,
-  },
-  outPressed: { backgroundColor: color.surfaceSubtle },
-  outWords: { ...text.label, color: color.inkMuted },
+  // The form's grey ends at the foot, which stands on the surface.
+  foot: { backgroundColor: color.surface },
 });

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-04  Fable 5.1  prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -33,10 +34,11 @@ afterAll(async () => {
 });
 
 // Waits until `friends-changed` has gone to both Users `times` times in all, each time naming the two of them alone.
+// A new friendship's record also sends each a `notice` (P06 ticket 182), left out here.
 async function expectFriendsChanged(first: TestUser, second: TestUser, times: number): Promise<void> {
   const both = [first.id, second.id].toSorted();
   await vi.waitFor(() => {
-    const signals = watcher.for(first);
+    const signals = watcher.for(first).filter(({ name }) => name !== 'notice');
     expect(signals).toHaveLength(times);
     for (const { userIds, name, payload } of signals) {
       expect({ userIds: userIds?.toSorted(), name, payload }).toEqual({

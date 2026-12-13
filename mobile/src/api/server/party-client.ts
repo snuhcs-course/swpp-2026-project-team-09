@@ -9,6 +9,7 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-27  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -65,8 +66,10 @@ export const partyClient: PartyClient = {
   },
   makeQuest: (making, idempotencyKey) =>
     call('POST', '/quests/own', isQuest, { body: making, headers: { 'Idempotency-Key': idempotencyKey } }),
-  attendGlobalEvent: (globalEventId, title) =>
-    call('POST', '/quests', isQuest, { body: { globalEventId, ...(title === undefined ? {} : { title }) } }),
+  attendGlobalEvent: (globalEventId, title, alone = false) =>
+    call('POST', '/quests', isQuest, {
+      body: { globalEventId, ...(title === undefined ? {} : { title }), ...(alone ? { takenAlone: true } : {}) },
+    }),
   changeQuest: (questId, change) => call('PATCH', path('quests', questId), isQuest, { body: change }),
   inviteToQuest: async (questId, userId) => {
     await call('POST', path('quests', questId, 'invitations'), isNothing, { body: { userId } });

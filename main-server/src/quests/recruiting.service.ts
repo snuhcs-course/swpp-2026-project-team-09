@@ -13,14 +13,17 @@
  * 2026-11-16  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../common/prisma.service.js';
 import { type Hit, type SearchCounts } from '../common/search-sql.js';
 import { SignalsService } from '../common/signals.service.js';
-import { JoinPolicy, Prisma, Quest, QuestBoard } from '../generated/prisma/client.js';
+import { HolderJoin, JoinPolicy, Prisma, Quest, QuestBoard } from '../generated/prisma/client.js';
 import { RoomRequestSync } from '../library/room-request-sync.service.js';
+import { joinCounts } from '../usage/party-counts.js';
+import { type JoinHow } from '../usage/usage-events.js';
 import { UsageService } from '../usage/usage.service.js';
 import { UsersService } from '../users/users.service.js';
 import { ClassQuestsService } from './class-quests.service.js';
@@ -157,7 +160,7 @@ export class RecruitingService {
   // Joining an Open Quest, which makes the User a Holder at once, unless the Leader removed the User from it.
   async join(userId: string, questId: string): Promise<QuestDto> {
     const holderIds = await this.prisma.$transaction((tx) =>
-      this.enter(questId, userId, tx, async ({ joinPolicy }) => {
+      this.enter(questId, userId, HolderJoin.directly, tx, async ({ joinPolicy }) => {
         if (joinPolicy === JoinPolicy.closed) {
           throw notRecruiting();
         }
@@ -170,7 +173,7 @@ export class RecruitingService {
       }),
     );
     this.signals.send(holderIds, 'quests-changed');
-    this.usage.sent(userId, 'party_join_completed', { how: 'joined_directly' });
+    this.joined(userId, questId, 'joined_directly');
     await this.roomRequests.questChanged(questId);
     return this.quests.read(userId, questId);
   }
@@ -183,6 +186,7 @@ export class RecruitingService {
   async enter(
     questId: string,
     userId: string,
+    joinedBy: HolderJoin,
     tx: Prisma.TransactionClient,
     admits?: (quest: Quest) => void | Promise<void>,
   ): Promise<string[]> {
@@ -211,11 +215,20 @@ export class RecruitingService {
     if (globalEventId !== null && !(await this.quests.freeForSharedQuest(userId, globalEventId, tx))) {
       throw sharedQuestHeld();
     }
-    await tx.questHolder.create({ data: { questId, userId, globalEventId } });
+    await tx.questHolder.create({ data: { questId, userId, globalEventId, joinedBy } });
     await tx.questJoinRequest.deleteMany({ where: { questId, userId } });
     await tx.questInvitation.deleteMany({ where: { questId, userId } });
     await tx.questDecline.deleteMany({ where: { questId, userId } });
     await tx.questRemoval.deleteMany({ where: { questId, userId } });
     return [...quest.holders.map((holder) => holder.userId), userId];
+  }
+
+  // The usage event of a User stored as a Holder, once committed: the other Holders who were and were not the User's
+  // Friends, read after the commit (P08 ticket 18).
+  joined(userId: string, questId: string, how: JoinHow): void {
+    this.usage.sentReading(userId, 'party_join_completed', async () => ({
+      how,
+      ...(await joinCounts(this.prisma, questId, userId)),
+    }));
   }
 }

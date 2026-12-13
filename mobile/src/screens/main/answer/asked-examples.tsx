@@ -9,6 +9,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -89,14 +90,16 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.6 },
   label: { ...text.label, color: color.ink },
-  // A press on it reaches the scrim under the examples, which puts the keyboard down.
-  noticeBox: { alignSelf: 'flex-start', pointerEvents: 'none' },
-  // On a white ground, so that the map's labels and faces under it do not run into it.
-  notice: {
-    ...text.caption,
+  // A press on it reaches the scrim under the examples, which puts the keyboard down. On a white ground, so that the
+  // map's labels and faces under it do not run into it, with the chips' outline (the alpha test of 2026-11-30).
+  noticeBox: {
+    alignSelf: 'flex-start',
     paddingHorizontal: space[2],
     borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: color.borderStrong,
     backgroundColor: color.surface,
-    color: color.inkMuted,
+    pointerEvents: 'none',
   },
+  notice: { ...text.caption, color: color.inkMuted },
 });

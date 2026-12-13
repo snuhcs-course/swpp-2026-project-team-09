@@ -7,6 +7,8 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { HolderNote, Quest, QuestMember, QuestRoomRequest } from '@/api/types';
@@ -43,6 +45,7 @@ export function isQuest(value: unknown): value is Quest {
     (field(value, 'classmates') === undefined || listOf(isHolder)(field(value, 'classmates'))) &&
     ['boolean', 'undefined'].includes(typeof field(value, 'takenAlone')) &&
     ['boolean', 'undefined'].includes(typeof field(value, 'seatStay')) &&
+    ['boolean', 'undefined'].includes(typeof field(value, 'done')) &&
     isNumber(field(value, 'waitingJoinRequests')) &&
     (field(value, 'members') === undefined || listOf(isQuestMember)(field(value, 'members'))) &&
     isRoomRequestOrNone(field(value, 'roomRequest')) &&

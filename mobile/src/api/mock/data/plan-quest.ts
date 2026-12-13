@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-14  Fable 5.2  prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanQuest } from '@/api/plan-quest-types';
@@ -42,7 +43,6 @@ export const PLAN_QUEST: PlanQuest = {
         },
         cancelled: false,
         completion: 'by_time',
-        done: false,
         ended: false,
       },
     ],

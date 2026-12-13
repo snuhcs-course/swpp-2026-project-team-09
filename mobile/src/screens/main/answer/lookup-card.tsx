@@ -10,6 +10,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -34,6 +35,7 @@ import { ReadOnlyChip } from './condition-chips';
 import { MenuViewCard } from './meal-menu';
 import { type ButtonOffer, isButton, pressOffer } from './refusal-reply';
 import { ROUTE_BUTTON } from '@/features/map/route-words';
+import { pressedAs } from './pressed-as';
 
 // As high as the answer's chips, whose touch area "근거" shares.
 const CHIP_HEIGHT = 34;
@@ -155,9 +157,9 @@ export function useLookupMain({ lookup, shown, refusal, onAsk, addRecalculated }
   if (main.kind === 'guide') {
     return {
       label: ROUTE_BUTTON,
-      onPress: () => {
+      onPress: pressedAs('route', () => {
         shown.guide(main);
-      },
+      }),
     };
   }
   return {

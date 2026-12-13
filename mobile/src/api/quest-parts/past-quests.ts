@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-10-18  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { PAST_PLANS, type PastPlan } from '@/api/mock/data/past-quests';
@@ -35,7 +36,6 @@ function questOf(plan: PastPlan, me: Person, now: Date): Quest {
         place: { placeId: null, label: plan.place, latitude: null, longitude: null },
         completion: 'by_time',
         cancelled: false,
-        done: true,
         ended: true,
       },
     ],

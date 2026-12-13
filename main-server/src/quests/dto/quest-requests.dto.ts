@@ -11,6 +11,7 @@
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -30,7 +31,12 @@ export function fitsJoinPolicy(capacity: number, joinPolicy: JoinPolicy): boolea
 export const descriptionSchema = z.string().trim().max(200);
 
 // Left out, the title is the Global Event's.
-export const attendSchema = z.strictObject({ globalEventId: z.uuid(), title: titleSchema.optional() });
+// `takenAlone` attends it alone, a Quest for one that is no 파티 (P06 ticket 190).
+export const attendSchema = z.strictObject({
+  globalEventId: z.uuid(),
+  title: titleSchema.optional(),
+  takenAlone: z.boolean().optional(),
+});
 
 export type AttendDto = z.infer<typeof attendSchema>;
 

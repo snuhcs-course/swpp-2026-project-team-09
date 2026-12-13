@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -36,10 +37,14 @@ async function unlessMissing<Answer>(asked: () => Promise<Answer>): Promise<Answ
   }
 }
 
-type InterestClient = Pick<ApiClient, 'listInterests' | 'watchInterest' | 'removeInterest' | 'listInterestMatches'>;
+type InterestClient = Pick<
+  ApiClient,
+  'listInterests' | 'listInterestTopics' | 'watchInterest' | 'removeInterest' | 'listInterestMatches'
+>;
 
 export const interestClient: InterestClient = {
   listInterests: () => unlessMissing(() => call('GET', '/interests', listOf(isWatchedInterest))),
+  listInterestTopics: () => unlessMissing(() => call('GET', '/interests/topics', listOf(isText))),
   watchInterest: (words) => call('POST', '/interests', isWatchedInterest, { body: { words } }),
   removeInterest: async (interestId) => {
     await call('DELETE', `/interests/${encodeURIComponent(interestId)}`, isNothing);

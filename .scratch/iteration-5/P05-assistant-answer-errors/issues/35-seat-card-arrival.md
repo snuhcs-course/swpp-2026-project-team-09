@@ -34,15 +34,15 @@ A `book` card for a seat whose start the server filled gets two optional keys. T
 
 Wednesday 2026-11-04. 24동 is 4 minutes on foot from 관정관.
 
-| Row | When asked | Card | Where tested |
-| --- | --- | --- | --- |
-| 1 | 13:50, free now, the location at 24동 | `arrival` `{ at: 13:54, walkMinutes: 4, from: 24동 }`, `leaveBy` 15:56 for the 16:00 Class | `seat-card-arrival.unit.test.ts`; `assistant-library-seat-arrival.integration.test.ts` |
-| 2 | 13:40, in a Class at 24동 until 13:50, the phone elsewhere | `arrival` `{ at: 13:54, walkMinutes: 4, from: 24동 }` | `seat-card-arrival.unit.test.ts` |
-| 3 | 06:30, at 24동, before the 07:00 opening | `arrival.at` 06:34, the card's `start` 07:00 | the same file |
-| 4 | no location and no item before | no `arrival`: filled from now | the same file |
-| 5 | 관정관 not among the Places, or no label for the Place set out from | no `arrival` | the same file |
-| 6 | nothing follows before the booking ends | `leaveBy` null | the same file (`bookCard`) |
-| 7 | the User gave the start | no `arrival` and no `leaveBy` | the same file (`bookCard`); `assistant-library-seat-arrival.integration.test.ts` ("a named start") |
+| Row | When asked                                                          | Card                                                                                       | Where tested                                                                                       |
+| --- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| 1   | 13:50, free now, the location at 24동                               | `arrival` `{ at: 13:54, walkMinutes: 4, from: 24동 }`, `leaveBy` 15:56 for the 16:00 Class | `seat-card-arrival.unit.test.ts`; `assistant-library-seat-arrival.integration.test.ts`             |
+| 2   | 13:40, in a Class at 24동 until 13:50, the phone elsewhere          | `arrival` `{ at: 13:54, walkMinutes: 4, from: 24동 }`                                      | `seat-card-arrival.unit.test.ts`                                                                   |
+| 3   | 06:30, at 24동, before the 07:00 opening                            | `arrival.at` 06:34, the card's `start` 07:00                                               | the same file                                                                                      |
+| 4   | no location and no item before                                      | no `arrival`: filled from now                                                              | the same file                                                                                      |
+| 5   | 관정관 not among the Places, or no label for the Place set out from | no `arrival`                                                                               | the same file                                                                                      |
+| 6   | nothing follows before the booking ends                             | `leaveBy` null                                                                             | the same file (`bookCard`)                                                                         |
+| 7   | the User gave the start                                             | no `arrival` and no `leaveBy`                                                              | the same file (`bookCard`); `assistant-library-seat-arrival.integration.test.ts` ("a named start") |
 
 ## Acceptance criteria
 

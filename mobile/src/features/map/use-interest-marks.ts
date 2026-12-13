@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,7 +18,6 @@ import {
   INTERESTS_KEY,
   interestMatchesQuery,
   interestsQuery,
-  lobbyQuery,
   notificationsQuery,
   questsQuery,
   recruitingQuestsQuery,
@@ -84,14 +84,13 @@ function marksFrom({ matches, watchesSomething, events, recruiting, kept, opened
   });
 }
 
-// The marks from the matches, the hashtags and the watched interests, the events and recruiting Quests the map
+// The marks from the matches and the watched interests, the events and recruiting Quests the map
 // draws, the kept Notifications, the items opened on this phone, and the Quests the User holds. A failed read of the Notifications only means no
 // red dot, and a failed read of the opened items counts as none opened.
 export function useInterestMarks(): InterestMarks {
   const at = useNow(MINUTE_MS);
   const matches = useQuery(interestMatchesQuery);
   const watched = useQuery(interestsQuery);
-  const hashtags = useQuery(lobbyQuery).data?.profile.hashtags ?? [];
   const notices = useQuery(notificationsQuery);
   const kept = notices.data ?? NO_NOTIFICATIONS;
   const events = useQuery(globalEventsQuery);
@@ -103,7 +102,8 @@ export function useInterestMarks(): InterestMarks {
   // Nothing is drawn that will leave: the marks wait for what the phone opened, the Notifications and the Quests held.
   const pending = [matches, watched, events, recruiting, notices, opened, mine].some(({ isPending }) => isPending);
   const found = !pending && !matches.isError ? (matches.data ?? null) : null;
-  const watchesSomething = hashtags.length > 0 || (watched.data?.length ?? 0) > 0;
+  // The profile's hashtags match nothing: a User with hashtags and no watched interest gets today's events.
+  const watchesSomething = (watched.data?.length ?? 0) > 0;
   const openedIds = opened.data ?? (opened.isError ? NONE_OPENED : null);
   const marks = useMemo(
     () =>
@@ -151,23 +151,18 @@ export interface MarkPresses {
   pressing: (onThing: (id: string) => void) => (id: string) => void;
 }
 
-// The matches change with no signal when the Assistant keeps or drops an interest, or the profile's hashtags are
-// saved: the interests are read again after each answer and at each change of the hashtags.
+// The matches change with no signal when the Assistant keeps or drops an interest: the interests are read again after
+// each answer.
 function useMatchesRefresh(bubbles: Chat['bubbles']): void {
   const queryClient = useQueryClient();
-  const hashtags = useQuery(lobbyQuery).data?.profile.hashtags.join('\n');
   const answers = bubbles.filter(({ role }) => role === 'assistant').length;
-  const state = hashtags === undefined ? null : `${String(answers)}\n${hashtags}`;
-  const last = useRef<string | null>(null);
+  const last = useRef<number | null>(null);
   useEffect(() => {
-    if (state === null) {
-      return;
-    }
-    if (last.current !== null && last.current !== state) {
+    if (last.current !== null && last.current !== answers) {
       void queryClient.invalidateQueries({ queryKey: INTERESTS_KEY });
     }
-    last.current = state;
-  }, [state, queryClient]);
+    last.current = answers;
+  }, [answers, queryClient]);
 }
 
 // A press on a mark gives the same answer as asking: the mark's name as the words and the answer of its items, which

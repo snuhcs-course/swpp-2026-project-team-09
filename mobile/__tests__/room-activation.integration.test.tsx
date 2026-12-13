@@ -6,9 +6,10 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { within } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { type FakeServer, refusal } from './support/fake-server';
@@ -75,18 +76,20 @@ describe("the room's app bar and title", () => {
   it('shows the Leader of an Open Quest the title with its pencil and 파티 설정, with no 모집글 보기 or badges', async () => {
     await openRoom();
 
-    // 파티 in the head for every kind; the kind is the chip over the title (P06 ticket 90).
-    expect(screen.getByRole('header', { name: '파티' })).toBeVisible();
+    // 퀘스트 in the head for every kind; the kind is the chip over the title (P06 tickets 90 and 180).
+    expect(screen.getByRole('header', { name: '퀘스트' })).toBeVisible();
     expect(screen.getByTestId('room-kind')).toHaveTextContent('공개 파티');
     expect(screen.getByRole('button', { name: '뒤로' })).toBeVisible();
     // The pencil after the title opens the 파티 form, and 파티 설정 its sheet (P06 ticket 90).
     expect(screen.getByRole('header', { name: '자하연 피크닉' })).toBeVisible();
-    expect(screen.getByRole('button', { name: '파티 수정' })).toBeVisible();
+    expect(screen.getByRole('button', { name: '퀘스트 수정' })).toBeVisible();
     expect(screen.getByRole('button', { name: '파티 설정 공개 · 4명' })).toBeVisible();
     expect(screen.queryByRole('button', { name: '모집글 보기' })).toBeNull();
-    for (const badge of ['파티 · 3/4명', '내가 만든 파티', '비공개', '퀘스트']) {
+    for (const badge of ['파티 · 3/4명', '내가 만든 파티', '비공개']) {
       expect(screen.queryByText(badge)).toBeNull();
     }
+    // 퀘스트 is the app bar's title alone, never a badge.
+    expect(screen.getAllByText('퀘스트')).toHaveLength(1);
   });
 });
 
@@ -94,6 +97,28 @@ describe("the room's app bar and title", () => {
 // questions a press asks (전체 위치 공유, another Party), and the last is the reason shown while no step is ahead (P06
 // ticket 90).
 const CAPTION = '켜면 참여한 멤버끼리만 지도에서 서로의 위치를 봐요';
+
+// The room's body fades out over the activation bar while more of it lies below, as every full screen's does over
+// its footer floor (P06-187).
+describe("the room's body over the activation bar", () => {
+  it('fades out over the bar while more lies below, and not once all of it shows', async () => {
+    await openRoom(HIS_PICNIC);
+    const body = screen.getByTestId('full-screen-panel-body');
+
+    await fireEvent(body, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 500 } } });
+    await fireEvent(body, 'contentSizeChange', 360, 900);
+    expect(screen.getByTestId('footer-floor-fade')).toBeOnTheScreen();
+
+    await fireEvent.scroll(body, {
+      nativeEvent: {
+        contentOffset: { x: 0, y: 400 },
+        contentSize: { width: 360, height: 900 },
+        layoutMeasurement: { width: 360, height: 500 },
+      },
+    });
+    expect(screen.queryByTestId('footer-floor-fade')).toBeNull();
+  });
+});
 
 describe('활성화 while none runs', () => {
   it('shows 파티 활성화 with one line of what it does, and no ?', async () => {

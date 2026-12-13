@@ -30,16 +30,16 @@ Whether the people already in it are asked again: no. `PUT /plans/:questId` invi
 
 ## Was and now (a Friend added or removed after sending)
 
-| Kind | Case | Was | Now |
-|---|---|---|---|
-| Meal | Added, fits at the start | Plan, "지은이 초대 보내기", 그대로 두기 | Same |
-| Meal | Added, fits only later | Plan moved, "12:58로 옮기고 … 초대 보내기", 그대로 두기 | Same |
-| Meal | Added, cannot come in it | Reasons alone, bar over the whole meal, no button | The meal as held with why as its note, "… 초대 보내기", 그대로 두기 |
-| Meal | Added, and the meal held cannot be planned either | Reasons alone, no button | Reasons beside 파티 보기 |
-| Meal | Removed | Plan beside the held meal; not for its people, so "파티 보기" | Same |
-| Meet | Added or removed, with a plan | "바꾸기" (in place) and 그대로 두기 | Same |
-| Meet | Added, no time fits | Reasons alone, no button | Reasons beside 파티 보기 |
-| Study together | Added or removed after sending | No Quest held is set aside: a new study answer, whose card has its own buttons | Same: not this fault |
+| Kind           | Case                                              | Was                                                                            | Now                                                                 |
+| -------------- | ------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Meal           | Added, fits at the start                          | Plan, "지은이 초대 보내기", 그대로 두기                                        | Same                                                                |
+| Meal           | Added, fits only later                            | Plan moved, "12:58로 옮기고 … 초대 보내기", 그대로 두기                        | Same                                                                |
+| Meal           | Added, cannot come in it                          | Reasons alone, bar over the whole meal, no button                              | The meal as held with why as its note, "… 초대 보내기", 그대로 두기 |
+| Meal           | Added, and the meal held cannot be planned either | Reasons alone, no button                                                       | Reasons beside 파티 보기                                            |
+| Meal           | Removed                                           | Plan beside the held meal; not for its people, so "파티 보기"                  | Same                                                                |
+| Meet           | Added or removed, with a plan                     | "바꾸기" (in place) and 그대로 두기                                            | Same                                                                |
+| Meet           | Added, no time fits                               | Reasons alone, no button                                                       | Reasons beside 파티 보기                                            |
+| Study together | Added or removed after sending                    | No Quest held is set aside: a new study answer, whose card has its own buttons | Same: not this fault                                                |
 
 ## Acceptance criteria
 

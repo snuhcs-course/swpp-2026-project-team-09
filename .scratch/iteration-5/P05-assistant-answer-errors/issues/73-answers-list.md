@@ -17,13 +17,13 @@ Native files: none. Releases: the main server. The app draws the list in a later
 - `main-server/README.md` documents the capability and its fields.
 - **Per write site:**
 
-| Site | `answer` (every app) | `answers` |
-|---|---|---|
-| a planner, a menu found | the new answer | replaces the same request or is added |
-| a Lookup (day, way, hours, Friend, study nearby, tutorial's order, menu not found, 관정 closed) | null | kept |
-| a meal invited to, a meal over for today | null, `clears` | that request leaves |
-| canceling a Quest (the button stands alone) | null | emptied |
-| picking Friends, the meal planned again after a seat | the answer changed | changed in its place |
+| Site                                                                                            | `answer` (every app) | `answers`                             |
+| ----------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------- |
+| a planner, a menu found                                                                         | the new answer       | replaces the same request or is added |
+| a Lookup (day, way, hours, Friend, study nearby, tutorial's order, menu not found, 관정 closed) | null                 | kept                                  |
+| a meal invited to, a meal over for today                                                        | null, `clears`       | that request leaves                   |
+| canceling a Quest (the button stands alone)                                                     | null                 | emptied                               |
+| picking Friends, the meal planned again after a seat                                            | the answer changed   | changed in its place                  |
 
 - **`select.key`**: for an app that says `answers`, which request's answer holds the plan chosen (the last that does).
 - **`context.answers`**: the conditions of every answer on screen, in step order; the model reads each one other than `conditions` as `[Another step on screen: …]`. A follow-up replans one PlanInput as before.
@@ -56,4 +56,3 @@ Known limit: two requests of one kind and day share a key, and the second replac
 
 - Agent time: about 12 more minutes for the review after the PR opened: merging `5.0/Main` in, the README, and three fixes (`clears` beside a withdrawal, the recalculation's key, `reviseAnswer` in place). An estimate from this session's transcript (gaps under 5 minutes), split by hand from the work on ticket 74 done beside it. Its 12 pinned integration files ran in the background for about 40 minutes besides.
 - Tokens: input about 15M, nearly all cache reads (under 0.05M cache writes, under 100 uncached); output about 25k. No subagents.
-

@@ -15,6 +15,7 @@
  * 2026-11-15  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
@@ -187,6 +188,15 @@ export class GlobalEventsService {
     return rankedSearchCounts(this.prisma, search, now);
   }
 
+  // The published event of that id if it has not ended at `now`, as the User's list serves it; null otherwise.
+  async publishedNotEnded(id: string, now: Date): Promise<PublishedGlobalEventDto | null> {
+    const event = await this.prisma.globalEvent.findFirst({
+      where: { id, state: GlobalEventState.published, AND: [notEnded(now)] },
+      include: WITH_OWN_POST,
+    });
+    return event === null ? null : toPublishedGlobalEventDto(event);
+  }
+
   // The events among `ids` that are published, as the User's list serves them, in the order of `ids`.
   async publishedAmong(ids: readonly string[]): Promise<PublishedGlobalEventDto[]> {
     const events = await this.prisma.globalEvent.findMany({
@@ -276,6 +286,8 @@ export class GlobalEventsService {
       where: { id, version, state: stored.state },
       data: {
         ...change,
+        // An Administrator's start is a time they chose (P05-130).
+        ...(change.startsAt === undefined ? {} : { timeOfDayKnown: true }),
         ...(changed.state === GlobalEventState.published ? { publicationRoute: PublicationRoute.administrator } : {}),
         version: { increment: 1 },
       },

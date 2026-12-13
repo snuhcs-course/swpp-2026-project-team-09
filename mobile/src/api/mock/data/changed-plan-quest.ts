@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-14  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest } from '@/api/types';
@@ -54,7 +55,6 @@ export const CHANGED_PLAN_QUEST: Quest = {
       },
       cancelled: false,
       completion: 'by_time',
-      done: false,
       ended: false,
     },
   ],

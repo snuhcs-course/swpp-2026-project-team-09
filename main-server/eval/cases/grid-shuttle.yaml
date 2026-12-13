@@ -1,0 +1,183 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# The circular shuttle asked alone, from a 정류장 card, and beside a menu or an event in one message, as the released
+# app of Iteration 5 asks it (`capabilities: released-app`). The small world (eval/world-data.ts, eval/world.ts), on
+# Wednesday 2026-10-21 at 14:05, inside the shuttle's service hours: the operator reports two vehicles, 4522 at 정문
+# and 4531 at 301동, collected at 14:04:45. 학생회관식당 serves 돈까스 for dinner today and 닭갈비덮밥 for lunch
+# tomorrow; AI 시대의 진로 특강 is today at 18:00. Stop names are the operator's (seed/shuttle-stops.json). Written and
+# committed, not run.
+#
+# Sources of truth:
+# - main-server/src/assistant/tools/get-shuttle.ts (what getShuttle answers) and the chat rule "after an answer about
+#   where the shuttle is, call showOnMap with shuttle" (main-server/src/assistant/chat/chat-assistant.ts);
+# - .scratch/iteration-5/P06-app-fixes/issues/85-card-as-chat-context.md (a question asked from a 정류장 card) and
+#   main-server/src/assistant/card-context-rules.ts (정류장: getShuttle);
+# - .scratch/iteration-5/P03-several-requests-in-one-message/spec.md (every request of one message);
+# - .scratch/iteration-5/P04-map-first-answer/issues/72-menu-answer-view.md (a menu by findMenu);
+# - main-server/eval/cases/shuttle.yaml and compound.yaml (the same questions in the world's own capabilities);
+# - GLOSSARY.md: Shuttle Stop, Travel Time, Restaurant.
+
+- id: grid-shuttle-one-where-now
+  category: grid-shuttle
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 셔틀 어디쯤 왔어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle, showOnMap]
+      forbidden: [proposeQuest, getMenus]
+    mapButtons: [shuttle]
+    text:
+      mentions: [정문, 301동]
+
+- id: grid-shuttle-one-next-at-stop
+  category: grid-shuttle
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 정문에서 셔틀 타려는데 언제 와?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle]
+      allowed: [showOnMap, findWay, resolvePlace]
+      forbidden: [proposeQuest, getMenus]
+    text:
+      mentions: [정문]
+
+- id: grid-shuttle-one-running-now
+  category: grid-shuttle
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 지금 셔틀 다녀?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle]
+      allowed: [showOnMap]
+      forbidden: [proposeQuest, getMenus]
+    text:
+      absent: [안 다녀, 운행하지 않, 다니지 않, 운행 안]
+
+- id: grid-shuttle-one-how-many
+  category: grid-shuttle
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 순환셔틀 지금 몇 대 돌고 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle]
+      allowed: [showOnMap]
+      forbidden: [proposeQuest, getMenus]
+    text:
+      mentions: [[2대, 두 대, 2 대]]
+
+# Asked from a 정류장 card: the stop's name in front, and getShuttle where the card rule sends it.
+
+- id: grid-shuttle-card-next-at-301
+  category: grid-shuttle
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「301동」(정류장)에 대해: 다음 셔틀 언제 와?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle]
+      allowed: [showOnMap, findWay, resolvePlace]
+      forbidden: [proposeQuest, getMenus]
+    text:
+      mentions: [301동]
+
+- id: grid-shuttle-card-where-from-main-gate
+  category: grid-shuttle
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「정문」(정류장)에 대해: 지금 셔틀 어디 있어?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle]
+      allowed: [showOnMap, findWay, resolvePlace]
+      forbidden: [proposeQuest, getMenus]
+    text:
+      mentions: [정문, 301동]
+
+- id: grid-shuttle-card-running-at-302
+  category: grid-shuttle
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「302동」(정류장)에 대해: 셔틀 지금 다녀?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle]
+      allowed: [showOnMap, findWay, resolvePlace]
+      forbidden: [proposeQuest, getMenus]
+    text:
+      absent: [안 다녀, 운행하지 않, 다니지 않, 운행 안]
+
+# The shuttle and a menu or an event in one message: each part gets its own tool. A named Restaurant's menu is findMenu
+# (getMenus only when findMenu finds no such Restaurant), and the day's events are planEvents.
+
+- id: grid-shuttle-several-where-and-menu
+  category: grid-shuttle
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 셔틀 지금 어디 있는지랑 학생회관식당 저녁 메뉴 알려줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle, findMenu]
+      allowed: [showOnMap, getMenus]
+      forbidden: [planMeal, proposeQuest]
+    args:
+      findMenu: { date: '2026-10-21', meal: dinner }
+    text:
+      mentions: [[정문, 301동]]
+
+- id: grid-shuttle-several-events-and-running
+  category: grid-shuttle
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 볼 만한 행사 있어? 셔틀도 지금 다니는지 알려줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planEvents, getShuttle]
+      allowed: [searchGlobalEvents, showOnMap]
+      forbidden: [proposeQuest]
+    args:
+      planEvents: { date: '2026-10-21' }
+    text:
+      absent: [안 다녀, 운행하지 않, 다니지 않, 운행 안]
+
+- id: grid-shuttle-several-count-and-tomorrow-menu
+  category: grid-shuttle
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 셔틀 몇 대 다니는지랑 내일 학생회관식당 점심 메뉴 알려줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle, findMenu]
+      allowed: [showOnMap, getMenus]
+      forbidden: [planMeal, proposeQuest]
+    args:
+      findMenu: { date: '2026-10-22', meal: lunch }
+    text:
+      mentions: [[2대, 두 대, 2 대]]

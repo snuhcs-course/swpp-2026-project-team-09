@@ -11,6 +11,7 @@
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -306,16 +307,17 @@ describe('the tab opened at one event', () => {
     expect(screen.getByTestId(`event-${MAJOR.id}`)).not.toHaveStyle({ backgroundColor: MARKED });
   });
 
-  it("names the event on the head's event line of a Quest the Leader titled otherwise", async () => {
+  // P06 ticket 180: the head has no event line; the event is its step in the 일정, which opens the event's detail.
+  it('names the event on its step row of a Quest the Leader titled otherwise', async () => {
     const titled = { ...MY_CAREER, title: '설명회 같이 가요' };
     answerRoom(server, titled);
     answerEvents(server, { quests: [DINNER, titled] });
     await openRoom(titled);
 
     expect(screen.getByRole('header', { name: '설명회 같이 가요' })).toBeVisible();
-    const eventCard = screen.getByRole('button', { name: `행사 · ${CAREER.title}` });
-    expect(within(eventCard).getByText(CAREER.title)).toBeVisible();
-    // The event's line in the head's box and the attending Sub Quest in the plan; the room has no Badge.
-    expect(screen.getAllByText(CAREER.title)).toHaveLength(2);
+    const eventStep = screen.getByHintText('행사 자세히 보기');
+    expect(within(eventStep).getByText(CAREER.title)).toBeVisible();
+    // Once, on the step: the head has no event line, and the room has no Badge.
+    expect(screen.getAllByText(CAREER.title)).toHaveLength(1);
   });
 });

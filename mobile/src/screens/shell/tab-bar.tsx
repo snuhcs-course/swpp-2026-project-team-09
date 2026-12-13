@@ -6,6 +6,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import type { BottomTabBarProps } from 'expo-router/tabs';
@@ -15,6 +16,7 @@ import { dismissKeyboard } from '@/hooks/use-keyboard-height';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomNav, type BottomNavItem, color, shadow } from '@/design-system';
 import { useBellCount } from '@/features/notifications/use-notices';
+import { noteAssistantOpened } from '@/telemetry';
 import { useAiRaised } from './ai-raised';
 import { navPaddingBottom } from './layout';
 import { useTabBarHiddenOnMain } from './main-tab-bar';
@@ -76,7 +78,12 @@ export function TabBar({ state, navigation }: BottomTabBarProps): ReactElement |
           if (route === 'main') {
             // The keyboard goes down with the input it was up for.
             dismissKeyboard();
-            setRaised(current === 'main' ? !raised : true);
+            const next = current === 'main' ? !raised : true;
+            // The Assistant opened by the bar (P08 ticket 18): only a raise of a lowered AI.
+            if (next && !raised) {
+              noteAssistantOpened('sheet_raised');
+            }
+            setRaised(next);
           }
           if (route !== current) {
             navigation.navigate(route);

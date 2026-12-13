@@ -13,6 +13,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type {
@@ -197,7 +198,7 @@ export function isSubQuest(value: unknown): value is SubQuest {
     isTextOrNull(field(value, 'endsAt')) &&
     isPlace(field(value, 'place')) &&
     (completion === 'by_time' || completion === 'by_hand') &&
-    ['attending', 'cancelled', 'done', 'ended'].every((name) => typeof field(value, name) === 'boolean')
+    ['attending', 'cancelled', 'ended'].every((name) => typeof field(value, name) === 'boolean')
   );
 }
 

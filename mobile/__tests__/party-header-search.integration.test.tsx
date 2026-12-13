@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { act } from '@testing-library/react-native';
@@ -108,7 +109,7 @@ describe('the room under 파티 만들기', () => {
     await user.press(screen.getByRole('button', { name: '파티 만들기' }));
     await pass(500);
 
-    expect(screen.getByRole('header', { name: '파티 만들기' })).toBeVisible();
+    expect(screen.getByRole('header', { name: '퀘스트 만들기' })).toBeVisible();
   });
 });
 

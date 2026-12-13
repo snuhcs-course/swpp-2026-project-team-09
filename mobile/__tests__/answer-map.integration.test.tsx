@@ -13,6 +13,7 @@
  * 2026-11-25  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { screen, within } from '@testing-library/react-native';
@@ -23,6 +24,7 @@ import { color, space, text } from '@/design-system';
 import * as answerCamera from '@/features/assistant/answer-camera';
 import * as projection from '@/map/projection';
 import { HEADER_HEIGHT } from '@/screens/main/answer/card-header';
+import { OPEN_EDGE } from '@/screens/main/answer/frame-card-parts';
 import { AI_INPUT as INPUT } from '@/screens/main/layout';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
@@ -254,7 +256,8 @@ const LOW_CARD =
   INPUT.height +
   space[2] +
   50 +
-  space[3] +
+  // The room over the main button, OPEN_EDGE (16) since P06 ticket 187, which raises low's edge by 4.
+  OPEN_EDGE +
   (space[3] + 2 * text.bodyLg.lineHeight + space[3]);
 
 function padding(cardHeight: number): object {

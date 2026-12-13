@@ -6,6 +6,8 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { ReactElement } from 'react';
@@ -21,6 +23,7 @@ import type { ShownAnswer } from '@/features/assistant/use-shown-answer';
 import { type JoinFlow, useJoinFlow } from '../../party/use-join-flow';
 import { type ActTold, type TellAct, useTellAct } from '../library/act-stage';
 import { type RowFourActions, useRowFourActions } from './row-four-actions';
+import { pressedAs } from './pressed-as';
 
 interface RowFourButtonsProps {
   shown: ShownAnswer;
@@ -78,9 +81,13 @@ function joinOf(plan: Plan, flow: JoinFlow): Pressed[] {
   return [
     {
       ...flow.stateOf(post),
-      onPress: () => {
-        flow.ask(post);
-      },
+      onPress: pressedAs(
+        'join',
+        () => {
+          flow.ask(post);
+        },
+        'party_find',
+      ),
     },
   ];
 }
@@ -145,7 +152,8 @@ function toldFor(props: RowFourButtonsProps, { actions, flow }: { actions: RowFo
   const { input } = answer;
   if (input.kind === 'new-quest') {
     const words = invitation.sending ? '올리는 중이에요' : '만들고 모집하기';
-    return { row: toldOf({ label: words, onPress: invitation.invite }, busy), more: null };
+    const onPress = pressedAs('create', invitation.invite, 'party_new');
+    return { row: toldOf({ label: words, onPress }, busy), more: null };
   }
   if (input.kind !== 'events' && input.kind !== 'quests') {
     return { row: null, more: null };
@@ -159,7 +167,8 @@ function toldFor(props: RowFourButtonsProps, { actions, flow }: { actions: RowFo
         shown.change(() => parties);
       },
     };
-    return { row: toldOf({ label: '여기로', onPress: invitation.invite }, busy, find), more };
+    const onPress = pressedAs('save', invitation.invite, 'event');
+    return { row: toldOf({ label: '여기로', onPress }, busy, find), more };
   }
   const [join] = joinOf(plan, flow);
   return join === undefined ? { row: toldOf(more, busy), more: null } : { row: toldOf(join, busy), more };

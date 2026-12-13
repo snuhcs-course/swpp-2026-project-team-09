@@ -7,6 +7,8 @@
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
  * 2026-11-26  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -14,7 +16,16 @@ import { type ReactElement, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { isRefusal } from '@/api/errors';
 import type { TimetableClass } from '@/api/types';
-import { Button, Dialog, ErrorState, FullScreenPanel, LoadingState, space, TextField, useToast } from '@/design-system';
+import {
+  Dialog,
+  ErrorState,
+  FloorButtons,
+  FullScreenPanel,
+  LoadingState,
+  space,
+  TextField,
+  useToast,
+} from '@/design-system';
 import {
   type ClassDraft,
   crossingLines,
@@ -22,11 +33,14 @@ import {
   EMPTY_DRAFT,
   EMPTY_SLOT,
   isReady,
+  NAME_TOO_LONG,
+  refusesName,
   type SlotDraft,
   withoutSlot,
 } from '@/features/timetable/class-form';
 import { type Timetable, useClassChanges, useTimetable } from '@/features/timetable/use-timetable';
 import { NOT_MOVED } from '@/features/timetable/use-versions';
+import { CLASS_NAME_LENGTH } from '@/features/timetable/version-checks';
 import { VersionsRefusal } from '@/features/timetable/versions';
 import { PlacePicker } from '../places/place-picker';
 import { CrossingWarning } from './class-fields';
@@ -46,6 +60,9 @@ function refusalWords(error: unknown): string {
   }
   if (isRefusal(error, 404, 'PLACE_NOT_FOUND')) {
     return '장소를 다시 골라 주세요';
+  }
+  if (refusesName(error)) {
+    return NAME_TOO_LONG;
   }
   return '저장하지 못했어요. 다시 시도해 주세요';
 }
@@ -131,19 +148,22 @@ interface FooterProps {
 function FormFooter({ editing, working, ready, onDelete, onSave }: FooterProps): ReactElement {
   const [asking, setAsking] = useState(false);
   return (
-    <View style={styles.footer}>
-      {editing ? (
-        <Button
-          disabled={working}
-          onPress={() => {
-            setAsking(true);
-          }}
-          size="lg"
-          variant="danger"
-        >
-          삭제
-        </Button>
-      ) : null}
+    <>
+      <FloorButtons
+        main={{ label: '저장', onPress: onSave, disabled: working || !ready }}
+        other={
+          editing
+            ? {
+                label: '삭제',
+                danger: true,
+                disabled: working,
+                onPress: () => {
+                  setAsking(true);
+                },
+              }
+            : null
+        }
+      />
       <DeleteDialog
         onClose={() => {
           setAsking(false);
@@ -151,12 +171,7 @@ function FormFooter({ editing, working, ready, onDelete, onSave }: FooterProps):
         onConfirm={onDelete}
         visible={asking}
       />
-      <View style={styles.saveSlot}>
-        <Button disabled={working || !ready} full onPress={onSave} size="lg">
-          저장
-        </Button>
-      </View>
-    </View>
+    </>
   );
 }
 
@@ -181,7 +196,7 @@ function FormFields({ draft, setDraft, crossings, onPickPlace }: FieldsProps): R
     <View style={styles.body}>
       <TextField
         label="과목명"
-        maxLength={30}
+        maxLength={CLASS_NAME_LENGTH}
         onChangeText={(name) => {
           setDraft((held) => ({ ...held, name }));
         }}
@@ -282,6 +297,4 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   body: { gap: 18, padding: space[4], paddingBottom: space[6] },
   slots: { gap: space[3] },
-  footer: { flexDirection: 'row', gap: space[2] },
-  saveSlot: { flex: 1 },
 });

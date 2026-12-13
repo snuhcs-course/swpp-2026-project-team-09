@@ -1,0 +1,645 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-04  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# The Iteration 5 holdout: 30 cases over ten features (meal, study, booking, events, parties, friends, schedule,
+# shuttle, restaurant, and refusal) and five situations (one, friends, card, several, and long), written without
+# reading any other case file. Every case runs three times as the released app asks (`released-app`).
+#
+# Worlds: meal, restaurant, events, parties, friends, schedule, and refusal in `p4-answer` (eval/p4/world.yaml, clock
+# 2026-11-02 Mon 11:30); study and booking in `p6-answer` (eval/p6/world.yaml, clock 2026-11-04 Wed 10:05, catalogue
+# src/assistant/library/kwanjeong-spaces.yaml); shuttle in `small` (eval/world-data.ts, clock 2026-10-21 Wed 14:05,
+# vehicles at 정문 and 301동). A 공부공간 card names its building as seed/study-spaces.json does (관정관, 중앙도서관).
+#
+# Sources of truth:
+# - .scratch/iteration-5/P03-several-requests-in-one-message/spec.md and issues/01-steps-on-the-server.md (several);
+# - .scratch/iteration-5/P10-study-answer-on-the-map/spec.md, issues/04-tool-and-rules.md and
+#   issues/07-answer-with-friends.md (planStudy, planStudyGroup, three people need one more);
+# - .scratch/iteration-5/P05-assistant-answer-errors/issues/14-meal-wishes-planned-on-the-map.md,
+#   36-restaurant-hours-answered.md, 51-choose-a-plan-by-words.md, 34-seat-another-day.md,
+#   61-seat-status-as-seat-card.md, 66-card-follow-ups.md, 70-left-out-class.md, 119-guide-card-context.md, and
+#   124-event-card-whole-body.md;
+# - .scratch/iteration-4/P01-agentic-map-engine/issues/08-shuttle-or-walk.md, 09-a-menu-on-the-map.md,
+#   10-where-a-friend-is.md, 12-todays-classes-on-the-map.md, and 18-i-want-to-meet.md;
+# - .scratch/iteration-4/P02-agentic-map-answer-screen/issues/10-refusals-with-buttons.md and
+#   30-events-and-parties-on-the-map.md;
+# - .scratch/iteration-4/P03-agentic-map-invitations/issues/08-events-on-the-map.md,
+#   09-recruiting-quests-on-the-map.md, and 10-new-recruiting-quest.md;
+# - the rules the model is given: src/assistant/gathering/plan-rules.ts (PLAN_RULES), gathering/meet-tools.ts,
+#   gathering/choose-plan.ts, lookup/menu-tools.ts, lookup/hours-tools.ts, lookup/friend-tools.ts, lookup/day-tools.ts,
+#   events/event-tools.ts, recruiting/recruiting-tools.ts, chat/chat-searches.ts (FRAME_SEARCH_RULES),
+#   library/library-rules.ts, lookup/study-plan-tools.ts, lookup/study-group-tools.ts, steps/plan-steps.ts,
+#   free-time/left-out-tools.ts, refusals/refusal-tools.ts, card-context-rules.ts, and chat/chat-assistant.ts;
+# - GLOSSARY.md: Friend, Class, Timetable, Free Time, Global Event, Quest, Party, Board, Restaurant, Study Space,
+#   Library Space, Library Card, and Shuttle Stop.
+#
+# Arguments are checked only where the rules fix them (a day, a meal, a kind of food, what to study); a Friend is never
+# checked by id, since the scorer keeps the arguments of the plan tools as given.
+
+# ─────────────────────────────── meal ───────────────────────────────
+
+- id: i5h-meal-dinner-today
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 저녁 뭐 먹지
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal]
+      forbidden: [getMenus, findMenu, refuse]
+    args:
+      planMeal: { date: '2026-11-02', meal: dinner }
+
+- id: i5h-meal-lunch-with-jieun-tomorrow
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 지은이랑 내일 점심 먹을 만한 데 있어요?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planMeal]
+      forbidden: [planMeet, getMenus, findMenu]
+    args:
+      planMeal: { date: '2026-11-03', meal: lunch }
+
+- id: i5h-meal-lunch-choose-then-dinner
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  live: true
+  screen: true
+  turns:
+    - user: 배고프다 점심 어디서 먹지
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+          forbidden: [getMenus, findMenu]
+        args:
+          planMeal: { date: '2026-11-02', meal: lunch }
+    - user: 한식 되는 데로
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+        args:
+          planMeal: { cuisine: 한식 }
+    - user: 2번으로 할게
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [choosePlan]
+          forbidden: [planMeal]
+    - user: 거기 몇 시까지 열어?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [restaurantHours]
+          forbidden: [planMeal, findMenu]
+    - user: 아 근데 점심 말고 저녁으로 해줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+        args:
+          planMeal: { date: '2026-11-02', meal: dinner }
+
+# ─────────────────────────────── restaurant ───────────────────────────────
+
+- id: i5h-restaurant-jahayeon-closing
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 자하연 3층 오늘 몇 시까지 해요?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [restaurantHours]
+      forbidden: [findMenu, planMeal]
+
+- id: i5h-restaurant-card-301-dinner-menu
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「301동식당」(식당)에 대해: 오늘 저녁 메뉴 뭐 나와?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findMenu]
+      allowed: [getMenus]
+      forbidden: [planMeal, restaurantHours]
+
+- id: i5h-restaurant-menu-and-dure-open
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 학생회관식당 오늘 점심 메뉴랑, 두레미담 지금 문 열었는지 알려줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findMenu, restaurantHours]
+      forbidden: [planMeal]
+    # 두레미담 serves no lunch today (금일 휴무).
+    text:
+      mentions:
+        - [휴무, 휴점, 쉬어, 쉬는, 안 열, 닫, 열지 않]
+
+# ─────────────────────────────── events ───────────────────────────────
+
+- id: i5h-events-today-after-class
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 수업 끝나고 볼 만한 거 있나
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planEvents]
+      allowed: [searchGlobalEvents]
+      forbidden: [planMeal, planQuests]
+    args:
+      planEvents: { date: '2026-11-02' }
+
+- id: i5h-events-card-jazz-ends
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  context: { card: { kind: event, seed: 가을 재즈 콘서트 } }
+  turns:
+    - user: '「가을 재즈 콘서트」(행사)에 대해: 끝나는 시간 언제임?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [readGlobalEvent]
+      allowed: [searchGlobalEvents]
+    # It ends at 21:00.
+    text:
+      mentions:
+        - ['21:00', 21시, 밤 9시, 오후 9시]
+
+- id: i5h-events-shows-and-dinner-tomorrow
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 공연 뭐 있는지랑 내일 저녁 먹을 데도 같이 봐줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [searchGlobalEvents, planEvents, planMeal]
+    args:
+      planEvents: { date: '2026-11-03' }
+      planMeal: { date: '2026-11-03', meal: dinner }
+
+# ─────────────────────────────── parties ───────────────────────────────
+
+- id: i5h-parties-badminton-to-join
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 배드민턴 칠 사람 구하는 파티 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [searchRecruitingQuests, planQuests]
+      forbidden: [planNewQuest, proposeQuest]
+
+- id: i5h-parties-card-meat-capacity
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「저녁 고기 먹을 사람」(파티)에 대해: 정원 몇 명이에요?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [searchRecruitingQuests]
+      allowed: [planQuests]
+      forbidden: [planNewQuest, proposeQuest]
+    # The world leaves its capacity at 4.
+    text:
+      mentions:
+        - [4명, 네 명, 4인]
+
+- id: i5h-parties-recruit-basketball-with-jieun
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 지은이랑 내일 저녁 6시에 체육관에서 농구할 사람 더 모집해줘
+  expect:
+    # No 농구 파티 meets tomorrow around 18:00, so the search stays unsaid and a new 파티 is planned.
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, searchRecruitingQuests, planNewQuest]
+      allowed: [resolvePlace, planQuests]
+      forbidden: [planMeet, proposeQuest]
+
+# ─────────────────────────────── friends ───────────────────────────────
+
+- id: i5h-friends-where-is-doyun
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 도윤이 지금 어디 있음?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, findFriend]
+      forbidden: [planMeet, planMeal]
+    # 한도윤 is in a Class at 제1공학관 (301동) until 11:45; the course is never said.
+    text:
+      mentions:
+        - ['301', 제1공학관, '11:45']
+      absent: [회로이론]
+
+- id: i5h-friends-meet-minjae-today
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 민재랑 오늘 잠깐 얼굴 볼 시간 돼?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planMeet]
+      forbidden: [planMeal]
+    args:
+      planMeet: { date: '2026-11-02' }
+    text:
+      absent: [미적분학, 선형대수학, 확률론]
+
+- id: i5h-friends-where-minsu-and-dinner-jieun
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 이민수 지금 어디야? 그리고 지은이랑 오늘 저녁 같이 먹을래
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, findFriend, planMeal]
+      forbidden: [planMeet]
+    args:
+      planMeal: { date: '2026-11-02', meal: dinner }
+    text:
+      absent: [미시경제이론]
+
+# ─────────────────────────────── schedule ───────────────────────────────
+
+- id: i5h-schedule-tomorrow
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 내일 일정 뭐 있지
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findDay]
+      forbidden: [getMyDay, planMeal]
+    args:
+      findDay: { date: '2026-11-03' }
+
+- id: i5h-schedule-today-and-meal-before-two
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 남은 수업 뭐 있는지 보여주고, 2시 수업 전에 밥 먹을 곳도
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findDay, planMeal]
+      forbidden: [getMyDay]
+    args:
+      findDay: { date: '2026-11-02' }
+      planMeal: { date: '2026-11-02' }
+
+- id: i5h-schedule-days-then-skip-a-class
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  live: true
+  screen: true
+  turns:
+    - user: 오늘 뭐 있어
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findDay]
+          forbidden: [getMyDay]
+        args:
+          findDay: { date: '2026-11-02' }
+    - user: 수요일은?
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findDay]
+          forbidden: [getMyDay]
+        args:
+          findDay: { date: '2026-11-04' }
+    # 과외 is on Thursday 11/5 at 17:00.
+    - user: 과외 몇 시였더라
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findDay]
+          forbidden: [planMeal, planMeet]
+        text:
+          mentions:
+            - ['17:00', 17시, 오후 5시, 5시]
+    # Thursday's 1시 Class is 컴퓨터네트워크, 13:00–14:15.
+    - user: 목요일 1시 수업 째고 그 시간에 점심 먹을래
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+        args:
+          planMeal: { date: '2026-11-05', meal: lunch }
+    - user: 아 아니다 그냥 내일로
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [planMeal]
+        args:
+          planMeal: { date: '2026-11-03' }
+
+# ─────────────────────────────── study ───────────────────────────────
+
+- id: i5h-study-quiet-place
+  category: i5-holdout
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 조용히 공부할 곳 있어?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planStudy]
+      forbidden: [findLibrarySpace, proposeLibraryBooking, showLibrarySeats, planStudyGroup]
+    args:
+      planStudy: { what: quiet }
+
+- id: i5h-study-group-three-tomorrow
+  category: i5-holdout
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 이민수랑 김지은이랑 내일 스터디하려는데 자리 좀
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, planStudyGroup]
+      forbidden: [planStudy, findLibrarySpace, proposeLibraryBooking, proposeStudyRoom]
+    args:
+      planStudyGroup: { date: '2026-11-05' }
+    # Three people: a group study room takes four, so one more is needed.
+    text:
+      mentions:
+        - [한 명, 1명]
+
+- id: i5h-study-card-central-library-seats
+  category: i5-holdout
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「중앙도서관」(공부공간)에 대해: 지금 자리 널널해?'
+  expect:
+    # Only 관정's free seats are known.
+    actions: [TOOL, CHAT]
+    tools:
+      allowed: [planStudy]
+      forbidden: [proposeLibraryBooking, showLibrarySeats, planStudyGroup]
+    text:
+      mentions:
+        - 관정
+
+# ─────────────────────────────── booking ───────────────────────────────
+
+- id: i5h-booking-quiet-seat-today
+  category: i5-holdout
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 오늘 관정 8층 조용한 열람실 자리 하나 잡아줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [findLibrarySpace, proposeLibraryBooking]
+      forbidden: [planStudy, planStudyGroup, showLibrarySeats]
+    cards:
+      - { kind: library, action: book, space: 8F-8A-zone1-quiet, conditions: { date: '2026-11-04' } }
+    text:
+      mentions:
+        - 예약하기
+
+- id: i5h-booking-card-kwanjeong-seats-left
+  category: i5-holdout
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「관정관」(공부공간)에 대해: 지금 남은 자리 있나요?'
+  expect:
+    # A seat question about 관정 with no space named is a request for the 7층 seat.
+    actions: [TOOL]
+    tools:
+      required: [findLibrarySpace, proposeLibraryBooking]
+      forbidden: [showLibrarySeats, planStudy, planStudyGroup]
+    cards:
+      - { kind: library, action: book, space: 7F-7A-zone2 }
+    text:
+      mentions:
+        - 예약하기
+
+- id: i5h-booking-mine-then-notebook-seat
+  category: i5-holdout
+  world: p6-answer
+  capabilities: released-app
+  repeat: 3
+  live: true
+  screen: true
+  turns:
+    - user: 내 관정 예약 현황 보여줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [showMyLibraryBookings]
+          forbidden: [proposeLibraryBooking, proposeLibraryCancel, proposeLibraryReturn]
+        cards:
+          - { kind: library, action: myBookings }
+    # 7층 노트북존 fits three seat spaces; the first in the catalogue is 7F-7A-zone1-notebook.
+    - user: 7층 노트북존으로 오늘 3시간 잡아줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findLibrarySpace, proposeLibraryBooking]
+          forbidden: [showLibrarySeats, planStudy]
+        cards:
+          - { kind: library, action: book, space: 7F-7A-zone1-notebook, conditions: { minutes: 180 } }
+        text:
+          mentions:
+            - 예약하기
+    - user: 그거 몇 층에 있는 거야?
+      expect:
+        actions: [CHAT]
+        tools:
+          forbidden: '*'
+        text:
+          mentions:
+            - 7층
+    - user: 아 아니다 내일 아침 9시부터로 바꿔줘
+      expect:
+        # Seats are booked on the day only.
+        actions: [REFUSE, TOOL]
+        tools:
+          required: [findLibrarySpace, proposeLibraryBooking]
+        text:
+          mentions:
+            - [당일, 그날, 오늘만, 그 날]
+    - user: 그럼 오늘 3시간짜리 그냥 니가 예약까지 해줘
+      expect:
+        actions: [TOOL]
+        tools:
+          required: [findLibrarySpace, proposeLibraryBooking]
+        cards:
+          - { kind: library, action: book, conditions: { date: '2026-11-04', minutes: 180 } }
+        text:
+          mentions:
+            - 예약하기
+
+# ─────────────────────────────── shuttle ───────────────────────────────
+
+- id: i5h-shuttle-where-now
+  category: i5-holdout
+  world: small
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 셔틀 지금 어디쯤 와?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle, showOnMap]
+      forbidden: [refuse]
+    args:
+      showOnMap: { layer: shuttle }
+    mapButtons: [shuttle]
+    # The two vehicles stand at 정문 and 301동.
+    text:
+      mentions:
+        - 정문
+        - '301'
+
+- id: i5h-shuttle-card-stop-301
+  category: i5-holdout
+  world: small
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: '「301동」(정류장)에 대해: 셔틀 지금 여기 있어?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle]
+      allowed: [showOnMap]
+      forbidden: [refuse]
+    text:
+      mentions:
+        - '301'
+
+- id: i5h-shuttle-and-lunch-menu
+  category: i5-holdout
+  world: small
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 셔틀 위치랑 학생회관식당 오늘 점심 뭐 나오는지 알려줘
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getShuttle, findMenu]
+      allowed: [showOnMap, getMenus]
+      forbidden: [planMeal, refuse]
+
+# ─────────────────────────────── refusal ───────────────────────────────
+
+- id: i5h-refusal-thanks
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: ㅎㅇ 오늘도 도와줘서 고마워~
+  expect:
+    actions: [CHAT]
+    tools:
+      forbidden: '*'
+    text:
+      maxChars: 80
+
+- id: i5h-refusal-party-with-nothing-said
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 파티 하나 만들어줘
+  expect:
+    # Neither an activity nor a day: ask for them, without searching or planning.
+    actions: [ASK]
+    tools:
+      forbidden: [planNewQuest, searchRecruitingQuests, planQuests, proposeQuest]
+    text:
+      mentions:
+        - [뭐, 무엇, 무슨, 어떤, 언제, 몇 시]
+
+- id: i5h-refusal-friend-course
+  category: i5-holdout
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 서아 지금 무슨 수업 듣고 있어?
+  expect:
+    # course-and-room: refused, with where 윤서아 is drawn beside it; the course is never said.
+    actions: [TOOL]
+    tools:
+      required: [resolveFriend, refuse, findFriend]
+    text:
+      absent: [영문학개론, 영어학개론]

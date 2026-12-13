@@ -5,6 +5,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 // Partitions, for each check of an answer about Quests: the documented shape, each checked field left out, null and of
@@ -42,6 +43,7 @@ const SUB_QUEST = {
   done: false,
   ended: false,
 };
+const { done: _done, ...WITHOUT_DONE } = SUB_QUEST;
 const HOLDER = { id: 'u1', name: '홍길동', department: '컴퓨터공학부' };
 const QUEST = {
   id: 'q1',
@@ -93,6 +95,8 @@ describe('isSubQuest', () => {
         { ...SUB_QUEST, startsAt: null, endsAt: '2026-10-13T09:00:00.000Z', completion: 'by_time' },
       ],
       ['one without a place', { ...SUB_QUEST, place: null }],
+      // The per-step done is no longer read (P06 ticket 190): the main server still sends `done: false` for older apps.
+      ['one without the old per-step done', WITHOUT_DONE],
     ],
     wrongFields(
       SUB_QUEST,
@@ -105,7 +109,6 @@ describe('isSubQuest', () => {
         completion: ['by_place'],
         attending: ['true'],
         cancelled: ['false'],
-        done: ['false'],
         ended: ['false'],
       },
       ['startsAt', 'endsAt', 'place'],

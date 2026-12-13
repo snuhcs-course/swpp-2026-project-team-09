@@ -2,14 +2,16 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { MockLanguageModelV4 } from 'ai/test';
 import { z } from 'zod';
 import { settingsSchema } from '../src/common/settings.js';
-import { askForTopics, normalisedTopic } from '../src/interests/topics.js';
+import { LIST_TOPICS } from '../src/interests/list.js';
+import { checkedNames, listTopicsOfItem, listTopicsOfWords, normalisedTopic } from '../src/interests/topics.js';
 
-// The normaliser, and the topics call over a stand-in model.
+// The normaliser, and the list topics calls over a stand-in model.
 
 type Result = Awaited<ReturnType<MockLanguageModelV4['doGenerate']>>;
 
@@ -40,36 +42,64 @@ describe('normalisedTopic', () => {
   });
 });
 
-describe('askForTopics', () => {
-  it('answers the topics normalised, each once', async () => {
-    const model = answering(topicsAnswer('채용', '#AI', 'ai'));
+describe('listTopicsOfItem', () => {
+  it('answers list names, each once', async () => {
+    const model = answering(topicsAnswer('진로·취업', '진로·취업 ', '창업'));
 
-    expect(await askForTopics(model, '2026 하반기 채용박람회', [], LIMITS)).toEqual(['채용', 'ai']);
+    expect((await listTopicsOfItem(model, '2026 하반기 채용박람회', LIST_TOPICS, LIMITS)).value).toEqual([
+      '진로·취업',
+      '창업',
+    ]);
   });
 
-  it('gives the model the text and the topics in use', async () => {
-    const model = answering(topicsAnswer('채용'));
+  it('gives the model the text and the whole list with its meanings', async () => {
+    const model = answering(topicsAnswer());
 
-    await askForTopics(model, '커리어 페어', ['채용', '운동'], LIMITS);
+    await listTopicsOfItem(model, '커리어 페어', LIST_TOPICS, LIMITS);
 
-    const [call] = model.doGenerateCalls;
-    const prompt = JSON.stringify(call?.prompt);
-    expect(prompt).toContain('Topics in use: 채용, 운동');
-    expect(prompt).toContain('커리어 페어');
-    expect(prompt).toContain('채용박람회, 커리어 페어, and 기업 설명회 are all 채용');
+    const prompt = JSON.stringify(model.doGenerateCalls[0]?.prompt);
+    expect(prompt).toContain('Text:\\n커리어 페어');
+    expect(prompt).toContain('Give zero to 3 names');
+    for (const { name, meaning } of LIST_TOPICS) {
+      expect(prompt).toContain(`- ${name}: ${meaning}`);
+    }
   });
 
   it.each([
     ['no topic', topicsAnswer()],
-    ['six topics', topicsAnswer('가', '나', '다', '라', '마', '바')],
-    ['a topic with a space', topicsAnswer('커리어 페어')],
-    ['a topic of 21 characters', topicsAnswer('가'.repeat(21))],
+    ['a name outside the list', topicsAnswer('운동', '배드민턴')],
+    ['four names', topicsAnswer('운동', '봉사', '환경', '게임')],
   ])('answers none for %s', async (_, text) => {
-    expect(await askForTopics(answering(text), '행사', [], LIMITS)).toEqual([]);
+    expect((await listTopicsOfItem(answering(text), '행사', LIST_TOPICS, LIMITS)).value).toEqual([]);
   });
 
   it('throws when the answer is not of the schema', async () => {
-    await expect(askForTopics(answering('["채용"]'), '행사', [], LIMITS)).rejects.toThrow();
+    await expect(listTopicsOfItem(answering('["운동"]'), '행사', LIST_TOPICS, LIMITS)).rejects.toThrow();
+  });
+});
+
+describe('listTopicsOfWords', () => {
+  it('reads the words a User typed against the list, and takes at most two names', async () => {
+    const one = answering(topicsAnswer('운동'));
+
+    expect((await listTopicsOfWords(one, '축구', LIST_TOPICS, LIMITS)).value).toEqual(['운동']);
+    expect(JSON.stringify(one.doGenerateCalls[0]?.prompt)).toContain('Words: 축구');
+    expect(
+      (await listTopicsOfWords(answering(topicsAnswer('운동', '친목·축제', '게임')), '축구', LIST_TOPICS, LIMITS))
+        .value,
+    ).toEqual([]);
+  });
+});
+
+describe('checkedNames', () => {
+  it('trims names and keeps the order given', () => {
+    expect(checkedNames([' 봉사', '환경'], LIST_TOPICS, 3)).toEqual(['봉사', '환경']);
+  });
+});
+
+describe('LIST_TOPICS', () => {
+  it('holds the 22 approved topics, each named once', () => {
+    expect(new Set(LIST_TOPICS.map(({ name }) => name)).size).toBe(22);
   });
 });
 
@@ -84,5 +114,15 @@ describe('TOPICS_TICK_SECONDS', () => {
 
   it.each(['-1', '3601', '1.5', 'often', '', ' '])('refuses "%s"', (value) => {
     expect(tick.safeParse(value).success).toBe(false);
+  });
+});
+
+describe('TOPICS_RELIST', () => {
+  const relist = settingsSchema.shape.TOPICS_RELIST;
+
+  it('is off when unset, and takes on and off only', () => {
+    expect(z.object({ TOPICS_RELIST: relist }).parse({})).toEqual({ TOPICS_RELIST: false });
+    expect(relist.parse('on')).toBe(true);
+    expect(relist.safeParse('true').success).toBe(false);
   });
 });

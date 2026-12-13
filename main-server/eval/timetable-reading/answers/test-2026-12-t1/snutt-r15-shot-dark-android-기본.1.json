@@ -1,0 +1,246 @@
+{
+  "options": {
+    "layoutThinking": true,
+    "parallel": false,
+    "fadeReask": true
+  },
+  "screenshot": "snutt-r15-shot-dark-android-기본",
+  "model": "claude-haiku-5-5",
+  "mode": "picture",
+  "mapped": true,
+  "ms": 8846,
+  "times": {
+    "findingMs": 675,
+    "modelMs": 8170,
+    "checksMs": 1
+  },
+  "inputTokens": 9153,
+  "outputTokens": 1606,
+  "reasoningTokens": 953,
+  "callsThatThought": 1,
+  "calls": 2,
+  "answer": {
+    "title": "r15",
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "16:00",
+        "end": "17:50",
+        "nameLines": ["약학개론"],
+        "name": "약학개론",
+        "room": "20-101",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "15:00",
+        "end": "18:50",
+        "nameLines": ["약학실습 4"],
+        "name": "약학실습 4",
+        "room": "21-424",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "10:00",
+        "end": "11:50",
+        "nameLines": ["병리학(심화)"],
+        "name": "병리학(심화)",
+        "room": "143-102",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "13:00",
+        "end": "15:50",
+        "nameLines": ["의약화학 2", "(심화)"],
+        "name": "의약화학 2 (심화)",
+        "room": "143-101",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "09:00",
+        "end": "11:50",
+        "nameLines": ["제제학과", "약물동태학의", "기초"],
+        "name": "제제학과 약물동태학의 기초",
+        "room": "143-101",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "13:00",
+        "end": "15:50",
+        "nameLines": ["분자종양생물", "학"],
+        "name": "분자종양생물학",
+        "room": "20-103",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "16:00",
+        "end": "17:50",
+        "nameLines": ["특수환자군", "약료학"],
+        "name": "특수환자군 약료학",
+        "room": "20-102",
+        "cut": false
+      },
+      {
+        "day": "금",
+        "start": "15:00",
+        "end": "18:50",
+        "nameLines": ["약학실습 8"],
+        "name": "약학실습 8",
+        "room": "21-424",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": "r15",
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18"],
+      "blocks": [
+        {
+          "number": 1,
+          "day": "월",
+          "start": "16:00",
+          "end": "17:50"
+        },
+        {
+          "number": 2,
+          "day": "화",
+          "start": "15:00",
+          "end": "18:50"
+        },
+        {
+          "number": 3,
+          "day": "수",
+          "start": "10:00",
+          "end": "11:50"
+        },
+        {
+          "number": 4,
+          "day": "수",
+          "start": "13:00",
+          "end": "15:50"
+        },
+        {
+          "number": 5,
+          "day": "목",
+          "start": "9:00",
+          "end": "11:50"
+        },
+        {
+          "number": 6,
+          "day": "목",
+          "start": "13:00",
+          "end": "15:50"
+        },
+        {
+          "number": 7,
+          "day": "목",
+          "start": "16:00",
+          "end": "17:50"
+        },
+        {
+          "number": 8,
+          "day": "금",
+          "start": "15:00",
+          "end": "18:50"
+        }
+      ]
+    },
+    "text": {
+      "title": "r15",
+      "blocks": [
+        {
+          "number": 1,
+          "nameLines": ["약학개론"],
+          "name": "약학개론",
+          "room": "20-101",
+          "end": null
+        },
+        {
+          "number": 2,
+          "nameLines": ["약학실습 4"],
+          "name": "약학실습 4",
+          "room": "21-424",
+          "end": null
+        },
+        {
+          "number": 3,
+          "nameLines": ["병리학(심화)"],
+          "name": "병리학(심화)",
+          "room": "143-102",
+          "end": null
+        },
+        {
+          "number": 4,
+          "nameLines": ["의약화학 2", "(심화)"],
+          "name": "의약화학 2 (심화)",
+          "room": "143-101",
+          "end": null
+        },
+        {
+          "number": 5,
+          "nameLines": ["제제학과", "약물동태학의", "기초"],
+          "name": "제제학과 약물동태학의 기초",
+          "room": "143-101",
+          "end": null
+        },
+        {
+          "number": 6,
+          "nameLines": ["분자종양생물", "학"],
+          "name": "분자종양생물학",
+          "room": "20-103",
+          "end": null
+        },
+        {
+          "number": 7,
+          "nameLines": ["특수환자군", "약료학"],
+          "name": "특수환자군 약료학",
+          "room": "20-102",
+          "end": null
+        },
+        {
+          "number": 8,
+          "nameLines": ["약학실습 8"],
+          "name": "약학실습 8",
+          "room": "21-424",
+          "end": null
+        }
+      ]
+    },
+    "idText": null,
+    "reasked": {},
+    "again": 0
+  }
+}

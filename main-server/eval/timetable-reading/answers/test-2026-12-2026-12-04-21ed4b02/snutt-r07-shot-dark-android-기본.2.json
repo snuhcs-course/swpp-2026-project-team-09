@@ -1,0 +1,195 @@
+{
+  "screenshot": "snutt-r07-shot-dark-android-기본",
+  "model": "anthropic/claude-haiku-5.5",
+  "modelIds": ["anthropic/claude-haiku-5.5"],
+  "systemPrompts": ["4f4fa3f09d45", "164650027269"],
+  "promptVersion": "8d49a9bd2ea5",
+  "commit": "21ed4b0298d3b4ab9fdf18b8fac42b07c7301599",
+  "ms": 9776,
+  "inputTokens": 9004,
+  "outputTokens": 2887,
+  "calls": 2,
+  "mode": "picture",
+  "mapped": true,
+  "sides": [null, null, null, null, null, null, null, null],
+  "findingMs": 103,
+  "modelMs": 9673,
+  "answer": {
+    "title": "r7",
+    "axis": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24"
+    ],
+    "blocks": [
+      {
+        "day": "월",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["음악론입문"],
+        "name": "음악론입문",
+        "room": "83-604",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "12:30",
+        "end": "13:45",
+        "nameLines": ["예술의 가치와", "비평"],
+        "name": "예술의 가치와 비평",
+        "room": "8-B101",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "15:30",
+        "end": "18:20",
+        "nameLines": ["미학졸업논문", "지도"],
+        "name": "미학졸업논문 지도",
+        "room": "8-301",
+        "cut": false
+      },
+      {
+        "day": "화",
+        "start": "12:30",
+        "end": "13:45",
+        "nameLines": ["페미니즘", "미학과 예술"],
+        "name": "페미니즘 미학과 예술",
+        "room": "6-106",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["음악론입문"],
+        "name": "음악론입문",
+        "room": "83-604",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "12:30",
+        "end": "13:45",
+        "nameLines": ["예술의 가치와", "비평"],
+        "name": "예술의 가치와 비평",
+        "room": "8-B101",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "12:30",
+        "end": "13:45",
+        "nameLines": ["페미니즘", "미학과 예술"],
+        "name": "페미니즘 미학과 예술",
+        "room": "6-106",
+        "cut": false
+      },
+      {
+        "day": "금",
+        "start": "14:00",
+        "end": "16:50",
+        "nameLines": ["한국예술사상"],
+        "name": "한국예술사상",
+        "room": "8-301",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "layout": {
+      "title": "r7",
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18"],
+      "blocks": [
+        { "number": 1, "day": "월", "start": "11:00", "end": "12:15" },
+        { "number": 2, "day": "월", "start": "12:30", "end": "13:45" },
+        { "number": 3, "day": "월", "start": "15:30", "end": "18:20" },
+        { "number": 4, "day": "화", "start": "12:30", "end": "13:45" },
+        { "number": 5, "day": "수", "start": "11:00", "end": "12:15" },
+        { "number": 6, "day": "수", "start": "12:30", "end": "13:45" },
+        { "number": 7, "day": "목", "start": "12:30", "end": "13:45" },
+        { "number": 8, "day": "금", "start": "14:00", "end": "16:50" }
+      ]
+    },
+    "text": {
+      "title": "r7",
+      "blocks": [
+        { "number": 1, "nameLines": ["음악론입문"], "name": "음악론입문", "room": "83-604" },
+        { "number": 2, "nameLines": ["예술의 가치와", "비평"], "name": "예술의 가치와 비평", "room": "8-B101" },
+        { "number": 3, "nameLines": ["미학졸업논문", "지도"], "name": "미학졸업논문 지도", "room": "8-301" },
+        { "number": 4, "nameLines": ["페미니즘", "미학과 예술"], "name": "페미니즘 미학과 예술", "room": "6-106" },
+        { "number": 5, "nameLines": ["음악론입문"], "name": "음악론입문", "room": "83-604" },
+        { "number": 6, "nameLines": ["예술의 가치와", "비평"], "name": "예술의 가치와 비평", "room": "8-B101" },
+        { "number": 7, "nameLines": ["페미니즘", "미학과 예술"], "name": "페미니즘 미학과 예술", "room": "6-106" },
+        { "number": 8, "nameLines": ["한국예술사상"], "name": "한국예술사상", "room": "8-301" }
+      ]
+    },
+    "idText": {
+      "title": "r7",
+      "blocks": [
+        { "number": 1, "start": "11:00", "nameLines": ["음악론입문"], "name": "음악론입문", "room": "83-604" },
+        {
+          "number": 2,
+          "start": "12:30",
+          "nameLines": ["예술의 가치와", "비평"],
+          "name": "예술의 가치와 비평",
+          "room": "8-B101"
+        },
+        {
+          "number": 3,
+          "start": "15:30",
+          "nameLines": ["미학졸업논문", "지도"],
+          "name": "미학졸업논문 지도",
+          "room": "8-301"
+        },
+        {
+          "number": 4,
+          "start": "12:30",
+          "nameLines": ["페미니즘", "미학과 예술"],
+          "name": "페미니즘 미학과 예술",
+          "room": "6-106"
+        },
+        { "number": 5, "start": "11:00", "nameLines": ["음악론입문"], "name": "음악론입문", "room": "83-604" },
+        {
+          "number": 6,
+          "start": "12:30",
+          "nameLines": ["예술의 가치와", "비평"],
+          "name": "예술의 가치와 비평",
+          "room": "8-B101"
+        },
+        {
+          "number": 7,
+          "start": "12:30",
+          "nameLines": ["페미니즘", "미학과 예술"],
+          "name": "페미니즘 미학과 예술",
+          "room": "6-106"
+        },
+        { "number": 8, "start": "14:00", "nameLines": ["한국예술사상"], "name": "한국예술사상", "room": "8-301" }
+      ]
+    },
+    "reasked": {},
+    "again": 0
+  }
+}

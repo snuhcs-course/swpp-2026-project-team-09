@@ -4,9 +4,12 @@
  * 2026-11-14  Opus 5.5   prompted by TaeHyun79
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { act } from '@testing-library/react-native';
+// React's act, not the testing library's: a second copy of the library, loaded through the `expo` mock, would take over
+// its matchers with a screen that never rendered (toBeOnTheScreen threw).
+import { act } from 'react';
 import type * as Expo from 'expo';
 
 // A phone behind `expo-notifications`, with the real push wrapper. A test file that uses it opts in:

@@ -25,6 +25,9 @@
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-11-29  Opus 5.5   prompted by fyoon46
+ * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  ******************************************************************************/
 
 import { createPrivateKey, createPublicKey } from 'node:crypto';
@@ -165,6 +168,13 @@ export const settingsSchema = z
       .enum(['on', 'off'])
       .default('off')
       .transform((value) => value === 'on'),
+    // Whether the step after a Collection publishes a sitting whose day is known but not its time of day, which the app
+    // shows as "시간 미정" and a 파티 gives a time of its own (P06 ticket 214). "off" keeps such sittings Drafts until
+    // the app that sets the time is released (P05-130).
+    DAY_ONLY_PUBLICATION: z
+      .enum(['on', 'off'])
+      .default('off')
+      .transform((value) => value === 'on'),
     // Whether the worker's schedule starts extra.snu's Collections, which it asks before each one. It stays off until
     // the rules that keep the same event from showing twice are on (infra/production/README.md).
     EXTRA_SNU_COLLECTION: z
@@ -191,14 +201,29 @@ export const settingsSchema = z
       .enum(['on', 'off'])
       .default('on')
       .transform((value) => value === 'on'),
-    JUDGEMENT_TIMEOUT_MS: count(60_000),
-    JUDGEMENT_MAX_OUTPUT_TOKENS: count(4000),
+    // A notice with twenty sittings quotes forty lines: set C's c-167 and c-300 ran past 6,000 tokens and 30 seconds, and
+    // an answer cut off is no answer.
+    JUDGEMENT_TIMEOUT_MS: count(120_000),
+    JUDGEMENT_MAX_OUTPUT_TOKENS: count(12_000),
     // How often, in seconds, the main server sends the Notifications whose time has come. 0 never sends them by itself,
     // so an empty value is refused rather than read as 0.
     NOTIFICATIONS_TICK_SECONDS: z.string().regex(/^\d+$/u).default('15').pipe(z.coerce.number<string>().max(3600)),
+    // Whether the minute's check sends party_closed for the 파티 whose time ended (P08 ticket 18). "off" in the tests,
+    // which run the check themselves, so that another file's clock cannot close their 파티.
+    PARTY_CLOSED_CHECK: z
+      .enum(['on', 'off'])
+      .default('on')
+      .transform((value) => value === 'on'),
     // How often, in seconds, the topics of new events and recruiting Quests are read (README.md: Interests). 0 never,
     // so an empty value is refused rather than read as 0.
     TOPICS_TICK_SECONDS: z.string().regex(/^\d+$/u).default('60').pipe(z.coerce.number<string>().max(3600)),
+    // Whether each topics step also reads again, a few at a time, what was given free topics before the fixed list
+    // (README.md: Interests): the watched interests, and the live events and recruiting Quests, without telling anyone.
+    // It rewrites stored topics, so it is "off" until the user turns it on.
+    TOPICS_RELIST: z
+      .enum(['on', 'off'])
+      .default('off')
+      .transform((value) => value === 'on'),
     // How the server prints its log: "text" is NestJS's coloured text, "json" one JSON line per entry, as Production's
     // log collector reads them (README.md: Logging). src/common/logger.ts reads it before the application is created.
     LOG_FORMAT: z.enum(['text', 'json']).default('text'),

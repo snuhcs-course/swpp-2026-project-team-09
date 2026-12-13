@@ -3,12 +3,14 @@
  *
  * 2026-11-01  Opus 5.5   prompted by TaeHyun79
  * 2026-11-21  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 import { z } from 'zod';
 import { casesIn, type EvalCase, loadCases, type WorldName } from '../cases.ts';
+import { type SuiteName, suiteCases } from '../i5/suite.ts';
 import { p5Suite } from '../p5/report.ts';
 import { revisedCases } from '../p5/revised.ts';
 
@@ -52,8 +54,20 @@ export function holdoutCases(cases: readonly EvalCase[], { wordings }: Holdout =
 }
 
 // What a run takes its cases from: its world's, or the holdout's, which no other path reaches. A run of P05's world runs
-// a revised case's revision and leaves the frozen case out (eval/p5/suite.yaml, `revised`).
-export function casesToRun({ world, holdout }: { world: WorldName; holdout?: true | undefined }): EvalCase[] {
+// a revised case's revision and leaves the frozen case out (eval/p5/suite.yaml, `revised`). A run of the Iteration 5
+// suite or its holdout takes the world's cases of that set (eval/i5/suite.ts).
+export function casesToRun({
+  world,
+  holdout,
+  suite,
+}: {
+  world: WorldName;
+  holdout?: true | undefined;
+  suite?: SuiteName | undefined;
+}): EvalCase[] {
+  if (suite !== undefined) {
+    return suiteCases(suite, world);
+  }
   const revised = world === 'p5' ? revisedCases(p5Suite()) : new Set<string>();
   const cases = casesIn(loadCases(), world).filter(({ id }) => !revised.has(id));
   return holdout === true ? holdoutCases(cases) : cases;

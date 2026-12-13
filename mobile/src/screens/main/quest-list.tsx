@@ -13,6 +13,8 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-05  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router, useLocalSearchParams } from 'expo-router';
@@ -43,6 +45,7 @@ import { listRows, LISTS, listsTop, type Room } from './layout';
 import { CollapseButton, RowWindow } from './list-parts';
 import type { MainMap } from './use-main-map';
 import type { Selection } from './use-selection';
+import { TourAnchor } from '@/features/tour/anchors';
 
 interface QuestListProps {
   map: MainMap;
@@ -171,10 +174,13 @@ function useAskedQuest(rows: readonly QuestRowView[] | undefined, press: (row: Q
 // and today's Quests, joined by the rail, in a window of up to three rows. Without a Quest it says so. The 새내기
 // 가이드's quests are not on it: the pill under the map opens them.
 export function QuestList({ map, selection, room }: QuestListProps): ReactElement {
-  const rows = useQuestRows().data;
+  const all = useQuestRows().data;
+  // A Quest the User marked done is off the map (P06 ticket 190), and off its list; the whole screen's 완료 still
+  // opens it here.
+  const rows = all?.filter(({ done }) => !done);
   const [open, setOpen] = useState(true);
   const press = usePress({ map, selection });
-  useAskedQuest(rows, press);
+  useAskedQuest(all, press);
   const { top } = useSafeAreaInsets();
   const shown = listRows(room, top).quests;
   return (
@@ -188,12 +194,14 @@ export function QuestList({ map, selection, room }: QuestListProps): ReactElemen
           open={open}
           pill="right"
         />
-        <QuestPill
-          count={rows === undefined ? null : rows.length}
-          onFullScreen={() => {
-            router.push('/quests');
-          }}
-        />
+        <TourAnchor name="map.quests">
+          <QuestPill
+            count={rows === undefined ? null : rows.length}
+            onFullScreen={() => {
+              router.push('/quests');
+            }}
+          />
+        </TourAnchor>
       </View>
       {open && rows !== undefined ? <Rows rows={questRows(rows, press)} shown={shown} /> : null}
     </View>

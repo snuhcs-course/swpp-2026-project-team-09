@@ -1,0 +1,163 @@
+{
+  "screenshot": "snutt-s10-save-dark-android-기본",
+  "model": "anthropic/claude-haiku-5.5",
+  "modelIds": ["anthropic/claude-haiku-5.5"],
+  "platforms": ["Anthropic", "Anthropic", "Anthropic"],
+  "systemPrompts": ["4f4fa3f09d45", "164650027269", "62c688df3c17"],
+  "promptVersion": "8d49a9bd2ea5",
+  "commit": "cd62c686973a8c18b363a4b791ed3abb22bb8850",
+  "ms": 21321,
+  "inputTokens": 13701,
+  "outputTokens": 4440,
+  "calls": 3,
+  "callLog": [
+    { "requests": ["HTTP 200"], "ended": "answered" },
+    { "requests": ["HTTP 200"], "ended": "answered" },
+    { "requests": ["HTTP 200"], "ended": "answered" }
+  ],
+  "mode": "picture",
+  "mapped": false,
+  "sides": [],
+  "findingMs": 85,
+  "modelMs": 21236,
+  "answer": {
+    "title": null,
+    "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"],
+    "blocks": [
+      {
+        "day": "화",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["컴퓨터 신기술", "특강"],
+        "name": "컴퓨터 신기술 특강",
+        "room": "302-209",
+        "cut": false
+      },
+      {
+        "day": "목",
+        "start": "11:00",
+        "end": "12:15",
+        "nameLines": ["컴퓨터 신기술", "특강"],
+        "name": "컴퓨터 신기술 특강",
+        "room": "302-209",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "13:00",
+        "end": "14:15",
+        "nameLines": ["음악과 사회"],
+        "name": "음악과 사회",
+        "room": "220-203",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "13:00",
+        "end": "14:15",
+        "nameLines": ["음악과 사회"],
+        "name": "음악과 사회",
+        "room": "220-203",
+        "cut": false
+      },
+      {
+        "day": "월",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": ["소프트웨어", "개발의 원리와", "실습"],
+        "name": "소프트웨어 개발의 원리와 실습",
+        "room": "302-311-1",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "15:30",
+        "end": "16:45",
+        "nameLines": ["소프트웨어", "개발의 원리와", "실습"],
+        "name": "소프트웨어 개발의 원리와 실습",
+        "room": "302-311-1",
+        "cut": false
+      },
+      {
+        "day": "수",
+        "start": "19:00",
+        "end": "20:50",
+        "nameLines": ["소프트웨어", "개발의 원리와", "실습"],
+        "name": "소프트웨어 개발의 원리와 실습",
+        "room": "302-311-1",
+        "cut": false
+      }
+    ]
+  },
+  "raw": {
+    "whole": {
+      "title": null,
+      "axis": ["9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"],
+      "blocks": [
+        {
+          "day": "화",
+          "start": "11:00",
+          "end": "12:15",
+          "nameLines": ["컴퓨터 신기술", "특강"],
+          "name": "컴퓨터 신기술 특강",
+          "room": "302-209",
+          "cut": false
+        },
+        {
+          "day": "목",
+          "start": "11:00",
+          "end": "12:15",
+          "nameLines": ["컴퓨터 신기술", "특강"],
+          "name": "컴퓨터 신기술 특강",
+          "room": "302-209",
+          "cut": false
+        },
+        {
+          "day": "월",
+          "start": "13:00",
+          "end": "14:15",
+          "nameLines": ["음악과 사회"],
+          "name": "음악과 사회",
+          "room": "220-203",
+          "cut": false
+        },
+        {
+          "day": "수",
+          "start": "13:00",
+          "end": "14:15",
+          "nameLines": ["음악과 사회"],
+          "name": "음악과 사회",
+          "room": "220-203",
+          "cut": false
+        },
+        {
+          "day": "월",
+          "start": "15:30",
+          "end": "16:45",
+          "nameLines": ["소프트웨어", "개발의 원리와", "실습"],
+          "name": "소프트웨어 개발의 원리와 실습",
+          "room": "302-311-1",
+          "cut": false
+        },
+        {
+          "day": "수",
+          "start": "15:30",
+          "end": "16:45",
+          "nameLines": ["소프트웨어", "개발의 원리와", "실습"],
+          "name": "소프트웨어 개발의 원리와 실습",
+          "room": "302-311-1",
+          "cut": false
+        },
+        {
+          "day": "수",
+          "start": "19:00",
+          "end": "20:50",
+          "nameLines": ["소프트웨어", "개발의 원리와", "실습"],
+          "name": "소프트웨어 개발의 원리와 실습",
+          "room": "302-311-1",
+          "cut": false
+        }
+      ]
+    }
+  }
+}

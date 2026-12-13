@@ -1,0 +1,771 @@
+################################################################################
+# AI-generated with Claude
+#
+# 2026-12-03  Opus 5.5   prompted by fyoon46
+################################################################################
+
+# The second pass of the events labels, by an agent working alone (README.md, Labels). Kept as it was written; the
+# gold is in a file of its own.
+labeller: claude-agent-second
+labelledOn: 2026-12-03
+items:
+  - id: c-001
+    fits: {}
+    unclear:
+      사회·정치: 총장 선출 개편 방안을 공론화 | A university governance forum may or may not count as policy to a student.
+  - id: c-002
+    fits:
+      공연·음악: 제4회 HIP Class Concert
+    unclear: {}
+  - id: c-003
+    fits:
+      AI·코딩: 거리뷰 이미지(Street View Images)와 인공지능(AI)을 활용하여
+    unclear:
+      머신러닝: 컴퓨터 비전 기술을 통해 가로환경의 물리적 특성 | Computer vision is a method here; the subject is urban walkability.
+  - id: c-004
+    fits:
+      사회·정치: 'Nothing About Us Without Us: From Access to Leadership in Higher Education'
+    unclear: {}
+  - id: c-005
+    fits:
+      사회·정치: Korea, Japan, and the Pursuit of Status in the Indo-Pacific
+    unclear: {}
+  - id: c-006
+    fits:
+      책·글쓰기: 함께 소설과 시 창작을 공부할 수 있는 겨울 문학창작워크숍
+    unclear:
+      북한: 남북한의 작가들을 만나고 | The workshop is about writing, but defector writers lead it.
+  - id: c-007
+    fits:
+      사회·정치: '교직, 그리고 젠더: 직업으로서 교직과 젠더화된 노동'
+    unclear: {}
+  - id: c-008
+    fits:
+      환경: 물 재이용, 해수담수화 등 지속가능한 용수공급 전략
+    unclear:
+      과학·공학: 지속가능한 국가 첨단산업 메가프로젝트를 위한 용수공급 전략 | Water supply engineering versus a policy forum; students would split.
+  - id: c-009
+    fits:
+      논문·연구: 논문 준비부터 투고까지
+      논문: 논문 준비부터 투고까지
+    unclear: {}
+  - id: c-010
+    fits:
+      의료·생명: Digital healthcare for older adults
+    unclear: {}
+  - id: c-011
+    fits:
+      사회·정치: 'Intergenerational Learning in East Asia: Rethinking Lifelong Learning'
+    unclear: {}
+  - id: c-012
+    fits:
+      사회·정치: 압축적 근대성 - 문화한류와 학문한류
+    unclear: {}
+  - id: c-013
+    fits:
+      AI·코딩: 실제 연구데이터를 3주간 직접 분석했습니다
+    unclear:
+      과학·공학: 천문 데이터 (4팀) 은하의 특성·위치·속도로 별 생성률을 예측 | Astronomy is the data domain, not the focus of a data contest.
+      머신러닝: 별 생성률을 예측하고 해석하기 | Prediction suggests machine learning but the text never says so.
+  - id: c-014
+    fits:
+      논문·연구: 'jamovi를 활용한 통계분석: 이론·실습'
+    unclear: {}
+  - id: c-015
+    fits:
+      AI·코딩: Harnessing Foundation Models for Trustworthy Opportunistic AI in Medicine
+      의료·생명: Harnessing Foundation Models for Trustworthy Opportunistic AI in Medicine
+      머신러닝: deep learning can find disease signals
+    unclear: {}
+  - id: c-016
+    fits: {}
+    unclear:
+      역사·철학: AI 시대의 민속문화 | Folklore studies sits at the edge of Korean studies and history.
+  - id: c-017
+    fits:
+      AI·코딩: From 3D Vision to Embodied Intelligence
+      머신러닝: From 3D Vision to Embodied Intelligence
+      과학·공학: From 3D Vision to Embodied Intelligence
+    unclear: {}
+  - id: c-018
+    fits:
+      환경: 반달곰의 생태와 서식 실태
+    unclear: {}
+  - id: c-019
+    fits: {}
+    unclear: {}
+  - id: c-020
+    fits:
+      과학·공학: '통신에서 센싱으로: 분포형 광섬유 통신망을 활용한 안전망 구축'
+    unclear: {}
+  - id: c-021
+    fits:
+      사회·정치: 재정환경 변화와 정부의 재정관리과제
+      경제·금융: 재정환경 변화와 정부의 재정관리과제
+    unclear: {}
+  - id: c-022
+    fits: {}
+    unclear:
+      환경: 인문학과 사회과학의 관점에서 지속가능발전목표(SDGs)에 대해 다룹니다 | SDGs seen from the humanities, not ecology itself.
+  - id: c-023
+    fits:
+      역사·철학: 소프트웨어를 매개로 한 역사연구의 심화·확대·산학화
+    unclear:
+      AI·코딩: AI라는 호랑이 등에 올라타기 | AI is the tool, but the audience is history researchers.
+  - id: c-024
+    fits:
+      사회·정치: 북한의 체제·국방·외교·인권을 듣고
+      북한: 「우리가 몰랐던 북한」
+    unclear: {}
+  - id: c-026
+    fits:
+      의료·생명: Endotype-specific therapy for Obstructive Sleep Apnea
+    unclear: {}
+  - id: c-027
+    fits:
+      AI·코딩: 서울대학교 학생 팀들이 직접 개발한 AI Agent로 지능 대결
+    unclear:
+      머신러닝: 직접 개발한 AI Agent로 지능 대결 | AI agents need not involve machine learning in the plain sense.
+  - id: c-028
+    fits:
+      환경: 기후·환경경제학 신진 학자 세미나
+      경제·금융: 기후·환경경제학 신진 학자 세미나
+      기후: Frontiers in Climate and Environmental Economics
+    unclear: {}
+  - id: c-029
+    fits:
+      역사·철학: 고전의 탄생, 삼국유사
+    unclear:
+      책·글쓰기: 고전의 탄생, 삼국유사 | A history talk about a classic text; readers of literature might or might not care.
+  - id: c-030
+    fits:
+      역사·철학: 일본의 아시아태평양 전쟁사 다시 쓰기와 미디어
+    unclear: {}
+  - id: c-031
+    fits:
+      진로·취업: 2027 HD현대 채용 런치설명회 및 채용상담회
+      채용: 2027 HD현대 채용 런치설명회 및 채용상담회
+    unclear: {}
+  - id: c-032
+    fits:
+      진로·취업: Career Insights from the International Criminal Court (ICC)
+    unclear:
+      사회·정치: 국제법이나 국제형사사법 분야 | It is a career session, though the field is international law.
+      채용: 국제기구 진출 경로와 채용 과정 | It explains hiring paths but offers no openings.
+  - id: c-033
+    fits:
+      AI·코딩: 공정한 인공지능 관련 최근 연구들 (Recent Studies for Fair AI)
+      머신러닝: 인공지능 예측모형의 공정성을 측정하는 방법
+    unclear: {}
+  - id: c-034
+    fits:
+      과학·공학: 미래 혁신을 위한 산업기술의 발전 방향
+    unclear: {}
+  - id: c-035
+    fits:
+      역사·철학: 동시대 한국불교의 새로운 감각
+    unclear: {}
+  - id: c-036
+    fits:
+      진로·취업: 국방과학연구소 채용설명회
+      채용: 국방과학연구소 채용설명회
+    unclear: {}
+  - id: c-037
+    fits:
+      AI·코딩: Principle of Optimism for Optimal Reinforcement Learning
+      머신러닝: Principle of Optimism for Optimal Reinforcement Learning
+    unclear: {}
+  - id: c-038
+    fits:
+      외국어·교류: 외국인 유학생, 교환학생, 방문학생 및 한국인 학생
+      친목·축제: 학생들이 자유롭게 만나고 교류하며 잠시 쉬어갈 수 있는 HAPPY HOUR
+    unclear:
+      밥·맛집: 치킨버거와 채식 샐러드를 준비했습니다 | Free food is the hook of this week, but the event is a mixer.
+  - id: c-039
+    fits:
+      사회·정치: 「미래사회와 교육」(Future Society & Education)
+    unclear: {}
+  - id: c-040
+    fits:
+      의료·생명: 치의학/의학계의 최신 연구 동향과 비전을 공유하는
+    unclear: {}
+  - id: c-041
+    fits:
+      창업: IR Deck 작성법부터 투자계약서 실무까지
+    unclear: {}
+  - id: c-042
+    fits:
+      의료·생명: 탈모증의 진단과 치료
+    unclear: {}
+  - id: c-043
+    fits: {}
+    unclear:
+      사회·정치: 한일관계 개선과 상호이해 증진에 기여한 언론보도 | A journalism award ceremony; only some politics students would care.
+  - id: c-044
+    fits:
+      AI·코딩: 멀티오믹스 인공지능(AI)을 활용한 가상세포(Virtual Cell) 구현
+      의료·생명: 멀티오믹스 인공지능(AI)을 활용한 가상세포(Virtual Cell) 구현
+      머신러닝: 약물 반응 예측을 위한 표현학습
+    unclear: {}
+  - id: c-045
+    fits:
+      사회·정치: 스마트 제조기술의 도입 실태와 노동에 미치는 영향
+    unclear:
+      AI·코딩: 자동차 산업의 피지컬 AI 전환 실태와 쟁점 | AI is the subject only as it affects labour.
+  - id: c-046
+    fits:
+      환경: 기업의 물리적 기후위험 관리와 기후보험의 역할
+      기후: 기업의 물리적 기후위험 관리와 기후보험의 역할
+    unclear:
+      경제·금융: 기후보험 및 관련 정책 | Insurance is finance, but the frame is climate adaptation.
+  - id: c-047
+    fits:
+      사회·정치: 한국의 중장기 외교안보전략
+    unclear:
+      북한: 북한의 핵·미사일 위협 | North Korea is one of several themes of a diplomacy forum.
+  - id: c-048
+    fits:
+      사회·정치: 한국사회의 메타문제, 정치와 행정 관계
+    unclear: {}
+  - id: c-050
+    fits: {}
+    unclear:
+      경제·금융: 보이스피싱, 통장·카드 대여 | Avoiding scams is personal money in a loose sense.
+  - id: c-051
+    fits:
+      사회·정치: AX 시대, 교육의 대응과 발전
+    unclear:
+      AI·코딩: AI는 또 하나의 에듀테크가 아니다 | About education, with AI as the occasion.
+  - id: c-052
+    fits:
+      역사·철학: 19세기 조선 정치를 읽는 4가지 키워드
+    unclear: {}
+  - id: c-053
+    fits:
+      사회·정치: AI와 젠더
+      역사·철학: AI 신약 개발과 페미니스트 과학철학
+    unclear:
+      AI·코딩: AI 신약 개발과 페미니스트 과학철학 | A philosophy talk that takes AI drug discovery as its case.
+  - id: c-054
+    fits:
+      사회·정치: 동서독과 남북한 비교, 그 차이가 주는 함의
+      북한: 동서독과 남북한 비교, 그 차이가 주는 함의
+    unclear: {}
+  - id: c-055
+    fits:
+      사회·정치: 미중패권전쟁의 진화과정과 한국의 당면과제
+    unclear: {}
+  - id: c-056
+    fits:
+      사회·정치: 학령인구 감소 시대의 학교 체제 변화와 정책 대응 과제
+    unclear: {}
+  - id: c-057
+    fits:
+      외국어·교류: 외국인 유학생, 교환학생, 방문학생 및 한국인 학생
+      친목·축제: 다른 학생들과 자유롭게 교류하는 시간
+    unclear:
+      밥·맛집: 붕어빵, 군고구마, 군밤을 준비했습니다 | Snacks are offered, but the event is a mixer.
+  - id: c-058
+    fits:
+      창업: 'Zero to One : 창업에서 마주하는 고민들'
+    unclear: {}
+  - id: c-059
+    fits:
+      진로·취업: 전공을 고르지 마세요, 질문을 고르세요
+    unclear:
+      게임: 김기인(Kiin - Gen.G), 엄성현(UmTi - LCK) | Pro gamers speak, but on personal growth rather than games.
+  - id: c-060
+    fits:
+      공연·음악: 관객참여형 연극
+    unclear:
+      마음건강: 각자의 상실과 관련된 고유한 경험들 | A play about loss and grief, not counselling.
+      전시: 전시 일정 | 10:00 - 18:00 | The exhibition is a side part of a theatre piece.
+  - id: c-062
+    fits: {}
+    unclear:
+      역사·철학: 잊혀진 살인의 기록들 | The topic is barely described; likely historical records.
+  - id: c-063
+    fits:
+      의료·생명: Advancing Nursing in the Age of AI
+    unclear:
+      AI·코딩: 인공지능과 데이터 과학이 어떻게 형평성 있고 인간 중심적인 건강 혁신 | A nursing talk about AI impact rather than AI itself.
+  - id: c-064
+    fits:
+      과학·공학: 로봇을 직접 설계·제작하며
+    unclear:
+      만들기: 로봇을 직접 설계·제작하며 | Watching student-built robots compete is close to but not making.
+  - id: c-065
+    fits:
+      반도체: 2026 서울대학교 AI반도체 포럼
+      과학·공학: 2026 서울대학교 AI반도체 포럼
+    unclear:
+      AI·코딩: AI반도체 산업 및 최신 기술 동향 | AI chips are hardware; AI students may or may not care.
+  - id: c-066
+    fits:
+      봉사: 「제2회 만보[10,000보] 드림 챌린지」지원 봉사활동
+    unclear: {}
+  - id: c-067
+    fits:
+      창업: 베이스벤처스 이태양 대표 초청 창업 런치 토크
+    unclear: {}
+  - id: c-068
+    fits:
+      역사·철학: 불성(佛性)과 초목성불(草木成佛)설
+    unclear: {}
+  - id: c-070
+    fits: {}
+    unclear:
+      사회·정치: AI 시대, 대학에서 Academic Advising의 역할을 묻다 | A university education forum aimed mainly at staff.
+  - id: c-071
+    fits:
+      AI·코딩: AI와 대화하며 코드를 만들어 가는
+    unclear: {}
+  - id: c-072
+    fits:
+      AI·코딩: Self-Improving AI Agents and Domain Scaling
+      머신러닝: Self-Improving AI Agents and Domain Scaling
+    unclear: {}
+  - id: c-073
+    fits:
+      논문·연구: Nature Aging 논문 출판에 대해 세미나
+      논문: Nature Aging 논문 출판에 대해 세미나
+    unclear: {}
+  - id: c-074
+    fits:
+      친목·축제: 2026 FALL FIESTA
+      외국어·교류: 외국인 유학생, 교환학생, 방문학생 및 한국인 학생
+    unclear:
+      밥·맛집: 푸드트럭의 맛있는 간식 | The food truck is a draw, but the event is a festival mixer.
+  - id: c-075
+    fits:
+      미술·사진: 시각장애인 멘토와 학생들이 함께 만든 작업들
+      전시: 결과보고전 《나란히 다르게》
+    unclear: {}
+  - id: c-076
+    fits:
+      미술·사진: Dieter Rams and the Future of Industrial Design
+    unclear: {}
+  - id: c-077
+    fits:
+      의료·생명: 유전자변형 작물 상업화 30년과 유전자교정 작물의 새로운 미래
+    unclear: {}
+  - id: c-078
+    fits:
+      미술·사진: 융합 미디어 작품 공모전
+    unclear: {}
+  - id: c-079
+    fits:
+      책·글쓰기: 보들레르의 「창문들」과 이창동의 《버닝》
+      영화: 보들레르의 「창문들」과 이창동의 《버닝》
+    unclear: {}
+  - id: c-081
+    fits: {}
+    unclear:
+      사회·정치: Infrastructures, Imaginaries, Governmentality | Media and technology studies is social science but not plainly politics.
+  - id: c-082
+    fits:
+      경제·금융: Understanding consumer demand with a microeconomic model
+    unclear: {}
+  - id: c-083
+    fits:
+      사회·정치: 난기류 한미 관계 - 무엇이 문제인가?
+    unclear: {}
+  - id: c-084
+    fits:
+      공연·음악: SNU 앙상블 아카데미 콘서트
+    unclear: {}
+  - id: c-085
+    fits: {}
+    unclear: {}
+  - id: c-086
+    fits:
+      마음건강: 우리 관계에 필요한 대화의 기술을 배워보세요
+    unclear: {}
+  - id: c-087
+    fits:
+      AI·코딩: 대규모 언어모델의 지식 편집
+      머신러닝: 대규모 언어모델의 지식 편집
+    unclear:
+      의료·생명: 해마 신경세포 연구 | Brain science is one half, framed around learning.
+  - id: c-088
+    fits: {}
+    unclear:
+      사회·정치: 마르크스주의 페미니즘과 현대 프랑스 철학 | A cultural studies talk touching gender and labour.
+      역사·철학: 마르크스주의 페미니즘과 현대 프랑스 철학 | Philosophy is the lens, a TV drama the subject.
+  - id: c-090
+    fits:
+      사회·정치: AI 서비스와 아동·청소년 보호
+    unclear:
+      AI·코딩: AI 서비스와 아동·청소년 보호 | About regulation and protection, not building AI.
+  - id: c-091
+    fits:
+      사회·정치: 도서관 정책의 현황과 전망
+    unclear: {}
+  - id: c-092
+    fits: {}
+    unclear: {}
+  - id: c-093
+    fits:
+      사회·정치: 리바이어던의 귀환
+    unclear: {}
+  - id: c-094
+    fits:
+      역사·철학: 왕부지의 유학 체계
+    unclear: {}
+  - id: c-095
+    fits:
+      AI·코딩: Simple Ideas in Visual AI
+      머신러닝: video understanding, 3D reconstruction, spatial reasoning, image restoration, and generative modeling
+    unclear: {}
+  - id: c-096
+    fits:
+      사회·정치: 한중 관계의 구조적 전환과 불안정한 균형
+    unclear: {}
+  - id: c-097
+    fits:
+      의료·생명: 유전자로 알아보는 인류와 생물종의 역사
+      책·글쓰기: 전후시에 나타난 '나비' 이미지
+    unclear: {}
+  - id: c-098
+    fits:
+      AI·코딩: 생성형 AI의 환각과 이용자의 신뢰 판단
+    unclear: {}
+  - id: c-099
+    fits:
+      의료·생명: Health Communication in the Digital Era
+    unclear: {}
+  - id: c-101
+    fits:
+      운동: 힐링요가 프로그램
+      요가: 힐링요가 프로그램
+      마음건강: 스트레스 완화와 심리적 안정을 위한 예방 중심 마음건강 명상·요가 프로그램
+    unclear: {}
+  - id: c-102
+    fits:
+      AI·코딩: ChatGPT Edu 고급활용법
+    unclear: {}
+  - id: c-103
+    fits:
+      만들기: 시제품 제작
+    unclear:
+      과학·공학: 창의설계축전 참가 신청서 작성 및 제출, 시제품 제작 | The engineering side of a maker prototype project may or may not count as engineering.
+  - id: c-104
+    fits:
+      논문·연구: 영어 논문 작성부터 학술지 투고까지
+      논문: 영어 논문 작성부터 학술지 투고까지
+    unclear:
+      영어: 영어 논문 작성의 기본 원칙 | Academic English writing is partly English learning, partly paper writing.
+  - id: c-105
+    fits:
+      진로·취업: support your job search in Korea
+      채용: practice writing a résumé, and take part in mock interviews
+    unclear: {}
+  - id: c-106
+    fits:
+      만들기: 함께 만드는 디저트 베이킹
+      베이킹: 함께 만드는 디저트 베이킹
+    unclear: {}
+  - id: c-107
+    fits:
+      논문·연구: SCIE 등재 해외학술지에 논문을 투고하는 데 필요한 전략
+      논문: SCIE 등재 해외학술지에 논문을 투고하는 데 필요한 전략
+    unclear: {}
+  - id: c-108
+    fits: {}
+    unclear:
+      논문·연구: 논문 초록 및 학술 자료를 15분간 탐색한다 | A concept-briefing exercise is research skill practice to some, a speaking game to others.
+  - id: c-109
+    fits:
+      진로·취업: 변화하는 시대의 커리어 설계 방법
+    unclear: {}
+  - id: c-110
+    fits:
+      마음건강: 불안조절 집단상담 프로그램
+    unclear: {}
+  - id: c-111
+    fits: {}
+    unclear: {}
+  - id: c-112
+    fits:
+      운동: 러닝 및 근력강화
+    unclear:
+      헬스: 하체·코어 근력을 강화하여 | Strength training outdoors is close to, but not, working out at a gym.
+  - id: c-113
+    fits:
+      책·글쓰기: 스토리텔링 기반 동화책 제작·출판 프로젝트
+    unclear:
+      사회·정치: 개발도상국 여학생의 교육 접근성과 문해력 문제를 탐구 | Education and gender issues are the theme but the activity is making a book.
+  - id: c-114
+    fits:
+      논문·연구: 사회과학데이터 활용법
+    unclear: {}
+  - id: c-115
+    fits: {}
+    unclear:
+      진로·취업: 면접관을 사로잡는 스피치를 구사해봅시다 | Voice training aimed at interviews may or may not read as job preparation.
+  - id: c-116
+    fits:
+      운동: 힐링요가 프로그램
+      요가: 힐링요가 프로그램
+      마음건강: 스트레스 완화와 심리적 안정을 위한 예방 중심 마음건강 명상·요가 프로그램
+    unclear: {}
+  - id: c-117
+    fits:
+      미술·사진: 색연필로 섬세하고 감성적인 그림을 완성해보는 시간
+    unclear: {}
+  - id: c-119
+    fits: {}
+    unclear: {}
+  - id: c-121
+    fits: {}
+    unclear: {}
+  - id: c-122
+    fits: {}
+    unclear:
+      논문·연구: 행정대학원 석사과정 신입생 및 재학생을 위한 특강 프로그램 | Filing information requests is a research tool here, but the session is about a legal procedure.
+  - id: c-124
+    fits:
+      논문·연구: 질적연구방법론 시리즈 특강
+    unclear: {}
+  - id: c-127
+    fits: {}
+    unclear:
+      AI·코딩: Canva AI 활용 학업에 필요한 PPT 제작 스킬 | Using an AI design tool for slides is AI to some and office skills to others.
+  - id: c-129
+    fits:
+      만들기: 다양한 공예와 업사이클링을 직접 경험하며
+    unclear: {}
+  - id: c-130
+    fits:
+      AI·코딩: AI 기업 초청 세미나(9차)
+    unclear: {}
+  - id: c-131
+    fits:
+      운동: 08시 요가
+      요가: 08시 요가
+    unclear: {}
+  - id: c-132
+    fits: {}
+    unclear:
+      공연·음악: 말투·표정·톤·제스처를 직접 연기하고 영상으로 확인하며 | Acting is practised, but as a communication class rather than theatre.
+  - id: c-133
+    fits:
+      만들기: 꽃을 다듬어 직접 꽃다발을 만들어보는
+    unclear: {}
+  - id: c-135
+    fits:
+      운동: 힐링요가 프로그램
+      요가: 힐링요가 프로그램
+      마음건강: 스트레스 완화와 심리적 안정을 위한 예방 중심 마음건강 명상·요가 프로그램
+    unclear: {}
+  - id: c-136
+    fits:
+      만들기: 직접 식재료를 활용해 요리를 해보는 수업
+    unclear: {}
+  - id: c-137
+    fits:
+      진로·취업: 다양한 융합전공을 탐색할 수 있습니다
+    unclear: {}
+  - id: c-138
+    fits:
+      공연·음악: 그 순간을 연극으로 펼쳐보는 참여형 예술 프로그램
+    unclear: {}
+  - id: c-139
+    fits:
+      운동: 힐링요가 프로그램
+      요가: 힐링요가 프로그램
+      마음건강: 스트레스 완화와 심리적 안정을 위한 예방 중심 마음건강 명상·요가 프로그램
+    unclear: {}
+  - id: c-143
+    fits:
+      운동: 힐링요가 프로그램
+      요가: 힐링요가 프로그램
+      마음건강: 스트레스 완화와 심리적 안정을 위한 예방 중심 마음건강 명상·요가 프로그램
+    unclear: {}
+  - id: c-144
+    fits:
+      미술·사진: 다양한 회화 기법을 직접 익히고 나만의 작품을 완성하며
+    unclear: {}
+  - id: c-145
+    fits:
+      의료·생명: Next Generation of Dementia Caregiver Interventions
+    unclear: {}
+  - id: c-147
+    fits:
+      만들기: 3D모델링 학습 및 3D프린터 활용 교육
+      과학·공학: 기초 회로 이론 및 피지컬 컴퓨팅 학습
+    unclear: {}
+  - id: c-149
+    fits:
+      만들기: 다양한 공예와 업사이클링을 직접 경험하며
+    unclear: {}
+  - id: c-151
+    fits:
+      봉사: 단체 자원봉사
+    unclear: {}
+  - id: c-152
+    fits:
+      마음건강: 위빠사나 명상 프로그램
+    unclear: {}
+  - id: c-153
+    fits: {}
+    unclear:
+      경제·금융: CU의 글로벌 성장 전략을 듣습니다 | A retail company's growth strategy is business to some and economics to others.
+  - id: c-154
+    fits: {}
+    unclear:
+      공연·음악: 말투·표정·톤·제스처를 직접 연기하고 영상으로 확인하며 | Acting is practised, but as a communication class rather than theatre.
+  - id: c-155
+    fits:
+      AI·코딩: 의료 AI 개발과 임상 현장 적용
+      의료·생명: 의료 AI 개발과 임상 현장 적용
+    unclear: {}
+  - id: c-156
+    fits:
+      논문·연구: IRB 심의의뢰서 작성법
+    unclear: {}
+  - id: c-157
+    fits:
+      마음건강: Learn practical skills to navigate relationship challenges
+    unclear: {}
+  - id: c-158
+    fits:
+      만들기: 다양한 공예와 업사이클링을 직접 경험하며
+    unclear: {}
+  - id: c-159
+    fits: {}
+    unclear:
+      진로·취업: 학업 및 진로에서 자신의 강점을 활용하여 | A strengths workshop is career planning to some and self-understanding to others.
+  - id: c-160
+    fits:
+      마음건강: practical ways to understand and accept anxiety
+    unclear: {}
+  - id: c-161
+    fits: {}
+    unclear: {}
+  - id: c-162
+    fits:
+      AI·코딩: 기업의 AI-Native 전환 전략
+    unclear: {}
+  - id: c-163
+    fits:
+      AI·코딩: 생성형 AI 기반 프로그래밍을 위한 파이썬 핵심 문법 A-Z
+    unclear: {}
+  - id: c-164
+    fits:
+      진로·취업: 총 135개 학부 전공 및 교육과정을 소개합니다
+    unclear: {}
+  - id: c-168
+    fits:
+      마음건강: 싱잉볼 명상을 통해 스트레스를 완화하고
+    unclear: {}
+  - id: c-170
+    fits:
+      운동: 요가를 통한 전신운동 및 신체활동
+      요가: 요가를 통한 전신운동 및 신체활동
+    unclear: {}
+  - id: c-171
+    fits:
+      진로·취업: AI 시대의 직업 변화와 N잡 커리어를 살펴본다
+    unclear: {}
+  - id: c-172
+    fits:
+      진로·취업: 대학원생 직업흥미검사 기반 자기이해 워크숍
+    unclear: {}
+  - id: c-173
+    fits:
+      미술·사진: 도심을 펜과 수채화로 그려내는 어반드로잉 수업입니다
+    unclear: {}
+  - id: c-174
+    fits:
+      AI·코딩: AI 신뢰성에 대한 기술적 담론
+    unclear:
+      머신러닝: 오류의 발생 원인과 해결 방향 | A technical talk on AI errors may or may not go deep enough into machine learning.
+  - id: c-175
+    fits:
+      마음건강: 완벽주의, 불안, 실패·평가에 대한 두려움, 자기비난 등 미루기 이면의 마음 살펴보기
+    unclear: {}
+  - id: c-176
+    fits:
+      미술·사진: 다양한 회화 기법을 직접 익히고 나만의 작품을 완성하며
+    unclear: {}
+  - id: c-177
+    fits:
+      AI·코딩: 의료 인공지능 최신 동향 및 국내 시장에 대한 시사점
+      의료·생명: 의료 인공지능 최신 동향 및 국내 시장에 대한 시사점
+    unclear: {}
+  - id: c-178
+    fits:
+      봉사: 한파 대비 나눔키트 제작’ 자원봉사
+    unclear: {}
+  - id: c-179
+    fits:
+      미술·사진: 어반드로잉
+    unclear: {}
+  - id: c-181
+    fits:
+      공연·음악: 보컬의 기술을 배우고 익혀 노래를 배워봅니다
+    unclear: {}
+  - id: c-183
+    fits:
+      만들기: 팀별 자유주제 창작 프로젝트를 진행
+    unclear:
+      과학·공학: 시제품 설계도 완성 및 지도교수님 1차 검토 | The engineering side of a maker prototype project may or may not count as engineering.
+  - id: c-184
+    fits:
+      공연·음악: 나의 목소리 찾기
+    unclear: {}
+  - id: c-185
+    fits:
+      마음건강: 갈등조정과 효과적인 의사소통을 위한 문제해결 대화법
+    unclear: {}
+  - id: c-186
+    fits: {}
+    unclear: {}
+  - id: c-188
+    fits:
+      의료·생명: 디지털 헬스케어는 어떻게 비즈니스가 되는가
+    unclear:
+      창업: 의료와 비즈니스, 투자자의 관점에서 디지털 헬스케어의 사업화 과제 | A venture investor on commercialisation is start-up material to some, health policy to others.
+  - id: c-189
+    fits:
+      진로·취업: 첨단융합학부 전공탐색 및 진로탐색 프로그램
+    unclear: {}
+  - id: c-190
+    fits:
+      논문·연구: SSCI, A&HCI 등재 해외학술지에 논문을 투고하는 데 필요한 전략
+      논문: SSCI, A&HCI 등재 해외학술지에 논문을 투고하는 데 필요한 전략
+    unclear: {}
+  - id: c-191
+    fits:
+      공연·음악: 보컬의 기술을 배우고 익혀 노래를 배워봅니다
+    unclear: {}
+  - id: c-192
+    fits:
+      경제·금융: 기대수익률과 위험, 분산투자와 자산배분의 원리
+      주식: 주식·채권·지수·파생상품의 특성을 이해하고
+    unclear: {}
+  - id: c-193
+    fits:
+      미술·사진: AI를 활용한 미디어아트 만들기
+      AI·코딩: AI를 활용한 미디어아트 만들기
+    unclear: {}
+  - id: c-194
+    fits:
+      의료·생명: 인크레틴 비만 치료제 시대의 영양
+    unclear: {}
+  - id: c-197
+    fits:
+      진로·취업: 금융 분야에서의 커리어 개발 방향과 실질적인 준비 방법
+      경제·금융: 글로벌 ETF 시장의 현황과 주요 트렌드
+    unclear:
+      채용: 현직자 특강 | A practitioner's career talk is close to hiring but is not recruitment.
+      주식: 글로벌 ETF 시장의 현황과 주요 트렌드 | ETF market trends interest some stock investors but the talk is about careers.
+  - id: c-199
+    fits: {}
+    unclear:
+      창업: SNUTI to Silicon Valley Field Trip | Design thinking for a Silicon Valley trip reads as start-up prep to some only.
+  - id: c-200
+    fits: {}
+    unclear:
+      봉사: 사회공헌에 대한 이해도를 높이고 | Lectures on social contribution are not volunteering itself.

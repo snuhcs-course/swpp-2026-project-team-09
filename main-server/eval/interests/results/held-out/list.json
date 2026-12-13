@@ -1,0 +1,5975 @@
+{
+  "c-001": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002449,
+    "ms": 2007,
+    "inputTokens": 1489,
+    "outputTokens": 192
+  },
+  "c-002": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0002547,
+    "ms": 1340,
+    "inputTokens": 2037,
+    "outputTokens": 102
+  },
+  "c-005": {
+    "value": ["사회·정치", "역사·철학"],
+    "raw": {
+      "topics": ["사회·정치", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.00037099999999999996,
+    "ms": 2739,
+    "inputTokens": 1645,
+    "outputTokens": 413
+  },
+  "c-006": {
+    "value": ["책·글쓰기"],
+    "raw": {
+      "topics": ["책·글쓰기"]
+    },
+    "failure": null,
+    "costUsd": 0.0003036,
+    "ms": 2348,
+    "inputTokens": 1766,
+    "outputTokens": 254
+  },
+  "c-007": {
+    "value": ["사회·정치", "진로·취업"],
+    "raw": {
+      "topics": ["사회·정치", "진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00017889999999999998,
+    "ms": 942,
+    "inputTokens": 1679,
+    "outputTokens": 22
+  },
+  "c-008": {
+    "value": ["환경", "과학·공학", "사회·정치"],
+    "raw": {
+      "topics": ["환경", "과학·공학", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0003199,
+    "ms": 2151,
+    "inputTokens": 1549,
+    "outputTokens": 330
+  },
+  "c-012": {
+    "value": ["사회·정치", "역사·철학"],
+    "raw": {
+      "topics": ["사회·정치", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.00034559999999999994,
+    "ms": 2355,
+    "inputTokens": 1901,
+    "outputTokens": 311
+  },
+  "c-014": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00017769999999999998,
+    "ms": 9735,
+    "inputTokens": 1162,
+    "outputTokens": 123
+  },
+  "c-015": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0002667,
+    "ms": 1800,
+    "inputTokens": 1492,
+    "outputTokens": 235
+  },
+  "c-016": {
+    "value": ["AI·코딩", "역사·철학"],
+    "raw": {
+      "topics": ["AI·코딩", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0003457,
+    "ms": 2960,
+    "inputTokens": 1572,
+    "outputTokens": 377
+  },
+  "c-017": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0002007,
+    "ms": 1591,
+    "inputTokens": 1152,
+    "outputTokens": 171
+  },
+  "c-018": {
+    "value": ["환경"],
+    "raw": {
+      "topics": ["환경"]
+    },
+    "failure": null,
+    "costUsd": 0.0003962,
+    "ms": 2894,
+    "inputTokens": 2477,
+    "outputTokens": 297
+  },
+  "c-019": {
+    "value": ["사회·정치", "외국어·교류"],
+    "raw": {
+      "topics": ["사회·정치", "외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.0003248,
+    "ms": 2571,
+    "inputTokens": 1683,
+    "outputTokens": 313
+  },
+  "c-021": {
+    "value": ["사회·정치", "경제·금융"],
+    "raw": {
+      "topics": ["사회·정치", "경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0001448,
+    "ms": 1183,
+    "inputTokens": 1338,
+    "outputTokens": 22
+  },
+  "c-023": {
+    "value": ["역사·철학", "AI·코딩"],
+    "raw": {
+      "topics": ["역사·철학", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.00027059999999999996,
+    "ms": 2081,
+    "inputTokens": 1476,
+    "outputTokens": 246
+  },
+  "c-026": {
+    "value": ["의료·생명", "과학·공학"],
+    "raw": {
+      "topics": ["의료·생명", "과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.00016089999999999998,
+    "ms": 892,
+    "inputTokens": 1499,
+    "outputTokens": 22
+  },
+  "c-027": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.00017089999999999998,
+    "ms": 2469,
+    "inputTokens": 1184,
+    "outputTokens": 105
+  },
+  "c-028": {
+    "value": ["환경", "경제·금융"],
+    "raw": {
+      "topics": ["환경", "경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0002591,
+    "ms": 2262,
+    "inputTokens": 1541,
+    "outputTokens": 210
+  },
+  "c-030": {
+    "value": ["역사·철학"],
+    "raw": {
+      "topics": ["역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002777,
+    "ms": 2028,
+    "inputTokens": 1542,
+    "outputTokens": 247
+  },
+  "c-032": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0003829,
+    "ms": 2292,
+    "inputTokens": 2329,
+    "outputTokens": 300
+  },
+  "c-033": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0003874,
+    "ms": 2729,
+    "inputTokens": 2004,
+    "outputTokens": 374
+  },
+  "c-034": {
+    "value": [],
+    "raw": {
+      "topics": ["과학·공학", "진로·취업", "사회·정치", "경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0001759,
+    "ms": 884,
+    "inputTokens": 1589,
+    "outputTokens": 34
+  },
+  "c-035": {
+    "value": ["역사·철학"],
+    "raw": {
+      "topics": ["역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002334,
+    "ms": 1560,
+    "inputTokens": 1729,
+    "outputTokens": 121
+  },
+  "c-038": {
+    "value": ["친목·축제", "밥·맛집"],
+    "raw": {
+      "topics": ["친목·축제", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.000305,
+    "ms": 2253,
+    "inputTokens": 1465,
+    "outputTokens": 317
+  },
+  "c-039": {
+    "value": ["사회·정치", "논문·연구"],
+    "raw": {
+      "topics": ["사회·정치", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.000361,
+    "ms": 4037,
+    "inputTokens": 1410,
+    "outputTokens": 440
+  },
+  "c-040": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.000256,
+    "ms": 1970,
+    "inputTokens": 1510,
+    "outputTokens": 210
+  },
+  "c-041": {
+    "value": ["창업"],
+    "raw": {
+      "topics": ["창업"]
+    },
+    "failure": null,
+    "costUsd": 0.0003118,
+    "ms": 2545,
+    "inputTokens": 1533,
+    "outputTokens": 317
+  },
+  "c-042": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0001722,
+    "ms": 1420,
+    "inputTokens": 1142,
+    "outputTokens": 116
+  },
+  "c-043": {
+    "value": ["사회·정치", "역사·철학"],
+    "raw": {
+      "topics": ["사회·정치", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0003142,
+    "ms": 2080,
+    "inputTokens": 1782,
+    "outputTokens": 272
+  },
+  "c-044": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.000274,
+    "ms": 2049,
+    "inputTokens": 1700,
+    "outputTokens": 208
+  },
+  "c-045": {
+    "value": ["AI·코딩", "과학·공학"],
+    "raw": {
+      "topics": ["AI·코딩", "과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.00028240000000000003,
+    "ms": 2534,
+    "inputTokens": 1374,
+    "outputTokens": 290
+  },
+  "c-050": {
+    "value": ["경제·금융", "사회·정치"],
+    "raw": {
+      "topics": ["경제·금융", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00025309999999999997,
+    "ms": 2062,
+    "inputTokens": 1366,
+    "outputTokens": 233
+  },
+  "c-051": {
+    "value": ["AI·코딩", "사회·정치"],
+    "raw": {
+      "topics": ["AI·코딩", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002788,
+    "ms": 2081,
+    "inputTokens": 1463,
+    "outputTokens": 265
+  },
+  "c-052": {
+    "value": ["역사·철학", "사회·정치"],
+    "raw": {
+      "topics": ["역사·철학", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00029749999999999997,
+    "ms": 2118,
+    "inputTokens": 1600,
+    "outputTokens": 275
+  },
+  "c-053": {
+    "value": ["AI·코딩", "사회·정치", "역사·철학"],
+    "raw": {
+      "topics": ["AI·코딩", "사회·정치", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001373,
+    "ms": 1217,
+    "inputTokens": 1228,
+    "outputTokens": 29
+  },
+  "c-054": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00020219999999999998,
+    "ms": 1564,
+    "inputTokens": 1257,
+    "outputTokens": 153
+  },
+  "c-056": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00022819999999999996,
+    "ms": 1766,
+    "inputTokens": 1297,
+    "outputTokens": 197
+  },
+  "c-057": {
+    "value": ["친목·축제", "외국어·교류"],
+    "raw": {
+      "topics": ["친목·축제", "외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.0002684,
+    "ms": 2868,
+    "inputTokens": 1434,
+    "outputTokens": 250
+  },
+  "c-059": {
+    "value": ["진로·취업", "게임"],
+    "raw": {
+      "topics": ["진로·취업", "게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0004577,
+    "ms": 3987,
+    "inputTokens": 1727,
+    "outputTokens": 570
+  },
+  "c-060": {
+    "value": ["공연·음악", "마음건강"],
+    "raw": {
+      "topics": ["공연·음악", "마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0003896,
+    "ms": 2870,
+    "inputTokens": 1856,
+    "outputTokens": 408
+  },
+  "c-062": {
+    "value": ["역사·철학"],
+    "raw": {
+      "topics": ["역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002314,
+    "ms": 1804,
+    "inputTokens": 1209,
+    "outputTokens": 221
+  },
+  "c-063": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0002534,
+    "ms": 2215,
+    "inputTokens": 1654,
+    "outputTokens": 176
+  },
+  "c-064": {
+    "value": ["과학·공학"],
+    "raw": {
+      "topics": ["과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002667,
+    "ms": 2330,
+    "inputTokens": 1332,
+    "outputTokens": 267
+  },
+  "c-065": {
+    "value": ["과학·공학", "AI·코딩"],
+    "raw": {
+      "topics": ["과학·공학", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0002779,
+    "ms": 1973,
+    "inputTokens": 1524,
+    "outputTokens": 251
+  },
+  "c-070": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0003188,
+    "ms": 2453,
+    "inputTokens": 1728,
+    "outputTokens": 292
+  },
+  "c-071": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.00014969999999999998,
+    "ms": 955,
+    "inputTokens": 1412,
+    "outputTokens": 17
+  },
+  "c-073": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00023049999999999996,
+    "ms": 1838,
+    "inputTokens": 1455,
+    "outputTokens": 170
+  },
+  "c-074": {
+    "value": ["친목·축제", "밥·맛집"],
+    "raw": {
+      "topics": ["친목·축제", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.00031999999999999997,
+    "ms": 2419,
+    "inputTokens": 1460,
+    "outputTokens": 348
+  },
+  "c-076": {
+    "value": ["미술·사진", "역사·철학"],
+    "raw": {
+      "topics": ["미술·사진", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0004202,
+    "ms": 2556,
+    "inputTokens": 2472,
+    "outputTokens": 346
+  },
+  "c-077": {
+    "value": ["의료·생명", "사회·정치"],
+    "raw": {
+      "topics": ["의료·생명", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0004338,
+    "ms": 3387,
+    "inputTokens": 1808,
+    "outputTokens": 506
+  },
+  "c-079": {
+    "value": ["책·글쓰기", "미술·사진"],
+    "raw": {
+      "topics": ["책·글쓰기", "미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0004957,
+    "ms": 2919,
+    "inputTokens": 2732,
+    "outputTokens": 445
+  },
+  "c-082": {
+    "value": ["AI·코딩", "경제·금융"],
+    "raw": {
+      "topics": ["AI·코딩", "경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0003273,
+    "ms": 2383,
+    "inputTokens": 1953,
+    "outputTokens": 264
+  },
+  "c-083": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00018519999999999998,
+    "ms": 1145,
+    "inputTokens": 1422,
+    "outputTokens": 86
+  },
+  "c-084": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.00018099999999999998,
+    "ms": 1157,
+    "inputTokens": 1490,
+    "outputTokens": 64
+  },
+  "c-085": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0003901,
+    "ms": 3340,
+    "inputTokens": 1341,
+    "outputTokens": 512
+  },
+  "c-086": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0001772,
+    "ms": 1473,
+    "inputTokens": 1202,
+    "outputTokens": 114
+  },
+  "c-087": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0003922,
+    "ms": 2531,
+    "inputTokens": 2192,
+    "outputTokens": 346
+  },
+  "c-090": {
+    "value": ["사회·정치", "AI·코딩"],
+    "raw": {
+      "topics": ["사회·정치", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.000234,
+    "ms": 1751,
+    "inputTokens": 1325,
+    "outputTokens": 203
+  },
+  "c-092": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002633,
+    "ms": 2593,
+    "inputTokens": 1153,
+    "outputTokens": 296
+  },
+  "c-093": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0001323,
+    "ms": 984,
+    "inputTokens": 1243,
+    "outputTokens": 16
+  },
+  "c-095": {
+    "value": ["AI·코딩", "과학·공학"],
+    "raw": {
+      "topics": ["AI·코딩", "과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001904,
+    "ms": 941,
+    "inputTokens": 1789,
+    "outputTokens": 23
+  },
+  "c-097": {
+    "value": ["역사·철학", "의료·생명", "책·글쓰기"],
+    "raw": {
+      "topics": ["역사·철학", "의료·생명", "책·글쓰기"]
+    },
+    "failure": null,
+    "costUsd": 0.00037639999999999993,
+    "ms": 3522,
+    "inputTokens": 1409,
+    "outputTokens": 471
+  },
+  "c-098": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.00037949999999999995,
+    "ms": 2475,
+    "inputTokens": 2325,
+    "outputTokens": 294
+  },
+  "c-099": {
+    "value": ["의료·생명", "논문·연구"],
+    "raw": {
+      "topics": ["의료·생명", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00043299999999999995,
+    "ms": 2528,
+    "inputTokens": 2885,
+    "outputTokens": 289
+  },
+  "c-101": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0002926,
+    "ms": 1638,
+    "inputTokens": 1996,
+    "outputTokens": 186
+  },
+  "c-102": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0001074,
+    "ms": 929,
+    "inputTokens": 989,
+    "outputTokens": 17
+  },
+  "c-103": {
+    "value": ["만들기", "과학·공학"],
+    "raw": {
+      "topics": ["만들기", "과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.000265,
+    "ms": 2032,
+    "inputTokens": 1565,
+    "outputTokens": 217
+  },
+  "c-105": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0002695,
+    "ms": 1652,
+    "inputTokens": 1965,
+    "outputTokens": 146
+  },
+  "c-107": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0003025,
+    "ms": 1903,
+    "inputTokens": 1910,
+    "outputTokens": 223
+  },
+  "c-108": {
+    "value": ["논문·연구", "스터디"],
+    "raw": {
+      "topics": ["논문·연구", "스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.0003155,
+    "ms": 2664,
+    "inputTokens": 1295,
+    "outputTokens": 372
+  },
+  "c-109": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0002554,
+    "ms": 2406,
+    "inputTokens": 1209,
+    "outputTokens": 269
+  },
+  "c-110": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0002448,
+    "ms": 2148,
+    "inputTokens": 2053,
+    "outputTokens": 79
+  },
+  "c-112": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001516,
+    "ms": 1431,
+    "inputTokens": 1176,
+    "outputTokens": 68
+  },
+  "c-114": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0003186,
+    "ms": 3360,
+    "inputTokens": 1516,
+    "outputTokens": 334
+  },
+  "c-117": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001807,
+    "ms": 1458,
+    "inputTokens": 1187,
+    "outputTokens": 124
+  },
+  "c-119": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00040889999999999996,
+    "ms": 2394,
+    "inputTokens": 2594,
+    "outputTokens": 299
+  },
+  "c-121": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0002785,
+    "ms": 2470,
+    "inputTokens": 1160,
+    "outputTokens": 325
+  },
+  "c-122": {
+    "value": ["사회·정치", "논문·연구"],
+    "raw": {
+      "topics": ["사회·정치", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00035979999999999996,
+    "ms": 2850,
+    "inputTokens": 1513,
+    "outputTokens": 417
+  },
+  "c-124": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.000225,
+    "ms": 1499,
+    "inputTokens": 1600,
+    "outputTokens": 130
+  },
+  "c-127": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0002911,
+    "ms": 1878,
+    "inputTokens": 1931,
+    "outputTokens": 196
+  },
+  "c-129": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.0002515,
+    "ms": 1880,
+    "inputTokens": 1210,
+    "outputTokens": 261
+  },
+  "c-130": {
+    "value": ["AI·코딩", "진로·취업"],
+    "raw": {
+      "topics": ["AI·코딩", "진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00011529999999999998,
+    "ms": 1025,
+    "inputTokens": 1038,
+    "outputTokens": 23
+  },
+  "c-131": {
+    "value": ["운동", "마음건강"],
+    "raw": {
+      "topics": ["운동", "마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0001468,
+    "ms": 1243,
+    "inputTokens": 1378,
+    "outputTokens": 18
+  },
+  "c-132": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0002314,
+    "ms": 2246,
+    "inputTokens": 1194,
+    "outputTokens": 224
+  },
+  "c-133": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.0001827,
+    "ms": 1434,
+    "inputTokens": 1297,
+    "outputTokens": 106
+  },
+  "c-135": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00029749999999999997,
+    "ms": 2010,
+    "inputTokens": 1965,
+    "outputTokens": 202
+  },
+  "c-136": {
+    "value": ["만들기", "밥·맛집"],
+    "raw": {
+      "topics": ["만들기", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001272,
+    "ms": 849,
+    "inputTokens": 1167,
+    "outputTokens": 21
+  },
+  "c-138": {
+    "value": ["공연·음악", "AI·코딩"],
+    "raw": {
+      "topics": ["공연·음악", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.00032010000000000003,
+    "ms": 2163,
+    "inputTokens": 1851,
+    "outputTokens": 270
+  },
+  "c-139": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00020549999999999998,
+    "ms": 1024,
+    "inputTokens": 1965,
+    "outputTokens": 18
+  },
+  "c-143": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0002836,
+    "ms": 1584,
+    "inputTokens": 1951,
+    "outputTokens": 177
+  },
+  "c-144": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001803,
+    "ms": 1436,
+    "inputTokens": 1183,
+    "outputTokens": 124
+  },
+  "c-145": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0002158,
+    "ms": 1745,
+    "inputTokens": 1188,
+    "outputTokens": 194
+  },
+  "c-149": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.0001975,
+    "ms": 1701,
+    "inputTokens": 1210,
+    "outputTokens": 153
+  },
+  "c-152": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.00024019999999999998,
+    "ms": 1504,
+    "inputTokens": 1767,
+    "outputTokens": 127
+  },
+  "c-155": {
+    "value": ["의료·생명", "AI·코딩"],
+    "raw": {
+      "topics": ["의료·생명", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0001413,
+    "ms": 887,
+    "inputTokens": 1298,
+    "outputTokens": 23
+  },
+  "c-156": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0003124,
+    "ms": 2438,
+    "inputTokens": 1519,
+    "outputTokens": 321
+  },
+  "c-158": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.000128,
+    "ms": 1195,
+    "inputTokens": 1210,
+    "outputTokens": 14
+  },
+  "c-159": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0002171,
+    "ms": 1372,
+    "inputTokens": 1456,
+    "outputTokens": 143
+  },
+  "c-161": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0002207,
+    "ms": 1891,
+    "inputTokens": 1172,
+    "outputTokens": 207
+  },
+  "c-162": {
+    "value": ["AI·코딩", "진로·취업", "창업"],
+    "raw": {
+      "topics": ["AI·코딩", "진로·취업", "창업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001179,
+    "ms": 1214,
+    "inputTokens": 1049,
+    "outputTokens": 26
+  },
+  "c-163": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0001926,
+    "ms": 1206,
+    "inputTokens": 1841,
+    "outputTokens": 17
+  },
+  "c-164": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0002654,
+    "ms": 1650,
+    "inputTokens": 1789,
+    "outputTokens": 173
+  },
+  "c-168": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0003425,
+    "ms": 2223,
+    "inputTokens": 1980,
+    "outputTokens": 289
+  },
+  "c-170": {
+    "value": ["운동", "마음건강"],
+    "raw": {
+      "topics": ["운동", "마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0001172,
+    "ms": 745,
+    "inputTokens": 1082,
+    "outputTokens": 18
+  },
+  "c-172": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00020389999999999997,
+    "ms": 1498,
+    "inputTokens": 1499,
+    "outputTokens": 108
+  },
+  "c-173": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001349,
+    "ms": 1897,
+    "inputTokens": 1269,
+    "outputTokens": 16
+  },
+  "c-174": {
+    "value": ["AI·코딩", "논문·연구"],
+    "raw": {
+      "topics": ["AI·코딩", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0005480999999999999,
+    "ms": 1822,
+    "inputTokens": 4511,
+    "outputTokens": 194
+  },
+  "c-175": {
+    "value": ["마음건강", "논문·연구"],
+    "raw": {
+      "topics": ["마음건강", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0003473,
+    "ms": 2478,
+    "inputTokens": 1678,
+    "outputTokens": 359
+  },
+  "c-176": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001748,
+    "ms": 1432,
+    "inputTokens": 1183,
+    "outputTokens": 113
+  },
+  "c-178": {
+    "value": ["봉사"],
+    "raw": {
+      "topics": ["봉사"]
+    },
+    "failure": null,
+    "costUsd": 0.0001861,
+    "ms": 1628,
+    "inputTokens": 1791,
+    "outputTokens": 14
+  },
+  "c-179": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001132,
+    "ms": 1724,
+    "inputTokens": 1052,
+    "outputTokens": 16
+  },
+  "c-183": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.0002914,
+    "ms": 1977,
+    "inputTokens": 1809,
+    "outputTokens": 221
+  },
+  "c-185": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0002772,
+    "ms": 1569,
+    "inputTokens": 1802,
+    "outputTokens": 194
+  },
+  "c-186": {
+    "value": [],
+    "raw": {
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.0003541,
+    "ms": 4221,
+    "inputTokens": 1116,
+    "outputTokens": 485
+  },
+  "c-189": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001571,
+    "ms": 1464,
+    "inputTokens": 1091,
+    "outputTokens": 96
+  },
+  "c-191": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.00016529999999999998,
+    "ms": 1332,
+    "inputTokens": 1183,
+    "outputTokens": 94
+  },
+  "c-192": {
+    "value": ["경제·금융"],
+    "raw": {
+      "topics": ["경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0001376,
+    "ms": 1555,
+    "inputTokens": 1296,
+    "outputTokens": 16
+  },
+  "c-194": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.00019109999999999998,
+    "ms": 1445,
+    "inputTokens": 1161,
+    "outputTokens": 150
+  },
+  "c-197": {
+    "value": ["진로·취업", "경제·금융"],
+    "raw": {
+      "topics": ["진로·취업", "경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0002634,
+    "ms": 1793,
+    "inputTokens": 1794,
+    "outputTokens": 168
+  },
+  "c-199": {
+    "value": ["창업"],
+    "raw": {
+      "topics": ["창업"]
+    },
+    "failure": null,
+    "costUsd": 0.00029319999999999997,
+    "ms": 2517,
+    "inputTokens": 1302,
+    "outputTokens": 326
+  },
+  "c-200": {
+    "value": ["봉사"],
+    "raw": {
+      "topics": ["봉사"]
+    },
+    "failure": null,
+    "costUsd": 0.0002694,
+    "ms": 1671,
+    "inputTokens": 1709,
+    "outputTokens": 197
+  },
+  "p-001": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001044,
+    "ms": 840,
+    "inputTokens": 959,
+    "outputTokens": 17
+  },
+  "p-003": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.000103,
+    "ms": 1034,
+    "inputTokens": 950,
+    "outputTokens": 16
+  },
+  "p-004": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001018,
+    "ms": 857,
+    "inputTokens": 953,
+    "outputTokens": 13
+  },
+  "p-005": {
+    "value": ["밥·맛집", "친목·축제"],
+    "raw": {
+      "topics": ["밥·맛집", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001922,
+    "ms": 1961,
+    "inputTokens": 952,
+    "outputTokens": 194
+  },
+  "p-006": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001079,
+    "ms": 905,
+    "inputTokens": 999,
+    "outputTokens": 16
+  },
+  "p-007": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001018,
+    "ms": 968,
+    "inputTokens": 953,
+    "outputTokens": 13
+  },
+  "p-008": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010400000000000001,
+    "ms": 1009,
+    "inputTokens": 960,
+    "outputTokens": 16
+  },
+  "p-011": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001035,
+    "ms": 952,
+    "inputTokens": 950,
+    "outputTokens": 17
+  },
+  "p-013": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001054,
+    "ms": 1070,
+    "inputTokens": 974,
+    "outputTokens": 16
+  },
+  "p-015": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001024,
+    "ms": 933,
+    "inputTokens": 959,
+    "outputTokens": 13
+  },
+  "p-016": {
+    "value": ["밥·맛집", "친목·축제"],
+    "raw": {
+      "topics": ["밥·맛집", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001075,
+    "ms": 882,
+    "inputTokens": 960,
+    "outputTokens": 23
+  },
+  "p-018": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001029,
+    "ms": 1022,
+    "inputTokens": 964,
+    "outputTokens": 13
+  },
+  "p-019": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001013,
+    "ms": 953,
+    "inputTokens": 948,
+    "outputTokens": 13
+  },
+  "p-020": {
+    "value": ["밥·맛집", "친목·축제"],
+    "raw": {
+      "topics": ["밥·맛집", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010819999999999999,
+    "ms": 1053,
+    "inputTokens": 967,
+    "outputTokens": 23
+  },
+  "p-022": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001043,
+    "ms": 798,
+    "inputTokens": 963,
+    "outputTokens": 16
+  },
+  "p-023": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00020659999999999998,
+    "ms": 2383,
+    "inputTokens": 951,
+    "outputTokens": 223
+  },
+  "p-024": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.000197,
+    "ms": 1637,
+    "inputTokens": 1020,
+    "outputTokens": 190
+  },
+  "p-025": {
+    "value": ["AI·코딩", "스터디"],
+    "raw": {
+      "topics": ["AI·코딩", "스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.00010619999999999999,
+    "ms": 1104,
+    "inputTokens": 957,
+    "outputTokens": 21
+  },
+  "p-027": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001048,
+    "ms": 786,
+    "inputTokens": 968,
+    "outputTokens": 16
+  },
+  "p-029": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001036,
+    "ms": 978,
+    "inputTokens": 971,
+    "outputTokens": 13
+  },
+  "p-030": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001038,
+    "ms": 1844,
+    "inputTokens": 953,
+    "outputTokens": 17
+  },
+  "p-032": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001104,
+    "ms": 1230,
+    "inputTokens": 1024,
+    "outputTokens": 16
+  },
+  "p-035": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001031,
+    "ms": 1024,
+    "inputTokens": 946,
+    "outputTokens": 17
+  },
+  "p-036": {
+    "value": ["스터디", "외국어·교류"],
+    "raw": {
+      "topics": ["스터디", "외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.0001064,
+    "ms": 1018,
+    "inputTokens": 959,
+    "outputTokens": 21
+  },
+  "p-037": {
+    "value": ["공연·음악", "친목·축제"],
+    "raw": {
+      "topics": ["공연·음악", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0002756,
+    "ms": 2761,
+    "inputTokens": 941,
+    "outputTokens": 363
+  },
+  "p-038": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001072,
+    "ms": 1269,
+    "inputTokens": 992,
+    "outputTokens": 16
+  },
+  "p-040": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.00010219999999999999,
+    "ms": 1004,
+    "inputTokens": 957,
+    "outputTokens": 13
+  },
+  "p-042": {
+    "value": ["친목·축제", "밥·맛집"],
+    "raw": {
+      "topics": ["친목·축제", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.00010699999999999999,
+    "ms": 975,
+    "inputTokens": 955,
+    "outputTokens": 23
+  },
+  "p-043": {
+    "value": ["책·글쓰기"],
+    "raw": {
+      "topics": ["책·글쓰기"]
+    },
+    "failure": null,
+    "costUsd": 0.0001055,
+    "ms": 1171,
+    "inputTokens": 965,
+    "outputTokens": 18
+  },
+  "p-044": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00010259999999999999,
+    "ms": 1125,
+    "inputTokens": 961,
+    "outputTokens": 13
+  },
+  "p-045": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.00011009999999999999,
+    "ms": 1004,
+    "inputTokens": 1016,
+    "outputTokens": 17
+  },
+  "p-047": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0002793,
+    "ms": 2880,
+    "inputTokens": 963,
+    "outputTokens": 366
+  },
+  "p-049": {
+    "value": ["창업"],
+    "raw": {
+      "topics": ["창업"]
+    },
+    "failure": null,
+    "costUsd": 0.00010339999999999999,
+    "ms": 974,
+    "inputTokens": 969,
+    "outputTokens": 13
+  },
+  "p-052": {
+    "value": ["게임", "밥·맛집"],
+    "raw": {
+      "topics": ["게임", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001059,
+    "ms": 1381,
+    "inputTokens": 959,
+    "outputTokens": 20
+  },
+  "p-053": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0002169,
+    "ms": 2348,
+    "inputTokens": 969,
+    "outputTokens": 240
+  },
+  "p-056": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.000103,
+    "ms": 1299,
+    "inputTokens": 945,
+    "outputTokens": 17
+  },
+  "p-057": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.00014189999999999998,
+    "ms": 1177,
+    "inputTokens": 1029,
+    "outputTokens": 78
+  },
+  "p-058": {
+    "value": ["스터디"],
+    "raw": {
+      "topics": ["스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.0001041,
+    "ms": 892,
+    "inputTokens": 971,
+    "outputTokens": 14
+  },
+  "p-059": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010510000000000001,
+    "ms": 925,
+    "inputTokens": 971,
+    "outputTokens": 16
+  },
+  "p-060": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001029,
+    "ms": 1969,
+    "inputTokens": 964,
+    "outputTokens": 13
+  },
+  "word:머신러닝": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0000948,
+    "ms": 1916,
+    "inputTokens": 863,
+    "outputTokens": 17
+  },
+  "word:코테": {
+    "value": ["AI·코딩", "진로·취업"],
+    "raw": {
+      "topics": ["AI·코딩", "진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001825,
+    "ms": 1641,
+    "inputTokens": 860,
+    "outputTokens": 193
+  },
+  "word:채용": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 817,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:등산": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 1347,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:북한": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 904,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:기후": {
+    "value": ["환경"],
+    "raw": {
+      "topics": ["환경"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 918,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:주식": {
+    "value": ["경제·금융"],
+    "raw": {
+      "topics": ["경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 1751,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:논문": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 1842,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:반도체": {
+    "value": ["과학·공학"],
+    "raw": {
+      "topics": ["과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0000941,
+    "ms": 1009,
+    "inputTokens": 861,
+    "outputTokens": 16
+  },
+  "word:재즈": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0000941,
+    "ms": 989,
+    "inputTokens": 861,
+    "outputTokens": 16
+  },
+  "word:영화": {
+    "value": ["공연·음악", "미술·사진"],
+    "raw": {
+      "topics": ["공연·음악", "미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.00009699999999999999,
+    "ms": 1390,
+    "inputTokens": 860,
+    "outputTokens": 22
+  },
+  "word:전시": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 1041,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:베이킹": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.00009319999999999999,
+    "ms": 1059,
+    "inputTokens": 862,
+    "outputTokens": 14
+  },
+  "word:축구": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 669,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:헬스": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009259999999999999,
+    "ms": 882,
+    "inputTokens": 861,
+    "outputTokens": 13
+  },
+  "word:요가": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 1866,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:영어": {
+    "value": ["외국어·교류"],
+    "raw": {
+      "topics": ["외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.00009449999999999999,
+    "ms": 1318,
+    "inputTokens": 860,
+    "outputTokens": 17
+  },
+  "word:보드게임": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.00009269999999999999,
+    "ms": 962,
+    "inputTokens": 862,
+    "outputTokens": 13
+  },
+  "word:노래방": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0000941,
+    "ms": 866,
+    "inputTokens": 861,
+    "outputTokens": 16
+  },
+  "word:맛집": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0000946,
+    "ms": 978,
+    "inputTokens": 861,
+    "outputTokens": 17
+  },
+  "c-001#2": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002669,
+    "ms": 2222,
+    "inputTokens": 1489,
+    "outputTokens": 236
+  },
+  "c-002#2": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0002557,
+    "ms": 1509,
+    "inputTokens": 2037,
+    "outputTokens": 104
+  },
+  "c-005#2": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00037,
+    "ms": 2881,
+    "inputTokens": 1645,
+    "outputTokens": 411
+  },
+  "c-006#2": {
+    "value": ["책·글쓰기"],
+    "raw": {
+      "topics": ["책·글쓰기"]
+    },
+    "failure": null,
+    "costUsd": 0.00037309999999999996,
+    "ms": 2767,
+    "inputTokens": 1766,
+    "outputTokens": 393
+  },
+  "c-007#2": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002934,
+    "ms": 2068,
+    "inputTokens": 1679,
+    "outputTokens": 251
+  },
+  "c-008#2": {
+    "value": ["환경", "과학·공학"],
+    "raw": {
+      "topics": ["환경", "과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.00033089999999999997,
+    "ms": 2358,
+    "inputTokens": 1549,
+    "outputTokens": 352
+  },
+  "c-012#2": {
+    "value": ["역사·철학", "사회·정치"],
+    "raw": {
+      "topics": ["역사·철학", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00020109999999999998,
+    "ms": 889,
+    "inputTokens": 1901,
+    "outputTokens": 22
+  },
+  "c-014#2": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00017969999999999998,
+    "ms": 1411,
+    "inputTokens": 1162,
+    "outputTokens": 127
+  },
+  "c-015#2": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0001607,
+    "ms": 748,
+    "inputTokens": 1492,
+    "outputTokens": 23
+  },
+  "c-016#2": {
+    "value": ["AI·코딩", "역사·철학", "논문·연구"],
+    "raw": {
+      "topics": ["AI·코딩", "역사·철학", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0003407,
+    "ms": 2361,
+    "inputTokens": 1572,
+    "outputTokens": 367
+  },
+  "c-017#2": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0002297,
+    "ms": 1947,
+    "inputTokens": 1152,
+    "outputTokens": 229
+  },
+  "c-018#2": {
+    "value": ["환경"],
+    "raw": {
+      "topics": ["환경"]
+    },
+    "failure": null,
+    "costUsd": 0.00037319999999999996,
+    "ms": 2142,
+    "inputTokens": 2477,
+    "outputTokens": 251
+  },
+  "c-019#2": {
+    "value": [],
+    "raw": {
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.0002908,
+    "ms": 2239,
+    "inputTokens": 1683,
+    "outputTokens": 245
+  },
+  "c-021#2": {
+    "value": ["사회·정치", "경제·금융"],
+    "raw": {
+      "topics": ["사회·정치", "경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0002083,
+    "ms": 2053,
+    "inputTokens": 1338,
+    "outputTokens": 149
+  },
+  "c-023#2": {
+    "value": ["AI·코딩", "역사·철학"],
+    "raw": {
+      "topics": ["AI·코딩", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0003231,
+    "ms": 2611,
+    "inputTokens": 1476,
+    "outputTokens": 351
+  },
+  "c-026#2": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0002314,
+    "ms": 1749,
+    "inputTokens": 1499,
+    "outputTokens": 163
+  },
+  "c-027#2": {
+    "value": ["AI·코딩", "게임"],
+    "raw": {
+      "topics": ["AI·코딩", "게임"]
+    },
+    "failure": null,
+    "costUsd": 0.00012839999999999998,
+    "ms": 858,
+    "inputTokens": 1184,
+    "outputTokens": 20
+  },
+  "c-028#2": {
+    "value": ["경제·금융", "환경"],
+    "raw": {
+      "topics": ["경제·금융", "환경"]
+    },
+    "failure": null,
+    "costUsd": 0.0002901,
+    "ms": 2190,
+    "inputTokens": 1541,
+    "outputTokens": 272
+  },
+  "c-030#2": {
+    "value": ["역사·철학"],
+    "raw": {
+      "topics": ["역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002917,
+    "ms": 2150,
+    "inputTokens": 1542,
+    "outputTokens": 275
+  },
+  "c-032#2": {
+    "value": ["진로·취업", "사회·정치"],
+    "raw": {
+      "topics": ["진로·취업", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0003669,
+    "ms": 2241,
+    "inputTokens": 2329,
+    "outputTokens": 268
+  },
+  "c-033#2": {
+    "value": ["AI·코딩", "논문·연구"],
+    "raw": {
+      "topics": ["AI·코딩", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0003459,
+    "ms": 2515,
+    "inputTokens": 2004,
+    "outputTokens": 291
+  },
+  "c-034#2": {
+    "value": ["과학·공학"],
+    "raw": {
+      "topics": ["과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002454,
+    "ms": 1769,
+    "inputTokens": 1589,
+    "outputTokens": 173
+  },
+  "c-035#2": {
+    "value": ["역사·철학"],
+    "raw": {
+      "topics": ["역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.00025739999999999997,
+    "ms": 1612,
+    "inputTokens": 1729,
+    "outputTokens": 169
+  },
+  "c-038#2": {
+    "value": ["친목·축제", "밥·맛집"],
+    "raw": {
+      "topics": ["친목·축제", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0002915,
+    "ms": 3135,
+    "inputTokens": 1465,
+    "outputTokens": 290
+  },
+  "c-039#2": {
+    "value": ["사회·정치", "외국어·교류"],
+    "raw": {
+      "topics": ["사회·정치", "외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.0001525,
+    "ms": 1049,
+    "inputTokens": 1410,
+    "outputTokens": 23
+  },
+  "c-040#2": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.00026099999999999995,
+    "ms": 1944,
+    "inputTokens": 1510,
+    "outputTokens": 220
+  },
+  "c-041#2": {
+    "value": ["창업"],
+    "raw": {
+      "topics": ["창업"]
+    },
+    "failure": null,
+    "costUsd": 0.00032529999999999994,
+    "ms": 2652,
+    "inputTokens": 1533,
+    "outputTokens": 344
+  },
+  "c-042#2": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0001562,
+    "ms": 1423,
+    "inputTokens": 1142,
+    "outputTokens": 84
+  },
+  "c-043#2": {
+    "value": ["사회·정치", "역사·철학"],
+    "raw": {
+      "topics": ["사회·정치", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0004062,
+    "ms": 3068,
+    "inputTokens": 1782,
+    "outputTokens": 456
+  },
+  "c-044#2": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.00029949999999999996,
+    "ms": 2137,
+    "inputTokens": 1700,
+    "outputTokens": 259
+  },
+  "c-045#2": {
+    "value": ["AI·코딩", "과학·공학", "사회·정치"],
+    "raw": {
+      "topics": ["AI·코딩", "과학·공학", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0003834,
+    "ms": 3784,
+    "inputTokens": 1374,
+    "outputTokens": 492
+  },
+  "c-050#2": {
+    "value": ["경제·금융", "사회·정치"],
+    "raw": {
+      "topics": ["경제·금융", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00028409999999999997,
+    "ms": 2236,
+    "inputTokens": 1366,
+    "outputTokens": 295
+  },
+  "c-051#2": {
+    "value": ["AI·코딩", "사회·정치"],
+    "raw": {
+      "topics": ["AI·코딩", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002383,
+    "ms": 1937,
+    "inputTokens": 1463,
+    "outputTokens": 184
+  },
+  "c-052#2": {
+    "value": ["역사·철학", "사회·정치"],
+    "raw": {
+      "topics": ["역사·철학", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00028299999999999994,
+    "ms": 1988,
+    "inputTokens": 1600,
+    "outputTokens": 246
+  },
+  "c-053#2": {
+    "value": ["AI·코딩", "사회·정치", "역사·철학"],
+    "raw": {
+      "topics": ["AI·코딩", "사회·정치", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002878,
+    "ms": 2110,
+    "inputTokens": 1228,
+    "outputTokens": 330
+  },
+  "c-054#2": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0001337,
+    "ms": 957,
+    "inputTokens": 1257,
+    "outputTokens": 16
+  },
+  "c-056#2": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00021269999999999997,
+    "ms": 1601,
+    "inputTokens": 1297,
+    "outputTokens": 166
+  },
+  "c-057#2": {
+    "value": ["친목·축제", "외국어·교류", "밥·맛집"],
+    "raw": {
+      "topics": ["친목·축제", "외국어·교류", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0003319,
+    "ms": 2964,
+    "inputTokens": 1434,
+    "outputTokens": 377
+  },
+  "c-059#2": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0003777,
+    "ms": 2914,
+    "inputTokens": 1727,
+    "outputTokens": 410
+  },
+  "c-060#2": {
+    "value": ["공연·음악", "마음건강"],
+    "raw": {
+      "topics": ["공연·음악", "마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0002851,
+    "ms": 1861,
+    "inputTokens": 1856,
+    "outputTokens": 199
+  },
+  "c-062#2": {
+    "value": ["역사·철학"],
+    "raw": {
+      "topics": ["역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.00020889999999999998,
+    "ms": 1904,
+    "inputTokens": 1209,
+    "outputTokens": 176
+  },
+  "c-063#2": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.00025739999999999997,
+    "ms": 1800,
+    "inputTokens": 1654,
+    "outputTokens": 184
+  },
+  "c-064#2": {
+    "value": ["과학·공학", "만들기"],
+    "raw": {
+      "topics": ["과학·공학", "만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.00026619999999999997,
+    "ms": 2088,
+    "inputTokens": 1332,
+    "outputTokens": 266
+  },
+  "c-065#2": {
+    "value": ["과학·공학", "AI·코딩"],
+    "raw": {
+      "topics": ["과학·공학", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.00023789999999999998,
+    "ms": 1636,
+    "inputTokens": 1524,
+    "outputTokens": 171
+  },
+  "c-070#2": {
+    "value": ["진로·취업", "AI·코딩"],
+    "raw": {
+      "topics": ["진로·취업", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0004033,
+    "ms": 3091,
+    "inputTokens": 1728,
+    "outputTokens": 461
+  },
+  "c-071#2": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0001882,
+    "ms": 1408,
+    "inputTokens": 1412,
+    "outputTokens": 94
+  },
+  "c-073#2": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0002225,
+    "ms": 2761,
+    "inputTokens": 1455,
+    "outputTokens": 154
+  },
+  "c-074#2": {
+    "value": ["친목·축제", "외국어·교류"],
+    "raw": {
+      "topics": ["친목·축제", "외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.0003045,
+    "ms": 3255,
+    "inputTokens": 1460,
+    "outputTokens": 317
+  },
+  "c-076#2": {
+    "value": ["미술·사진", "역사·철학"],
+    "raw": {
+      "topics": ["미술·사진", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0003997,
+    "ms": 2544,
+    "inputTokens": 2472,
+    "outputTokens": 305
+  },
+  "c-077#2": {
+    "value": ["의료·생명", "사회·정치"],
+    "raw": {
+      "topics": ["의료·생명", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0003943,
+    "ms": 2922,
+    "inputTokens": 1808,
+    "outputTokens": 427
+  },
+  "c-079#2": {
+    "value": ["책·글쓰기", "미술·사진"],
+    "raw": {
+      "topics": ["책·글쓰기", "미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0004896999999999999,
+    "ms": 3825,
+    "inputTokens": 2732,
+    "outputTokens": 433
+  },
+  "c-082#2": {
+    "value": ["AI·코딩", "경제·금융", "논문·연구"],
+    "raw": {
+      "topics": ["AI·코딩", "경제·금융", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0003808,
+    "ms": 2400,
+    "inputTokens": 1953,
+    "outputTokens": 371
+  },
+  "c-083#2": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00019769999999999998,
+    "ms": 1634,
+    "inputTokens": 1422,
+    "outputTokens": 111
+  },
+  "c-084#2": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001835,
+    "ms": 1139,
+    "inputTokens": 1490,
+    "outputTokens": 69
+  },
+  "c-085#2": {
+    "value": [],
+    "raw": {
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.0003386,
+    "ms": 3102,
+    "inputTokens": 1341,
+    "outputTokens": 409
+  },
+  "c-086#2": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0001857,
+    "ms": 1505,
+    "inputTokens": 1202,
+    "outputTokens": 131
+  },
+  "c-087#2": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0003867,
+    "ms": 2445,
+    "inputTokens": 2192,
+    "outputTokens": 335
+  },
+  "c-090#2": {
+    "value": ["AI·코딩", "사회·정치"],
+    "raw": {
+      "topics": ["AI·코딩", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.000216,
+    "ms": 1650,
+    "inputTokens": 1325,
+    "outputTokens": 167
+  },
+  "c-092#2": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002673,
+    "ms": 2673,
+    "inputTokens": 1153,
+    "outputTokens": 304
+  },
+  "c-093#2": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0001613,
+    "ms": 1369,
+    "inputTokens": 1243,
+    "outputTokens": 74
+  },
+  "c-095#2": {
+    "value": ["AI·코딩", "과학·공학"],
+    "raw": {
+      "topics": ["AI·코딩", "과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001904,
+    "ms": 1053,
+    "inputTokens": 1789,
+    "outputTokens": 23
+  },
+  "c-097#2": {
+    "value": ["과학·공학", "책·글쓰기"],
+    "raw": {
+      "topics": ["과학·공학", "책·글쓰기"]
+    },
+    "failure": null,
+    "costUsd": 0.0003849,
+    "ms": 3229,
+    "inputTokens": 1409,
+    "outputTokens": 488
+  },
+  "c-098#2": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.000361,
+    "ms": 2137,
+    "inputTokens": 2325,
+    "outputTokens": 257
+  },
+  "c-099#2": {
+    "value": ["의료·생명", "논문·연구"],
+    "raw": {
+      "topics": ["의료·생명", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0004974999999999999,
+    "ms": 3017,
+    "inputTokens": 2885,
+    "outputTokens": 418
+  },
+  "c-101#2": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00028209999999999997,
+    "ms": 2410,
+    "inputTokens": 1996,
+    "outputTokens": 165
+  },
+  "c-102#2": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0001074,
+    "ms": 972,
+    "inputTokens": 989,
+    "outputTokens": 17
+  },
+  "c-103#2": {
+    "value": ["만들기", "과학·공학"],
+    "raw": {
+      "topics": ["만들기", "과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.000223,
+    "ms": 1428,
+    "inputTokens": 1565,
+    "outputTokens": 133
+  },
+  "c-105#2": {
+    "value": ["진로·취업", "외국어·교류"],
+    "raw": {
+      "topics": ["진로·취업", "외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.000208,
+    "ms": 1019,
+    "inputTokens": 1965,
+    "outputTokens": 23
+  },
+  "c-107#2": {
+    "value": ["논문·연구", "진로·취업"],
+    "raw": {
+      "topics": ["논문·연구", "진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00020199999999999998,
+    "ms": 1150,
+    "inputTokens": 1910,
+    "outputTokens": 22
+  },
+  "c-108#2": {
+    "value": ["논문·연구", "스터디"],
+    "raw": {
+      "topics": ["논문·연구", "스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.0002645,
+    "ms": 2360,
+    "inputTokens": 1295,
+    "outputTokens": 270
+  },
+  "c-109#2": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00021089999999999998,
+    "ms": 1752,
+    "inputTokens": 1209,
+    "outputTokens": 180
+  },
+  "c-110#2": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0002463,
+    "ms": 1179,
+    "inputTokens": 2053,
+    "outputTokens": 82
+  },
+  "c-112#2": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001441,
+    "ms": 1605,
+    "inputTokens": 1176,
+    "outputTokens": 53
+  },
+  "c-114#2": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00028660000000000003,
+    "ms": 2713,
+    "inputTokens": 1516,
+    "outputTokens": 270
+  },
+  "c-117#2": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001872,
+    "ms": 1608,
+    "inputTokens": 1187,
+    "outputTokens": 137
+  },
+  "c-119#2": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0004718999999999999,
+    "ms": 3042,
+    "inputTokens": 2594,
+    "outputTokens": 425
+  },
+  "c-121#2": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00026349999999999995,
+    "ms": 2566,
+    "inputTokens": 1160,
+    "outputTokens": 295
+  },
+  "c-122#2": {
+    "value": ["논문·연구", "사회·정치"],
+    "raw": {
+      "topics": ["논문·연구", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00035329999999999997,
+    "ms": 2755,
+    "inputTokens": 1513,
+    "outputTokens": 404
+  },
+  "c-124#2": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00023549999999999998,
+    "ms": 1753,
+    "inputTokens": 1600,
+    "outputTokens": 151
+  },
+  "c-127#2": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0003516,
+    "ms": 2561,
+    "inputTokens": 1931,
+    "outputTokens": 317
+  },
+  "c-129#2": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.000128,
+    "ms": 1574,
+    "inputTokens": 1210,
+    "outputTokens": 14
+  },
+  "c-130#2": {
+    "value": ["AI·코딩", "진로·취업"],
+    "raw": {
+      "topics": ["AI·코딩", "진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00011529999999999998,
+    "ms": 908,
+    "inputTokens": 1038,
+    "outputTokens": 23
+  },
+  "c-131#2": {
+    "value": ["운동", "마음건강"],
+    "raw": {
+      "topics": ["운동", "마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0001468,
+    "ms": 1138,
+    "inputTokens": 1378,
+    "outputTokens": 18
+  },
+  "c-132#2": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.00025289999999999997,
+    "ms": 2544,
+    "inputTokens": 1194,
+    "outputTokens": 267
+  },
+  "c-133#2": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.00016169999999999997,
+    "ms": 1146,
+    "inputTokens": 1297,
+    "outputTokens": 64
+  },
+  "c-135#2": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00028549999999999995,
+    "ms": 1995,
+    "inputTokens": 1965,
+    "outputTokens": 178
+  },
+  "c-136#2": {
+    "value": ["만들기", "밥·맛집"],
+    "raw": {
+      "topics": ["만들기", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001272,
+    "ms": 935,
+    "inputTokens": 1167,
+    "outputTokens": 21
+  },
+  "c-138#2": {
+    "value": ["공연·음악", "AI·코딩"],
+    "raw": {
+      "topics": ["공연·음악", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.00031959999999999996,
+    "ms": 2390,
+    "inputTokens": 1851,
+    "outputTokens": 269
+  },
+  "c-139#2": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00028149999999999996,
+    "ms": 1549,
+    "inputTokens": 1965,
+    "outputTokens": 170
+  },
+  "c-143#2": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0002871,
+    "ms": 2115,
+    "inputTokens": 1951,
+    "outputTokens": 184
+  },
+  "c-144#2": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.00017779999999999998,
+    "ms": 1464,
+    "inputTokens": 1183,
+    "outputTokens": 119
+  },
+  "c-145#2": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0002218,
+    "ms": 1991,
+    "inputTokens": 1188,
+    "outputTokens": 206
+  },
+  "c-149#2": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.0002095,
+    "ms": 2112,
+    "inputTokens": 1210,
+    "outputTokens": 177
+  },
+  "c-152#2": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001857,
+    "ms": 945,
+    "inputTokens": 1767,
+    "outputTokens": 18
+  },
+  "c-155#2": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.00023929999999999996,
+    "ms": 2238,
+    "inputTokens": 1298,
+    "outputTokens": 219
+  },
+  "c-156#2": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00027340000000000003,
+    "ms": 2187,
+    "inputTokens": 1519,
+    "outputTokens": 243
+  },
+  "c-158#2": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.000128,
+    "ms": 912,
+    "inputTokens": 1210,
+    "outputTokens": 14
+  },
+  "c-159#2": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00020559999999999998,
+    "ms": 2092,
+    "inputTokens": 1456,
+    "outputTokens": 120
+  },
+  "c-161#2": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00024819999999999996,
+    "ms": 2152,
+    "inputTokens": 1172,
+    "outputTokens": 262
+  },
+  "c-162#2": {
+    "value": ["AI·코딩", "진로·취업", "창업"],
+    "raw": {
+      "topics": ["AI·코딩", "진로·취업", "창업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001179,
+    "ms": 1443,
+    "inputTokens": 1049,
+    "outputTokens": 26
+  },
+  "c-163#2": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0001926,
+    "ms": 934,
+    "inputTokens": 1841,
+    "outputTokens": 17
+  },
+  "c-164#2": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00025239999999999996,
+    "ms": 1825,
+    "inputTokens": 1789,
+    "outputTokens": 147
+  },
+  "c-168#2": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.000321,
+    "ms": 2092,
+    "inputTokens": 1980,
+    "outputTokens": 246
+  },
+  "c-170#2": {
+    "value": ["운동", "마음건강"],
+    "raw": {
+      "topics": ["운동", "마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0001172,
+    "ms": 918,
+    "inputTokens": 1082,
+    "outputTokens": 18
+  },
+  "c-172#2": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00021339999999999998,
+    "ms": 1404,
+    "inputTokens": 1499,
+    "outputTokens": 127
+  },
+  "c-173#2": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001349,
+    "ms": 1061,
+    "inputTokens": 1269,
+    "outputTokens": 16
+  },
+  "c-174#2": {
+    "value": ["AI·코딩", "논문·연구"],
+    "raw": {
+      "topics": ["AI·코딩", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0005480999999999999,
+    "ms": 1731,
+    "inputTokens": 4511,
+    "outputTokens": 194
+  },
+  "c-175#2": {
+    "value": ["마음건강", "논문·연구"],
+    "raw": {
+      "topics": ["마음건강", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00030579999999999995,
+    "ms": 2953,
+    "inputTokens": 1678,
+    "outputTokens": 276
+  },
+  "c-176#2": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001513,
+    "ms": 1308,
+    "inputTokens": 1183,
+    "outputTokens": 66
+  },
+  "c-178#2": {
+    "value": ["봉사"],
+    "raw": {
+      "topics": ["봉사"]
+    },
+    "failure": null,
+    "costUsd": 0.0001861,
+    "ms": 1514,
+    "inputTokens": 1791,
+    "outputTokens": 14
+  },
+  "c-179#2": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001132,
+    "ms": 1236,
+    "inputTokens": 1052,
+    "outputTokens": 16
+  },
+  "c-183#2": {
+    "value": ["만들기", "과학·공학"],
+    "raw": {
+      "topics": ["만들기", "과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.00032339999999999995,
+    "ms": 2242,
+    "inputTokens": 1809,
+    "outputTokens": 285
+  },
+  "c-185#2": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0002892,
+    "ms": 1880,
+    "inputTokens": 1802,
+    "outputTokens": 218
+  },
+  "c-186#2": {
+    "value": [],
+    "raw": {
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.00024159999999999996,
+    "ms": 3129,
+    "inputTokens": 1116,
+    "outputTokens": 260
+  },
+  "c-189#2": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001651,
+    "ms": 1223,
+    "inputTokens": 1091,
+    "outputTokens": 112
+  },
+  "c-191#2": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.00012629999999999998,
+    "ms": 955,
+    "inputTokens": 1183,
+    "outputTokens": 16
+  },
+  "c-192#2": {
+    "value": ["경제·금융"],
+    "raw": {
+      "topics": ["경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.00015910000000000002,
+    "ms": 1064,
+    "inputTokens": 1296,
+    "outputTokens": 59
+  },
+  "c-194#2": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0002386,
+    "ms": 2317,
+    "inputTokens": 1161,
+    "outputTokens": 245
+  },
+  "c-197#2": {
+    "value": ["진로·취업", "경제·금융"],
+    "raw": {
+      "topics": ["진로·취업", "경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0002624,
+    "ms": 1830,
+    "inputTokens": 1794,
+    "outputTokens": 166
+  },
+  "c-199#2": {
+    "value": ["외국어·교류"],
+    "raw": {
+      "topics": ["외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.00038270000000000003,
+    "ms": 3534,
+    "inputTokens": 1302,
+    "outputTokens": 505
+  },
+  "c-200#2": {
+    "value": ["봉사"],
+    "raw": {
+      "topics": ["봉사"]
+    },
+    "failure": null,
+    "costUsd": 0.0002599,
+    "ms": 2030,
+    "inputTokens": 1709,
+    "outputTokens": 178
+  },
+  "p-001#2": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001044,
+    "ms": 1006,
+    "inputTokens": 959,
+    "outputTokens": 17
+  },
+  "p-003#2": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.000103,
+    "ms": 1184,
+    "inputTokens": 950,
+    "outputTokens": 16
+  },
+  "p-004#2": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001018,
+    "ms": 1004,
+    "inputTokens": 953,
+    "outputTokens": 13
+  },
+  "p-005#2": {
+    "value": ["밥·맛집", "친목·축제"],
+    "raw": {
+      "topics": ["밥·맛집", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010669999999999999,
+    "ms": 1079,
+    "inputTokens": 952,
+    "outputTokens": 23
+  },
+  "p-006#2": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001079,
+    "ms": 1011,
+    "inputTokens": 999,
+    "outputTokens": 16
+  },
+  "p-007#2": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001018,
+    "ms": 1133,
+    "inputTokens": 953,
+    "outputTokens": 13
+  },
+  "p-008#2": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010400000000000001,
+    "ms": 1119,
+    "inputTokens": 960,
+    "outputTokens": 16
+  },
+  "p-011#2": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001035,
+    "ms": 955,
+    "inputTokens": 950,
+    "outputTokens": 17
+  },
+  "p-013#2": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001054,
+    "ms": 1200,
+    "inputTokens": 974,
+    "outputTokens": 16
+  },
+  "p-015#2": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001024,
+    "ms": 923,
+    "inputTokens": 959,
+    "outputTokens": 13
+  },
+  "p-016#2": {
+    "value": ["밥·맛집", "친목·축제"],
+    "raw": {
+      "topics": ["밥·맛집", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001075,
+    "ms": 1000,
+    "inputTokens": 960,
+    "outputTokens": 23
+  },
+  "p-018#2": {
+    "value": ["게임", "친목·축제"],
+    "raw": {
+      "topics": ["게임", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001059,
+    "ms": 910,
+    "inputTokens": 964,
+    "outputTokens": 19
+  },
+  "p-019#2": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001013,
+    "ms": 981,
+    "inputTokens": 948,
+    "outputTokens": 13
+  },
+  "p-020#2": {
+    "value": ["밥·맛집", "친목·축제"],
+    "raw": {
+      "topics": ["밥·맛집", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010819999999999999,
+    "ms": 1229,
+    "inputTokens": 967,
+    "outputTokens": 23
+  },
+  "p-022#2": {
+    "value": ["공연·음악", "친목·축제"],
+    "raw": {
+      "topics": ["공연·음악", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010729999999999999,
+    "ms": 1113,
+    "inputTokens": 963,
+    "outputTokens": 22
+  },
+  "p-023#2": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0002116,
+    "ms": 3047,
+    "inputTokens": 951,
+    "outputTokens": 233
+  },
+  "p-024#2": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00017749999999999998,
+    "ms": 1743,
+    "inputTokens": 1020,
+    "outputTokens": 151
+  },
+  "p-025#2": {
+    "value": ["AI·코딩", "스터디"],
+    "raw": {
+      "topics": ["AI·코딩", "스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.00010619999999999999,
+    "ms": 935,
+    "inputTokens": 957,
+    "outputTokens": 21
+  },
+  "p-027#2": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001048,
+    "ms": 920,
+    "inputTokens": 968,
+    "outputTokens": 16
+  },
+  "p-029#2": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001036,
+    "ms": 883,
+    "inputTokens": 971,
+    "outputTokens": 13
+  },
+  "p-030#2": {
+    "value": ["밥·맛집", "친목·축제"],
+    "raw": {
+      "topics": ["밥·맛집", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0002338,
+    "ms": 2417,
+    "inputTokens": 953,
+    "outputTokens": 277
+  },
+  "p-032#2": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001104,
+    "ms": 909,
+    "inputTokens": 1024,
+    "outputTokens": 16
+  },
+  "p-035#2": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001031,
+    "ms": 1014,
+    "inputTokens": 946,
+    "outputTokens": 17
+  },
+  "p-036#2": {
+    "value": ["스터디", "외국어·교류"],
+    "raw": {
+      "topics": ["스터디", "외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.0001064,
+    "ms": 725,
+    "inputTokens": 959,
+    "outputTokens": 21
+  },
+  "p-037#2": {
+    "value": ["공연·음악", "친목·축제"],
+    "raw": {
+      "topics": ["공연·음악", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00025959999999999997,
+    "ms": 3362,
+    "inputTokens": 941,
+    "outputTokens": 331
+  },
+  "p-038#2": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001072,
+    "ms": 1031,
+    "inputTokens": 992,
+    "outputTokens": 16
+  },
+  "p-040#2": {
+    "value": ["게임", "친목·축제"],
+    "raw": {
+      "topics": ["게임", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001052,
+    "ms": 785,
+    "inputTokens": 957,
+    "outputTokens": 19
+  },
+  "p-042#2": {
+    "value": ["밥·맛집", "친목·축제"],
+    "raw": {
+      "topics": ["밥·맛집", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00021049999999999997,
+    "ms": 2043,
+    "inputTokens": 955,
+    "outputTokens": 230
+  },
+  "p-043#2": {
+    "value": ["책·글쓰기"],
+    "raw": {
+      "topics": ["책·글쓰기"]
+    },
+    "failure": null,
+    "costUsd": 0.0001055,
+    "ms": 1282,
+    "inputTokens": 965,
+    "outputTokens": 18
+  },
+  "p-044#2": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00010259999999999999,
+    "ms": 1147,
+    "inputTokens": 961,
+    "outputTokens": 13
+  },
+  "p-045#2": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.00011009999999999999,
+    "ms": 1121,
+    "inputTokens": 1016,
+    "outputTokens": 17
+  },
+  "p-047#2": {
+    "value": ["게임", "친목·축제"],
+    "raw": {
+      "topics": ["게임", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0002388,
+    "ms": 2325,
+    "inputTokens": 963,
+    "outputTokens": 285
+  },
+  "p-049#2": {
+    "value": ["창업"],
+    "raw": {
+      "topics": ["창업"]
+    },
+    "failure": null,
+    "costUsd": 0.00010339999999999999,
+    "ms": 917,
+    "inputTokens": 969,
+    "outputTokens": 13
+  },
+  "p-052#2": {
+    "value": ["게임", "밥·맛집"],
+    "raw": {
+      "topics": ["게임", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001059,
+    "ms": 1046,
+    "inputTokens": 959,
+    "outputTokens": 20
+  },
+  "p-053#2": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.00019989999999999998,
+    "ms": 1865,
+    "inputTokens": 969,
+    "outputTokens": 206
+  },
+  "p-056#2": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.000103,
+    "ms": 1058,
+    "inputTokens": 945,
+    "outputTokens": 17
+  },
+  "p-057#2": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001384,
+    "ms": 1472,
+    "inputTokens": 1029,
+    "outputTokens": 71
+  },
+  "p-058#2": {
+    "value": ["스터디"],
+    "raw": {
+      "topics": ["스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.0001041,
+    "ms": 792,
+    "inputTokens": 971,
+    "outputTokens": 14
+  },
+  "p-059#2": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010510000000000001,
+    "ms": 991,
+    "inputTokens": 971,
+    "outputTokens": 16
+  },
+  "p-060#2": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001029,
+    "ms": 1536,
+    "inputTokens": 964,
+    "outputTokens": 13
+  },
+  "word:머신러닝#2": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0000948,
+    "ms": 1889,
+    "inputTokens": 863,
+    "outputTokens": 17
+  },
+  "word:코테#2": {
+    "value": ["AI·코딩", "진로·취업"],
+    "raw": {
+      "topics": ["AI·코딩", "진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00018099999999999998,
+    "ms": 1856,
+    "inputTokens": 860,
+    "outputTokens": 190
+  },
+  "word:채용#2": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 830,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:등산#2": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 813,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:북한#2": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 1021,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:기후#2": {
+    "value": ["환경"],
+    "raw": {
+      "topics": ["환경"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 1044,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:주식#2": {
+    "value": ["경제·금융"],
+    "raw": {
+      "topics": ["경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 920,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:논문#2": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 1767,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:반도체#2": {
+    "value": ["과학·공학"],
+    "raw": {
+      "topics": ["과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0000941,
+    "ms": 1002,
+    "inputTokens": 861,
+    "outputTokens": 16
+  },
+  "word:재즈#2": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0000941,
+    "ms": 819,
+    "inputTokens": 861,
+    "outputTokens": 16
+  },
+  "word:영화#2": {
+    "value": ["공연·음악", "미술·사진"],
+    "raw": {
+      "topics": ["공연·음악", "미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.00009699999999999999,
+    "ms": 975,
+    "inputTokens": 860,
+    "outputTokens": 22
+  },
+  "word:전시#2": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 692,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:베이킹#2": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.00009319999999999999,
+    "ms": 823,
+    "inputTokens": 862,
+    "outputTokens": 14
+  },
+  "word:축구#2": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 967,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:헬스#2": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009259999999999999,
+    "ms": 891,
+    "inputTokens": 861,
+    "outputTokens": 13
+  },
+  "word:요가#2": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 1162,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:영어#2": {
+    "value": ["외국어·교류"],
+    "raw": {
+      "topics": ["외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.00011499999999999999,
+    "ms": 1522,
+    "inputTokens": 860,
+    "outputTokens": 58
+  },
+  "word:보드게임#2": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.00009269999999999999,
+    "ms": 1017,
+    "inputTokens": 862,
+    "outputTokens": 13
+  },
+  "word:노래방#2": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0000941,
+    "ms": 945,
+    "inputTokens": 861,
+    "outputTokens": 16
+  },
+  "word:맛집#2": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0000946,
+    "ms": 1537,
+    "inputTokens": 861,
+    "outputTokens": 17
+  },
+  "c-001#3": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002629,
+    "ms": 2141,
+    "inputTokens": 1489,
+    "outputTokens": 228
+  },
+  "c-002#3": {
+    "value": ["공연·음악", "역사·철학"],
+    "raw": {
+      "topics": ["공연·음악", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002147,
+    "ms": 887,
+    "inputTokens": 2037,
+    "outputTokens": 22
+  },
+  "c-005#3": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0003225,
+    "ms": 2349,
+    "inputTokens": 1645,
+    "outputTokens": 316
+  },
+  "c-006#3": {
+    "value": ["책·글쓰기"],
+    "raw": {
+      "topics": ["책·글쓰기"]
+    },
+    "failure": null,
+    "costUsd": 0.00027209999999999995,
+    "ms": 2076,
+    "inputTokens": 1766,
+    "outputTokens": 191
+  },
+  "c-007#3": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00030639999999999997,
+    "ms": 2196,
+    "inputTokens": 1679,
+    "outputTokens": 277
+  },
+  "c-008#3": {
+    "value": ["환경", "과학·공학", "사회·정치"],
+    "raw": {
+      "topics": ["환경", "과학·공학", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0003544,
+    "ms": 2469,
+    "inputTokens": 1549,
+    "outputTokens": 399
+  },
+  "c-012#3": {
+    "value": ["역사·철학", "사회·정치"],
+    "raw": {
+      "topics": ["역사·철학", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00020109999999999998,
+    "ms": 804,
+    "inputTokens": 1901,
+    "outputTokens": 22
+  },
+  "c-014#3": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0001712,
+    "ms": 1522,
+    "inputTokens": 1162,
+    "outputTokens": 110
+  },
+  "c-015#3": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0002187,
+    "ms": 1514,
+    "inputTokens": 1492,
+    "outputTokens": 139
+  },
+  "c-016#3": {
+    "value": ["AI·코딩", "역사·철학"],
+    "raw": {
+      "topics": ["AI·코딩", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002852,
+    "ms": 1931,
+    "inputTokens": 1572,
+    "outputTokens": 256
+  },
+  "c-017#3": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0002002,
+    "ms": 1577,
+    "inputTokens": 1152,
+    "outputTokens": 170
+  },
+  "c-018#3": {
+    "value": ["환경"],
+    "raw": {
+      "topics": ["환경"]
+    },
+    "failure": null,
+    "costUsd": 0.0003612,
+    "ms": 2037,
+    "inputTokens": 2477,
+    "outputTokens": 227
+  },
+  "c-019#3": {
+    "value": ["사회·정치", "외국어·교류"],
+    "raw": {
+      "topics": ["사회·정치", "외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.00033029999999999995,
+    "ms": 3284,
+    "inputTokens": 1683,
+    "outputTokens": 324
+  },
+  "c-021#3": {
+    "value": ["사회·정치", "경제·금융"],
+    "raw": {
+      "topics": ["사회·정치", "경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.00021129999999999999,
+    "ms": 1859,
+    "inputTokens": 1338,
+    "outputTokens": 155
+  },
+  "c-023#3": {
+    "value": ["AI·코딩", "역사·철학"],
+    "raw": {
+      "topics": ["AI·코딩", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002756,
+    "ms": 1870,
+    "inputTokens": 1476,
+    "outputTokens": 256
+  },
+  "c-026#3": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0002359,
+    "ms": 1919,
+    "inputTokens": 1499,
+    "outputTokens": 172
+  },
+  "c-027#3": {
+    "value": ["AI·코딩", "게임"],
+    "raw": {
+      "topics": ["AI·코딩", "게임"]
+    },
+    "failure": null,
+    "costUsd": 0.00012839999999999998,
+    "ms": 776,
+    "inputTokens": 1184,
+    "outputTokens": 20
+  },
+  "c-028#3": {
+    "value": ["환경", "경제·금융"],
+    "raw": {
+      "topics": ["환경", "경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0002921,
+    "ms": 2334,
+    "inputTokens": 1541,
+    "outputTokens": 276
+  },
+  "c-030#3": {
+    "value": ["역사·철학", "사회·정치"],
+    "raw": {
+      "topics": ["역사·철학", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00034219999999999997,
+    "ms": 4852,
+    "inputTokens": 1542,
+    "outputTokens": 376
+  },
+  "c-032#3": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0003574,
+    "ms": 1974,
+    "inputTokens": 2329,
+    "outputTokens": 249
+  },
+  "c-033#3": {
+    "value": ["AI·코딩", "사회·정치"],
+    "raw": {
+      "topics": ["AI·코딩", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002119,
+    "ms": 958,
+    "inputTokens": 2004,
+    "outputTokens": 23
+  },
+  "c-034#3": {
+    "value": ["과학·공학"],
+    "raw": {
+      "topics": ["과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.00032339999999999995,
+    "ms": 2755,
+    "inputTokens": 1589,
+    "outputTokens": 329
+  },
+  "c-035#3": {
+    "value": ["역사·철학"],
+    "raw": {
+      "topics": ["역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.00023789999999999998,
+    "ms": 1385,
+    "inputTokens": 1729,
+    "outputTokens": 130
+  },
+  "c-038#3": {
+    "value": ["친목·축제", "밥·맛집"],
+    "raw": {
+      "topics": ["친목·축제", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.00033,
+    "ms": 8210,
+    "inputTokens": 1465,
+    "outputTokens": 367
+  },
+  "c-039#3": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002925,
+    "ms": 2845,
+    "inputTokens": 1410,
+    "outputTokens": 303
+  },
+  "c-040#3": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0002655,
+    "ms": 2097,
+    "inputTokens": 1510,
+    "outputTokens": 229
+  },
+  "c-041#3": {
+    "value": ["창업"],
+    "raw": {
+      "topics": ["창업"]
+    },
+    "failure": null,
+    "costUsd": 0.00032429999999999997,
+    "ms": 2502,
+    "inputTokens": 1533,
+    "outputTokens": 342
+  },
+  "c-042#3": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0001602,
+    "ms": 1361,
+    "inputTokens": 1142,
+    "outputTokens": 92
+  },
+  "c-043#3": {
+    "value": ["사회·정치", "역사·철학"],
+    "raw": {
+      "topics": ["사회·정치", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.00044019999999999997,
+    "ms": 3563,
+    "inputTokens": 1782,
+    "outputTokens": 524
+  },
+  "c-044#3": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.00025749999999999997,
+    "ms": 1754,
+    "inputTokens": 1700,
+    "outputTokens": 175
+  },
+  "c-045#3": {
+    "value": ["AI·코딩", "과학·공학", "진로·취업"],
+    "raw": {
+      "topics": ["AI·코딩", "과학·공학", "진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0003349,
+    "ms": 3077,
+    "inputTokens": 1374,
+    "outputTokens": 395
+  },
+  "c-050#3": {
+    "value": ["경제·금융", "사회·정치"],
+    "raw": {
+      "topics": ["경제·금융", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002636,
+    "ms": 2805,
+    "inputTokens": 1366,
+    "outputTokens": 254
+  },
+  "c-051#3": {
+    "value": ["AI·코딩", "사회·정치"],
+    "raw": {
+      "topics": ["AI·코딩", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002668,
+    "ms": 2080,
+    "inputTokens": 1463,
+    "outputTokens": 241
+  },
+  "c-052#3": {
+    "value": ["역사·철학", "사회·정치"],
+    "raw": {
+      "topics": ["역사·철학", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002965,
+    "ms": 2191,
+    "inputTokens": 1600,
+    "outputTokens": 273
+  },
+  "c-053#3": {
+    "value": ["AI·코딩", "사회·정치", "역사·철학"],
+    "raw": {
+      "topics": ["AI·코딩", "사회·정치", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0002998,
+    "ms": 2264,
+    "inputTokens": 1228,
+    "outputTokens": 354
+  },
+  "c-054#3": {
+    "value": ["사회·정치", "역사·철학"],
+    "raw": {
+      "topics": ["사회·정치", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0001367,
+    "ms": 1840,
+    "inputTokens": 1257,
+    "outputTokens": 22
+  },
+  "c-056#3": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00020619999999999997,
+    "ms": 1519,
+    "inputTokens": 1297,
+    "outputTokens": 153
+  },
+  "c-057#3": {
+    "value": ["친목·축제", "외국어·교류", "밥·맛집"],
+    "raw": {
+      "topics": ["친목·축제", "외국어·교류", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0003319,
+    "ms": 2564,
+    "inputTokens": 1434,
+    "outputTokens": 377
+  },
+  "c-059#3": {
+    "value": ["진로·취업", "게임"],
+    "raw": {
+      "topics": ["진로·취업", "게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0005052,
+    "ms": 3900,
+    "inputTokens": 1727,
+    "outputTokens": 665
+  },
+  "c-060#3": {
+    "value": ["공연·음악", "마음건강"],
+    "raw": {
+      "topics": ["공연·음악", "마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0003476,
+    "ms": 2818,
+    "inputTokens": 1856,
+    "outputTokens": 324
+  },
+  "c-062#3": {
+    "value": ["역사·철학"],
+    "raw": {
+      "topics": ["역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.00024389999999999997,
+    "ms": 2154,
+    "inputTokens": 1209,
+    "outputTokens": 246
+  },
+  "c-063#3": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.00027739999999999997,
+    "ms": 1982,
+    "inputTokens": 1654,
+    "outputTokens": 224
+  },
+  "c-064#3": {
+    "value": ["과학·공학", "만들기"],
+    "raw": {
+      "topics": ["과학·공학", "만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.0002647,
+    "ms": 1877,
+    "inputTokens": 1332,
+    "outputTokens": 263
+  },
+  "c-065#3": {
+    "value": ["과학·공학", "AI·코딩"],
+    "raw": {
+      "topics": ["과학·공학", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.00029089999999999997,
+    "ms": 2231,
+    "inputTokens": 1524,
+    "outputTokens": 277
+  },
+  "c-070#3": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00034429999999999997,
+    "ms": 2465,
+    "inputTokens": 1728,
+    "outputTokens": 343
+  },
+  "c-071#3": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.00020569999999999999,
+    "ms": 1523,
+    "inputTokens": 1412,
+    "outputTokens": 129
+  },
+  "c-073#3": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00024249999999999999,
+    "ms": 1788,
+    "inputTokens": 1455,
+    "outputTokens": 194
+  },
+  "c-074#3": {
+    "value": ["친목·축제", "외국어·교류"],
+    "raw": {
+      "topics": ["친목·축제", "외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.00034,
+    "ms": 3428,
+    "inputTokens": 1460,
+    "outputTokens": 388
+  },
+  "c-076#3": {
+    "value": ["미술·사진", "역사·철학"],
+    "raw": {
+      "topics": ["미술·사진", "역사·철학"]
+    },
+    "failure": null,
+    "costUsd": 0.0003782,
+    "ms": 2119,
+    "inputTokens": 2472,
+    "outputTokens": 262
+  },
+  "c-077#3": {
+    "value": ["의료·생명", "과학·공학", "사회·정치"],
+    "raw": {
+      "topics": ["의료·생명", "과학·공학", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00044029999999999997,
+    "ms": 3090,
+    "inputTokens": 1808,
+    "outputTokens": 519
+  },
+  "c-079#3": {
+    "value": ["책·글쓰기", "미술·사진"],
+    "raw": {
+      "topics": ["책·글쓰기", "미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.00045769999999999996,
+    "ms": 3097,
+    "inputTokens": 2732,
+    "outputTokens": 369
+  },
+  "c-082#3": {
+    "value": ["경제·금융", "AI·코딩", "논문·연구"],
+    "raw": {
+      "topics": ["경제·금융", "AI·코딩", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0003913,
+    "ms": 2562,
+    "inputTokens": 1953,
+    "outputTokens": 392
+  },
+  "c-083#3": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.00018669999999999998,
+    "ms": 1221,
+    "inputTokens": 1422,
+    "outputTokens": 89
+  },
+  "c-084#3": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.00018899999999999999,
+    "ms": 1777,
+    "inputTokens": 1490,
+    "outputTokens": 80
+  },
+  "c-085#3": {
+    "value": ["의료·생명", "과학·공학"],
+    "raw": {
+      "topics": ["의료·생명", "과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0003321,
+    "ms": 2636,
+    "inputTokens": 1341,
+    "outputTokens": 396
+  },
+  "c-086#3": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.00019069999999999997,
+    "ms": 1641,
+    "inputTokens": 1202,
+    "outputTokens": 141
+  },
+  "c-087#3": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.0003827,
+    "ms": 2405,
+    "inputTokens": 2192,
+    "outputTokens": 327
+  },
+  "c-090#3": {
+    "value": ["AI·코딩", "사회·정치"],
+    "raw": {
+      "topics": ["AI·코딩", "사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.000223,
+    "ms": 2124,
+    "inputTokens": 1325,
+    "outputTokens": 181
+  },
+  "c-092#3": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0002558,
+    "ms": 2519,
+    "inputTokens": 1153,
+    "outputTokens": 281
+  },
+  "c-093#3": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.0001783,
+    "ms": 1265,
+    "inputTokens": 1243,
+    "outputTokens": 108
+  },
+  "c-095#3": {
+    "value": ["AI·코딩", "논문·연구"],
+    "raw": {
+      "topics": ["AI·코딩", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0001904,
+    "ms": 1017,
+    "inputTokens": 1789,
+    "outputTokens": 23
+  },
+  "c-097#3": {
+    "value": ["의료·생명", "책·글쓰기"],
+    "raw": {
+      "topics": ["의료·생명", "책·글쓰기"]
+    },
+    "failure": null,
+    "costUsd": 0.00036989999999999994,
+    "ms": 3579,
+    "inputTokens": 1409,
+    "outputTokens": 458
+  },
+  "c-098#3": {
+    "value": ["AI·코딩", "의료·생명"],
+    "raw": {
+      "topics": ["AI·코딩", "의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.00033699999999999995,
+    "ms": 2365,
+    "inputTokens": 2325,
+    "outputTokens": 209
+  },
+  "c-099#3": {
+    "value": ["의료·생명", "논문·연구"],
+    "raw": {
+      "topics": ["의료·생명", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00048399999999999995,
+    "ms": 2864,
+    "inputTokens": 2885,
+    "outputTokens": 391
+  },
+  "c-101#3": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0003081,
+    "ms": 1850,
+    "inputTokens": 1996,
+    "outputTokens": 217
+  },
+  "c-102#3": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0001074,
+    "ms": 965,
+    "inputTokens": 989,
+    "outputTokens": 17
+  },
+  "c-103#3": {
+    "value": ["만들기", "과학·공학"],
+    "raw": {
+      "topics": ["만들기", "과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.000265,
+    "ms": 1936,
+    "inputTokens": 1565,
+    "outputTokens": 217
+  },
+  "c-105#3": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0002445,
+    "ms": 1384,
+    "inputTokens": 1965,
+    "outputTokens": 96
+  },
+  "c-107#3": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.000318,
+    "ms": 2279,
+    "inputTokens": 1910,
+    "outputTokens": 254
+  },
+  "c-108#3": {
+    "value": ["논문·연구", "스터디"],
+    "raw": {
+      "topics": ["논문·연구", "스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.0002855,
+    "ms": 2406,
+    "inputTokens": 1295,
+    "outputTokens": 312
+  },
+  "c-109#3": {
+    "value": ["진로·취업", "공연·음악"],
+    "raw": {
+      "topics": ["진로·취업", "공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0003074,
+    "ms": 2615,
+    "inputTokens": 1209,
+    "outputTokens": 373
+  },
+  "c-110#3": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0002463,
+    "ms": 1837,
+    "inputTokens": 2053,
+    "outputTokens": 82
+  },
+  "c-112#3": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001476,
+    "ms": 1184,
+    "inputTokens": 1176,
+    "outputTokens": 60
+  },
+  "c-114#3": {
+    "value": ["논문·연구", "AI·코딩"],
+    "raw": {
+      "topics": ["논문·연구", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0001631,
+    "ms": 993,
+    "inputTokens": 1516,
+    "outputTokens": 23
+  },
+  "c-117#3": {
+    "value": ["미술·사진", "만들기"],
+    "raw": {
+      "topics": ["미술·사진", "만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.00012869999999999998,
+    "ms": 964,
+    "inputTokens": 1187,
+    "outputTokens": 20
+  },
+  "c-119#3": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00040339999999999994,
+    "ms": 2422,
+    "inputTokens": 2594,
+    "outputTokens": 288
+  },
+  "c-121#3": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0002915,
+    "ms": 2521,
+    "inputTokens": 1160,
+    "outputTokens": 351
+  },
+  "c-122#3": {
+    "value": ["사회·정치", "논문·연구"],
+    "raw": {
+      "topics": ["사회·정치", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0003723,
+    "ms": 3063,
+    "inputTokens": 1513,
+    "outputTokens": 442
+  },
+  "c-124#3": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00020749999999999998,
+    "ms": 1658,
+    "inputTokens": 1600,
+    "outputTokens": 95
+  },
+  "c-127#3": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0003461,
+    "ms": 2155,
+    "inputTokens": 1931,
+    "outputTokens": 306
+  },
+  "c-129#3": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.000194,
+    "ms": 1944,
+    "inputTokens": 1210,
+    "outputTokens": 146
+  },
+  "c-130#3": {
+    "value": ["AI·코딩", "진로·취업"],
+    "raw": {
+      "topics": ["AI·코딩", "진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00011529999999999998,
+    "ms": 927,
+    "inputTokens": 1038,
+    "outputTokens": 23
+  },
+  "c-131#3": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00017429999999999998,
+    "ms": 1502,
+    "inputTokens": 1378,
+    "outputTokens": 73
+  },
+  "c-132#3": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0002989,
+    "ms": 2735,
+    "inputTokens": 1194,
+    "outputTokens": 359
+  },
+  "c-133#3": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.0001647,
+    "ms": 1076,
+    "inputTokens": 1297,
+    "outputTokens": 70
+  },
+  "c-135#3": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00028,
+    "ms": 1933,
+    "inputTokens": 1965,
+    "outputTokens": 167
+  },
+  "c-136#3": {
+    "value": ["만들기", "밥·맛집"],
+    "raw": {
+      "topics": ["만들기", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001272,
+    "ms": 1048,
+    "inputTokens": 1167,
+    "outputTokens": 21
+  },
+  "c-138#3": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0003396,
+    "ms": 2229,
+    "inputTokens": 1851,
+    "outputTokens": 309
+  },
+  "c-139#3": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00020549999999999998,
+    "ms": 954,
+    "inputTokens": 1965,
+    "outputTokens": 18
+  },
+  "c-143#3": {
+    "value": ["마음건강", "운동"],
+    "raw": {
+      "topics": ["마음건강", "운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0002901,
+    "ms": 1924,
+    "inputTokens": 1951,
+    "outputTokens": 190
+  },
+  "c-144#3": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.00018229999999999999,
+    "ms": 1761,
+    "inputTokens": 1183,
+    "outputTokens": 128
+  },
+  "c-145#3": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.00023579999999999999,
+    "ms": 1941,
+    "inputTokens": 1188,
+    "outputTokens": 234
+  },
+  "c-149#3": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.000194,
+    "ms": 1668,
+    "inputTokens": 1210,
+    "outputTokens": 146
+  },
+  "c-152#3": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.00018419999999999998,
+    "ms": 823,
+    "inputTokens": 1767,
+    "outputTokens": 15
+  },
+  "c-155#3": {
+    "value": ["의료·생명", "AI·코딩"],
+    "raw": {
+      "topics": ["의료·생명", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.00022879999999999998,
+    "ms": 2283,
+    "inputTokens": 1298,
+    "outputTokens": 198
+  },
+  "c-156#3": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0002624,
+    "ms": 1917,
+    "inputTokens": 1519,
+    "outputTokens": 221
+  },
+  "c-158#3": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.000128,
+    "ms": 863,
+    "inputTokens": 1210,
+    "outputTokens": 14
+  },
+  "c-159#3": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.00021509999999999997,
+    "ms": 1462,
+    "inputTokens": 1456,
+    "outputTokens": 139
+  },
+  "c-161#3": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00026869999999999997,
+    "ms": 2375,
+    "inputTokens": 1172,
+    "outputTokens": 303
+  },
+  "c-162#3": {
+    "value": ["AI·코딩", "진로·취업", "창업"],
+    "raw": {
+      "topics": ["AI·코딩", "진로·취업", "창업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001179,
+    "ms": 1230,
+    "inputTokens": 1049,
+    "outputTokens": 26
+  },
+  "c-163#3": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0001926,
+    "ms": 833,
+    "inputTokens": 1841,
+    "outputTokens": 17
+  },
+  "c-164#3": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0002749,
+    "ms": 1711,
+    "inputTokens": 1789,
+    "outputTokens": 192
+  },
+  "c-168#3": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0003505,
+    "ms": 2370,
+    "inputTokens": 1980,
+    "outputTokens": 305
+  },
+  "c-170#3": {
+    "value": ["운동", "마음건강"],
+    "raw": {
+      "topics": ["운동", "마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0001172,
+    "ms": 1002,
+    "inputTokens": 1082,
+    "outputTokens": 18
+  },
+  "c-172#3": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0002049,
+    "ms": 1479,
+    "inputTokens": 1499,
+    "outputTokens": 110
+  },
+  "c-173#3": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001629,
+    "ms": 1156,
+    "inputTokens": 1269,
+    "outputTokens": 72
+  },
+  "c-174#3": {
+    "value": ["AI·코딩", "논문·연구"],
+    "raw": {
+      "topics": ["AI·코딩", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.0005826,
+    "ms": 2596,
+    "inputTokens": 4511,
+    "outputTokens": 263
+  },
+  "c-175#3": {
+    "value": ["마음건강", "논문·연구"],
+    "raw": {
+      "topics": ["마음건강", "논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.00033329999999999997,
+    "ms": 3574,
+    "inputTokens": 1678,
+    "outputTokens": 331
+  },
+  "c-176#3": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.00019229999999999999,
+    "ms": 1359,
+    "inputTokens": 1183,
+    "outputTokens": 148
+  },
+  "c-178#3": {
+    "value": ["봉사"],
+    "raw": {
+      "topics": ["봉사"]
+    },
+    "failure": null,
+    "costUsd": 0.0001861,
+    "ms": 1059,
+    "inputTokens": 1791,
+    "outputTokens": 14
+  },
+  "c-179#3": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001132,
+    "ms": 811,
+    "inputTokens": 1052,
+    "outputTokens": 16
+  },
+  "c-183#3": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.0003059,
+    "ms": 2017,
+    "inputTokens": 1809,
+    "outputTokens": 250
+  },
+  "c-185#3": {
+    "value": ["마음건강"],
+    "raw": {
+      "topics": ["마음건강"]
+    },
+    "failure": null,
+    "costUsd": 0.0002982,
+    "ms": 1882,
+    "inputTokens": 1802,
+    "outputTokens": 236
+  },
+  "c-186#3": {
+    "value": [],
+    "raw": {
+      "topics": []
+    },
+    "failure": null,
+    "costUsd": 0.0003096,
+    "ms": 3130,
+    "inputTokens": 1116,
+    "outputTokens": 396
+  },
+  "c-189#3": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001171,
+    "ms": 990,
+    "inputTokens": 1091,
+    "outputTokens": 16
+  },
+  "c-191#3": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.00012629999999999998,
+    "ms": 973,
+    "inputTokens": 1183,
+    "outputTokens": 16
+  },
+  "c-192#3": {
+    "value": ["경제·금융"],
+    "raw": {
+      "topics": ["경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0001751,
+    "ms": 1656,
+    "inputTokens": 1296,
+    "outputTokens": 91
+  },
+  "c-194#3": {
+    "value": ["의료·생명"],
+    "raw": {
+      "topics": ["의료·생명"]
+    },
+    "failure": null,
+    "costUsd": 0.00021059999999999997,
+    "ms": 1636,
+    "inputTokens": 1161,
+    "outputTokens": 189
+  },
+  "c-197#3": {
+    "value": ["진로·취업", "경제·금융"],
+    "raw": {
+      "topics": ["진로·취업", "경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.0001904,
+    "ms": 1072,
+    "inputTokens": 1794,
+    "outputTokens": 22
+  },
+  "c-199#3": {
+    "value": ["창업"],
+    "raw": {
+      "topics": ["창업"]
+    },
+    "failure": null,
+    "costUsd": 0.0003542,
+    "ms": 2872,
+    "inputTokens": 1302,
+    "outputTokens": 448
+  },
+  "c-200#3": {
+    "value": ["봉사"],
+    "raw": {
+      "topics": ["봉사"]
+    },
+    "failure": null,
+    "costUsd": 0.00025039999999999996,
+    "ms": 1644,
+    "inputTokens": 1709,
+    "outputTokens": 159
+  },
+  "p-001#3": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001044,
+    "ms": 1000,
+    "inputTokens": 959,
+    "outputTokens": 17
+  },
+  "p-003#3": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.000103,
+    "ms": 1388,
+    "inputTokens": 950,
+    "outputTokens": 16
+  },
+  "p-004#3": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001018,
+    "ms": 960,
+    "inputTokens": 953,
+    "outputTokens": 13
+  },
+  "p-005#3": {
+    "value": ["밥·맛집", "친목·축제"],
+    "raw": {
+      "topics": ["밥·맛집", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010669999999999999,
+    "ms": 883,
+    "inputTokens": 952,
+    "outputTokens": 23
+  },
+  "p-006#3": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001079,
+    "ms": 1111,
+    "inputTokens": 999,
+    "outputTokens": 16
+  },
+  "p-007#3": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001018,
+    "ms": 864,
+    "inputTokens": 953,
+    "outputTokens": 13
+  },
+  "p-008#3": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010400000000000001,
+    "ms": 1045,
+    "inputTokens": 960,
+    "outputTokens": 16
+  },
+  "p-011#3": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001035,
+    "ms": 1374,
+    "inputTokens": 950,
+    "outputTokens": 17
+  },
+  "p-013#3": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001054,
+    "ms": 965,
+    "inputTokens": 974,
+    "outputTokens": 16
+  },
+  "p-015#3": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001024,
+    "ms": 918,
+    "inputTokens": 959,
+    "outputTokens": 13
+  },
+  "p-016#3": {
+    "value": ["밥·맛집", "친목·축제"],
+    "raw": {
+      "topics": ["밥·맛집", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001075,
+    "ms": 1238,
+    "inputTokens": 960,
+    "outputTokens": 23
+  },
+  "p-018#3": {
+    "value": ["게임", "친목·축제"],
+    "raw": {
+      "topics": ["게임", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001059,
+    "ms": 1012,
+    "inputTokens": 964,
+    "outputTokens": 19
+  },
+  "p-019#3": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001013,
+    "ms": 910,
+    "inputTokens": 948,
+    "outputTokens": 13
+  },
+  "p-020#3": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001047,
+    "ms": 1020,
+    "inputTokens": 967,
+    "outputTokens": 16
+  },
+  "p-022#3": {
+    "value": ["공연·음악", "친목·축제"],
+    "raw": {
+      "topics": ["공연·음악", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010729999999999999,
+    "ms": 1047,
+    "inputTokens": 963,
+    "outputTokens": 22
+  },
+  "p-023#3": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00020459999999999999,
+    "ms": 2012,
+    "inputTokens": 951,
+    "outputTokens": 219
+  },
+  "p-024#3": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.000176,
+    "ms": 1795,
+    "inputTokens": 1020,
+    "outputTokens": 148
+  },
+  "p-025#3": {
+    "value": ["AI·코딩", "스터디"],
+    "raw": {
+      "topics": ["AI·코딩", "스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.00021069999999999997,
+    "ms": 2167,
+    "inputTokens": 957,
+    "outputTokens": 230
+  },
+  "p-027#3": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.0001048,
+    "ms": 1074,
+    "inputTokens": 968,
+    "outputTokens": 16
+  },
+  "p-029#3": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.0001036,
+    "ms": 827,
+    "inputTokens": 971,
+    "outputTokens": 13
+  },
+  "p-030#3": {
+    "value": ["밥·맛집", "친목·축제"],
+    "raw": {
+      "topics": ["밥·맛집", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00025979999999999997,
+    "ms": 2859,
+    "inputTokens": 953,
+    "outputTokens": 329
+  },
+  "p-032#3": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001104,
+    "ms": 858,
+    "inputTokens": 1024,
+    "outputTokens": 16
+  },
+  "p-035#3": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001031,
+    "ms": 1079,
+    "inputTokens": 946,
+    "outputTokens": 17
+  },
+  "p-036#3": {
+    "value": ["스터디", "외국어·교류"],
+    "raw": {
+      "topics": ["스터디", "외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.0001064,
+    "ms": 850,
+    "inputTokens": 959,
+    "outputTokens": 21
+  },
+  "p-037#3": {
+    "value": ["공연·음악", "친목·축제"],
+    "raw": {
+      "topics": ["공연·음악", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0002576,
+    "ms": 2468,
+    "inputTokens": 941,
+    "outputTokens": 327
+  },
+  "p-038#3": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001072,
+    "ms": 1360,
+    "inputTokens": 992,
+    "outputTokens": 16
+  },
+  "p-040#3": {
+    "value": ["게임", "친목·축제"],
+    "raw": {
+      "topics": ["게임", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001052,
+    "ms": 896,
+    "inputTokens": 957,
+    "outputTokens": 19
+  },
+  "p-042#3": {
+    "value": ["친목·축제", "밥·맛집"],
+    "raw": {
+      "topics": ["친목·축제", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.00010699999999999999,
+    "ms": 972,
+    "inputTokens": 955,
+    "outputTokens": 23
+  },
+  "p-043#3": {
+    "value": ["책·글쓰기"],
+    "raw": {
+      "topics": ["책·글쓰기"]
+    },
+    "failure": null,
+    "costUsd": 0.0001055,
+    "ms": 1037,
+    "inputTokens": 965,
+    "outputTokens": 18
+  },
+  "p-044#3": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00010259999999999999,
+    "ms": 985,
+    "inputTokens": 961,
+    "outputTokens": 13
+  },
+  "p-045#3": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.00011009999999999999,
+    "ms": 1567,
+    "inputTokens": 1016,
+    "outputTokens": 17
+  },
+  "p-047#3": {
+    "value": ["게임", "친목·축제"],
+    "raw": {
+      "topics": ["게임", "친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.0001058,
+    "ms": 1002,
+    "inputTokens": 963,
+    "outputTokens": 19
+  },
+  "p-049#3": {
+    "value": ["창업"],
+    "raw": {
+      "topics": ["창업"]
+    },
+    "failure": null,
+    "costUsd": 0.00010339999999999999,
+    "ms": 1016,
+    "inputTokens": 969,
+    "outputTokens": 13
+  },
+  "p-052#3": {
+    "value": ["게임", "밥·맛집"],
+    "raw": {
+      "topics": ["게임", "밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0001059,
+    "ms": 910,
+    "inputTokens": 959,
+    "outputTokens": 20
+  },
+  "p-053#3": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.0001724,
+    "ms": 1740,
+    "inputTokens": 969,
+    "outputTokens": 151
+  },
+  "p-056#3": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.000103,
+    "ms": 1011,
+    "inputTokens": 945,
+    "outputTokens": 17
+  },
+  "p-057#3": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0001109,
+    "ms": 1804,
+    "inputTokens": 1029,
+    "outputTokens": 16
+  },
+  "p-058#3": {
+    "value": ["스터디"],
+    "raw": {
+      "topics": ["스터디"]
+    },
+    "failure": null,
+    "costUsd": 0.0001041,
+    "ms": 856,
+    "inputTokens": 971,
+    "outputTokens": 14
+  },
+  "p-059#3": {
+    "value": ["친목·축제"],
+    "raw": {
+      "topics": ["친목·축제"]
+    },
+    "failure": null,
+    "costUsd": 0.00010510000000000001,
+    "ms": 850,
+    "inputTokens": 971,
+    "outputTokens": 16
+  },
+  "p-060#3": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.0001029,
+    "ms": 1167,
+    "inputTokens": 964,
+    "outputTokens": 13
+  },
+  "word:머신러닝#3": {
+    "value": ["AI·코딩"],
+    "raw": {
+      "topics": ["AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.0000948,
+    "ms": 819,
+    "inputTokens": 863,
+    "outputTokens": 17
+  },
+  "word:코테#3": {
+    "value": ["진로·취업", "AI·코딩"],
+    "raw": {
+      "topics": ["진로·취업", "AI·코딩"]
+    },
+    "failure": null,
+    "costUsd": 0.00020599999999999997,
+    "ms": 1825,
+    "inputTokens": 860,
+    "outputTokens": 240
+  },
+  "word:채용#3": {
+    "value": ["진로·취업"],
+    "raw": {
+      "topics": ["진로·취업"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 1030,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:등산#3": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 749,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:북한#3": {
+    "value": ["사회·정치"],
+    "raw": {
+      "topics": ["사회·정치"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 1063,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:기후#3": {
+    "value": ["환경"],
+    "raw": {
+      "topics": ["환경"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 1001,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:주식#3": {
+    "value": ["경제·금융"],
+    "raw": {
+      "topics": ["경제·금융"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 11449,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:논문#3": {
+    "value": ["논문·연구"],
+    "raw": {
+      "topics": ["논문·연구"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 1725,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:반도체#3": {
+    "value": ["과학·공학"],
+    "raw": {
+      "topics": ["과학·공학"]
+    },
+    "failure": null,
+    "costUsd": 0.0000941,
+    "ms": 1849,
+    "inputTokens": 861,
+    "outputTokens": 16
+  },
+  "word:재즈#3": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0000941,
+    "ms": 1069,
+    "inputTokens": 861,
+    "outputTokens": 16
+  },
+  "word:영화#3": {
+    "value": ["공연·음악", "미술·사진"],
+    "raw": {
+      "topics": ["공연·음악", "미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.00009699999999999999,
+    "ms": 822,
+    "inputTokens": 860,
+    "outputTokens": 22
+  },
+  "word:전시#3": {
+    "value": ["미술·사진"],
+    "raw": {
+      "topics": ["미술·사진"]
+    },
+    "failure": null,
+    "costUsd": 0.000094,
+    "ms": 780,
+    "inputTokens": 860,
+    "outputTokens": 16
+  },
+  "word:베이킹#3": {
+    "value": ["만들기"],
+    "raw": {
+      "topics": ["만들기"]
+    },
+    "failure": null,
+    "costUsd": 0.00009319999999999999,
+    "ms": 916,
+    "inputTokens": 862,
+    "outputTokens": 14
+  },
+  "word:축구#3": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 1063,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:헬스#3": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009259999999999999,
+    "ms": 847,
+    "inputTokens": 861,
+    "outputTokens": 13
+  },
+  "word:요가#3": {
+    "value": ["운동"],
+    "raw": {
+      "topics": ["운동"]
+    },
+    "failure": null,
+    "costUsd": 0.00009249999999999999,
+    "ms": 1053,
+    "inputTokens": 860,
+    "outputTokens": 13
+  },
+  "word:영어#3": {
+    "value": ["외국어·교류"],
+    "raw": {
+      "topics": ["외국어·교류"]
+    },
+    "failure": null,
+    "costUsd": 0.00009449999999999999,
+    "ms": 1454,
+    "inputTokens": 860,
+    "outputTokens": 17
+  },
+  "word:보드게임#3": {
+    "value": ["게임"],
+    "raw": {
+      "topics": ["게임"]
+    },
+    "failure": null,
+    "costUsd": 0.00009269999999999999,
+    "ms": 1121,
+    "inputTokens": 862,
+    "outputTokens": 13
+  },
+  "word:노래방#3": {
+    "value": ["공연·음악"],
+    "raw": {
+      "topics": ["공연·음악"]
+    },
+    "failure": null,
+    "costUsd": 0.0000941,
+    "ms": 920,
+    "inputTokens": 861,
+    "outputTokens": 16
+  },
+  "word:맛집#3": {
+    "value": ["밥·맛집"],
+    "raw": {
+      "topics": ["밥·맛집"]
+    },
+    "failure": null,
+    "costUsd": 0.0000946,
+    "ms": 950,
+    "inputTokens": 861,
+    "outputTokens": 17
+  }
+}

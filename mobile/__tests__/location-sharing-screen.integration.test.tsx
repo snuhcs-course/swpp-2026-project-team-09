@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-17  Opus 5.5   prompted by TaeHyun79
  * 2026-11-18  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -144,7 +145,7 @@ describe('The 위치 공유 screen', () => {
     server.on('POST /lobby', { status: 200, body: { ...LOBBY, masterSwitch: false } });
     await openScreen();
 
-    expect(screen.getByText('전체 위치 공유가 꺼져 있어요 ·')).toBeVisible();
+    expect(screen.getByText('전체 위치 공유가 꺼져 있어요')).toBeVisible();
     expect(screen.getAllByLabelText(new RegExp(`, ${TIMETABLE_ONLY}$`, 'u'))).toHaveLength(4);
   });
 });

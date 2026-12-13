@@ -6,6 +6,7 @@
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -133,7 +134,7 @@ export class EventsPlanService {
       return null;
     }
     const placeId = this.places.placeIdOf({ placeId: null, label: place ?? '', latitude, longitude });
-    return { id, title, start, end: dateOf(endsAt), placeId, place };
+    return { id, title, start, end: dateOf(endsAt), placeId, place, globalEventId: id };
   }
 
   private placeOf(placeId: string): PlaceDto {

@@ -3,12 +3,13 @@
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { randomUUID } from 'node:crypto';
 import { onTestFinished } from 'vitest';
 import { type GlobalEvent, JoinPolicy, type Prisma, type Quest, QuestBoard } from '../src/generated/prisma/client.js';
-import { BADMINTON, InterestsStage, JOB_FAIR, TENNIS_CLUB, TENNIS_LESSON } from './interests.js';
+import { BADMINTON, InterestsStage, JOB_FAIR, KARAOKE } from './interests.js';
 import { ownQuest, storeEvent } from './quests.js';
 
 // The topics step over the published Global Events and the recruiting Quests, with a stand-in for the model.
@@ -75,9 +76,9 @@ describe('The topics step', () => {
 
     await stage.stepUntil(async () => (await stage.event(event.id)).topicsTries > 0 && (await quest()).topicsTries > 0);
 
-    expect(await stage.event(event.id)).toMatchObject({ topics: ['채용'], topicsTries: 1 });
+    expect(await stage.event(event.id)).toMatchObject({ topics: ['진로·취업'], topicsTries: 1 });
     expect((await stage.event(event.id)).topicsReadAt).not.toBeNull();
-    expect(await quest()).toMatchObject({ topics: ['배드민턴', '운동'], topicsTries: 1 });
+    expect(await quest()).toMatchObject({ topics: ['운동', '친목·축제'], topicsTries: 1 });
     expect((await quest()).topicsReadAt).not.toBeNull();
     const asked = [stage.topics.asked(JOB_FAIR), stage.topics.asked(BADMINTON)];
     await stage.runStep();
@@ -130,18 +131,45 @@ describe('A second topics step', () => {
   });
 });
 
-describe('One topics step', () => {
-  it('reads the topics in use once, and gives two events that read alike one word', async () => {
-    const lesson = await storeLongEvent({ title: TENNIS_LESSON });
-    const club = await storeLongEvent({ title: TENNIS_CLUB, startsAt: new Date(LONG_AGO.getTime() + 60_000) });
-    const inUse = vi.spyOn(stage.reader, 'inUse');
+describe('A post no list topic fits', () => {
+  it('is kept as read with no topics, and never asked about again', async () => {
+    const event = await storeLongEvent({ title: KARAOKE });
 
     await stage.runStep();
+    stage.moveClock(PAST_THE_CALL_MS);
+    await stage.runStep();
 
-    expect(inUse).toHaveBeenCalledOnce();
-    inUse.mockRestore();
-    expect(await stage.event(lesson.id)).toMatchObject({ topics: ['테니스'], topicsTries: 1 });
-    expect(await stage.event(club.id)).toMatchObject({ topics: ['테니스'], topicsTries: 1 });
+    expect(await stage.event(event.id)).toMatchObject({ topics: [], topicsTries: 2 });
+    expect(stage.topics.asked(KARAOKE)).toBe(1);
+  });
+});
+
+describe('Reading free topics again (TOPICS_RELIST)', () => {
+  it('gives list topics to a watched interest and a live event that hold free ones, and tells nobody', async () => {
+    const user = await stage.user();
+    const interest = await stage.prisma.watchedInterest.create({
+      data: { userId: user.id, words: '배드민턴', topics: ['배드민턴'], createdAt: new Date(0) },
+    });
+    const event = await storeLongEvent({ title: JOB_FAIR, topics: ['채용'], topicsTries: 1, topicsReadAt: new Date() });
+    const relist = stage.app.get((await import('../src/interests/topics-relist.js')).TopicsRelist);
+    const done = async (): Promise<boolean> =>
+      (await stage.event(event.id)).topics[0] === '진로·취업' &&
+      (await stage.prisma.watchedInterest.findUniqueOrThrow({ where: { id: interest.id } })).topics[0] === '운동';
+
+    for (let step = 0; step < 30; step += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- one step after another, since other files' rows may come first
+      await relist.run();
+      // oxlint-disable-next-line no-await-in-loop -- looked at after each step
+      if (await done()) {
+        break;
+      }
+    }
+
+    expect(await stage.event(event.id)).toMatchObject({ topics: ['진로·취업'], topicsTries: 1 });
+    expect(await stage.prisma.watchedInterest.findUniqueOrThrow({ where: { id: interest.id } })).toMatchObject({
+      topics: ['운동'],
+    });
+    expect(await stage.prisma.notification.findMany({ where: { cardId: event.id } })).toEqual([]);
   });
 });
 
@@ -169,6 +197,6 @@ describe('The Quests the topics step loads', () => {
 
     await stage.stepUntil(async () => (await quest()).topicsTries > 0);
 
-    expect(await quest()).toMatchObject({ topics: ['배드민턴', '운동'], topicsTries: 1 });
+    expect(await quest()).toMatchObject({ topics: ['운동', '친목·축제'], topicsTries: 1 });
   });
 });

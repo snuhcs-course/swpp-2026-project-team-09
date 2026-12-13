@@ -1,0 +1,79 @@
+{
+  "screenshot": "snutt-r07-shot-dark-android-기본.jpg",
+  "app": "SNUTT",
+  "title": "r7",
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "음악론입문",
+      "roomLine": "83-604",
+      "building": "83",
+      "room": "604"
+    },
+    {
+      "weekday": "monday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "예술의 가치와 비평",
+      "roomLine": "8-B101",
+      "building": "8",
+      "room": "B101"
+    },
+    {
+      "weekday": "monday",
+      "start": "15:30",
+      "end": "18:20",
+      "name": "미학졸업논문지도",
+      "roomLine": "8-301",
+      "building": "8",
+      "room": "301"
+    },
+    {
+      "weekday": "tuesday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "페미니즘 미학과 예술",
+      "roomLine": "6-106",
+      "building": "6",
+      "room": "106"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "11:00",
+      "end": "12:15",
+      "name": "음악론입문",
+      "roomLine": "83-604",
+      "building": "83",
+      "room": "604"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "예술의 가치와 비평",
+      "roomLine": "8-B101",
+      "building": "8",
+      "room": "B101"
+    },
+    {
+      "weekday": "thursday",
+      "start": "12:30",
+      "end": "13:45",
+      "name": "페미니즘 미학과 예술",
+      "roomLine": "6-106",
+      "building": "6",
+      "room": "106"
+    },
+    {
+      "weekday": "friday",
+      "start": "14:00",
+      "end": "16:50",
+      "name": "한국예술사상",
+      "roomLine": "8-301",
+      "building": "8",
+      "room": "301"
+    }
+  ]
+}

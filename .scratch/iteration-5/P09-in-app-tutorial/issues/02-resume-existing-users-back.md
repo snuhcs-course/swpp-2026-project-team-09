@@ -1,6 +1,6 @@
 # 02: A cut-off Tour resumes, existing Users are offered it once, and back asks first
 
-Status: ready-for-agent
+Status: wontfix (superseded by 08)
 Blocked by: 01.
 
 Native files: none. Releases: an app OTA update only.

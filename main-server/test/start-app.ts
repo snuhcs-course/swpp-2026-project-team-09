@@ -19,6 +19,7 @@
  * 2026-11-24  Opus 5.5   prompted by AhnJinYoung
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-06  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { DynamicModule, INestApplication, Type } from '@nestjs/common';
@@ -40,6 +41,7 @@ import { FETCH_KAKAO } from '../src/walking-route/walking-route.service.js';
 import { refuseExpoPush } from './expo-push.js';
 import { refuseSlack } from './sentry-alerts.js';
 import { refusePostHog } from './usage.js';
+import { gatesOffAfresh } from './gates.js';
 import { TestGoogleIdTokenVerifier } from './google.js';
 import { ScriptedModel } from './scripted-model.js';
 import { refuseKakao } from './walking-route.js';
@@ -81,6 +83,7 @@ export async function startApp(
   }
   vi.resetModules();
   const { AppModule } = await import('../src/app.module.js');
+  await gatesOffAfresh();
   // Imported after AppModule, so that it is the same class AppModule registers.
   const { GoogleIdTokenVerifier } = await import('../src/auth/google-id-token.verifier.js');
   const testing = Test.createTestingModule({ imports: [AppModule, ...modules], controllers });

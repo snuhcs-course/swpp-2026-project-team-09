@@ -1,0 +1,61 @@
+{
+  "screenshot": "snutt-s04-save-light-ios-기본.png",
+  "app": "SNUTT",
+  "title": null,
+  "times": [
+    {
+      "weekday": "monday",
+      "start": "12:00",
+      "end": "14:50",
+      "name": "거시경제이론",
+      "roomLine": "16-214",
+      "building": "16",
+      "room": "214"
+    },
+    {
+      "weekday": "monday",
+      "start": "15:00",
+      "end": "17:50",
+      "name": "선형대수학",
+      "roomLine": "25-105",
+      "building": "25",
+      "room": "105"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "12:00",
+      "end": "14:50",
+      "name": "거시경제이론",
+      "roomLine": "16-214",
+      "building": "16",
+      "room": "214"
+    },
+    {
+      "weekday": "wednesday",
+      "start": "15:00",
+      "end": "17:50",
+      "name": "선형대수학",
+      "roomLine": "25-105",
+      "building": "25",
+      "room": "105"
+    },
+    {
+      "weekday": "friday",
+      "start": "12:00",
+      "end": "14:50",
+      "name": "거시경제이론",
+      "roomLine": "16-214",
+      "building": "16",
+      "room": "214"
+    },
+    {
+      "weekday": "friday",
+      "start": "15:00",
+      "end": "17:50",
+      "name": "선형대수학",
+      "roomLine": "25-105",
+      "building": "25",
+      "room": "105"
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+items:
+  - id: c-059
+    title: '〈첨단융합학부-2026년 SNUTI.ExP( )〉 11월 [늦게 피어도 꽃은 핀다: 김기인(Kiin-Gen.G)]프로그램 외 2개 과정 안내'
+    url: 'https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178760'
+    file: posts/snu-178760.html
+    announcesEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-12T19:00
+        end: none
+        place: 18 자연과학관1
+        online: false
+        placeText: null
+      - n: 2
+        start: 2026-11-23T19:00
+        end: none
+        place: 38 글로벌공학교육센터
+        online: false
+        placeText: null
+      - n: 3
+        start: 2026-11-24T19:00
+        end: none
+        place: 18 자연과학관1
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '- 교육일자: 2026.11.12.(목) 19:00~'
+      - '- 교육형태: 오프라인(서울대학교 첨단융합학부 18동 1층 Play-ground)'
+      - '- 교육일자: 2026.11.23.(월) 19:00~'
+      - '- 교육형태: 오프라인(글로벌공학교육센터(38동) 대강당)'
+      - '- 교육일자: 2026.11.24.(화) 19:00~'
+    note: 'Reading B (A and B hold the same three sittings; B numbers them by date). This SNU Now post announces the three programmes itself ("프로그램 외 2개 과정 안내") and is none of their extra.snu pages, so all three are labelled. 18동 is Gwanak building 18 (rule 7).'
+    needsHuman: false
+    reason: null
+  - id: c-105
+    title: '2026 Career Camp for International Students'
+    url: 'https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002401'
+    file: posts/extra-PGM012002401.html
+    announcesEvent: true
+    sessions:
+      - n: 1
+        start: none
+        end: none
+        place: none
+        online: false
+        placeText: null
+      - n: 2
+        start: none
+        end: none
+        place: none
+        online: false
+        placeText: null
+      - n: 3
+        start: none
+        end: none
+        place: none
+        online: false
+        placeText: null
+      - n: 4
+        start: none
+        end: none
+        place: none
+        online: false
+        placeText: null
+    periods: []
+    irregular: true
+    evidence: []
+    note: 'poster: unread. Reading B. "The camp consists of four sessions" announces four sittings, but no day, time or place for any of them is in the text, so they are four sessions with start none (the brief''s rule for an announced sitting with no day), not a programme span. The table row "2026.11.09. 00:00 ~ 2026.11.13. 00:00" is a placeholder (rule 2); "11. 10. is a break day" only says the sittings fall on 11-09, 11-11..11-13.'
+    needsHuman: true
+    reason: 'The four sessions'' days, times and place are evidently only in the body image, which a person must read to fill them.'
+  - id: c-146
+    title: '2026 아카데믹 페스티벌: 제45회 의류학과 작품발표회 패션쇼(디자이너)'
+    url: 'https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002345'
+    file: posts/extra-PGM012002345.html
+    announcesEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: 'Reading A. The page registers, after the fact, students who already took part: "디자이너로 참여한 학생을 대상으로 하는 비교과 프로그램임", and its 신청기간 runs to 2026.11.15, after the 10/28 show. It invites no one to attend anything, so the table row is not a sitting announced here.'
+    needsHuman: false
+    reason: null
+  - id: c-157
+    title: 'Group Counseling Program <Rethinking Relationships> (1회차)'
+    url: 'https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002070'
+    file: posts/extra-PGM012002070.html
+    announcesEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-15T18:30
+        end: 2026-09-15T21:00
+        place: 21 약학관1
+        online: false
+        placeText: null
+      - n: 2
+        start: 2026-09-22T18:30
+        end: 2026-09-22T21:00
+        place: 21 약학관1
+        online: false
+        placeText: null
+      - n: 3
+        start: 2026-09-29T18:30
+        end: 2026-09-29T21:00
+        place: 21 약학관1
+        online: false
+        placeText: null
+      - n: 4
+        start: 2026-10-06T18:30
+        end: 2026-10-06T21:00
+        place: 21 약학관1
+        online: false
+        placeText: null
+      - n: 5
+        start: 2026-10-13T18:30
+        end: 2026-10-13T21:00
+        place: 21 약학관1
+        online: false
+        placeText: null
+      - n: 6
+        start: 2026-10-20T18:30
+        end: 2026-10-20T21:00
+        place: 21 약학관1
+        online: false
+        placeText: null
+      - n: 7
+        start: 2026-10-27T18:30
+        end: 2026-10-27T21:00
+        place: 21 약학관1
+        online: false
+        placeText: null
+      - n: 8
+        start: 2026-11-03T18:30
+        end: 2026-11-03T21:00
+        place: 21 약학관1
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '[1회차] 기간: 2026.09.15. 18:30 ~ 2026.09.15. 21:00 / 장소: 21동 113호'
+      - '[2회차] 기간: 2026.09.22. 18:30 ~ 2026.09.22. 21:00 / 장소: 21동 113호'
+      - '[3회차] 기간: 2026.09.29. 18:30 ~ 2026.09.29. 21:00 / 장소: 21동 113호'
+      - '[4회차] 기간: 2026.10.06. 18:30 ~ 2026.10.06. 21:00 / 장소: 21동 113호'
+      - '[5회차] 기간: 2026.10.13. 18:30 ~ 2026.10.13. 21:00 / 장소: 21동 113호'
+      - '[6회차] 기간: 2026.10.20. 18:30 ~ 2026.10.20. 21:00 / 장소: 21동 113호'
+      - '[7회차] 기간: 2026.10.27. 18:30 ~ 2026.10.27. 21:00 / 장소: 21동 113호'
+      - '[8회차] 기간: 2026.11.03. 18:30 ~ 2026.11.03. 21:00 / 장소: 21동 113호'
+    note: 'Reading B. The post lists each sitting on its own line ("[1회차] ... [8회차]"), so each is a session; a period is for a schedule written as one line over many days. 21동 is Gwanak building 21, first row with that number (rule 7).'
+    needsHuman: false
+    reason: null
+  - id: c-160
+    title: 'Group Counseling Program <FOMO(Fear Of Missing Out)>(Nov) (1회차)'
+    url: 'https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002370'
+    file: posts/extra-PGM012002370.html
+    announcesEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-02T18:30
+        end: 2026-11-02T21:00
+        place: 63 학생회관
+        online: false
+        placeText: null
+      - n: 2
+        start: 2026-11-09T18:30
+        end: 2026-11-09T21:00
+        place: 63 학생회관
+        online: false
+        placeText: null
+      - n: 3
+        start: 2026-11-16T18:30
+        end: 2026-11-16T21:00
+        place: 63 학생회관
+        online: false
+        placeText: null
+      - n: 4
+        start: 2026-11-23T18:30
+        end: 2026-11-23T21:00
+        place: 63 학생회관
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '[1회차] 기간: 2026.11.02. 18:30 ~ 2026.11.02. 21:00 / 장소: 학생회관 5층 대학생활문화원'
+      - '[2회차] 기간: 2026.11.09. 18:30 ~ 2026.11.09. 21:00 / 장소: 학생회관 5층 대학생활문화원'
+      - '[3회차] 기간: 2026.11.16. 18:30 ~ 2026.11.16. 21:00 / 장소: 학생회관 5층 대학생활문화원'
+      - '[4회차] 기간: 2026.11.23. 18:30 ~ 2026.11.23. 21:00 / 장소: 학생회관 5층 대학생활문화원'
+      - '▶ Location: SNU Center for campus life and culture, room 523 Student Center 5th floor'
+    note: 'Reading B. Each sitting has its own line ("[1회차] ... [4회차]"), so four sessions rather than one period. "Application Deadline: 2026. 8. 31(Mon) ~ 9. 11(Fri)" is a stale application period and ignored (rule 1).'
+    needsHuman: false
+    reason: null
+  - id: c-174
+    title: '대학원 공통 특강 시리즈 <SHINE AI: 통찰과 성찰> AI 신뢰성에 대한 기술적 담론(대면강의)'
+    url: 'https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012001959'
+    file: posts/extra-PGM012001959.html
+    announcesEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-04T10:30
+        end: 2026-09-04T11:45
+        place: 61 기초교육원
+        online: true
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '[1회차] 기간: 2026.09.04. 10:30 ~ 2026.09.04. 11:45 / 장소: 61동 320호'
+      - '- 시간 : 금요일 10:30~11:45 (강의 50분 + 질의응답 25분)'
+      - '- 장소: 서울대학교 61동 320호'
+      - '61동 320호/ZOOM'
+    note: 'Reading A. Only this page''s 9/4 lecture is labelled (rule 4). online describes the sitting, and the sitting can be joined online: its schedule row says "61동 320호/ZOOM" and the page says "대면 참여와 비대면 참여는 신청 링크가 다릅니다". That the Zoom sign-up has its own page does not make the sitting in-person only.'
+    needsHuman: false
+    reason: null
+  - id: c-180
+    title: '스누런 4기'
+    url: 'https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002121'
+    file: posts/extra-PGM012002121.html
+    announcesEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: 'Reading A. A recruiting notice ("참가자를 모집합니다", "선발방법: 신청자 중 선발"); the team runs and the 실습 특강 on 9/15 and 9/16 are only for the selected 45, and the guide says "선발된 사람만의 모임은 세지 않는다". No open sitting such as a 설명회.'
+    needsHuman: false
+    reason: null
+  - id: c-191
+    title: '[2시간,10/28] 보컬 OpenLnL 26년 2학기'
+    url: 'https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002037'
+    file: posts/extra-PGM012002037.html
+    announcesEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-21T19:00
+        end: 2026-10-21T21:00
+        place: 920 관악사후생관
+        online: false
+        placeText: null
+    periods: []
+    irregular: true
+    evidence:
+      - '일시: 10월 21일 수요일'
+      - '시간: 19:00-21:00'
+      - '장소: 920동 아고리엄 1층 강당'
+    note: 'Reading A by rule 3: the body''s "일시: 10월 21일 수요일" wins over the table row "2026.10.28. 19:00 ~ 2026.10.28. 21:00", and the title "[2시간,10/28]" disagreeing makes it irregular. But title, table and the 신청기간 closing 2026.10.21. 23:59 all point to 10/28, so the body line may be a copy error.'
+    needsHuman: true
+    reason: 'Whether the sitting is on 10/21 (the body, which rule 3 follows) or 10/28 (title, table and an application closing 10/21 23:59).'
+  - id: c-199
+    title: '2026 SNUTI to Silicon Valley 동계 Field Trip 2차 사전교육'
+    url: 'https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002267'
+    file: posts/extra-PGM012002267.html
+    announcesEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-14T17:00
+        end: 2026-10-14T18:30
+        place: 18 자연과학관1
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '-일시: 2026. 10. 14. (목) 17:00 ~ 18:30'
+      - '[1회차] 기간: 2026.10.14. 17:00 ~ 2026.10.14. 18:30 / 장소: 18동 101호'
+    note: 'Reading B. The page is not a recruiting notice but the announcement of one set sitting with its own sign-up; its audience is the trip''s participants ("참가자 대상으로 진행되는 2차 사전교육"). The guide''s "선발된 사람만의 모임은 세지 않는다" sits under recruiting notices, so it is read as not covering this page. 2026-10-14 is a Wednesday though the body writes (목); table and body agree on the date.'
+    needsHuman: true
+    reason: 'Whether a sitting announced only for already-selected participants counts as an event when the page is not a recruiting notice.'

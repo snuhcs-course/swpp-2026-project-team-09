@@ -1,0 +1,479 @@
+# Set C labels by an agent that read the posts' poster images, never edited afterwards. Only the posts whose labels said `poster: unread`, and c-105.
+labeller: claude-agent-poster-2
+labelledOn: 2026-12-03
+items:
+  - id: c-001
+    title: '[제도혁신위원회]제7회 SNU 혁신 포럼 개최 안내'
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179411
+    file: posts/snu-179411.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-23T14:30
+        end: 2026-11-23T17:30
+        place: 101 아시아연구소
+        online: true
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - 서울대학교 제도혁신위원회에서는 11월23일 오후에 2026년도 가을학기 공청회를 개최합니다.
+      - 'poster: 일시 : 2026. 11. 23.(월) 14:30 ~ 17:30'
+      - 'poster: 개최방식 : 온/오프라인 하이브리드 진행'
+      - 'poster: · 오프라인 : 아시아연구소 영원홀(210호)'
+      - 'poster: · 온라인 : 스트리밍 중계 (링크 주소 및 큐알코드 추후 입력)'
+    note: 'poster: read. The poster gives the hours 14:30-17:30, the room (아시아연구소 영원홀, 210호) and a streamed online channel, so the session is hybrid; registration "~ 14:30" is inside the outer span.'
+  - id: c-004
+    title: HPOD(하버드장애프로젝트) 온오프라인 공개 강연 안내
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179822
+    file: posts/snu-179822.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-24T12:30
+        end: 2026-11-24T14:30
+        place: 17 법학관2
+        online: true
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '◎ 일시: 2026년 11월 24일(화) 12:30 - 14:30'
+      - '◎ 줌 링크: [줌 링크 바로가기]'
+      - 'poster: 2026년 11월 24일(화) 12:30 - 14:30'
+      - 'poster: 서울대학교 17동 6층 서암홀, 온라인 병행'
+    note: 'poster: read. The poster adds the offline room, 17동 6층 서암홀 (building 17, 법학관2), alongside the Zoom link, so the talk is hybrid.'
+  - id: c-009
+    title: '[중앙도서관]논문 준비부터 투고까지! 2026학년도 2학기 논문작성 집중주간 안내(11. 9.~11. 13.)'
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178514
+    file: posts/snu-178514.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-09T10:00
+        end: 2026-11-09T11:00
+        place: none
+        online: true
+        placeText: null
+      - n: 2
+        start: 2026-11-09T15:00
+        end: 2026-11-09T16:00
+        place: none
+        online: true
+        placeText: null
+      - n: 3
+        start: 2026-11-09T16:00
+        end: 2026-11-09T17:00
+        place: none
+        online: true
+        placeText: null
+      - n: 4
+        start: 2026-11-10T10:00
+        end: 2026-11-10T11:00
+        place: none
+        online: true
+        placeText: null
+      - n: 5
+        start: 2026-11-10T14:00
+        end: 2026-11-10T15:30
+        place: none
+        online: true
+        placeText: null
+      - n: 6
+        start: 2026-11-11T10:00
+        end: 2026-11-11T11:00
+        place: none
+        online: true
+        placeText: null
+      - n: 7
+        start: 2026-11-11T14:00
+        end: 2026-11-11T15:30
+        place: none
+        online: true
+        placeText: null
+      - n: 8
+        start: 2026-11-12T15:00
+        end: 2026-11-12T16:30
+        place: none
+        online: true
+        placeText: null
+      - n: 9
+        start: 2026-11-13T10:30
+        end: 2026-11-13T12:00
+        place: none
+        online: true
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '- 교육 기간: 2026. 11. 9.(월)~11. 13.(금) ※ 교육별 세부 일정은 아래 이미지 참고'
+      - '- 참여 방법: 사전 신청(필수) > 참여 안내 메일 수신 > 교육별 안내에 따라 대면 또는 온라인 참석'
+      - 'poster: 11/09 (월) 10:00~11:00 논문 첫걸음 / 15:00~16:00 국내외 선행연구 검색 / 16:00~17:00 논문 작성법'
+      - 'poster: 11/10 (화) 10:00~11:00 논문검색(DBpia) / 14:00~15:30 논문 투고를 위한 저널 선택과 평가'
+      - 'poster: 11/11 (수) 10:00~11:00 논문유사도 검사 서비스 안내 / 14:00~15:30 제6회 연구자 커리어 멘토링 특강'
+      - 'poster: 11/12 (목) 15:00~16:30 제7회 연구자 커리어 멘토링 특강'
+      - 'poster: 11/13 (금) 10:30~12:00 제8회 연구자 커리어 멘토링 특강'
+    note: 'poster: read. The poster''s timetable replaces the week-long period with the nine classes, each applied for separately. No place is given anywhere ("교육별 신청 페이지 및 참여 안내 메일 참고"); which classes are face to face and which online is not said, so online: true is kept for all as the text allows online attendance.'
+  - id: c-011
+    title: 2027 서울대학교 대학원생 주도 국제 심포지엄 “Intergenerational Learning in East Asia” 안내
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180209
+    file: posts/snu-180209.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2027-01-07T10:00
+        end: 2027-01-07T18:00
+        place: 62 중앙도서관 본관
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '* 본 심포지엄: 2027년 1월 7일(목)'
+      - '* 장소: 서울대학교 중앙도서관(62동)'
+      - 'poster: JANUARY 7 Main Symposium'
+      - 'poster: 10:00-11:50 ROUNDTABLE'
+      - 'poster: 16:30-18:00 Where Generations Meet'
+      - 'poster: Seoul National University Central Library'
+    note: 'poster: read. The poster gives the main symposium''s programme on 1/7 from 10:00 (roundtable) to 18:00 (last parallel track), so the session takes that span. The poster''s header "JANUARY 6 - 8, 2027" names the whole meeting, but only 1/7 has a programme and the text calls 1/7 the 본 심포지엄, so 1/6 and 1/8 are not labelled.'
+  - id: c-034
+    title: 서울공대 80주년 「이슈&보이스 포럼」
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178562
+    file: posts/snu-178562.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-17T13:30
+        end: 2026-11-17T17:30
+        place: 310 엔지니어하우스
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - 서울대학교 공과대학·공학연구원은 서울공대 80주년을 맞이하여 오는 11월 17일 「이슈&보이스 포럼」을 아래와 같이 개최합니다.
+      - 'poster: 2026. 11. 17. (화) 13:30~17:30'
+      - 'poster: 서울대학교 엔지니어하우스'
+    note: 'poster: read. The poster gives the hours 13:30-17:30 and the place 서울대학교 엔지니어하우스 (310). The < 2026년 준비의 시간 > list is a background timeline, not sittings.'
+  - id: c-045
+    title: '[아시아산업노동전환프로그램]콜로키움 안내 - 자동차 산업의 피지컬 AI 전환 실태와 쟁점'
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=179087
+    file: posts/snu-179087.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-13T17:00
+        end: 2026-11-13T18:30
+        place: 101 아시아연구소
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '날짜: 2026년 11월 13일(금)'
+      - '장소: 서울대학교 아시아연구소 101동 304호'
+      - 'poster: November 13th, 2026 17:00 ~ 18:30'
+      - 'poster: Offline (Room 304, Building 101 SNUAC)'
+    note: 'poster: read. The poster adds the hours 17:00-18:30 and confirms the colloquium is offline only.'
+  - id: c-086
+    title: '"연애의 따뜻한 참견" TCI커플상담 신청 및 부스 안내'
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=178649
+    file: posts/snu-178649.html
+    isEvent: true
+    sessions: []
+    periods:
+      - n: 1
+        from: 2026-11-04
+        to: 2026-11-05
+        weekdays: all
+        hours: none
+        except: []
+        place: none
+        online: false
+        placeText: 본부 앞 잔디 광장 인권센터 부스
+    irregular: false
+    evidence:
+      - '* 일시: SNU건강주간(2026.11.4~5)'
+      - '* 장소: 본부 앞 잔디 광장 인권센터 부스'
+      - 'poster: 2026.11.04-05'
+    note: 'poster: read. The poster repeats the two days and adds no hours or place. A booth over the two days of SNU 건강주간; 잔디 광장 is a spot no row names, so place none.'
+  - id: c-100
+    title: 제31회 중앙도서관 작은 전시회 「ALTER AIM」 개최
+    url: https://www.snu.ac.kr/snunow/events?md=v&bbsidx=180224
+    file: posts/snu-180224.html
+    isEvent: true
+    sessions: []
+    periods:
+      - n: 1
+        from: 2026-12-04
+        to: 2026-12-19
+        weekdays: unknown
+        hours: none
+        except: []
+        place: 62-1 중앙도서관 관정관
+        online: false
+        placeText: null
+    irregular: false
+    evidence:
+      - '● 기   간: 2026. 12. 4.(금) ~ 12. 19.(토)'
+      - '● 장   소: 중앙도서관 관정관 1층 관정 갤러리'
+      - 'poster: 2026.12.04.FRI - 12.19.SAT'
+      - 'poster: 중앙도서관 관정관 1층 관정 갤러리'
+    note: 'poster: read. The poster repeats the span and the gallery and adds no open days or hours, so weekdays stay unknown.'
+  - id: c-102
+    title: ChatGPT Edu 고급활용법(AI 기업 초청 세미나(10차))
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002430
+    file: posts/extra-PGM012002430.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-17T13:30
+        end: 2026-11-17T15:00
+        place: none
+        online: true
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - 'poster: 2026. 11. 17. (화) 13:30–15:00'
+      - 'poster: Zoom을 통한 온라인 진행(한국어)'
+    note: 'poster: read. The poster gives the day and hours (11/17 13:30-15:00) and says the seminar is online only over Zoom. The poster''s "NEXT 제11회 정기세미나 12.15.(화) 14:00" is the next seminar of the series, not this page''s sitting.'
+  - id: c-105
+    title: 2026 Career Camp for International Students
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002401
+    file: posts/extra-PGM012002401.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-11-09T11:00
+        end: 2026-11-09T12:30
+        place: 152-1 롯데국제교육관
+        online: false
+        placeText: null
+      - n: 2
+        start: 2026-11-09T13:30
+        end: 2026-11-09T18:00
+        place: 152-1 롯데국제교육관
+        online: false
+        placeText: null
+      - n: 3
+        start: 2026-11-11T11:00
+        end: 2026-11-11T12:30
+        place: 152-1 롯데국제교육관
+        online: false
+        placeText: null
+      - n: 4
+        start: 2026-11-11T13:30
+        end: 2026-11-11T16:30
+        place: 152-1 롯데국제교육관
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - 'poster: Rooms 207 & 208, Lotte International Education Hall (Building 152-1)'
+      - 'poster: DAY 1 11. 9.(MON) 11:00~12:30 [LECTURE] Employment Trends in Korea and Major Visa Categories Session I'
+      - 'poster: 13:30~16:30 [LECTURE] Korean Resume Writing ... Session II / 16:30~18:00 [PRACTICE] Application Document Review ... Session II'
+      - 'poster: DAY 3 11. 11.(WED) 11:00~12:30 [LECTURE] Career Talk with a DYD Executive Session III'
+      - 'poster: 13:30~16:30 [PRACTICE] Mock Interview Practice Session V (Korean)'
+    note: 'poster: read. The poster''s timetable places the four sessions, each applied for separately: Session I 11/9 11:00-12:30, Session II 11/9 13:30-18:00 (lecture and practice), Session III 11/11 11:00-12:30, and the Korean mock-interview session 11/11 13:30-16:30 (printed "Session V", the text''s Session 4), all in 152-1. 11/10 is the break day and 11/12-13 hold one-to-one online counselling only for those who attend all four sessions, so neither is a sitting. With the days known the label is no longer irregular.'
+  - id: c-108
+    title: '[LnL 학생만 신청가능] LnL 째깍째깍! 1분 개념 브리핑'
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002221
+    file: posts/extra-PGM012002221.html
+    isEvent: true
+    sessions: []
+    periods:
+      - n: 1
+        from: 2026-10-14
+        to: 2026-11-11
+        weekdays:
+          - 수
+        hours: 19:00-20:30
+        except: []
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+    irregular: false
+    evidence:
+      - '[1회차] 기간: 2026.10.14. 19:00 ~ 2026.11.11. 20:30'
+      - 'poster: 일정 2026.10.14.(수) ~ 2026.11.11.(수) 매주 수요일 19:00~20:30 · 총 5회차'
+      - 'poster: 장소 906동 8층 2호 세미나실'
+    note: 'poster: read. The poster states a weekly Wednesday class 19:00-20:30 (총 5회차, 10/14-11/11) and the room in building 906, so weekdays [수] and place 906.'
+  - id: c-111
+    title: '[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치'
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002064
+    file: posts/extra-PGM012002064.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-16
+        end: none
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+      - n: 2
+        start: 2026-09-23
+        end: none
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+      - n: 3
+        start: 2026-09-30
+        end: none
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+      - n: 4
+        start: 2026-10-14
+        end: none
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+      - n: 5
+        start: 2026-10-28
+        end: none
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '[LnL 학생만 신청가능] 9/16, 9/23, 9/30, 10/14, 10/28 스피치'
+      - '[1회차] 기간: 2026.09.16. 00:00 ~ 2026.10.28. 00:00 / 장소: 906동 3층 세미나실'
+    note: 'poster: read. The two images are only the 1주차-5주차 curriculum (강의 목표, 주요 내용, 강의 방법) with no days, times or places, so they add nothing; the five days come from the title and the table row is a placeholder span with 00:00 (no time).'
+  - id: c-130
+    title: '[2026 AI Native Campus Journey] AI 기업 초청 세미나(9차)'
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002306
+    file: posts/extra-PGM012002306.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-10-20T14:00
+        end: 2026-10-20T15:30
+        place: 102 정보화본부
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '[1회차] 기간: ~ 2026.10.20. 14:00 / 장소: 정보화본부 2층 전산강의실(202호)'
+      - 'poster: 2026. 10. 20. (화) 14:00–15:30'
+      - 'poster: 정보화본부 202호 전산교육실'
+    note: 'poster: read. The poster adds the end time 15:30 and confirms room 202 of 정보화본부. Its "NEXT 제10회 정기세미나 11.17.(화) 14:00" is the next seminar of the series, not this page''s sitting.'
+  - id: c-137
+    title: '[2026 전공탐색주간] The SNU Major Universe 전공소개 코너 시간표 (9월 18일/ 금요일)'
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002210
+    file: posts/extra-PGM012002210.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-18T10:00
+        end: 2026-09-18T12:30
+        place: 62 중앙도서관 본관
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '* 9월 18일 (금) 전공소개코너 시간표'
+      - '* 장소: SNU Commons 중앙도서관 본관 1층'
+      - 'poster: 전공 소개 코너 시간표 9. 18. 금'
+      - 'poster: 오전 10:00-12:30 연계전공 고전문헌학 / 연계전공 금융수학 / 연계전공 영화영상학'
+      - 'poster: 금 9.18. 오후 —'
+    note: "poster: read. The 9/18 timetable shows the major-introduction corner only in the morning, 10:00-12:30 (no afternoon slot), so this page's sitting is 9/18 10:00-12:30 rather than the exhibition's 09:00-18:00. The week's other days (9/15-9/17) are the series' other pages; the third image is a photo of the venue with no times."
+  - id: c-175
+    title: 대학원생을 위한 연구 미루기 탈출 프로젝트
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002386
+    file: posts/extra-PGM012002386.html
+    isEvent: true
+    sessions: []
+    periods:
+      - n: 1
+        from: 2026-10-30
+        to: 2026-12-04
+        weekdays:
+          - 금
+        hours: none
+        except: []
+        place: none
+        online: false
+        placeText: null
+    irregular: true
+    evidence:
+      - '- 운영 기간: 2026년 10월 30일(금) ~ 12월 4일(금), 총 6회'
+      - '- 진행 일정: 매주 금요일 10시, 13시, 15시, 17시 중 선택 (회기당 2시간)'
+      - 'poster: 진행 일정: 매주 금요일 10시, 13시, 15시, 17시 중 선택 (총 6회, 회당 2시간)'
+      - 'poster: 운영 기간 2026. 10. 30 (금) ~ 12. 04 (금)'
+    note: 'poster: read. The poster repeats the schedule and span and gives no place, so it adds nothing. Six weekly Friday small-group sessions; each group meets at one of four alternative times ("매주 금요일 10시, 13시, 15시, 17시 중 선택 (회기당 2시간)"), fixed later, so hours none and irregular.'
+  - id: c-179
+    title: '[LnL 학생만 신청가능] 9/17, 10/1, 10/8, 10/15 어반드로잉'
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002069
+    file: posts/extra-PGM012002069.html
+    isEvent: true
+    sessions:
+      - n: 1
+        start: 2026-09-17T19:00
+        end: 2026-09-17T21:00
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+      - n: 2
+        start: 2026-10-01T19:00
+        end: 2026-10-01T21:00
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+      - n: 3
+        start: 2026-10-08T19:00
+        end: 2026-10-08T21:00
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+      - n: 4
+        start: 2026-10-15T19:00
+        end: 2026-10-15T21:00
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+    periods: []
+    irregular: false
+    evidence:
+      - '[LnL 학생만 신청가능] 9/17, 10/1, 10/8, 10/15 어반드로잉'
+      - '[1회차] 기간: 2026.09.17. 19:00 ~ 2026.10.15. 21:00 / 장소: 906동 4층 세미나실'
+      - 'poster: 9/17 (목) 드로잉 및 채색 이해 / 풍경 어반드로잉 실습'
+      - 'poster: 10/1 (목) 드로잉 및 채색 이해 / 풍경 어반드로잉 실습'
+    note: 'poster: read. The four images are per-sitting lesson sheets (content, materials, sample drawings) with no times or places, so they add nothing beyond confirming 9/17 and 10/1. Dates from the title; the hours 19:00-21:00 are read from the table row spanning 9/17-10/15 and assumed to hold for each sitting.'
+  - id: c-187
+    title: '[정원 30명] 대학원생 현직자 커리어코칭 프로그램'
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002028
+    file: posts/extra-PGM012002028.html
+    isEvent: false
+    sessions: []
+    periods: []
+    irregular: false
+    evidence: []
+    note: 'poster: read. The poster confirms the reading: "삼성그룹 현직자와 함께하는 1:1 커리어 코칭", 운영방식 "비대면 1:1 코칭", "총 2회기, 회당 60분" over 9/14-10/30 with coach matching, i.e. one-to-one coaching arranged with each selected participant, so not an event; the second image only introduces the coaches.'
+  - id: c-192
+    title: '[LnL 학생만 신청가능] LnL 내 돈 사용 설명서'
+    url: https://extra.snu.ac.kr/ptfol/pgm/view.do?dataSeq=PGM012002223
+    file: posts/extra-PGM012002223.html
+    isEvent: true
+    sessions: []
+    periods:
+      - n: 1
+        from: 2026-10-19
+        to: 2026-11-16
+        weekdays:
+          - 월
+        hours: 18:00-20:00
+        except: []
+        place: 906 (관악사)대학원 생활관
+        online: false
+        placeText: null
+    irregular: false
+    evidence:
+      - '[1회차] 기간: 2026.10.19. 18:00 ~ 2026.11.16. 20:00'
+      - 'poster: 2026.10.19.(월) ~ 2026.11.16.(월) 매주 월요일 18:00 ~ 20:00'
+      - 'poster: LnL 906동 6층 세미나실'
+    note: 'poster: read. The poster states a weekly Monday class 18:00-20:00 (5주 커리큘럼, 10/19-11/16) and the room in building 906, so weekdays [월] and place 906.'

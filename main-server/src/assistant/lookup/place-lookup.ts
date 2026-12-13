@@ -5,9 +5,9 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
-import { itemKind } from '../free-time/item-words.js';
 import { type FriendView } from '../../friends/dto/friend-view.dto.js';
 import { type MenuLineDto } from '../../menus/dto/restaurant-menus.dto.js';
 import { servedLines } from '../../menus/open-rule.js';
@@ -140,11 +140,6 @@ function heldOf(args: PlaceArgs): Held {
   };
 }
 
-function stayWords(next: DayItem, minutes: number): string {
-  const until = `${clockOf(next.start)} ${itemKind(next)} 전까지`;
-  return minutes > 0 ? `${until} ${minutes}분 머물 수 있어요` : `${until} 머물 시간이 없어요`;
-}
-
 // "11/18 18:00".
 function dayAndClock(at: Date): string {
   const [, month, day] = koreaDate(at).split('-');
@@ -189,10 +184,8 @@ function routeFacts({ way, shuttle, here }: Held, naming: WayNaming): CardFact[]
 }
 
 function factsOf(held: Held, now: Date, naming: WayNaming): CardFact[] {
-  const { next, stayMinutes } = held;
   return [
     ...routeFacts(held, naming),
-    ...(next === undefined || stayMinutes === null ? [] : [fact('clock', stayWords(next, stayMinutes))]),
     ...held.menus.map((text) => fact('meal', text)),
     ...held.events.map((event) => fact('flag', eventWords(event, now))),
     ...held.friends.map(({ fact: line }) => line),

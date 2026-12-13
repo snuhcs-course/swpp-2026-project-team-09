@@ -10,6 +10,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { ApiClient } from '@/api/client';
@@ -22,7 +23,7 @@ import { frameTime, ME } from './data/frame';
 import { MY_PARTY, QUESTS } from './data/quests';
 import { PLACES } from './data/places';
 import { mockMadeQuests } from './plan-quest';
-import { forgetMadeQuest } from './plan-quest';
+import { forgetMadeQuest, markMockDone, withMockDone } from './plan-quest';
 
 // The room's operations as the main server answers them. The mock keeps no change: the next read is the frame's again.
 
@@ -69,7 +70,6 @@ function subQuestOf(content: SubQuestContent): SubQuest {
     place: storedPlace(content.place),
     completion: 'by_hand',
     cancelled: false,
-    done: false,
     ended: false,
   };
 }
@@ -85,8 +85,8 @@ type MockRoom = Pick<
   | 'addSubQuest'
   | 'editSubQuest'
   | 'cancelSubQuest'
-  | 'markSubQuestDone'
-  | 'unmarkSubQuestDone'
+  | 'markQuestDone'
+  | 'unmarkQuestDone'
   | 'handOverQuest'
   | 'removeHolder'
   | 'writeHolderNote'
@@ -108,7 +108,7 @@ export const mockRoom: MockRoom = {
   getQuest: (questId) =>
     answer('getQuest', () => {
       // The mock's Quests, and those its Plans made, which 내 퀘스트 lists too (P06 ticket 68).
-      const quest = [...QUESTS, ...mockMadeQuests()].find(({ id }) => id === questId);
+      const quest = withMockDone([...QUESTS, ...mockMadeQuests()]).find(({ id }) => id === questId);
       if (quest === undefined) {
         throw new ApiError(404, 'QUEST_NOT_FOUND');
       }
@@ -121,8 +121,14 @@ export const mockRoom: MockRoom = {
   addSubQuest: (_questId, content) => answer('addSubQuest', () => subQuestOf(content)),
   editSubQuest: (_questId, _subQuestId, content) => answer('editSubQuest', () => subQuestOf(content)),
   cancelSubQuest: () => nothing('cancelSubQuest'),
-  markSubQuestDone: () => nothing('markSubQuestDone'),
-  unmarkSubQuestDone: () => nothing('unmarkSubQuestDone'),
+  markQuestDone: async (questId) => {
+    await nothing('markQuestDone');
+    markMockDone(questId, true);
+  },
+  unmarkQuestDone: async (questId) => {
+    await nothing('unmarkQuestDone');
+    markMockDone(questId, false);
+  },
   handOverQuest: () => nothing('handOverQuest'),
   removeHolder: () => nothing('removeHolder'),
   writeHolderNote: () => nothing('writeHolderNote'),

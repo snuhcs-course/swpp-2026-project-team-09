@@ -13,17 +13,17 @@ Native files: none. Releases: the main server.
 
 ## Cases
 
-| Asked | The tool answers | The reply |
-| --- | --- | --- |
-| A Restaurant's close today ("예술계 밥 언제까지 해?") | each served meal's `opensAt` and `closesAt`, `now`, `servingNow` | "예술계식당 점심은 11:30부터 14:00까지예요. 저녁은 17:00–18:30이에요." |
-| Its open ("몇 시에 열어?") | the same | the meal asked for first |
-| "지금 열었어?" | `servingNow`: the meal whose hours hold now, or null | whether it serves now, and when it opens or closes next |
-| A day it does not serve (only notes) | that meal `serves: false` with the notes | that it does not serve then |
-| A meal it does not serve | that meal left out, or `serves: false` when its menu holds only notes | that it does not serve that meal |
-| A Restaurant with no hours kept | `hours: 'not recorded'` with the menu's notes | that it serves the meal, that the hours are not known, and a time a note states |
-| A day whose menu is not collected yet | `serves: 'not known'` with the usual hours for that kind of day | the usual hours, as usual ones |
-| Neither a menu nor hours | `none` with the reason | that nothing is known for that day |
-| Any of these, with or without a meal plan on the screen | the same; the Restaurant drawn on the map (P05 ticket 37), in place of a meal plan on the screen (P04 ticket 59) | the hours in words |
+| Asked                                                   | The tool answers                                                                                                 | The reply                                                                       |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| A Restaurant's close today ("예술계 밥 언제까지 해?")   | each served meal's `opensAt` and `closesAt`, `now`, `servingNow`                                                 | "예술계식당 점심은 11:30부터 14:00까지예요. 저녁은 17:00–18:30이에요."          |
+| Its open ("몇 시에 열어?")                              | the same                                                                                                         | the meal asked for first                                                        |
+| "지금 열었어?"                                          | `servingNow`: the meal whose hours hold now, or null                                                             | whether it serves now, and when it opens or closes next                         |
+| A day it does not serve (only notes)                    | that meal `serves: false` with the notes                                                                         | that it does not serve then                                                     |
+| A meal it does not serve                                | that meal left out, or `serves: false` when its menu holds only notes                                            | that it does not serve that meal                                                |
+| A Restaurant with no hours kept                         | `hours: 'not recorded'` with the menu's notes                                                                    | that it serves the meal, that the hours are not known, and a time a note states |
+| A day whose menu is not collected yet                   | `serves: 'not known'` with the usual hours for that kind of day                                                  | the usual hours, as usual ones                                                  |
+| Neither a menu nor hours                                | `none` with the reason                                                                                           | that nothing is known for that day                                              |
+| Any of these, with or without a meal plan on the screen | the same; the Restaurant drawn on the map (P05 ticket 37), in place of a meal plan on the screen (P04 ticket 59) | the hours in words                                                              |
 
 ## What changes
 

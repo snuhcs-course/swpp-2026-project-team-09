@@ -30,12 +30,12 @@ Reported on 2026-11-23 just after Release 26.11.23-12. "배고파" at 13:05 from
 
 ## Case table
 
-| Row | Case | `order` | `fellBack` |
-| --- | --- | --- | --- |
-| 1 | 13:05, no position, next 15:30 in 302동; 301동식당 and 302동식당 close at 13:30 | the 30 minutes first, then the walk on to "15:30 302동 수업" | "302동식당과 301동식당은 13:30에 닫아 25분뿐이에요" |
-| 2 | No position, nothing ahead | the 30 minutes first, then the earliest start and the longest time to eat | none |
-| 3 | The origin known | none | none |
-| 4 | No plan | none | none |
+| Row | Case                                                                            | `order`                                                                   | `fellBack`                                          |
+| --- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------- |
+| 1   | 13:05, no position, next 15:30 in 302동; 301동식당 and 302동식당 close at 13:30 | the 30 minutes first, then the walk on to "15:30 302동 수업"              | "302동식당과 301동식당은 13:30에 닫아 25분뿐이에요" |
+| 2   | No position, nothing ahead                                                      | the 30 minutes first, then the earliest start and the longest time to eat | none                                                |
+| 3   | The origin known                                                                | none                                                                      | none                                                |
+| 4   | No plan                                                                         | none                                                                      | none                                                |
 
 All four are in `order-words.unit.test.ts`, through the real planner on the seed's walking table. Row 1 also checks that the order stays 3식당, 학생회관식당, 302동식당, 301동식당.
 

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-15  Opus 5.5   prompted by fyoon46
+ * 2026-12-04  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { answered, startFresh } from '../support/mocks';
@@ -54,6 +55,14 @@ describe('the mock of the watched interests', () => {
     ]);
   });
 
+  it("answers the main server's 22 topic names, and keeps a topic's name as that topic", async () => {
+    const names = await answered(mockClient.listInterestTopics());
+
+    expect(names).toHaveLength(22);
+    expect(names?.[0]).toBe('AI·코딩');
+    expect((await answered(mockClient.watchInterest('AI·코딩'))).topics).toEqual(['AI·코딩']);
+  });
+
   it('answers the interest of the same words, compared without spaces and case, and keeps nothing new', async () => {
     const first = await answered(mockClient.watchInterest('AI 커리어'));
 
@@ -68,8 +77,8 @@ describe('the refusals of the mock of the watched interests', () => {
     expect((await refusalOf(mockClient.watchInterest('가'.repeat(61)))).status).toBe(400);
   });
 
-  it('refuses a 21st with 409 INTERESTS_FULL', async () => {
-    await answered(Promise.all(Array.from({ length: 20 }, (_, index) => mockClient.watchInterest(`관심 ${index}`))));
+  it('refuses a 41st with 409 INTERESTS_FULL', async () => {
+    await answered(Promise.all(Array.from({ length: 40 }, (_, index) => mockClient.watchInterest(`관심 ${index}`))));
 
     const refusal = await refusalOf(mockClient.watchInterest('하나 더'));
 

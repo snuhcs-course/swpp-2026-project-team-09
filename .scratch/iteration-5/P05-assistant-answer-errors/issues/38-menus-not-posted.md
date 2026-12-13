@@ -15,17 +15,17 @@ Native files: none. Releases: the main server.
 
 ## Cases
 
-| Asked for | Menus | The card | The model is told | The map's label of an hours answer |
-| --- | --- | --- | --- | --- |
-| Today | posted | plans | planned | its state now |
-| Today, before 05:00 | none yet | "오늘 메뉴는 아직 올라오지 않았어요" | not posted yet | "메뉴 아직 안 올라옴 · 평소 점심 …" |
-| +3 | posted | plans | planned | each meal's span |
-| +6 | not posted yet | "11/29(일) 메뉴는 아직 올라오지 않았어요" + "메뉴는 엿새 뒤 날짜까지 볼 수 있어요" | not posted yet | "평소 점심 … · 저녁 …" |
-| +7 | never read | the same as +6 | not posted yet | the same |
-| +10 | out of reach | — | "not between today and a week from today" | — |
-| A weekend | posted, few open | plans at those open | planned | its state, or "쉬어요" where the menus hold only notes |
-| A holiday the menus mark closed | only notes | "점심에 여는 식당이 없어요" | no Restaurant serves that meal | "그날은 쉬어요" |
-| One source posted, the other not | partly | plans at those posted only | planned | — (see below) |
+| Asked for                        | Menus            | The card                                                                           | The model is told                         | The map's label of an hours answer                     |
+| -------------------------------- | ---------------- | ---------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------ |
+| Today                            | posted           | plans                                                                              | planned                                   | its state now                                          |
+| Today, before 05:00              | none yet         | "오늘 메뉴는 아직 올라오지 않았어요"                                               | not posted yet                            | "메뉴 아직 안 올라옴 · 평소 점심 …"                    |
+| +3                               | posted           | plans                                                                              | planned                                   | each meal's span                                       |
+| +6                               | not posted yet   | "11/29(일) 메뉴는 아직 올라오지 않았어요" + "메뉴는 엿새 뒤 날짜까지 볼 수 있어요" | not posted yet                            | "평소 점심 … · 저녁 …"                                 |
+| +7                               | never read       | the same as +6                                                                     | not posted yet                            | the same                                               |
+| +10                              | out of reach     | —                                                                                  | "not between today and a week from today" | —                                                      |
+| A weekend                        | posted, few open | plans at those open                                                                | planned                                   | its state, or "쉬어요" where the menus hold only notes |
+| A holiday the menus mark closed  | only notes       | "점심에 여는 식당이 없어요"                                                        | no Restaurant serves that meal            | "그날은 쉬어요"                                        |
+| One source posted, the other not | partly           | plans at those posted only                                                         | planned                                   | — (see below)                                          |
 
 ## What changes
 

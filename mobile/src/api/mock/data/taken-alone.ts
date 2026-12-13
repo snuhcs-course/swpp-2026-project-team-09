@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-16  Opus 5.5   prompted by fyoon46
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import type { Plan } from '@/api/assistant-types';
@@ -52,7 +53,6 @@ export function takenAloneOf(plan: Plan, me: Person): PlanQuest {
           place: plan.place,
           cancelled: false,
           completion: 'by_time',
-          done: false,
           ended: false,
         },
       ],

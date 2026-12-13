@@ -4,6 +4,7 @@
  * 2026-11-14  Opus 5.5   prompted by fyoon46
  * 2026-11-22  Opus 5.5   prompted by TaeHyun79
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
+ * 2026-12-02  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { Inject, Injectable } from '@nestjs/common';
@@ -38,7 +39,7 @@ export class InvitationCardService {
     }
     const now = this.ways.now();
     const { quest } = invitation;
-    const { steps, gathered } = this.ways.stepsOf(quest, userId, now);
+    const { steps, gathered } = this.ways.stepsOf(quest, now);
     const card = {
       id: invitation.id,
       sentAt: invitation.sentAt.toISOString(),

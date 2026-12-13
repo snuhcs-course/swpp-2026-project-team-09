@@ -127,7 +127,7 @@ export function SceneFrame(props: SceneFrameProps): ReactElement {
       <View style={styles.scene} testID={`${testID}-scene`}>
         <View style={styles.top}>{band === null ? null : <FixedBar band={band} onHeight={props.onBarHeight} />}</View>
         <FrameCard
-          barRoom={bottom + space[4] + (actions === null ? 0 : footer + space[3])}
+          barRoom={bottom + space[4] + (actions === null ? 0 : footer + OPEN_EDGE)}
           chip={<Text style={styles.kicker}>{kicker}</Text>}
           closeLabel={closeLabel}
           fit
