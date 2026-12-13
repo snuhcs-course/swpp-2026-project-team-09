@@ -53,11 +53,14 @@ describe('findLibrarySpace asking', () => {
 describe('findLibrarySpace on the library’s own name', () => {
   it.each(['관정관', '관정', '관정 도서관'])('answers %s with the hours of the spaces bookable here', async (words) => {
     expect(await stage.result(user, find([], words))).toMatchObject({
-      result: 'building',
-      name: '관정도서관',
-      hours: expect.arrayContaining([
-        { open: '07:00', close: '23:00', spaces: expect.arrayContaining(['7층 열람실']) as unknown },
-      ]) as unknown,
+      result: 'found',
+      spaces: [],
+      building: {
+        name: '관정도서관',
+        hours: expect.arrayContaining([
+          { open: '07:00', close: '23:00', spaces: expect.arrayContaining(['7층 열람실']) as unknown },
+        ]) as unknown,
+      },
     });
   });
 });

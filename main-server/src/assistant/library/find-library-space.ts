@@ -25,7 +25,7 @@ import {
 // The seat space that words naming no space mean; among several seat spaces it comes first.
 const FIRST_SEAT = '7F-7A-zone2';
 
-const FOUND = `'found' with each space's status and facts (implemented: bookable here; notOnline: used on site only; unsupported: 아직 미구현; notEligible: for graduate students only); 'building' with the hours of the spaces bookable here when no id was given and the words are the library's own name (관정, 관정관, 관정도서관): a question about the library as a whole, such as until when it is open, is passed with that name alone as the words and answered from those hours; or 'unsupported' when no id was given otherwise.`;
+const FOUND = `'found' with each space's status and facts (implemented: bookable here; notOnline: used on site only; unsupported: 아직 미구현; notEligible: for graduate students only); 'found' with no space and 'building', the hours of the spaces bookable here, when no id was given and the words are the library's own name (관정, 관정관, 관정도서관): only a question about the library as a whole, such as until when it is open, is passed so, and answered from those hours, while a booking or a seat asked with the library's name alone still passes the ids of its seat spaces; or 'unsupported' when no id was given otherwise.`;
 
 const RESULTS = `Answers result 'several' with the candidates when two or more bookable spaces fit (ask which one, listing the names); ${FOUND}`;
 
@@ -35,6 +35,9 @@ const FIRST_SEAT_RESULTS = `Answers result 'found' with only the first of them i
 const LIBRARY_NAME = '관정도서관';
 const LIBRARY_NAMES: ReadonlySet<string> = new Set(['관정', '관정관', LIBRARY_NAME]);
 
+// What the library's own answer says of a booking, which it is not for.
+const TO_BOOK = 'To book or to see seats, call findLibrarySpace again with the ids of the seat spaces.';
+
 function namesTheLibrary(words: string): boolean {
   return LIBRARY_NAMES.has(words.replaceAll(/\s/gu, ''));
 }
@@ -42,7 +45,11 @@ function namesTheLibrary(words: string): boolean {
 // What words that fit no space are answered with: the library's hours when they are its own name, 미구현 otherwise.
 function noSpace(catalogue: Catalogue, words: string): object {
   return namesTheLibrary(words)
-    ? { result: 'building', name: LIBRARY_NAME, hours: hoursOfBookable(catalogue) }
+    ? {
+        result: 'found',
+        spaces: [],
+        building: { name: LIBRARY_NAME, hours: hoursOfBookable(catalogue), toBook: TO_BOOK },
+      }
     : { result: 'unsupported', ...statusReason(undefined, 'unsupported') };
 }
 
