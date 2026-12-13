@@ -22,6 +22,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { freeFriendsCardFor, presentingFreeFriendsCard } from '../gathering/free-friends-card.js';
@@ -64,7 +65,7 @@ import { findTutorialOrder, TUTORIAL_ORDER_RULES } from '../lookup/tutorial-orde
 import { findWay, WAY_RULES } from '../lookup/way-tools.js';
 import { DELIMITER } from '../others-text.js';
 import { FRAME_PROPOSAL_CHANGE_RULES, PROPOSAL_CHANGE_RULES, searchRules, unsaidSearch } from './chat-searches.js';
-import { withRefusals } from '../refusals/refusal-tools.js';
+import { generalWorkRule, withRefusals } from '../refusals/refusal-tools.js';
 import { STEPS_RULES } from '../steps/plan-steps.js';
 import { type MealInput } from '../dto/answer.dto.js';
 import { mealStartAfter, stepsAfterRun } from './chat-steps.js';
@@ -186,7 +187,7 @@ ${CARD_CONTEXT_RULE}
 - Never end an answer that answered the meal, day or time the User asked about by offering another one, nor by telling them what to say for one: the app shows the other meal on its bar, and a time that has passed is asked back with askPastTime alone. When what they asked for is not served or cannot be had at all, saying what is instead is a fact, not an offer, as for breakfast (lunch and dinner are).
 - What you write beside a tool call reaches the User as part of the answer. In the last step, do not repeat it: add only what is new, or nothing.
 - Keep small talk short.${drawsAnswers ? '' : TASTE_FIRST}
-- Politely decline long general work, such as writing a report or an essay, or writing or fixing code, and say what you can help with on campus.${drawsAnswers ? EARLIER_REPLIES : NO_POSITIONS}`;
+${generalWorkRule(drawsAnswers)}${drawsAnswers ? EARLIER_REPLIES : NO_POSITIONS}`;
 }
 
 // An app that draws answers, events, 파티 and meets plans every one of them on the map, so it is given no card of an

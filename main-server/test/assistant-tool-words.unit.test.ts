@@ -2,12 +2,16 @@
  * AI-generated with Claude
  *
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
+import { chatAssistant } from '../src/assistant/chat/chat-assistant.js';
+import { HOURS_RULES } from '../src/assistant/lookup/hours-tools.js';
 import { bookingInput } from '../src/assistant/library/propose-library-booking.js';
 import { REFUSAL_RULES, refuse, SHOWN_NOTE } from '../src/assistant/refusals/refusal-tools.js';
 import { resolveFriend } from '../src/assistant/tools/resolve-friend.js';
+import { chatServicesWithoutData } from './chat-services.js';
 
 // The words the model reads that the suite's runs showed it read two ways (PR 1016, round three): each pins the one
 // reading the rules mean, where an earlier line said the other.
@@ -63,5 +67,35 @@ describe("proposeLibraryBooking's questId", () => {
   it('takes a 파티 or 모임 named for the companions, never its people', () => {
     expect(described('questId')).toContain('when the User names a 파티 or a 모임 for the companions');
     expect(described('questId')).toContain("never its people's friendIds");
+  });
+});
+
+describe('General work', () => {
+  // The base rules said "politely decline … and say what you can help with" beside refuse's general-work, and
+  // "사회학개론 기말 리포트 3000자로 써 줘" was declined in the model's own words in every run of 2026-12-13.
+  const DECLINED_IN_WORDS = 'Politely decline long general work';
+
+  it('is refused with refuse, in one line, by an app that draws answers', async () => {
+    const services = await chatServicesWithoutData();
+    const { instructions } = chatAssistant(services, { drawsAnswers: true, drawsEvents: true, drawsMeets: true });
+
+    expect(instructions).not.toContain(DECLINED_IN_WORDS);
+    expect(instructions).toContain('is refused with refuse as general-work, never declined in your own words');
+    expect(REFUSAL_RULES).not.toContain('on declining general work');
+  });
+
+  it('is still declined in words by an app that is given no refuse', async () => {
+    const { instructions, tools } = chatAssistant(await chatServicesWithoutData());
+
+    expect(tools).not.toHaveProperty('refuse');
+    expect(instructions).toContain(DECLINED_IN_WORDS);
+  });
+});
+
+describe("A meal's hours that are not recorded", () => {
+  // The rule gave no words for it, and "저녁 시작 시간은 데이터에 없어서 확인되지 않아요" spoke of the data.
+  it('are said as not known, in words given, never as missing from the data', () => {
+    expect(HOURS_RULES).toContain('"학생회관식당은 오늘 저녁을 하지만, 몇 시부터인지는 확인되지 않아요."');
+    expect(HOURS_RULES).toContain('Never speak of data, records or collecting (데이터에 없어요');
   });
 });

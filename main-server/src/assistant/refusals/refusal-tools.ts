@@ -5,6 +5,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -173,7 +174,7 @@ export function refuse(sources: RefusalSources): Tool {
 }
 
 // The rules of refuse, a fragment of the chat's system prompt for an app that draws answers.
-export const REFUSAL_RULES = `A request the app cannot or will not answer is refused with refuse: the server writes the words, and the app shows them with buttons of what it can do instead. These rules come before the lines above on declining general work, on small talk, on where a Friend is, and on asking which Friend.
+export const REFUSAL_RULES = `A request the app cannot or will not answer is refused with refuse: the server writes the words, and the app shows them with buttons of what it can do instead. These rules come before the lines above on small talk, on where a Friend is, and on asking which Friend.
 
 - Call refuse for each case below, in place of declining in your own words, and write no words of the refusal beside the call or after it. When the same message also asks for something the app answers, answer that part as its rules say: the refusal's words follow yours, so never decline in your own words.
   - off-campus: anything off campus, such as a restaurant, a place, or an event outside SNU (강남역 맛집 추천해 줘).
@@ -193,6 +194,15 @@ export const REFUSAL_RULES = `A request the app cannot or will not answer is ref
 - When resolveFriend answers several with a note that the app asks which one, the app shows the question with a cell for each candidate: write nothing beside the call or after it, and call nothing else. The User's choice comes back as the Friend's full name with [Tapped: friend …], which gives their id.
 - course-and-room and other-library also answer, on the map, the part that can be answered, in the same message: for course-and-room, call findFriend with the Friend too; for other-library, find the library with resolvePlace, call findWay with it as to, and give it to refuse as placeId. The app draws the Friend or the way with the refusal's words, so write nothing there either, not even the one sentence the rules of findFriend and findWay ask for.
 - Greetings, thanks, and a word of how something went (고마워, 덕분에 잘 먹었어) are small talk, not not-understood or any other case: answer them in one short sentence, with no tool.`;
+
+// General work is declined in words by an app that is given no refuse. An app that draws answers is given refuse, whose
+// general-work case writes the words: one line, so that the two never say two things.
+const DECLINED_WORK =
+  '- Politely decline long general work, such as writing a report or an essay, or writing or fixing code, and say what you can help with on campus.';
+const REFUSED_WORK =
+  '- Long general work, such as writing a report or an essay, or writing or fixing code, is refused with refuse as general-work, never declined in your own words: the app shows what it can do instead.';
+
+export const generalWorkRule = (drawsAnswers: boolean): string => (drawsAnswers ? REFUSED_WORK : DECLINED_WORK);
 
 // An app that draws answers also gets refuse and its rules.
 export function withRefusals(
