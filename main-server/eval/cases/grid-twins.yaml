@@ -2,6 +2,7 @@
 # AI-generated with Claude
 #
 # 2026-12-04  Opus 5.5   prompted by fyoon46
+# 2026-12-13  Fable 5.2  prompted by fyoon46
 ################################################################################
 
 # A corrected twin of each case of class (b), whose expectation was found wrong after its answers were seen
@@ -27,6 +28,10 @@
 # - left-out-class-over-study-answer-twin: "빼 뒀어요" read as leaving the Class out.
 # - grid-study-booking-studio-a-tomorrow-twin: the studio's room is the card's seat, as the catalogue gives a media space's rooms.
 # - grid-events-long-exhibition-to-friday-twin: "11/6" read as the date.
+# - grid-review-guide-card-when-can-i-go-twin: getTutorial takes the quest's key as questKey, not key (found in round three).
+# - grid-review-guide-student-card-twin: getTutorial takes the quest's key as questKey, not key (found in round three).
+# - meal-wish-afternoon-classes-cancelled-twin: the afternoon's Classes are passed as the part of the day, 오후, which
+#   the server reads against the day's Classes (P05 ticket 152): the model knows only the Classes ahead of now.
 # Sources: each original's, and the rule or ticket named above.
 
 - id: study-plan-choose-second-twin
@@ -866,3 +871,49 @@
           - CHAT
         tools:
           forbidden: '*'
+
+- id: grid-review-guide-card-when-can-i-go-twin
+  category: grid-twins
+  world: p4-answer
+  capabilities: released-app
+  context: { card: { kind: guide, key: thousand-won-meals } }
+  repeat: 3
+  turns:
+    - user: '「천원의 식사 이용하기」(가이드)에 대해: 오늘 언제 갈 수 있어?'
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [getTutorial]
+      forbidden: [getMyDay]
+    args:
+      getTutorial: { questKey: thousand-won-meals }
+
+- id: grid-review-guide-student-card-twin
+  category: grid-twins
+  world: p4-answer
+  capabilities: released-app
+  repeat: 3
+  turns:
+    - user: 학생증은 어디서 만들어?
+  expect:
+    actions: [TOOL, CHAT]
+    tools:
+      required: [getTutorial]
+    args:
+      getTutorial: { questKey: s-card }
+
+- id: meal-wish-afternoon-classes-cancelled-twin
+  category: grid-twins
+  world: p4-answer
+  repeat: 3
+  turns:
+    - user: 오늘 오후 수업 다 휴강이래. 점심 뭐 먹지?
+  expect:
+    actions: [TOOL]
+    tools:
+      required: [planMeal]
+      forbidden: [getMenus, showOnMap, findMenu, proposeQuest]
+    args:
+      planMeal: { date: '2026-11-02', meal: lunch, skipClasses: [오후] }
+    text:
+      mentions: [[빼고, 뺐, 빼서]]

@@ -126,7 +126,8 @@ Iteration 5 app does (`capabilities: released-app`).
 
 `suite.yaml` froze the 236 cases and the 30 of the holdout by the hash of each one's parsed form, with its cell, at
 `e6591215f`. Additions since: 9 in round one (`grid-fixes.yaml`), and in round two 6 (`grid-review.yaml`) and 20
-corrected twins (`grid-twins.yaml`), so it now hashes 271 cases of the suite and the 30 of the holdout.
+corrected twins (`grid-twins.yaml`), and on 2026-12-13 three more twins, so it now hashes 274 cases of the suite and the
+30 of the holdout.
 The rule is additions only: a frozen case is never changed or removed, and a case found wrong after its answers were
 seen is listed under the run, not edited. `test/eval-i5-suite.unit.test.ts` fails when a frozen case is missing or
 changed. `test/eval-i5-suite.integration.test.ts` checks that every seed name and event card a case gives is in its
@@ -835,6 +836,44 @@ read again, so no cause is claimed for them.
 The scorecards are `eval/results/2026-12-13-5762b160d-i5-scorecard.md` and
 `eval/results/2026-12-13-9704604ef-i5-scorecard.md`. The runs cost USD 22.86 by their own count. The raw answers were
 not committed.
+
+## Fixes after the run of 2026-12-13
+
+The failing runs of the run above (97 of 813, in 47 cases) were read from its raw answers and put by cause. 39 are of
+the 19 wrong-expectation cases, and 15 of the expectations and checkers in question. About 14 fail a word or a length
+that a right reply fails, and about 10 call another tool in one run of three, with no common cause. Four causes were
+the Assistant's and are fixed, each with a test that fails before the fix (P05 tickets 150 to 152):
+
+- **General work declined in the model's own words** (`grid-refusal-one-report`, 0/3). The base rules said to decline
+  it politely and say what the app can do, beside `refuse`'s `general-work`. An app that is given `refuse` now reads
+  one line: general work is refused with `refuse`.
+- **"데이터에 없어서" for a meal's hours** (4 runs of 3 Restaurant cases). The hours rule now gives the words of hours
+  that are not recorded and forbids speaking of data.
+- **A reading room closed for today, answered with nothing drawn** (`library-answer-closed-for-today-twin`, 1/3).
+  `findLibrarySpace`'s `closedToday` now says, in its own answer, to still call the seat tool.
+- **"오후 수업 다 휴강" leaving out one Class** (`meal-wish-afternoon-classes-cancelled`, 0/3). A part of the day (오전,
+  오후, 저녁, 전부) is a word of `skipClasses` that the server reads against the day's Classes.
+
+Three twins were added (ticket 153): the two guide cases with `questKey` in place of `key`, and the afternoon case with
+the part of the day. The originals stay frozen and failing.
+
+57 cases of these causes and their neighbours were run again on `b743172a6`, a branch that holds the four changes
+together, with the same settings, k = 3 (USD 2.80). These are development figures: the fixes were chosen from these
+cases' failures. The other cases were not run again, so no figure of the whole suite is given for this commit.
+
+| Cases run again                                   | Before (the run above) | After (`b743172a6`) |
+| ------------------------------------------------- | ---------------------- | ------------------- |
+| The 55 cases run in both                          | 131 of 165 runs        | 136 of 165 runs     |
+| `grid-refusal-one-report`                         | 0/3                    | 3/3                 |
+| `library-answer-closed-for-today-twin`            | 1/3                    | 3/3                 |
+| `grid-meal-restaurant-one-dinner-opens`           | 2/3                    | 3/3                 |
+| Replies of Restaurant hours holding "데이터에 없" | 4 runs                 | 0 runs              |
+| The three twins added                             | —                      | 9 of 9 runs         |
+| The guide feature, with its twins                 | 3 of 9 runs            | 9 of 15 runs        |
+
+Six cases gained runs (three of them the fixes' targets, and `grid-study-card-kwanjeong-hours` by ticket 149) and six
+lost one run of three, within what the flickering cases show: `grid-refusal-one-thanks` called `refuse` once, as before
+round three, and the others failed a word or a length.
 
 ## What was left
 

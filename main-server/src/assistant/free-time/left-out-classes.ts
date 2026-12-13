@@ -3,6 +3,7 @@
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { z } from 'zod';
@@ -25,7 +26,7 @@ export const skipParameters = {
   skipClasses: classWords
     .optional()
     .describe(
-      "The User's own Classes of that day they say are cancelled or that they will skip (휴강이야, 수업 안 가, 째고, 빠질 거야), each by its start as HH:MM (1시 수업 → 13:00) or by its name as [Ahead: …] or the User says it (자료구조); several for 오후 수업 다. They are left out of this answer and of every later one in the conversation. Never a Friend's Class. Left out otherwise: those already left out stay out.",
+      "The User's own Classes of that day they say are cancelled or that they will skip (휴강이야, 수업 안 가, 째고, 빠질 거야), each by its start as HH:MM (1시 수업 → 13:00) or by its name as [Ahead: …] or the User says it (자료구조). When they say every Class of a part of the day or of the day, pass a part of the day as 오전, 오후 or 저녁, or 전부, in place of starts (오후 수업 다 → 오후): the server knows the day's Classes, and [Ahead: …] holds only those ahead of now. They are left out of this answer and of every later one in the conversation. Never a Friend's Class. Left out otherwise: those already left out stay out.",
     ),
   attendClasses: classWords
     .optional()
@@ -51,14 +52,29 @@ export const classSaid = ({ start, name }: DayItem): string => `${clockOf(start)
 // A start said as H:MM, made HH:MM.
 const asClock = (word: string): string => (/^\d:\d\d$/u.test(word) ? `0${word}` : word);
 
-// The one Class a word names: by its start, else by its whole name, else by a part of its name. Null for none or several.
-function named(classes: readonly DayItem[], word: string): DayItem | null {
+// A part of the day as a word names it, by the starts it holds as HH:MM: every Class of the day that starts in it is
+// meant (오후 수업 다 휴강이래). The model knows the Classes ahead of now, not the day's, so the server reads the part.
+const DAY_PARTS: Readonly<Record<string, readonly [from: string, before: string]>> = {
+  오전: ['00:00', '12:00'],
+  오후: ['12:00', '24:00'],
+  저녁: ['18:00', '24:00'],
+  전부: ['00:00', '24:00'],
+};
+
+// The Classes a word names: the one by its start, else by its whole name, else by a part of its name; or every Class of
+// a part of the day. None for no Class, and for a start or a name that several answer.
+function named(classes: readonly DayItem[], word: string): DayItem[] {
   const said = asClock(word.trim());
+  const part = DAY_PARTS[said];
+  if (part !== undefined) {
+    const [from, before] = part;
+    return classes.filter(({ start }) => clockOf(start) >= from && clockOf(start) < before);
+  }
   const byClock = classes.filter(({ start }) => clockOf(start) === said);
   const byName = classes.filter(({ name }) => name === said);
   const byPart = classes.filter(({ name }) => name.includes(said));
-  const [found, ...more] = [byClock, byName, byPart].find((matches) => matches.length > 0) ?? [];
-  return found !== undefined && more.length === 0 ? found : null;
+  const found = [byClock, byName, byPart].find((matches) => matches.length > 0) ?? [];
+  return found.length === 1 ? found : [];
 }
 
 // The conversation's Classes left out as the run knows them now: those a tool of this run named, else those the app
@@ -92,15 +108,16 @@ export function skippedFor(
   kept: readonly string[],
 ): { ids: string[] } | UnknownClass {
   const sorted = classes.toSorted(byStart);
-  const unknown = [...skipClasses, ...attendClasses].filter((word) => named(sorted, word) === null);
+  const unknown = [...skipClasses, ...attendClasses].filter((word) => named(sorted, word).length === 0);
   if (unknown.length > 0) {
     return { result: 'unknownClass', unknown, classes: sorted.map((item) => classSaid(item)) };
   }
-  const idOf = (word: string): string | undefined => named(sorted, word)?.id;
-  const going = new Set(attendClasses.map((word) => idOf(word)));
-  const ids = [...new Set([...kept, ...skipClasses.map((word) => idOf(word))])];
+  const idsOf = (words: readonly string[]): string[] =>
+    words.flatMap((word) => named(sorted, word).map(({ id }) => id));
+  const going = new Set(idsOf(attendClasses));
+  const ids = [...new Set([...kept, ...idsOf(skipClasses)])];
   const theirs = new Set(sorted.map(({ id }) => id));
-  return { ids: ids.filter((id): id is string => id !== undefined && theirs.has(id) && !going.has(id)) };
+  return { ids: ids.filter((id) => theirs.has(id) && !going.has(id)) };
 }
 
 interface Asking {
