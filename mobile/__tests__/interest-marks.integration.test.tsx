@@ -14,12 +14,14 @@
 
 import { within } from '@testing-library/react-native';
 import { EVENTS_ANSWER } from '@/api/mock/data/events-answer';
+import { MEAL_ANSWER_REPLY } from '@/api/mock/data/meal-answer';
 import { field } from '@/api/server/answers';
 import type { ListedGlobalEvent } from '@/api/types';
 import type { KeptNotification } from '@/api/waiting-types';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
+import { askOnMap } from './support/answer-map';
 import { MY_HIKE, RUN } from './support/party';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
@@ -239,6 +241,13 @@ describe('the matches read again', () => {
 
     expect(drawn('동아리 정기공연')).toBe(true);
     expect(drawn(FRESH_MARK)).toBe(false);
+  });
+
+  // An answer may have kept or dropped an interest (the review of PR 1071).
+  it('after a typed answer', async () => {
+    await askOnMap(server, MEAL_ANSWER_REPLY);
+
+    expect(server.received('GET /interests/matches').length).toBeGreaterThan(1);
   });
 });
 
