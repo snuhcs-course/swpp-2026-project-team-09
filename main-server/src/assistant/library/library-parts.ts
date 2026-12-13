@@ -110,8 +110,20 @@ function windowWords(space: LibrarySpace, now: Date): string {
     : `오늘부터 ${space.bookingAheadDays}일 뒤(${lastBookableDate(space, now)})까지`;
 }
 
-// What the model is told of a space: catalogue facts only.
-export function spaceAnswer(id: string, space: LibrarySpace | undefined, status: SpaceStatus, now: Date): object {
+// What a space closed for today says beside its closing to an app that draws answers, where the model reads it: the rule
+// far above was passed over, and a seat asked for after the closing was answered in words with nothing drawn. The text
+// chat is not told it: there proposeLibraryBooking answers no closedToday, and its rules name showLibrarySeats.
+export const CLOSED_TODAY_NEXT =
+  'For a question about today (자리 있어?, 지금, 오늘), still call proposeLibraryBooking with this space, or showLibrarySeats for the free rooms of a room space, before any words: it answers closedToday, and the app shows the library as closed.';
+
+// What the model is told of a space: catalogue facts only. `saysClosedNext` is for an app that draws answers.
+export function spaceAnswer(
+  id: string,
+  space: LibrarySpace | undefined,
+  status: SpaceStatus,
+  now: Date,
+  saysClosedNext = false,
+): object {
   const name = space === undefined ? null : (seatNameOf(space) ?? space.name);
   const base = { id, name, floor: space?.floor ?? null, status };
   if (space === undefined || status !== 'implemented') {
@@ -124,7 +136,9 @@ export function spaceAnswer(id: string, space: LibrarySpace | undefined, status:
     hours: space.hours,
     durations: { min: space.minMinutes, max: space.maxMinutes, step: space.stepMinutes },
     window: windowWords(space, now),
-    ...(closedTodayRefusal(space, koreaDate(now), now) === null ? {} : { closedToday: closedWords(space) }),
+    ...(closedTodayRefusal(space, koreaDate(now), now) === null
+      ? {}
+      : { closedToday: { ...closedWords(space), ...(saysClosedNext ? { askedAboutToday: CLOSED_TODAY_NEXT } : {}) } }),
     capacity: space.capacity,
     useDescOptions: space.useDescOptions,
     needsPledge: space.pledge !== null,
