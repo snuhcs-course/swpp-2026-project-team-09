@@ -790,6 +790,35 @@ forbids), and `grid-study-card-sinyang-seats-twin` (관정 not named as the libr
 stopped start at `4665e04cf`, which kept no record, an estimated USD 2.2 by its running time: about USD 11.1 of the
 USD 15 of the round.
 
+## The run on the released commits, 2026-12-13
+
+The whole suite was run again on `5762b160d`, the commit of the main server's Release `26.12.13-1`, with the settings
+of the runs above. Then the meal and restaurant cases (83) were run on `9704604ef` (Release `26.12.13-2`), whose one
+change to the Assistant is how a Restaurant is found by its name (P06-224). The holdout was not run.
+
+**A fault of the evaluation (class a).** The P4 world's run took 78 minutes. A world's Users sign in once, and an
+access token lasts an hour, so the last 18 case runs (six cases: three of booking × several, two of way, and
+`steps-dinner-alone`) were answered 401 and counted as failed: booking read 74.5% and way 0.0%. The run's app now reads
+a token past its hour (`eval/token-hour.ts`), and the five booking and way cases were run again on `9704604ef`;
+`steps-dinner-alone` was in the meal rerun.
+
+| Set (what it counts)                                   | Pass rate over runs          | pass@3 | pass^3 |
+| ------------------------------------------------------ | ---------------------------- | ------ | ------ |
+| The whole suite on `5762b160d`, the 401 runs as failed | 84.6% [82.0, 86.9] (N = 813) | 90.4%  | 77.9%  |
+| The whole suite, the reruns on `9704604ef` in place    | 88.1% [85.7, 90.1] (N = 813) | 92.6%  | 82.7%  |
+| The same without the 19 wrong-expectation cases        | 92.6% [90.5, 94.3] (N = 756) |        |        |
+
+The second row is of two commits: 183 cases on `5762b160d` and 88 on `9704604ef`. Per feature, in that row: meal 88.9%,
+study 79.6%, booking 92.2%, events 96.5%, parties 89.9%, friends 93.9%, schedule 94.7%, shuttle 96.7%, restaurant 83.3%,
+refusal 93.0%, way 83.3% (N = 6), guide 33.3% (N = 9). Study without its 10 wrong-expectation cases is 93.2% [87.5,
+96.4] (N = 132), and both failing guide cases are in "Expectations and checkers in question" above. The p95 latency per
+turn is 8.3 s. No cause was found that is the Assistant's and new since the runs of 2026-12-04; the failing cases were
+not read one by one again.
+
+The scorecards are `eval/results/2026-12-13-5762b160d-i5-scorecard.md` and
+`eval/results/2026-12-13-9704604ef-i5-scorecard.md`. The runs cost USD 22.86 by their own count. The raw answers were
+not committed.
+
 ## What was left
 
 - A rerun of the frozen P19, P4 (with its holdout) and P6 suites on this commit against their own thresholds, with

@@ -13,6 +13,7 @@
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -25,6 +26,7 @@ import { type Settings } from '../src/common/settings.js';
 import { postAssistantMessages, type SentMessage } from '../test/assistant.js';
 import { startApp } from '../test/start-app.js';
 import { refuseKakao } from '../test/walking-route.js';
+import { readTokensPastTheirHour } from './token-hour.ts';
 import {
   type CaseKind,
   type CaseProposal,
@@ -95,6 +97,7 @@ export async function startEvalApp(
   );
   let now = WORLD_CLOCKS[options.world];
   vi.spyOn(app.get<Clock>(CLOCK), 'now').mockImplementation(() => new Date(now));
+  readTokensPastTheirHour(app);
   return {
     app,
     recorder,
