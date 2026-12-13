@@ -3,9 +3,11 @@
  *
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-27  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { inject } from 'vitest';
+import { CLOSED_TODAY_NEXT } from '../src/assistant/library/library-parts.js';
 import { CLOCK, type Clock } from '../src/quests/clock.js';
 import { ask } from './assistant.js';
 import { type TestUser } from './friends.js';
@@ -69,6 +71,20 @@ describe('A reading room asked for after its closing', () => {
     const [found, slots] = stage.model.toolResults();
     expect(found).toMatchObject({ result: 'found', spaces: [{ id: SEAT, closedToday: CLOSED.closedToday }] });
     expect(slots).toMatchObject(CLOSED);
+  });
+});
+
+// "관정 열람실 자리 있어?" after the closing was answered from findLibrarySpace's closedToday alone in 4 of 6 runs of the
+// chat suite on 2026-12-13, so nothing was drawn: the rule that asks for the seat tool's call stood far above.
+describe("findLibrarySpace's closedToday", () => {
+  it('says, where the model reads it, to still call the tool that answers a question about today', async () => {
+    await stage.send(user, [find([SEAT]), { text: '…' }]);
+
+    expect(stage.model.toolResults()[0]).toMatchObject({
+      spaces: [{ id: SEAT, closedToday: { ...CLOSED.closedToday, askedAboutToday: CLOSED_TODAY_NEXT } }],
+    });
+    expect(CLOSED_TODAY_NEXT).toContain('call proposeLibraryBooking');
+    expect(CLOSED_TODAY_NEXT).toContain('before any words');
   });
 });
 
