@@ -4,6 +4,7 @@
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent } from '@testing-library/react-native';
@@ -95,13 +96,17 @@ describe('assistant_opened', () => {
 });
 
 describe('guide_viewed', () => {
-  it('is sent for the list as it opens, and for a guide by its key as a row opens it', async () => {
+  // A row opens the item's card on the map (P06 ticket 171), which is no view of the guide; 자세히 보기 opens it.
+  it("is sent for the list as it opens, and for a guide by its key as its card's 자세히 보기 opens it", async () => {
     const { user, client } = await openChosen();
 
     await pressAndWait(user, PILL);
     expect(sentOf(client, 'guide_viewed')).toEqual([{ guide: 'list' }]);
 
     await pressAndWait(user, rowName('lost-and-found'));
+    expect(sentOf(client, 'guide_viewed')).toEqual([{ guide: 'list' }]);
+
+    await pressAndWait(user, '자세히 보기');
     expect(sentOf(client, 'guide_viewed')).toEqual([{ guide: 'list' }, { guide: 'lost-and-found' }]);
   });
 
