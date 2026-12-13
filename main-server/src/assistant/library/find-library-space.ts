@@ -25,11 +25,26 @@ import {
 // The seat space that words naming no space mean; among several seat spaces it comes first.
 const FIRST_SEAT = '7F-7A-zone2';
 
-const FOUND = `'found' with each space's status and facts (implemented: bookable here; notOnline: used on site only; unsupported: 아직 미구현; notEligible: for graduate students only); or 'unsupported' when no id was given, with the hours of the spaces bookable here: a question about 관정관 as a whole, such as until when it is open, names no space and is answered from those hours, never as 미구현.`;
+const FOUND = `'found' with each space's status and facts (implemented: bookable here; notOnline: used on site only; unsupported: 아직 미구현; notEligible: for graduate students only); 'building' with the hours of the spaces bookable here when no id was given and the words are the library's own name (관정, 관정관, 관정도서관): a question about the library as a whole, such as until when it is open, is passed with that name alone as the words and answered from those hours; or 'unsupported' when no id was given otherwise.`;
 
 const RESULTS = `Answers result 'several' with the candidates when two or more bookable spaces fit (ask which one, listing the names); ${FOUND}`;
 
 const FIRST_SEAT_RESULTS = `Answers result 'found' with only the first of them in the catalogue's order, ${FIRST_SEAT} before the others, when two or more bookable seat spaces fit: use that one, without asking which; 'several' with the candidates when two or more bookable spaces fit otherwise (ask which one, listing the names); ${FOUND}`;
+
+// The library's own names: words that are one of them name the library as a whole, and no space of it.
+const LIBRARY_NAME = '관정도서관';
+const LIBRARY_NAMES: ReadonlySet<string> = new Set(['관정', '관정관', LIBRARY_NAME]);
+
+function namesTheLibrary(words: string): boolean {
+  return LIBRARY_NAMES.has(words.replaceAll(/\s/gu, ''));
+}
+
+// What words that fit no space are answered with: the library's hours when they are its own name, 미구현 otherwise.
+function noSpace(catalogue: Catalogue, words: string): object {
+  return namesTheLibrary(words)
+    ? { result: 'building', name: LIBRARY_NAME, hours: hoursOfBookable(catalogue) }
+    : { result: 'unsupported', ...statusReason(undefined, 'unsupported') };
+}
 
 const input = z.object({
   spaceIds: z.array(z.string().trim().min(1).max(40)).max(10).optional().describe('The catalogue ids that fit.'),
@@ -84,14 +99,14 @@ ${catalogueSummary(catalogue)}
 
 Only for booking or using a space inside 관정관; a Place near 관정, where a 파티 meets or a search near it ("관정 근처"), is resolvePlace's. Pass every id that fits the words, or none when nothing does, and the words as written. ${picksFirstSeat ? FIRST_SEAT_RESULTS : RESULTS}`,
     input,
-    run: async ({ spaceIds = [] }, context) => {
+    run: async ({ spaceIds = [], words }, context) => {
       const blocked = gated(services, context);
       if (blocked !== null) {
         return blocked;
       }
       const spaces = [...new Set(spaceIds)].map((id) => ({ id, space: catalogue.byId.get(id) }));
       if (spaces.length === 0) {
-        return { result: 'unsupported', ...statusReason(undefined, 'unsupported'), hours: hoursOfBookable(catalogue) };
+        return noSpace(catalogue, words);
       }
       const affiliation = await affiliationFor(
         users,

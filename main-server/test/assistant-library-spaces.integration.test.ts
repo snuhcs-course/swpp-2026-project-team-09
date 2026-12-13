@@ -48,12 +48,13 @@ describe('findLibrarySpace asking', () => {
   });
 });
 
-// "관정관 몇 시까지 열어?" names no space: the answer was 미구현 alone, and the reply said the hours could not be
-// told (the 2026-12-13 run of the chat suite, grid-study-card-kwanjeong-hours).
-describe('findLibrarySpace on words that name no space', () => {
-  it('answers the hours of the spaces bookable here, the 열람실 until 23:00', async () => {
-    expect(await stage.result(user, find([], '관정관'))).toMatchObject({
-      result: 'unsupported',
+// "관정관 몇 시까지 열어?" names the library and no space of it: the answer was 미구현, and the reply said the hours
+// could not be told (the 2026-12-13 run of the chat suite, grid-study-card-kwanjeong-hours).
+describe('findLibrarySpace on the library’s own name', () => {
+  it.each(['관정관', '관정', '관정 도서관'])('answers %s with the hours of the spaces bookable here', async (words) => {
+    expect(await stage.result(user, find([], words))).toMatchObject({
+      result: 'building',
+      name: '관정도서관',
       hours: expect.arrayContaining([
         { open: '07:00', close: '23:00', spaces: expect.arrayContaining(['7층 열람실']) as unknown },
       ]) as unknown,

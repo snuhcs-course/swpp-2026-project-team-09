@@ -13,16 +13,13 @@ Asked from the 관정관 card "몇 시까지 열어?", the model calls `findLibr
 
 ## What changes
 
-|                                       | Was                                                  | Now                                                                                                           |
-| ------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `findLibrarySpace` with no id         | `unsupported`, 미구현, the list of what is supported | The same, and `hours`: the hours of the spaces bookable here, those with the same hours together              |
-| The tool's description of that answer | "'unsupported' when no id was given"                 | Adds that a question about 관정관 as a whole names no space and is answered from those hours, never as 미구현 |
-
-The hours come from the catalogue (`hoursOfBookable`, `main-server/src/assistant/library/library-parts.ts`); no name is matched.
+- `findLibrarySpace` with no id, when the words are the library's own name (관정, 관정관, 관정도서관, spaces aside): `building`, with the name and `hours`, the hours of the spaces bookable here, those with the same hours together (`hoursOfBookable`, `main-server/src/assistant/library/library-parts.ts`).
+- With no id and other words, as before: `unsupported`, 미구현, and what is supported.
+- The tool's description says that a question about the library as a whole is passed with that name alone as the words and answered from those hours.
 
 ## Acceptance criteria
 
-- [x] `findLibrarySpace` with no id answers the 열람실 hours, 07:00–23:00 (`test/assistant-library-spaces.integration.test.ts`; it fails without the change).
+- [x] `findLibrarySpace` with no id and 관정관, 관정 or 관정 도서관 as the words answers `building` with the 열람실 hours, 07:00–23:00 (`test/assistant-library-spaces.integration.test.ts`; it fails without the change).
 - [ ] `grid-study-card-kwanjeong-hours` run again three times.
 
 ## Comments
