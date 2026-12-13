@@ -6,7 +6,7 @@
 
 import { screen } from './support/app';
 import { givePhone, ON_CAMPUS } from './support/main';
-import { lookOf } from './support/markers';
+import { lookOf, wordsUnder } from './support/markers';
 import { startFresh } from './support/mocks';
 import { openGuide } from './support/tutorial';
 
@@ -80,5 +80,17 @@ describe("a guide's scene", () => {
     const shown = drawn('IT Service Center');
     expect(shown.symbol).toEqual(['pick', 2, GUIDE]);
     expect(shown.label?.slice(1, 4)).toEqual(['pick', 'IT Service Center', '평일 09:00–18:00']);
+  });
+});
+
+// The user's phone (2026-12-01): 학생증's places, to choose a kind by, stood as empty pale circles with their names
+// under them. A guide place with no number is the guide's own solid round with its compass and no words, as on the
+// everyday map (P06 ticket 172).
+describe("a guide's places with no number", () => {
+  it("are the guide's round with no words while a kind is to be chosen", async () => {
+    await openGuide('s-card');
+
+    expect(String(lookOf('학생지원센터')).startsWith('guide:')).toBe(true);
+    expect(wordsUnder('학생지원센터', '학생지원센터')).toBeNull();
   });
 });

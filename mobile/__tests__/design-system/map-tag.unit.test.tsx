@@ -267,3 +267,15 @@ describe('the marker of four kinds or more at one place, and its box', () => {
     expect(screen.queryByText(/./u)).toBeNull();
   });
 });
+
+// The user's phone (2026-12-01): a 새내기 가이드 item stood as a pale round with its name beside it, while 식당 and
+// 공부공간 stand as solid rounds with no words. One look for every campus layer: the guide's solid rose round with its
+// compass, its name for a screen reader only.
+describe('the marker of a 새내기 가이드 item', () => {
+  it('is the solid rose round with no words, as 식당 and 공부공간 are', async () => {
+    await render(<MapPin kind="guide" label="분실물센터 위치" />);
+
+    expect(screen.queryByText('분실물센터 위치')).toBeNull();
+    expect(drawn('새내기 가이드')).toHaveStyle({ backgroundColor: kindTone.guide.ink, height: 32 });
+  });
+});

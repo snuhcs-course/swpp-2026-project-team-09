@@ -76,7 +76,7 @@ describe('the 학생증 guide', () => {
     expect(screen.getAllByText('학생지원센터').length).toBeGreaterThan(0);
     expect(screen.queryByLabelText('단계')).toBeNull();
     expect(screen.queryByText('종류를 골라 주세요')).toBeNull();
-    expect(screen.queryAllByTestId(STEP_PIN)).toHaveLength(2);
+    expect(screen.queryAllByTestId('guide:pin')).toHaveLength(2);
     // The words are in the frame's card, which scrolls them on a low screen or with a large font (P06 ticket 94).
     expect(within(screen.getByTestId('guide-card')).getByTestId('guide-body')).toBeVisible();
   });

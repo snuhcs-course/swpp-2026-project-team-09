@@ -25,6 +25,7 @@ export const KIND_WORDS: Readonly<Record<PlaceKind, { chip: string; alone: strin
   dining: { chip: '식당', alone: '식당' },
   library: { chip: '공부', alone: '공부공간' },
   shuttle: { chip: '셔틀', alone: '셔틀버스' },
+  guide: { chip: '가이드', alone: '새내기 가이드' },
 };
 
 // The id of a place on the map where several things are, from its position alone, so that it stays while things
@@ -46,8 +47,17 @@ function placeWords({ card }: Member): string | null {
 }
 
 // Whose words name a place first: where an event says it is, then a restaurant's Place, a study building's, a Party's
-// or a Quest's place, a stop.
-const NAMED_FIRST: readonly PlaceKind[] = ['official', 'dining', 'library', 'party', 'quest', 'class', 'shuttle'];
+// or a Quest's place, a stop, a 새내기 가이드 item's place line.
+const NAMED_FIRST: readonly PlaceKind[] = [
+  'official',
+  'dining',
+  'library',
+  'party',
+  'quest',
+  'class',
+  'shuttle',
+  'guide',
+];
 
 // The place's name, from the first of its things that says where it is, or "같은 장소".
 function placeName(members: readonly Member[]): string {

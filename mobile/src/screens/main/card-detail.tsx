@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-01  Opus 5.5   prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -67,6 +68,8 @@ function subscribe(listener: () => void): () => void {
 export function openCardDetail(detail: CardDetail): void {
   if (detail.action === 'event') {
     show({ eventId: detail.eventId, open: true });
+  } else if (detail.action === 'guide') {
+    // A 새내기 가이드 item's scene opens from the main screen, which holds the guide (`onDetail`).
   } else {
     router.push(detail.action === 'room' ? `/room/${detail.questId}` : `/post/${detail.questId}`);
   }

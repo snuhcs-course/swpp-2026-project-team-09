@@ -29,6 +29,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useIsFocused } from 'expo-router';
@@ -245,6 +246,16 @@ function useMainParts(): MainParts {
   };
 }
 
+// What stands over the whole screen: the explanation before the location is asked for, and a room request that came.
+function OverStage({ me }: { me: ReturnType<typeof useMainParts>['me'] }): ReactElement {
+  return (
+    <>
+      <LocationExplanation blocked={me.blocked} onAllow={me.allow} onLater={me.later} visible={me.explaining} />
+      <RoomRequestInbox />
+    </>
+  );
+}
+
 // `eventSheets`: the sheet of the 파티 gathering for an event, which its card's "같이 갈 사람 찾기" opens over the map.
 function MainStage(): ReactElement {
   const { map, me, layers, selection, party, tutorial, guided, view, atBottom, cardRoute, ...framedRoom } =
@@ -270,6 +281,7 @@ function MainStage(): ReactElement {
               onHeight={bottom.setCardHeight}
               route={cardRoute}
               scene={unasked.scene}
+              tutorial={tutorial}
               selection={selection}
               shuttleLine={shuttle.line}
             />
@@ -291,8 +303,7 @@ function MainStage(): ReactElement {
       </View>
       {party.sheet}
       {eventSheets.sheet}
-      <LocationExplanation blocked={me.blocked} onAllow={me.allow} onLater={me.later} visible={me.explaining} />
-      <RoomRequestInbox />
+      <OverStage me={me} />
     </View>
   );
 }

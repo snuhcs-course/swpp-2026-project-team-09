@@ -196,3 +196,17 @@ describe('the grouping', () => {
     expect(mergedMarks([EVENT, TALK], null)[0]?.id).toBe(GROUP_ID);
   });
 });
+
+// #970's review: guide items alone at one place were named "같은 장소", though each item's card says where it is.
+describe('a group of 새내기 가이드 items alone', () => {
+  it("is named by an item's place line", () => {
+    const meals = placeCard('guide:thousand-won-meals', 'guide', 'guide', '천원의 식사 이용하기', [
+      { icon: 'pin', text: '학생회관 · 63동' },
+    ]);
+    const lost = placeCard('guide:counseling', 'guide', 'guide', '대학생활문화원 상담 알아두기', [
+      { icon: 'pin', text: '학생회관 · 63동' },
+    ]);
+
+    expect(mergedMarks([meals, lost], null)[0]?.title).toBe('학생회관 · 63동');
+  });
+});

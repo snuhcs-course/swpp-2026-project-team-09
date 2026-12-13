@@ -18,4 +18,5 @@ export const PLACE: Record<PlaceKind, { tint: string; soft: string; icon: IconNa
   dining: { tint: kindTone.meal.ink, soft: kindTone.meal.soft, icon: kindTone.meal.icon },
   shuttle: { tint: kindTone.shuttle.ink, soft: kindTone.shuttle.soft, icon: kindTone.shuttle.icon },
   library: { tint: kindTone.study.ink, soft: kindTone.study.soft, icon: kindTone.study.icon },
+  guide: { tint: kindTone.guide.ink, soft: kindTone.guide.soft, icon: kindTone.guide.icon },
 };

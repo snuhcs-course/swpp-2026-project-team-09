@@ -5,6 +5,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { OpenCard } from '@/api/request-context-types';
@@ -53,6 +54,7 @@ const KIND_OF_CARD: Partial<Record<CardView['kind'], ContextKind>> = {
   'shared-quest': 'party',
   'shuttle-stop': 'stop',
   'place-group': 'building',
+  guide: 'guide',
 };
 
 // A 새내기 가이드 item, by which a Quest made from it is known: the Quest keeps the item's title.
@@ -61,7 +63,7 @@ export interface GuideItem {
   title: string;
 }
 
-type AskedCard = Pick<CardView, 'id' | 'kind' | 'title' | 'event'> & { primary?: CardView['primary'] };
+type AskedCard = Pick<CardView, 'id' | 'kind' | 'title' | 'event' | 'guide'> & { primary?: CardView['primary'] };
 
 // A recruiting 파티 the User has not joined: its card offers 참여하기. Every other 파티 or Quest card on the map is a
 // Quest the User holds, which the Assistant's recruiting search never finds (demo backlog row 12).
@@ -82,9 +84,10 @@ function questContext(card: AskedCard, guides: readonly GuideItem[]): CardContex
 
 // A Global Event's card also sends the event's id, so that the Assistant reads that very event whole (P05 ticket 124).
 // A Quest's card is a recruiting 파티's, a Quest the User holds, or one made from a 새내기 가이드 item (`guides`), sent with
-// the item's key, so that the Assistant answers from the item and the User's day.
+// the item's key, so that the Assistant answers from the item and the User's day. A 새내기 가이드 item's own card on the map
+// (P06 ticket 172) goes with its key too.
 export function contextOfCard(card: AskedCard, guides: readonly GuideItem[] = []): CardContext | null {
-  const { id, kind, title, event } = card;
+  const { id, kind, title, event, guide } = card;
   const contextKind = KIND_OF_CARD[kind];
   if (contextKind === undefined) {
     return null;
@@ -93,6 +96,9 @@ export function contextOfCard(card: AskedCard, guides: readonly GuideItem[] = []
     return questContext(card, guides);
   }
   const context: CardContext = { kind: contextKind, name: title, source: { card: id } };
+  if (guide !== undefined) {
+    return { ...context, sent: { kind: 'guide', key: guide.key } };
+  }
   return kind === 'global-event' && event !== undefined
     ? { ...context, sent: { kind: 'event', key: event.id } }
     : context;
