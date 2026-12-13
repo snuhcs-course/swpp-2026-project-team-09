@@ -808,12 +808,29 @@ a token past its hour (`eval/token-hour.ts`), and the five booking and way cases
 | The whole suite, the reruns on `9704604ef` in place    | 88.1% [85.7, 90.1] (N = 813) | 92.6%  | 82.7%  |
 | The same without the 19 wrong-expectation cases        | 92.6% [90.5, 94.3] (N = 756) |        |        |
 
-The second row is of two commits: 183 cases on `5762b160d` and 88 on `9704604ef`. Per feature, in that row: meal 88.9%,
-study 79.6%, booking 92.2%, events 96.5%, parties 89.9%, friends 93.9%, schedule 94.7%, shuttle 96.7%, restaurant 83.3%,
-refusal 93.0%, way 83.3% (N = 6), guide 33.3% (N = 9). Study without its 10 wrong-expectation cases is 93.2% [87.5,
-96.4] (N = 132), and both failing guide cases are in "Expectations and checkers in question" above. The p95 latency per
-turn is 8.3 s. No cause was found that is the Assistant's and new since the runs of 2026-12-04; the failing cases were
-not read one by one again.
+**The second row is not a figure of any one product.** It is of two commits: 183 cases on `5762b160d` and 88 on
+`9704604ef`. Of the 28 runs that pass in it and failed in the first row, 17 are the runs answered 401 (booking × several
+0/9 → 9/9, way 0/6 → 5/6, `steps-dinner-alone` 0/3 → 3/3), and 11 are meal and restaurant runs that met no 401 and
+passed on `9704604ef`. P06-224 also reaches cases that stayed on `5762b160d`, such as
+`grid-parties-several-meal-then-party`, which names 학생회관.
+
+Per feature, in that row: meal 88.9%, study 79.6%, booking 92.2%, events 96.5%, parties 89.9%, friends 93.9%, schedule
+94.7%, shuttle 96.7%, restaurant 83.3%, refusal 93.0%, way 83.3% (N = 6), guide 33.3% (N = 9). Study without its 10
+wrong-expectation cases is 93.2% [87.5, 96.4] (N = 132), and both failing guide cases are in "Expectations and checkers
+in question" above. The p95 latency per turn is 8.3 s, over every turn sent on both commits, those run again and those
+answered 401 among them (`5762b160d` alone reads 8.6 s).
+
+**What was read.** The failing runs of study (33) and booking (4) were read one by one; the other failing cases were not
+read again, so no cause is claimed for them.
+
+- Study: 29 of the 33 are wrong-expectation cases or word and length checks that a right reply fails. Two are the
+  Assistant's: asked "몇 시까지 열어?" from the 관정관 card, `findLibrarySpace` with the library's name and no space id
+  answered 미구현 (`grid-study-card-kwanjeong-hours`, 1/3; P05 ticket 149). Two are a closed 열람실 answered in words with
+  no `proposeLibraryBooking`, so with no Place drawn (`library-answer-closed-for-today-twin`, 1/3).
+- Booking: three are `grid-study-booking-studio-a-tomorrow`, in the list above, and one is the Assistant's:
+  `grid-study-booking-room-with-friends` planned a study group in one run instead of the booking card.
+- New since 2026-12-04 and not explained: `grid-refusal-one-report` passed 3/3 in both scorecards of 2026-12-04 and is
+  0/3. All three replies refuse in words and call no `refuse`. Refusal is 93.0%, from 96.5%.
 
 The scorecards are `eval/results/2026-12-13-5762b160d-i5-scorecard.md` and
 `eval/results/2026-12-13-9704604ef-i5-scorecard.md`. The runs cost USD 22.86 by their own count. The raw answers were

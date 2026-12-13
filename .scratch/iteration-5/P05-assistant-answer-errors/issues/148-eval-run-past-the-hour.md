@@ -22,3 +22,8 @@ A world's Users sign in once, when the world is seeded, and an access token last
 - [x] The six cases answered 401 were run again and are in the combined scorecard of `9704604ef`.
 
 ## Comments
+
+### Agent usage (2026-12-13)
+
+- Agent time: about 1 h (an estimate), one session: finding the 401, the fix and its test, the rerun, the record, and the review fixes. The three runs of the suite themselves took about 2.4 h of waiting, not counted.
+- Tokens: the session did other work in the same hours and does not report a split. Estimate: about 12M input, nearly all of it cache reads, about 0.5M cache writes, and about 40,000 output. The runs' model calls cost USD 22.86 by their own count.
