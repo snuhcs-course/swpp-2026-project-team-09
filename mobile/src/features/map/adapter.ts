@@ -154,8 +154,8 @@ export interface CardView {
   event?: { id: string; favorite: boolean };
   // For a Global Event or a 파티: what its card's 자세히 보기 and a press on its name open.
   detail?: CardDetail;
-  // For an interest mark's event or recruiting 파티 (`interest-marks.ts`): the answer its card's 일정 보기 opens, in
-  // place of 자세히 보기 (`meet-button.tsx`).
+  // For an interest mark's recruiting 파티 (`interest-marks.ts`): the answer its card's 일정 보기 opens, in place of
+  // 자세히 보기 (`meet-button.tsx`).
   answer?: PlanInput;
   // For a 새내기 가이드 item's card (`guide`, at its first place while the layer is on, P06 ticket 172): its quest's
   // key; `guide-add` is its 퀘스트에 넣기, `guide-open` its 일정 보기, and its detail its scene.

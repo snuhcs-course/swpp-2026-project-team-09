@@ -109,24 +109,9 @@ describe("the map's cards with the marks", () => {
   });
 });
 
-// Partitions: an event of a mark later today, one under way since yesterday, one tomorrow; a party of a mark; an event
-// and a Friend no mark holds. Expected values: P06 ticket 225, the card's 일정 보기 opens the answer a press on the mark
-// opened before: the event alone on its day, or today once it started; the party's Quest.
-describe("the answer of a mark's item's card", () => {
-  const cards = toCards(sources({ ...MARKED, globalEvents: [JOB, { ...CONCERT, favorite: true }] }));
-  const answerOf = (start: string): unknown => {
-    const mark = markOf({ items: ['event:job'], events: [markItem('event:job', start)] });
-    return cardsWithMarks(cards, [mark], [], NOW).find(({ id }) => id === 'event:job')?.answer;
-  };
-
-  it.each([
-    ['later today', JOB.startsAt, '2026-10-06'],
-    ['under way since yesterday', '2026-10-05T10:00:00+09:00', '2026-10-06'],
-    ['tomorrow', '2026-10-07T12:00:00+09:00', '2026-10-07'],
-  ])('an event %s → %s', (_case, start, date) => {
-    expect(answerOf(start)).toEqual({ kind: 'events', date, eventIds: ['job'] });
-  });
-
+// Partitions: a party of a mark; an event of a mark, a starred event and a Friend. Expected values: P06 ticket 225, a
+// party's card's 일정 보기 opens its Quest's answer, and no other card has one.
+describe("the answer of a mark's card", () => {
   it("is the party's Quest for a party's card", () => {
     const marks = marksOf(inputs(matches([], [['run', true]])));
 
@@ -137,11 +122,12 @@ describe("the answer of a mark's item's card", () => {
     });
   });
 
-  it('is none for a starred event or a Friend no mark holds', () => {
+  it("is none for an event's card, a starred event's or a Friend's", () => {
+    const cards = toCards(sources({ ...MARKED, globalEvents: [JOB, { ...CONCERT, favorite: true }] }));
     const mark = markOf({ items: ['event:job'], events: [markItem('event:job', JOB.startsAt)] });
-    const others = cardsWithMarks(cards, [mark], [], NOW).filter(({ id }) => id !== 'event:job');
 
-    expect(others.map(({ id, answer }) => [id, answer])).toEqual([
+    expect(cardsWithMarks(cards, [mark], [], NOW).map(({ id, answer }) => [id, answer])).toEqual([
+      ['event:job', undefined],
       ['event:concert', undefined],
       ['friend:min-jun', undefined],
     ]);

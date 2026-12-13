@@ -20,6 +20,7 @@ import type { KeptNotification } from '@/api/waiting-types';
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
 import { pass, screen } from './support/app';
+import { RUN } from './support/party';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
 import { givePhone, ON_CAMPUS, openMain } from './support/main';
@@ -198,20 +199,31 @@ describe('the marks', () => {
   });
 });
 
-// Partitions: an answer had and not. Expected values: the user's word (2026-12-13), the card of a mark's item leads
-// on to the answer a press on the mark used to open (P06 ticket 225).
+// The 파티's card opened from its mark, and its 일정 보기 pressed.
+async function openRun(): Promise<void> {
+  const user = await openMain();
+  await user.press(screen.getByRole('button', { name: RUN.title }));
+  await pass(500);
+  await user.press(card().getByRole('button', { name: '일정 보기' }));
+  await pass(1500);
+}
+
+// Partitions: a recruiting 파티 a watched interest matches, its answer had and not; an event's card. Expected values: the
+// user's word (2026-12-13), a 파티's card opens its answer, an event's card has none (P06 ticket 225).
 describe("a mark's card's 일정 보기", () => {
-  it("opens the event's answer from its card's 일정 보기", async () => {
-    const user = await openMain();
+  beforeEach(() => {
+    server.on('GET /quests/recruiting', { status: 200, body: [RUN] });
+    server.on('GET /interests/matches', {
+      status: 200,
+      body: { globalEvents: [{ id: JOB_FAIR.id, watched: true }], quests: [{ id: RUN.id, watched: true }] },
+    });
+  });
 
-    await user.press(screen.getByRole('button', { name: FRESH_MARK }));
-    await pass(500);
-    await user.press(card().getByRole('button', { name: '일정 보기' }));
-    await pass(500);
-
+  it("opens the 파티's answer from its card", async () => {
+    await openRun();
     expect(server.received('POST /assistant/answers').map(({ body }) => body)).toEqual([
       {
-        input: { kind: 'events', date: '2026-10-06', eventIds: [JOB_FAIR.id] },
+        input: { kind: 'quests', globalEventId: null, questIds: [RUN.id] },
         location: ON_CAMPUS,
         clientCapabilities: SENT_CAPABILITIES,
       },
@@ -221,15 +233,17 @@ describe("a mark's card's 일정 보기", () => {
 
   it('says so when the answer cannot be had', async () => {
     server.on('POST /assistant/answers', { status: 500, body: { statusCode: 500, message: 'Internal' } });
-    const user = await openMain();
-
-    await user.press(screen.getByRole('button', { name: FRESH_MARK }));
-    await pass(500);
-    await user.press(card().getByRole('button', { name: '일정 보기' }));
-    await pass(1500);
-
+    await openRun();
     expect(screen.getByText('답을 가져오지 못했어요')).toBeOnTheScreen();
     expect(screen.queryByTestId('answer-caption')).toBeNull();
+  });
+
+  it("is not on an event's card, which keeps 자세히 보기", async () => {
+    const user = await openMain();
+    await user.press(screen.getByRole('button', { name: '채용박람회 · 새로 올라왔어요' }));
+    await pass(500);
+    expect(card().queryByRole('button', { name: '일정 보기' })).toBeNull();
+    expect(card().getByRole('button', { name: '자세히 보기' })).toBeVisible();
   });
 });
 
