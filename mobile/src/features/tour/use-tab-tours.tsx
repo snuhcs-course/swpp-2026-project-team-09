@@ -4,6 +4,7 @@
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
  * 2026-12-07  Fable 5.2  prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -183,10 +184,9 @@ export function useTabTours(): TabTours | null {
   return use(TabToursContext);
 }
 
-// When a tab's tour starts after its tab came to the front: not before `START_AFTER_MS`, then as soon as the thing of
-// its first step is on screen, and at `START_BY_MS` at the latest, with the things that are there by then: the tab's
-// lists have loaded and its things registered.
-const START_AFTER_MS = 300;
+// When a tab's tour starts after its tab came to the front: as soon as the thing of its first step is on screen, and
+// at `START_BY_MS` at the latest, with the things that are there by then: the tab's lists have loaded and its things
+// registered.
 const START_BY_MS = 1200;
 
 // A tab's tour on its visit, if the tour is wanted: once the tab is in front and its first step's thing is on screen,
@@ -200,8 +200,6 @@ export function useTabTour(tab: TourTab): void {
   const asks = tours?.asks ?? 0;
   const first = tours?.first(tab) ?? null;
   const here = first !== null && (anchors?.names.has(first) ?? false);
-  // `START_AFTER_MS` have passed since the tab came to the front.
-  const [ripe, setRipe] = useState(false);
   // This stay on the tab was visited: one visit for each.
   const visited = useRef(false);
   const visit = useEffectEvent((): void => {
@@ -225,20 +223,15 @@ export function useTabTour(tab: TourTab): void {
       return;
     }
     visited.current = false;
-    const ripens = setTimeout(() => {
-      setRipe(true);
-    }, START_AFTER_MS);
     const settled = setTimeout(visit, START_BY_MS);
     return (): void => {
-      clearTimeout(ripens);
       clearTimeout(settled);
-      setRipe(false);
     };
     // `asks`: an ask from 내 정보 for the tab in front changes neither the focus nor, with a step unseen, `wanted`.
   }, [focused, wanted, asks]);
   useEffect(() => {
-    if (ripe && here) {
+    if (focused && wanted && here) {
       visit();
     }
-  }, [ripe, here]);
+  }, [focused, wanted, asks, here]);
 }
