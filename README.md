@@ -9,14 +9,22 @@ and walking times, drawing each plan on the map. The app's screens are in Korean
 The system is an Android app, three servers (main, socket, and worker) with PostgreSQL and Redis, and an admin site for
 Administrators. Production runs on Amazon EKS at `https://api.snunow.com`.
 
-This README describes the `iteration-5-demo` branch, cut from `5.0/Main` at the end of Iteration 5. The project's
+This README describes `main` at the final submission (2026-12-13). The project's
 documents are on the [wiki](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki): the
 [Requirements and Specifications](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Requirements-and-Specifications),
 [Design Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Design-Documentation),
 [Testing Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Testing-Documentation),
-[DevOps Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/DevOps-Documentation), and
-[Beta Testing Plan](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Beta-Testing-Plan). The code uses
+[Release Readiness Report](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Release-Readiness-Report),
+[DevOps Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/DevOps-Documentation),
+[AI Assistant Design Choices](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/AI-Assistant-Design-Choices),
+and [Beta Testing Plan](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Beta-Testing-Plan). The code uses
 the domain terms of [GLOSSARY.md](GLOSSARY.md); a party is a `Quest` in the code.
+
+The teaser video (2 min 27 s) is in
+[this Google Drive folder](https://drive.google.com/drive/folders/1gmlefIWvElK5x01b9vGwzi9q4Mm8JvHq), and the poster is
+below.
+
+<a href="https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-09/images/final/poster.png"><img src="https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-09/images/final/poster.png" width="480" alt="The SNU Now poster"></a>
 
 ## Contents
 
@@ -37,10 +45,10 @@ the domain terms of [GLOSSARY.md](GLOSSARY.md); a party is a `Quest` in the code
 The fastest way to try the app needs no build and no server of your own. It is also how beta testers install it.
 
 1. On an ARM Android phone, install
-   [`snunow-app-26.11.26-2.apk`](https://github.com/snuhcs-course/swpp-2026-project-team-09/releases/download/snunow/app/26.11.26-2/snunow-app-26.11.26-2.apk)
+   [`snunow-app-26.12.13-5.apk`](https://github.com/snuhcs-course/swpp-2026-project-team-09/releases/download/snunow/app/26.12.13-5/snunow-app-26.12.13-5.apk)
    from the
-   [snunow/app/26.11.26-2 release](https://github.com/snuhcs-course/swpp-2026-project-team-09/releases/tag/snunow/app/26.11.26-2)
-   (app version 1.0.5). It talks to Production and takes the latest Release's JavaScript by itself on its next start;
+   [snunow/app/26.12.13-5 release](https://github.com/snuhcs-course/swpp-2026-project-team-09/releases/tag/snunow/app/26.12.13-5)
+   (app version 1.0.8). It talks to Production and takes the latest Release's JavaScript by itself on its next start;
    when a newer native build is out, it says 업데이트가 필요합니다.
 2. Sign in with an SNU Google account. Allow notifications when the app asks, and choose whether to send usage data.
 3. Use it on the Gwanak campus: Users outside the campus are shown to nobody.
@@ -87,7 +95,7 @@ Production holds no demo data: its events are collected from the university, and
 Clone the repository and generate each server's settings:
 
 ```bash
-git clone -b iteration-5-demo https://github.com/snuhcs-course/swpp-2026-project-team-09.git
+git clone -b main https://github.com/snuhcs-course/swpp-2026-project-team-09.git
 cd swpp-2026-project-team-09
 nvm install && nvm use
 
@@ -231,7 +239,7 @@ Iteration 5, "Release and Beta Testing", ran from 2026-11-21 to 2026-12-04.
 - **Alpha testing (2026-11-30):** four testers completed all 20 scenario runs, with a mean SUS of 67.5 and no severity 1
   issue. The Friend ID field's doubled letters, received and sent Friend Requests, and the 만나기 button were fixed
   before the beta
-  ([Testing Documentation, section 5](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Testing-Documentation#5-alpha--beta-testing)).
+  ([Testing Documentation, section 6](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Testing-Documentation#6-alpha--beta-testing)).
 - **SNU Now AI:** several requests in one message, each answered in its own step; study plans, which rank places to
   study and book a 관정도서관 seat or a group study room; meal plans by walking time, price, and cuisine; and an hour
   said without 오전 or 오후 read as its nearest upcoming time.
@@ -242,7 +250,10 @@ Iteration 5, "Release and Beta Testing", ran from 2026-11-21 to 2026-12-04.
 - **The admin site:** the AI's classification, same-event merging, and extra collection switched on its Settings page,
   without a Release.
 
-The beta test runs from 2026-12-07 to 2026-12-11; its results will be in the Testing Documentation.
+The beta test ran from 2026-12-07 to 2026-12-11 with 16 testers. Its results are in the
+[Testing Documentation, section 6](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Testing-Documentation#6-alpha--beta-testing),
+and the release decision is in the
+[Release Readiness Report](https://github.com/snuhcs-course/swpp-2026-project-team-09/wiki/Release-Readiness-Report).
 
 ## Demo video
 
