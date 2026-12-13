@@ -3,6 +3,7 @@
  *
  * 2026-11-24  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { INestApplication } from '@nestjs/common';
@@ -134,10 +135,12 @@ describe("The shuttles' positions, of which Production keeps no history", () => 
 
     // Refused for its x, so nothing is stored or sent to the shuttle test's listeners; its body would be logged all the
     // same.
+    // Not digits alone: a line's timestamp held "9137" once, by chance (2026-12-13).
+    const CAR = 'made-up-car-9137';
     await request(app.getHttpServer())
       .post('/shuttle/vehicles/collected')
       .auth(inject('settings').WORKER_TOKEN, { type: 'bearer' })
-      .send(vehiclesMessage([{ carId: '9137', x: 'made-up', y: 40 }]))
+      .send(vehiclesMessage([{ carId: CAR, x: 'made-up', y: 40 }]))
       .expect(400);
     await withAccessToken(request(app.getHttpServer()).get('/shuttle/vehicles'), accessToken).expect(200);
 
@@ -145,7 +148,7 @@ describe("The shuttles' positions, of which Production keeps no history", () => 
     expect(collected).not.toHaveProperty('req_body');
     expect(collected).not.toHaveProperty('res_body');
     expectNoBodies(await requestLine(lines, 'GET /shuttle/vehicles 200'), id);
-    expect(logs()).not.toContain('9137');
+    expect(logs()).not.toContain(CAR);
   });
 });
 
