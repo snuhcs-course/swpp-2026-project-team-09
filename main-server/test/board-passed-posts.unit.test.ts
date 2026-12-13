@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-13  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { describe, expect, it } from 'vitest';
@@ -46,6 +47,7 @@ function event(
     description: '',
     startsAt: new Date(startsAt),
     endsAt: endsAt === null ? null : new Date(endsAt),
+    timeOfDayKnown: true,
     place: '문화관',
     latitude: 37.46,
     longitude: 126.95,
