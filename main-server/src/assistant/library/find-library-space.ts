@@ -61,6 +61,8 @@ const input = z.object({
 export interface FindSpaceOptions {
   // The app draws answers on the map: of several bookable seat spaces, the first is filled instead of asking.
   picksFirstSeat: boolean;
+  // The app draws answers on the map: a space closed for today also says to still call the tool that draws it closed.
+  saysClosedNext?: boolean;
 }
 
 interface Answered {
@@ -89,10 +91,13 @@ export function firstOfSeveralNote(context: ToolContext, spaceId: string): strin
 }
 
 // The answer of the first of several seat spaces, which alone counts as found, and is noted for its card.
-function filledFirst(context: ToolContext, first: Answered, fitted: number): object {
+function filledFirst(context: ToolContext, first: Answered, fitted: number, saysClosedNext: boolean): object {
   context.found.add('librarySpace', [first.id]);
   firstOfSeveral.set(context.found, new Map(firstOfSeveral.get(context.found)).set(first.id, fitted));
-  return { result: 'found', spaces: [spaceAnswer(first.id, first.space, first.status, context.now)] };
+  return {
+    result: 'found',
+    spaces: [spaceAnswer(first.id, first.space, first.status, context.now, saysClosedNext)],
+  };
 }
 
 // The resolver of 관정 spaces: the model passes the catalogue ids it read the User's words as, and the server answers
@@ -100,6 +105,7 @@ function filledFirst(context: ToolContext, first: Answered, fitted: number): obj
 export function findLibrarySpace(services: LibraryServices, options?: FindSpaceOptions): Tool {
   const { catalogue, users } = services;
   const picksFirstSeat = options?.picksFirstSeat ?? false;
+  const saysClosedNext = options?.saysClosedNext ?? false;
   return defineTool({
     description: `Finds the 관정도서관 spaces the User's words name, from this catalogue of 관정관 (id, floor, name, purpose, aliases):
 ${catalogueSummary(catalogue)}
@@ -124,7 +130,7 @@ Only for booking or using a space inside 관정관; a Place near 관정, where a
       const bookable = answered.filter(({ status }) => status === 'implemented');
       const first = picksFirstSeat ? firstSeat(catalogue, bookable) : null;
       if (first !== null) {
-        return filledFirst(context, first, bookable.length);
+        return filledFirst(context, first, bookable.length, saysClosedNext);
       }
       context.found.add(
         'librarySpace',
@@ -141,7 +147,7 @@ Only for booking or using a space inside 관정관; a Place near 관정, where a
       }
       return {
         result: 'found',
-        spaces: answered.map(({ id, space, status }) => spaceAnswer(id, space, status, context.now)),
+        spaces: answered.map(({ id, space, status }) => spaceAnswer(id, space, status, context.now, saysClosedNext)),
       };
     },
   });

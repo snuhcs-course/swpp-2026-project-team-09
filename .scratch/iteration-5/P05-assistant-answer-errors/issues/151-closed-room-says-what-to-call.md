@@ -13,7 +13,7 @@ Asked "관정 열람실 자리 있어?" after the closing, the model calls `find
 
 ## What changes
 
-`findLibrarySpace`'s `closedToday` carries `askedAboutToday`: for a question about today, still call `proposeLibraryBooking` with the space, or `showLibrarySeats` for a room space, before any words. The rule is unchanged; the same instruction now stands where the model reads the closing.
+For an app that draws answers, `findLibrarySpace`'s `closedToday` carries `askedAboutToday`: for a question about today, still call `proposeLibraryBooking` with the space, or `showLibrarySeats` for a room space, before any words. The rule is unchanged; the same instruction now stands where the model reads the closing. The text chat gets `closedToday` without it: there `proposeLibraryBooking` answers no `closedToday`, and the chat's rules send a seat question to `showLibrarySeats`.
 
 ## Acceptance criteria
 

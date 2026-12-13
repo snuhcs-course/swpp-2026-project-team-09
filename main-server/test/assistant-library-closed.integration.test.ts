@@ -74,17 +74,25 @@ describe('A reading room asked for after its closing', () => {
   });
 });
 
-// "관정 열람실 자리 있어?" after the closing was answered from findLibrarySpace's closedToday alone in 4 of 6 runs of the
+// "관정 열람실 자리 있어?" after the closing was answered from findLibrarySpace's closedToday alone in 5 of 6 runs of the
 // chat suite on 2026-12-13, so nothing was drawn: the rule that asks for the seat tool's call stood far above.
 describe("findLibrarySpace's closedToday", () => {
-  it('says, where the model reads it, to still call the tool that answers a question about today', async () => {
-    await stage.send(user, [find([SEAT]), { text: '…' }]);
+  it('says to an app that draws answers, where the model reads it, to still call the tool that answers today', async () => {
+    await stage.send(user, [find([SEAT]), { text: '…' }], ANSWER, ask('관정 7층 자리 있어?'));
 
     expect(stage.model.toolResults()[0]).toMatchObject({
       spaces: [{ id: SEAT, closedToday: { ...CLOSED.closedToday, askedAboutToday: CLOSED_TODAY_NEXT } }],
     });
     expect(CLOSED_TODAY_NEXT).toContain('call proposeLibraryBooking');
     expect(CLOSED_TODAY_NEXT).toContain('before any words');
+  });
+
+  // There proposeLibraryBooking answers no closedToday, and the chat's rules send a seat question to showLibrarySeats.
+  it('says only the closing in the text chat', async () => {
+    await stage.send(user, [find([SEAT]), { text: '…' }]);
+
+    expect(stage.model.toolResults()[0]).toMatchObject({ spaces: [{ id: SEAT, closedToday: CLOSED.closedToday }] });
+    expect(JSON.stringify(stage.model.toolResults()[0])).not.toContain('askedAboutToday');
   });
 });
 

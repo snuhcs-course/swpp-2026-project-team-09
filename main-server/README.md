@@ -3681,7 +3681,9 @@ known'`, and the map's label says them as usual (`평소 점심 11:00–14:30`, 
     through (P05 ticket 59). These rules are shared by `LIBRARY_RULES` and the answer-drawing ones.
   - A space asked for today at or after its closing, by its catalogue hours, gets no card. `showLibrarySeats` and
     `findLibraryFreeSlots` answer `refused` with `closedToday` (`{ closedAt, opens }`, such as `23:00` and `내일 07:00`),
-    and `findLibrarySpace` marks the space `closedToday`. The refusal draws 관정 as a place with why, a `place` Lookup
+    and `findLibrarySpace` marks the space `closedToday`; for an app that draws answers the mark also carries
+    `askedAboutToday`, which tells the model to still call the tool that answers a question about today (P05 ticket
+    151). The refusal draws 관정 as a place with why, a `place` Lookup
     with one `dropped` mark tagged "관정도서관 · 오늘 23:00 닫음 · 내일 07:00부터", `fact: true` and no actions
     (`library/closed-today.ts`, P05 ticket 57). For an app that draws answers, `proposeLibraryBooking` answers the
     same (`refusesClosedToday`, P05 ticket 61); in the text chat it is refused by the hours as before.
