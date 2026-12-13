@@ -95,7 +95,9 @@ describe('General work', () => {
 describe("A meal's hours that are not recorded", () => {
   // The rule gave no words for it, and "저녁 시작 시간은 데이터에 없어서 확인되지 않아요" spoke of the data.
   it('are said as not known, in words given, never as missing from the data', () => {
-    expect(HOURS_RULES).toContain('"학생회관식당은 오늘 저녁을 하지만, 몇 시부터인지는 확인되지 않아요."');
+    expect(HOURS_RULES).toContain('"예술계식당은 내일 점심을 하지만, 몇 시까지인지는 확인되지 않아요."');
+    // The first example was word for word the right answer to the eval case grid-meal-restaurant-one-dinner-opens.
+    expect(HOURS_RULES).not.toContain('학생회관식당은 오늘 저녁을 하지만');
     expect(HOURS_RULES).toContain('Never speak of data, records or collecting (데이터에 없어요');
   });
 });

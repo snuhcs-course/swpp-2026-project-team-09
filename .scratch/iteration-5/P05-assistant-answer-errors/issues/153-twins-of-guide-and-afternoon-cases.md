@@ -11,7 +11,7 @@ Native files: none.
 
 The guide feature reads 33.3% (3 of 9 runs) in the chat suite's run of 2026-12-13. Its two failing cases, `grid-review-guide-card-when-can-i-go` and `grid-review-guide-student-card`, expect `getTutorial` with `key`, but the tool's parameter is `questKey`, and every run passes it. Round three listed them under "Expectations and checkers in question" and left them. A frozen case is never changed, so the figure stays until a twin is added.
 
-`meal-wish-afternoon-classes-cancelled` expects the afternoon's Classes as two starts, which the model cannot know (ticket 152).
+`meal-wish-afternoon-classes-cancelled` expects the afternoon's Classes as two starts. They are still a right call, but the model passed only the next Class in every run, and since ticket 152 the rule asks for the part of the day. Its twin is the same case under that interface, not a wrong expectation corrected; arguments are compared whole, so the two never both pass in one run.
 
 ## What changes
 

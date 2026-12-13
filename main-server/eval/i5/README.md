@@ -842,7 +842,8 @@ not committed.
 The failing runs of the run above (97 of 813, in 47 cases) were read from its raw answers and put by cause. 39 are of
 the 19 wrong-expectation cases, and 15 of the expectations and checkers in question. About 14 fail a word or a length
 that a right reply fails, and about 10 call another tool in one run of three, with no common cause. Four causes were
-the Assistant's and are fixed, each with a test that fails before the fix (P05 tickets 150 to 152):
+the Assistant's and are changed, each with a test that fails before the change (P05 tickets 150 to 152, in pull requests
+1067, 1068 and 1069, which merge apart: until all three are in, this branch holds only its own):
 
 - **General work declined in the model's own words** (`grid-refusal-one-report`, 0/3). The base rules said to decline
   it politely and say what the app can do, beside `refuse`'s `general-work`. An app that is given `refuse` now reads
@@ -857,7 +858,8 @@ the Assistant's and are fixed, each with a test that fails before the fix (P05 t
 Three twins were added (ticket 153): the two guide cases with `questKey` in place of `key`, and the afternoon case with
 the part of the day. The originals stay frozen and failing.
 
-57 cases of these causes and their neighbours were run again on `b743172a6`, a branch that holds the four changes
+58 cases of these causes and their neighbours (55 that the run above holds and the three twins) were run again on
+`b743172a6`, a branch that holds the four changes
 together, with the same settings, k = 3 (USD 2.80). These are development figures: the fixes were chosen from these
 cases' failures. The other cases were not run again, so no figure of the whole suite is given for this commit.
 
@@ -870,6 +872,10 @@ cases' failures. The other cases were not run again, so no figure of the whole s
 | Replies of Restaurant hours holding "데이터에 없" | 4 runs                 | 0 runs              |
 | The three twins added                             | —                      | 9 of 9 runs         |
 | The guide feature, with its twins                 | 3 of 9 runs            | 9 of 15 runs        |
+
+`grid-meal-restaurant-one-dinner-opens` rose with the rule's own example in the prompt: that example named the case's
+Restaurant, meal and day, so its 2/3 → 3/3 measured the example, not the rule. The example now names another Restaurant
+and meal (ticket 154). The cases of 자하연식당 3층 and 302동식당 are the evidence for the rule.
 
 Six cases gained runs (three of them the fixes' targets, and `grid-study-card-kwanjeong-hours` by ticket 149) and six
 lost one run of three, within what the flickering cases show: `grid-refusal-one-thanks` called `refuse` once, as before
