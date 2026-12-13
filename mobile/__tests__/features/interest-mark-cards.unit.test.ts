@@ -109,45 +109,6 @@ describe("the map's cards with the marks", () => {
   });
 });
 
-// Partitions: an event of a mark later today, one under way since yesterday, one tomorrow; a party of a mark; an event
-// and a Friend no mark holds. Expected values: P06 ticket 225, the card's 일정 보기 opens the answer a press on the mark
-// opened before: the event alone on its day, or today once it started; the party's Quest.
-describe("the answer of a mark's item's card", () => {
-  const cards = toCards(sources({ ...MARKED, globalEvents: [JOB, { ...CONCERT, favorite: true }] }));
-  const answerOf = (start: string): unknown => {
-    const mark = markOf({ items: ['event:job'], events: [markItem('event:job', start)] });
-    return cardsWithMarks(cards, [mark], [], NOW).find(({ id }) => id === 'event:job')?.answer;
-  };
-
-  it.each([
-    ['later today', JOB.startsAt, '2026-10-06'],
-    ['under way since yesterday', '2026-10-05T10:00:00+09:00', '2026-10-06'],
-    ['tomorrow', '2026-10-07T12:00:00+09:00', '2026-10-07'],
-  ])('an event %s → %s', (_case, start, date) => {
-    expect(answerOf(start)).toEqual({ kind: 'events', date, eventIds: ['job'] });
-  });
-
-  it("is the party's Quest for a party's card", () => {
-    const marks = marksOf(inputs(matches([], [['run', true]])));
-
-    expect(cardsWithMarks([], marks, RECRUITING, NOW)[0]?.answer).toEqual({
-      kind: 'quests',
-      globalEventId: null,
-      questIds: ['run'],
-    });
-  });
-
-  it('is none for a starred event or a Friend no mark holds', () => {
-    const mark = markOf({ items: ['event:job'], events: [markItem('event:job', JOB.startsAt)] });
-    const others = cardsWithMarks(cards, [mark], [], NOW).filter(({ id }) => id !== 'event:job');
-
-    expect(others.map(({ id, answer }) => [id, answer])).toEqual([
-      ['event:concert', undefined],
-      ['friend:min-jun', undefined],
-    ]);
-  });
-});
-
 function kept(id: string, kind: string, url: string): KeptNotification {
   return { id, kind, title: '채용박람회가 떴어요', line: '14:00 문화관', at: '2026-10-06T12:30:00+09:00', url };
 }

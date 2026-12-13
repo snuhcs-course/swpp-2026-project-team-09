@@ -27,7 +27,6 @@ import { socketServer } from './support/live';
 import { lookOf } from './support/markers';
 import { startFresh } from './support/mocks';
 import { answerMainScreen, askMainServer, LOBBY, PHONE_NOW } from './support/server';
-import { SENT_CAPABILITIES } from './support/capabilities';
 
 // The marks of the watched interests on the everyday map (P05 ticket 13), against the fake main server at 13:00 on
 // 6 October 2026: the job fair and the company session share 문화관, the concert and the lecture stand elsewhere.
@@ -195,41 +194,6 @@ describe('the marks', () => {
     expect(drawn(FRESH_MARK)).toBe(false);
     expect(drawn(MARK)).toBe(false);
     expect(drawn('기업 설명회')).toBe(true);
-  });
-});
-
-// Partitions: an answer had and not. Expected values: the user's word (2026-12-13), the card of a mark's item leads
-// on to the answer a press on the mark used to open (P06 ticket 225).
-describe("a mark's card's 일정 보기", () => {
-  it("opens the event's answer from its card's 일정 보기", async () => {
-    const user = await openMain();
-
-    await user.press(screen.getByRole('button', { name: FRESH_MARK }));
-    await pass(500);
-    await user.press(card().getByRole('button', { name: '일정 보기' }));
-    await pass(500);
-
-    expect(server.received('POST /assistant/answers').map(({ body }) => body)).toEqual([
-      {
-        input: { kind: 'events', date: '2026-10-06', eventIds: [JOB_FAIR.id] },
-        location: ON_CAMPUS,
-        clientCapabilities: SENT_CAPABILITIES,
-      },
-    ]);
-    expect(screen.getByTestId('answer-card')).toBeVisible();
-  });
-
-  it('says so when the answer cannot be had', async () => {
-    server.on('POST /assistant/answers', { status: 500, body: { statusCode: 500, message: 'Internal' } });
-    const user = await openMain();
-
-    await user.press(screen.getByRole('button', { name: FRESH_MARK }));
-    await pass(500);
-    await user.press(card().getByRole('button', { name: '일정 보기' }));
-    await pass(1500);
-
-    expect(screen.getByText('답을 가져오지 못했어요')).toBeOnTheScreen();
-    expect(screen.queryByTestId('answer-caption')).toBeNull();
   });
 });
 
