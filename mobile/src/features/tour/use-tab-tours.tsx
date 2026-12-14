@@ -5,6 +5,7 @@
  * 2026-12-06  Fable 5.2  prompted by fyoon46
  * 2026-12-07  Fable 5.2  prompted by fyoon46
  * 2026-12-13  Fable 5.2  prompted by fyoon46
+ * 2026-12-14  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -68,7 +69,7 @@ export interface TabTours {
 
 const TabToursContext = createContext<TabTours | null>(null);
 
-const SEEN_KEY = 'tab-tours';
+export const SEEN_KEY = 'tab-tours';
 const NONE: ReadonlySet<AnchorName> = new Set();
 
 function useSeen(): { seen: ReadonlySet<AnchorName> | undefined; see: (steps: readonly AnchorName[]) => void } {

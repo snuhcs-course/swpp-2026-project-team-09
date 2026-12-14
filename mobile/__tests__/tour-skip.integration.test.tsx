@@ -2,9 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-14  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { within } from '@testing-library/react-native';
+import { act, within } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { endPractice } from '@/api/practice';
 import { readTour } from '@/storage/tour';
 import type * as SecureStoreFake from './support/secure-store';
@@ -15,7 +17,7 @@ import { pass, screen, startApp } from './support/app';
 import { holdBackButton } from './support/back';
 import { answerFirstRun, cardsShown, finishOnboarding, TIMETABLE, type User } from './support/first-run';
 import { givePhone, ON_CAMPUS } from './support/main';
-import { startFresh, tourNeverMet } from './support/mocks';
+import { startFresh, tabToursUnseen, tourNeverMet } from './support/mocks';
 import { answerMainScreen, askMainServer, ME_ID, PHONE_NOW } from './support/server';
 
 // 건너뛰기 in the guide's bubble (P09), against the fake main server: on every step of the Tour, also one that waits for a
@@ -118,6 +120,27 @@ describe('건너뛰기 in the guide’s bubble', () => {
 
     await pressInBubble(user, '건너뛰기');
     expectTourGone();
+  });
+});
+
+describe('the tabs’ own tours after 건너뛰기 in the bubble', () => {
+  // The skip ends Practice, which reads every key again, in the same press that keeps the Tour declined: the phone's
+  // older "running" must not come back over it, or no tab's tour starts until the app starts again.
+  it('leaves the tabs’ own tours due in the same run of the app', async () => {
+    await tabToursUnseen();
+    const user = await startTour();
+
+    await pressInBubble(user, '건너뛰기');
+    expectTourGone();
+
+    await act(() => {
+      router.navigate('/me');
+    });
+    await pass(1000);
+    await pass(1000);
+    await pass(1000);
+    expect(screen.getByTestId('tab-tour')).toBeOnTheScreen();
+    expect(lineShown()).toBe('시간표를 넣어 두면 AI가 수업 사이 빈 시간에 맞춰 짜 줘.');
   });
 });
 
