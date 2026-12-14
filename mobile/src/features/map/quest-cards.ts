@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-14  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { Quest } from '@/api/types';
@@ -84,6 +85,12 @@ function partyCard(
   };
 }
 
+// The Place a Quest's shown part names, for the way there; none for words alone.
+function placeOf(shown: ReturnType<typeof shownWhileOn>): { placeId?: string } {
+  const placeId = shown?.place?.placeId ?? null;
+  return placeId === null ? {} : { placeId };
+}
+
 // A Party is where and when its Quest is, and the User reads only the Quests the User holds. So what stands on the
 // map is the User's own Quests with a place; a listed Party of others has no place to stand on.
 export function questCards({ quests, myParty, parties, meId, now }: MapSources): CardView[] {
@@ -98,9 +105,9 @@ export function questCards({ quests, myParty, parties, meId, now }: MapSources):
     const request = requestFlagOf(quest, shown?.startsAt ?? null, now);
     if (request !== null) {
       const marker = { ...card.marker, name: `${requestWords(request)} · ${request.state}` };
-      return [{ id: cardId.quest(quest.id), ...card, marker, request, position }];
+      return [{ id: cardId.quest(quest.id), ...card, marker, request, position, ...placeOf(shown) }];
     }
-    return [{ id: cardId.quest(quest.id), ...card, position }];
+    return [{ id: cardId.quest(quest.id), ...card, position, ...placeOf(shown) }];
   });
 }
 
@@ -144,6 +151,6 @@ export function classCards({ quests, meId, now }: MapSources): CardView[] {
     if (!quest.classQuest || position === null) {
       return [];
     }
-    return [{ id: cardId.class(quest.id), ...classCard(quest, shown, { now, meId }), position }];
+    return [{ id: cardId.class(quest.id), ...classCard(quest, shown, { now, meId }), position, ...placeOf(shown) }];
   });
 }
