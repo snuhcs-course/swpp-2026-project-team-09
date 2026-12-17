@@ -7,6 +7,7 @@
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { userEvent, within } from '@testing-library/react-native';
@@ -107,7 +108,13 @@ export function cardsShown(): string[] {
   return [TIMETABLE, INTERESTS, FRIEND].filter((title) => screen.queryByRole('header', { name: title }) !== null);
 }
 
+// The words under the Timetable's card: where a Timetable is put in.
+export const TIMETABLE_WHERE = '내 정보 탭에서 넣을 수 있어요';
+
+// Leaves the card on screen without what it asks for: 다음 on the Timetable's, which only tells where a Timetable is
+// put in, and 나중에 on the others.
 export async function later(user: User): Promise<void> {
-  await user.press(screen.getByRole('button', { name: '나중에' }));
+  const leave = cardsShown()[0] === TIMETABLE ? '다음' : '나중에';
+  await user.press(screen.getByRole('button', { name: leave }));
   await pass(500);
 }
