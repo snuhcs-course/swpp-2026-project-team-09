@@ -4,6 +4,7 @@
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
  * 2026-12-14  Fable 5.2  prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -100,7 +101,7 @@ export function toMap(): void {
 }
 
 // Practice's own query cache (ADR 0016), made when Practice starts and dropped when it ends, when every key of the
-// real cache is fetched again so that nothing Practice answered stays behind.
+// real cache but the Tour's and the tabs' tours' is fetched again so that nothing Practice answered stays behind.
 function usePracticeCache(): {
   cache: QueryClient | null;
   start: () => void;
