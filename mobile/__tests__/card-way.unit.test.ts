@@ -10,7 +10,7 @@ import type * as React from 'react';
 import type { LookupAction } from '@/api/lookup-types';
 import { usePlaceGuide } from '@/features/assistant/use-place-guide';
 import type { CardView } from '@/features/map/adapter';
-import { shuttleWayOf, useCardWay } from '@/screens/main/use-card-way';
+import { shuttleWayOf, useCardWay, useKeptWay } from '@/screens/main/use-card-way';
 
 // A card's "길찾기" on the everyday map (the owner's phone, 2026-12-14): a class's card walked to 301동 while the
 // building's own card, and the Assistant, took the shuttle. One rule: the walk at once, then the main server's way.
@@ -83,7 +83,7 @@ function noop(): void {
 
 // Presses the card's 길찾기 and lets the answer come.
 async function pressed(routeTo: jest.Mock, shown: CardView): Promise<void> {
-  const { result } = await renderHook(() => useCardWay({ routeTo }));
+  const { result } = await renderHook(() => useCardWay({ routeTo }, useKeptWay(CLASS.id)));
   await act(async () => {
     result.current(shown);
     await Promise.resolve();
@@ -156,7 +156,7 @@ async function pressedTwice(first: Answer, second: Answer): Promise<unknown[]> {
   const guideTo = jest.fn<ReturnType<Answer>, [string]>().mockImplementationOnce(first).mockImplementationOnce(second);
   jest.mocked(usePlaceGuide).mockReturnValue(guideTo);
   const routeTo = jest.fn((_target: unknown) => true);
-  const { result } = await renderHook(() => useCardWay({ routeTo }));
+  const { result } = await renderHook(() => useCardWay({ routeTo }, useKeptWay(CLASS.id)));
   const press = async (): Promise<void> => {
     await act(async () => {
       result.current(CLASS);
@@ -185,12 +185,59 @@ describe("a second press of a card's 길찾기", () => {
   });
 });
 
+// The owner's word (2026-12-17): after the answer frame hid the card and showed it again, the next press drew the walk
+// over the shuttle way before the shuttle way came back. The way is kept above the card, so it outlives the hiding.
+describe('a card hidden by the answer frame and shown again', () => {
+  it('brings its shuttle way into view on the next press, with no walk in between', async () => {
+    jest.mocked(usePlaceGuide).mockReturnValue(jest.fn(byShuttle));
+    const routeTo = jest.fn((_target: unknown) => true);
+    const press = async (way: (card: CardView) => void): Promise<void> => {
+      await act(async () => {
+        way(CLASS);
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+    };
+    const { result: kept } = await renderHook(() => useKeptWay(CLASS.id));
+    const before = await renderHook(() => useCardWay({ routeTo }, kept.current));
+    await press(before.result.current);
+    await before.unmount();
+
+    const after = await renderHook(() => useCardWay({ routeTo }, kept.current));
+    await press(after.result.current);
+
+    const way = shuttleWayOf(CLASS, BY_SHUTTLE);
+    expect(routeTo.mock.calls.map(([target]) => target)).toEqual([CLASS, way, way, way]);
+  });
+
+  it('keeps no way for another card', async () => {
+    jest.mocked(usePlaceGuide).mockReturnValue(jest.fn(byShuttle));
+    const routeTo = jest.fn((_target: unknown) => true);
+    const { result, rerender } = await renderHook(
+      ({ id }: { id: string }) => {
+        const kept = useKeptWay(id);
+        return { kept, way: useCardWay({ routeTo }, kept) };
+      },
+      { initialProps: { id: CLASS.id } },
+    );
+    await act(async () => {
+      result.current.way(CLASS);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    await rerender({ id: 'class:other' });
+
+    expect(result.current.kept.current).toBeNull();
+  });
+});
+
 // The second review's finds (2026-12-17).
 describe("a card's kept shuttle way", () => {
   it('is not the way of a card whose place moved', async () => {
     jest.mocked(usePlaceGuide).mockReturnValue(jest.fn(byShuttle));
     const routeTo = jest.fn((_target: unknown) => true);
-    const { result } = await renderHook(() => useCardWay({ routeTo }));
+    const { result } = await renderHook(() => useCardWay({ routeTo }, useKeptWay(CLASS.id)));
     const moved: CardView = { ...CLASS, position: { latitude: 37.4601, longitude: 126.9533 } };
     await act(async () => {
       result.current(CLASS);
@@ -223,7 +270,7 @@ describe("a screen left and come back to before the way's answer came", () => {
         }),
     );
     const routeTo = jest.fn(() => true);
-    const { result } = await renderHook(() => useCardWay({ routeTo }));
+    const { result } = await renderHook(() => useCardWay({ routeTo }, useKeptWay(CLASS.id)));
     await act(async () => {
       result.current(CLASS);
       await Promise.resolve();
@@ -249,7 +296,7 @@ describe("a card closed before its way's answer came", () => {
         }),
     );
     const routeTo = jest.fn(() => true);
-    const { result, unmount } = await renderHook(() => useCardWay({ routeTo }));
+    const { result, unmount } = await renderHook(() => useCardWay({ routeTo }, useKeptWay(CLASS.id)));
 
     await act(async () => {
       result.current(CLASS);
