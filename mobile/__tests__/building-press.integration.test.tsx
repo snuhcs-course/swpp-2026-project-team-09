@@ -5,6 +5,7 @@
  * 2026-11-16  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { fireEvent, screen } from '@testing-library/react-native';
@@ -236,9 +237,11 @@ describe("what a building's open card leaves to the map", () => {
 });
 
 // P06 ticket 92 (the user, 2026-11-30): one card for a place. A building where one thing of ours stands opens that
-// thing's own card, as its mark does; only a building with nothing there opens its own.
+// thing's own card, as its mark does; only a building with nothing there opens its own. Since #1080 that card asks the
+// main server the way to its Place when it opens, as a building's card does, for its "길찾기": one request, and still
+// no building's card.
 describe('a press on a building where one thing stands', () => {
-  it("opens that thing's own card, asks nothing of the building, and draws no round over its mark", async () => {
+  it("opens that thing's own card, asks only the way to its Place, and draws no round over its mark", async () => {
     answerMainScreen(server);
     await openMain();
 
@@ -247,7 +250,7 @@ describe('a press on a building where one thing stands', () => {
 
     expect(screen.getByRole('header', { name: '저녁 약속' })).toBeVisible();
     expect(buildingCard().queryByRole('tab')).toBeNull();
-    expect(placeTaps()).toEqual([]);
+    expect(placeTaps()).toEqual([expect.objectContaining({ tapped: { kind: 'place', placeId: 'p63' } })]);
     // P06-96: no pressed building's round over the mark that stands there.
     expect(mapThings()).toContain(DINNER_MARK);
     expect(mapThings()).not.toContain('63동');
