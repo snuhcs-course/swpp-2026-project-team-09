@@ -608,22 +608,20 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   `map.goTo`. A row may be pressed before the map's cards came: `selectOrWait` waits for an id that no card has
   until the cards change, and opens its card then if it is among them; another selection or a close ends the wait.
   A press on the map uses `selection.select`, which does nothing for an id that no card has.
-- **The route.** `useRoute(map, me)` gives the one line for `<Map>` and `routeTo(place)`. When the screen opens, the
-  way to the User's next Quest by time (`useNextQuest()`) is drawn, once, as soon as the User has a position on
-  campus, without a toast and without moving the map; without a position none is drawn. The next Quest is the first
-  of today's, in Korea's time, that has not ended: a class in progress is the next one until it ends. "길찾기", on a
+- **The route.** `useRoute(map, me)` gives the one line for `<Map>` and `routeTo(place)`. The screen draws no way by
+  itself: a way is drawn for a "길찾기" alone (the way to the next Quest that it drew when it opened, a walk with no
+  word on what the line was, is gone since 2026-12-17). "길찾기", on a
   Shared Quest's card, closes the card, asks the way from the User's position, fits both ends into what the screen's
   controls and a pin's name leave of the map (`ROUTE_PADDING` in `layout.ts`), no closer than the `pins` level as
   in the wireframe, and says "…까지 길 안내"; it replaces the line that is drawn. Without a position to start from it
   draws nothing and keeps the card: without the permission it shows the explanation; off campus it brings the map to
   the place and says "캠퍼스 밖에 있어요"; before the first position it says "위치를 찾는 중이에요". Nothing is drawn
-  for it later either, when the position comes: neither that way nor the opening route. A way that is not found says
-  "길을 찾지 못했어요". Leaving the screen drops the line and the opening route that was still to come, and coming
+  for it later either, when the position comes. A way that is not found says
+  "길을 찾지 못했어요". Leaving the screen drops the line, and coming
   back draws nothing by itself. A tap on empty map clears the line too (`route.clear`, P15 ticket 55): a tap that no
   mark keeps, on the everyday map, where `GET /places/at` finds no Place or cannot answer (`onEmptyTap` of
-  `usePressedPlace`). A tap that opens a card leaves it, "새 대화" and closing the answer frame leave it, and once
-  cleared the opening route is not drawn again until the screen starts anew; a tap before it was asked, as before the
-  first position, changes nothing, and it still comes.
+  `usePressedPlace`). "새 대화" and closing the answer frame leave it. A way belongs to its card (P06-189): a tap that
+  opens another card takes it away with the card it belonged to.
   The line is the wireframe's: dots in the Quest's colour, 3 wide, 2 long and 6 apart (`ROUTE_STYLE`).
 - The zoom in and zoom out buttons change the zoom by a factor 1.5 around the middle of the view. "내 위치로 이동"
   brings the map to the User at the larger of the current zoom and the `close` level; off campus it says "캠퍼스 밖에

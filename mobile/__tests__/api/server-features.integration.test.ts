@@ -11,6 +11,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-28  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from '../support/secure-store';
@@ -35,7 +36,7 @@ import { myUserId } from '@/auth/sign-in';
 import { now } from '@/clock';
 import { toFriendViews } from '@/features/friends/adapter';
 import { toActiveParty } from '@/features/parties/adapter';
-import { toNextQuest, toQuestRows } from '@/features/quests/adapter';
+import { toQuestRows } from '@/features/quests/adapter';
 import { listenToSession, type SessionEvent } from '@/session/session-events';
 import { readKept } from '@/storage/kept';
 
@@ -151,11 +152,6 @@ describe('the Quests from the main server', () => {
       }),
     ]);
     expect(rows[0]?.kicker).toContain('김민준');
-    expect(toNextQuest(quests, now())).toEqual({
-      id: DINNER.id,
-      title: '저녁 약속',
-      position: { latitude: 37.45932, longitude: 126.95058 },
-    });
   });
 });
 
