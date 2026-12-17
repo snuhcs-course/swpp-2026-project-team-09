@@ -45,6 +45,10 @@ Details the ticket left to the implementation, listed so that any of them can be
    interest, so that no other User's screen changes.
 7. **친구 추가** sends its Invite Link through a hook that the Friend card shares.
 
+### Changed after the final submission (2026-12-17)
+
+The Timetable card no longer opens the Timetable's screen. It says where a Timetable is put in ("내 정보 탭에서 넣을 수 있어요") and has one button, "다음", which passes on to the interests card and counts as skipping. Typing every class in, or waiting some twenty seconds for a picture to be read, does not belong to a User's first minute, and 내 정보's own tour points at both ways. The three cards, their order, and the rule that a Class answers the card stay.
+
 ### Agent usage (2026-11-15)
 
 Counted with ticket 08's app part, whose subagent built this ticket too.

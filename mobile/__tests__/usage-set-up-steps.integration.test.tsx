@@ -4,6 +4,7 @@
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { userEvent, within } from '@testing-library/react-native';
@@ -113,7 +114,7 @@ async function finishTour(user: User): Promise<void> {
   await pressInTour(user, 'tour-end', '진짜로 시작하기');
 }
 
-it('sends each step skipped: no interest chosen, the Tour with 건너뛰기, each first run card left with 나중에', async () => {
+it('sends each step skipped: no interest chosen, the Tour with 건너뛰기, each first run card left by its own button', async () => {
   const user = await finishOnboardingChosen();
   expect(steps()).toEqual([
     { step: 'onboarding_form', skipped: false },
