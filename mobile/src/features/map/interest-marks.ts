@@ -6,6 +6,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { PlanInput } from '@/api/assistant-types';
@@ -289,6 +290,8 @@ function partyCards(quest: RecruitingQuest, now: Date): CardView[] {
     secondary: null,
     detail: { action: 'post', questId: id },
     position: { latitude: place.latitude, longitude: place.longitude },
+    // For its "길찾기", which takes the shuttle when the main server's way to the Place does.
+    ...(place.placeId === null ? {} : { placeId: place.placeId }),
   };
   return [card];
 }

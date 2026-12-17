@@ -8,6 +8,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef } from 'react';
 import type { LookupAction } from '@/api/lookup-types';
+import type { LatLng } from '@/api/types';
 import { usePlaceGuide } from '@/features/assistant/use-place-guide';
 import type { CardView } from '@/features/map/adapter';
 import { type RouteTarget, targetOfGuide } from '@/features/map/route-target';
@@ -27,33 +28,43 @@ export function shuttleWayOf(
   return { ...targetOfGuide(guide), title: card.title, position: card.position };
 }
 
+const sameSpot = (one: LatLng, other: LatLng): boolean =>
+  one.latitude === other.latitude && one.longitude === other.longitude;
+
 // A card's "길찾기": the walk there at once, then by the shuttle when the main server's way to the card's Place takes
-// it, as a building's card gives. An answer that fails, or comes after the card closed or its screen was left, leaves
-// what is drawn. A second press brings the shuttle way that was drawn into view again, with no walk in between
-// (P06-189): the answer asked anew changes it only when the way changed.
+// it, as a building's card gives. Only the answer to the last press draws, and none after the card closed or its screen
+// was left, also when the User came back before it: leaving dropped the way. A second press brings the shuttle way
+// that was drawn into view again, with no walk in between (P06-189): the answer asked anew changes it only when the
+// way changed.
 export function useCardWay(route: Pick<MainRoute, 'routeTo'>): (card: CardView) => void {
   const guideTo = usePlaceGuide();
-  const open = useRef(true);
-  // The shuttle way drawn for this card, until its screen is left.
+  // Counts the presses and the leavings: an answer draws only while its own press is the last of them.
+  const turn = useRef(0);
+  // The shuttle way drawn for this card, to its place as it was then, until its screen is left.
   const byShuttle = useRef<RouteTarget | null>(null);
   useFocusEffect(
-    useCallback(() => {
-      open.current = true;
-      return (): void => {
-        open.current = false;
+    useCallback(
+      () => (): void => {
+        turn.current += 1;
         byShuttle.current = null;
-      };
-    }, []),
+      },
+      [],
+    ),
   );
   const { routeTo } = route;
   return useCallback(
     (card) => {
+      turn.current += 1;
+      const mine = turn.current;
+      if (byShuttle.current !== null && !sameSpot(byShuttle.current.position, card.position)) {
+        byShuttle.current = null;
+      }
       if (!routeTo(byShuttle.current ?? card) || card.placeId === undefined) {
         return;
       }
       guideTo(card.placeId)
         .then((guide) => {
-          if (!open.current) {
+          if (turn.current !== mine) {
             return;
           }
           const way = shuttleWayOf(card, guide);

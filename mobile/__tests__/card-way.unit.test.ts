@@ -16,12 +16,29 @@ import { shuttleWayOf, useCardWay } from '@/screens/main/use-card-way';
 // building's own card, and the Assistant, took the shuttle. One rule: the walk at once, then the main server's way.
 
 jest.mock('@/features/assistant/use-place-guide');
-// The screen's focus, which the hook follows, is the hook's own life here: no screen stands around it.
+// The screen's focus, which the hook follows, stood in for: it comes with the hook, and `leftAndCameBack` takes it away
+// and gives it back, as another screen pushed over the map and closed again does.
+const mockFocus: { effect: (() => (() => void) | undefined) | null; leave: (() => void) | undefined } = {
+  effect: null,
+  leave: undefined,
+};
 jest.mock('expo-router', () => ({
   useFocusEffect: (effect: () => (() => void) | undefined): void => {
-    jest.requireActual<typeof React>('react').useEffect(effect, [effect]);
+    jest.requireActual<typeof React>('react').useEffect(() => {
+      mockFocus.effect = effect;
+      mockFocus.leave = effect();
+      return (): void => {
+        mockFocus.leave?.();
+        mockFocus.leave = undefined;
+      };
+    }, [effect]);
   },
 }));
+
+function leftAndCameBack(): void {
+  mockFocus.leave?.();
+  mockFocus.leave = mockFocus.effect?.();
+}
 
 type GuideAction = Extract<LookupAction, { kind: 'guide' }>;
 type Answer = () => Promise<GuideAction | null>;
@@ -165,6 +182,60 @@ describe("a second press of a card's 길찾기", () => {
     const way = shuttleWayOf(CLASS, BY_SHUTTLE);
 
     expect(await pressedTwice(byShuttle, onFoot)).toEqual([CLASS, way, way, CLASS]);
+  });
+});
+
+// The second review's finds (2026-12-17).
+describe("a card's kept shuttle way", () => {
+  it('is not the way of a card whose place moved', async () => {
+    jest.mocked(usePlaceGuide).mockReturnValue(jest.fn(byShuttle));
+    const routeTo = jest.fn((_target: unknown) => true);
+    const { result } = await renderHook(() => useCardWay({ routeTo }));
+    const moved: CardView = { ...CLASS, position: { latitude: 37.4601, longitude: 126.9533 } };
+    await act(async () => {
+      result.current(CLASS);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      result.current(moved);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(routeTo.mock.calls.map(([target]) => target)).toEqual([
+      CLASS,
+      shuttleWayOf(CLASS, BY_SHUTTLE),
+      moved,
+      shuttleWayOf(moved, BY_SHUTTLE),
+    ]);
+  });
+});
+
+describe("a screen left and come back to before the way's answer came", () => {
+  it('draws nothing more: leaving dropped the way', async () => {
+    const waiting: { answer: (guide: GuideAction) => void } = { answer: noop };
+    asked(
+      () =>
+        new Promise((resolve) => {
+          waiting.answer = resolve;
+        }),
+    );
+    const routeTo = jest.fn(() => true);
+    const { result } = await renderHook(() => useCardWay({ routeTo }));
+    await act(async () => {
+      result.current(CLASS);
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      leftAndCameBack();
+      waiting.answer(BY_SHUTTLE);
+      await Promise.resolve();
+    });
+
+    expect(routeTo).toHaveBeenCalledTimes(1);
   });
 });
 
