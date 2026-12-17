@@ -22,6 +22,7 @@
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
+ * 2026-12-14  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type { StudyDetail } from '@/features/study/study-detail';
@@ -126,6 +127,9 @@ export interface CardView {
     | null;
   secondary: { label: string; action: 'not-ready' } | null;
   position: LatLng;
+  // The Place the thing is at, when it names one: its "길찾기" then asks the main server for the way there, which may
+  // be by the shuttle, as a building's card does.
+  placeId?: string;
   // For a thing that glides on the map other than a person, how long its glide to a new position takes. A person's
   // Avatar glides as the positions come.
   glideMs?: number;

@@ -13,6 +13,7 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { within } from '@testing-library/react-native';
@@ -127,7 +128,8 @@ describe('the map of a way to a Place (q1)', () => {
     await user.press(screen.getByRole('button', { name: CLOSE }));
 
     expect(screen.queryByTestId('answer-card')).toBeNull();
-    expect(mapLines()).toContain('walking-route');
+    // The everyday map draws no route by itself (2026-12-17).
+    expect(mapLines()).not.toContain('walking-route');
     expect(mapLines()).not.toContain('answer:route:0');
     expect(mapThings()).not.toContain('문화관(73동) · 걸어서 18분');
   });

@@ -5,6 +5,7 @@
  * 2026-11-19  Opus 5.5   prompted by fyoon46
  * 2026-11-25  Opus 5.5   prompted by TaeHyun79
  * 2026-11-27  Opus 5.5   prompted by TaeHyun79
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { act, within } from '@testing-library/react-native';
@@ -43,7 +44,7 @@ const METRE = 1 / 111_195;
 const MEETING = { latitude: 37.45091, longitude: 126.95289 };
 
 let server: FakeServer;
-// The routes the main screen asked before the room opened: its own way to the next Quest.
+// The routes the main screen asked before the room opened: none since it draws no way by itself.
 let beforeRoom = 0;
 
 // 김민준's routes take 15 minutes and the User's 8.

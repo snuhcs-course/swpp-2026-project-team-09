@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
@@ -18,8 +19,7 @@ function cardKey(selection: Pick<Selection, 'selected' | 'place' | 'friend' | 'm
 }
 
 // A route belongs to its card (P06-189): a card's 길찾기 keeps the card open and fits the way into the map above it,
-// and the way goes when the card closes or another card is chosen. The opening route, which no card asked for, keeps
-// its own rule: a tap on empty map or a 길찾기 replaces it.
+// and the way goes when the card closes or another card is chosen.
 export function useCardRoute(
   route: MainRoute,
   selection: Pick<Selection, 'selected' | 'place' | 'friend' | 'mine'>,

@@ -20,11 +20,12 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-03  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { stepEnd } from './step-end';
 import type { JoinPolicy, LatLng, MyParty, Party, Quest, SubQuest } from '@/api/types';
-import { dayAndClock, koreaCalendar, koreaClock, koreaDaysAfter, sameKoreaDay } from '@/korea-time';
+import { dayAndClock, koreaCalendar, koreaClock, koreaDaysAfter } from '@/korea-time';
 import { placeWithRoom } from './booked-room';
 import { requestFlagOf, requestLine, requestShortLine } from './room-request-flag';
 import { KIND_WORDS } from './kind-words';
@@ -122,40 +123,6 @@ function timedSubQuest(quest: Quest): SubQuest | null {
 function startOf(quest: Quest): number {
   const start = timedSubQuest(quest)?.startsAt ?? null;
   return start === null ? Number.POSITIVE_INFINITY : new Date(start).getTime();
-}
-
-// Where the User goes next.
-export interface NextQuestView {
-  id: string;
-  // "자료구조"
-  title: string;
-  position: LatLng;
-}
-
-// Whether a Quest is still ahead of the User today: it starts today in Korea's time and has not ended. One that is
-// going on, such as a class in progress, is ahead until its end (`stepEnd`).
-function aheadToday(quest: Quest, now: Date): boolean {
-  const subQuest = shownSubQuest(quest);
-  const start = subQuest?.startsAt ?? null;
-  if (start === null || !sameKoreaDay(new Date(start), now)) {
-    return false;
-  }
-  return subQuest !== null && (stepEnd(subQuest) ?? 0) > now.getTime();
-}
-
-// The User's next Quest by time: of today's Quests that have a place and have not ended, the one that starts first.
-// Null when none is left today.
-export function toNextQuest(quests: readonly Quest[], now: Date): NextQuestView | null {
-  const later = quests
-    .filter((quest) => aheadToday(quest, now))
-    .toSorted((first, second) => startOf(first) - startOf(second));
-  for (const quest of later) {
-    const position = positionOf(shownSubQuest(quest));
-    if (position !== null) {
-      return { id: quest.id, title: quest.title, position };
-    }
-  }
-  return null;
 }
 
 // The Party that is marked with a Quest: the User's own or a listed one. Null for a Quest that no Party names, which

@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
@@ -32,7 +33,7 @@ export function useGuideRoute(
   return useCallback(
     (place) => {
       // `routeTo` draws nothing while the phone's place is unknown, off campus or not allowed: a line drawn before,
-      // by a building card or the opening route, is then not the guide's (#842's review). The way is fitted over the
+      // by a building card, is then not the guide's (#842's review). The way is fitted over the
       // guide's low sheet, to which the press lowers it (#854's review).
       drawn.current = routeTo(place, padding) || drawn.current;
     },

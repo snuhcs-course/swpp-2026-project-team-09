@@ -10,9 +10,10 @@
  * 2026-11-30  Opus 5.5   prompted by fyoon46
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-02  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { type ReactElement, useEffect, useEffectEvent, useState } from 'react';
+import type { ReactElement } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/scaled-text';
 import type { LookupAction, LookupCard } from '@/api/lookup-types';
@@ -22,6 +23,7 @@ import { useTapAnswer } from '@/features/assistant/use-tap-answer';
 import { cardId } from '@/features/map/adapter';
 import { CardFacts } from './card-facts';
 import { CardFrame, CloseButton } from './card';
+import { useHeldPress } from './held-press';
 import type { ChatSheetControl } from './chat-sheet';
 import { placeWords } from './my-card';
 import { type PlanAction, usePlanAsk } from './use-plan-ask';
@@ -180,23 +182,6 @@ export function NotYet({
   );
 }
 
-// A press on 길찾기 before the answer came: held, and routed once the answer gives its way.
-function useHeldRoute(
-  actions: readonly LookupAction[] | null,
-  guide: (action: GuideAction) => void,
-): { hold: (on: boolean) => void } {
-  const [held, setHeld] = useState(false);
-  const route = useEffectEvent(guide);
-  useEffect(() => {
-    const action = actions?.find((one): one is GuideAction => one.kind === 'guide');
-    if (held && action !== undefined) {
-      setHeld(false);
-      route(action);
-    }
-  }, [held, actions]);
-  return { hold: setHeld };
-}
-
 // The card of a building pressed on the everyday map (P02 ticket 22): the Place's name while the main server is
 // asked, with the waiting dots ("보는 중이에요"), then its card. A failure says so, with "다시 시도". A Friend's line opens that
 // Friend's card, "길찾기" starts the route guidance and closes the card, and a `plan` button opens its answer in
@@ -210,8 +195,13 @@ export function PlaceCard({ place, selection, chat, route, onHeight }: PlaceCard
   const guide = (action: GuideAction): void => {
     route.routeTo(targetOfGuide(action));
   };
-  const held = useHeldRoute(tap.answer?.actions ?? null, guide);
-  const setHeld = held.hold;
+  // A press on 길찾기 before the answer came: held, and routed once the answer gives its way.
+  const way = tap.answer?.actions.find((one): one is GuideAction => one.kind === 'guide') ?? null;
+  const held = useHeldPress(way !== null, () => {
+    if (way !== null) {
+      guide(way);
+    }
+  });
   return (
     <CardFrame onHeight={onHeight}>
       <Head
@@ -220,13 +210,7 @@ export function PlaceCard({ place, selection, chat, route, onHeight }: PlaceCard
         title={title}
       />
       {tap.answer === null ? (
-        <NotYet
-          failed={tap.failed}
-          onRetry={tap.retry}
-          onRoute={() => {
-            setHeld(true);
-          }}
-        />
+        <NotYet failed={tap.failed} onRetry={tap.retry} onRoute={held.press} />
       ) : (
         <Answered
           actions={tap.answer.actions}

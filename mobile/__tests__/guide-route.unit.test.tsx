@@ -2,6 +2,7 @@
  * AI-generated with Claude
  *
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { act, renderHook } from '@testing-library/react-native';
@@ -9,7 +10,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { useGuideRoute } from '@/screens/main/tutorial/use-guide-route';
 
 // #842's review: a guide's 길찾기 that drew nothing, the phone's place unknown, left a route drawn before it (a building
-// card's, or the opening one) to be taken off when the guide closed (P06 ticket 91).
+// card's) to be taken off when the guide closed (P06 ticket 91).
 
 const PLACE = { title: '중앙도서관', position: { latitude: 37.4594, longitude: 126.9497 } };
 
