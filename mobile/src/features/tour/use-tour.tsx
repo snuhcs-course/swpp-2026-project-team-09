@@ -3,6 +3,8 @@
  *
  * 2026-12-05  Opus 5.5   prompted by fyoon46
  * 2026-12-06  Fable 5.2  prompted by fyoon46
+ * 2026-12-14  Fable 5.2  prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,7 +30,7 @@ import {
   type TourPhase,
 } from './rules';
 import { SHAPE } from './script';
-import { TabToursProvider } from './use-tab-tours';
+import { SEEN_KEY, TabToursProvider } from './use-tab-tours';
 
 export interface Tour {
   phase: TourPhase;
@@ -99,7 +101,7 @@ export function toMap(): void {
 }
 
 // Practice's own query cache (ADR 0016), made when Practice starts and dropped when it ends, when every key of the
-// real cache is fetched again so that nothing Practice answered stays behind.
+// real cache but the Tour's and the tabs' tours' is fetched again so that nothing Practice answered stays behind.
 function usePracticeCache(): {
   cache: QueryClient | null;
   start: () => void;
@@ -124,7 +126,12 @@ function usePracticeCache(): {
       endPractice();
       cache?.clear();
       setCache(null);
-      void real.invalidateQueries({ refetchType: 'all' });
+      // Not what only the phone keeps of the Tour and of the tabs' tours: Practice answers neither, and a read started
+      // here would bring the phone's older value back over the one the same press keeps (건너뛰기 in the bubble).
+      void real.invalidateQueries({
+        refetchType: 'all',
+        predicate: ({ queryKey }) => queryKey[0] !== TOUR_KEY && queryKey[0] !== SEEN_KEY,
+      });
     },
   };
 }
