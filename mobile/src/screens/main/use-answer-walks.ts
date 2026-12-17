@@ -6,6 +6,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-26  Opus 5.5   prompted by fyoon46
  * 2026-11-30  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type FetchStatus, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -24,8 +25,10 @@ import {
   walksOf,
   walksToAsk,
 } from '@/features/assistant/answer-walks';
+import { linesAlongRides, ridesOf } from '@/features/assistant/answer-rides';
 import { withDots } from '@/features/assistant/meal-marks';
 import { shuttleLegsOf, shuttleWalks, type Ways } from '@/features/assistant/shuttle-legs';
+import { measureLine } from '@/features/shuttle/line';
 import type { MapLine } from '@/map';
 
 // At most this many walks of the scene on screen are asked for: a Plan of three people has the User's way and the
@@ -146,10 +149,19 @@ export function useWalksHeldWhile(frame: object | null, card: object | null): vo
 // A scene's lines with its walks along their paths (`useWalkPaths`), joined onto their ends. A walk's line is not
 // drawn while its path is on its way, nor once it was asked for and failed or found none (`linesOn`); a walk past
 // those asked for is drawn as the main server gave it.
+//
+// A ride by the shuttle that the scene gives stop by stop is drawn along the shuttle's road once the road is known
+// (`linesAlongRides`), and straight until then.
 export function useAnswerWalks(lines: readonly MapLine[], routes: MapScene['routes']): readonly MapLine[] {
   const walks = useMemo(() => walksOf(routes), [routes]);
   const { paths, waiting, lost } = useWalkPaths(walks);
-  return useMemo(() => withDots(linesOn(lines, paths, new Set([...waiting, ...lost]))), [lines, paths, waiting, lost]);
+  const rides = useMemo(() => ridesOf(routes), [routes]);
+  const { data: shuttle } = useQuery({ ...shuttleQuery, enabled: rides.length > 0 });
+  const loop = useMemo(() => (shuttle === undefined ? null : measureLine(shuttle.line)), [shuttle]);
+  return useMemo(
+    () => withDots(linesAlongRides(linesOn(lines, paths, new Set([...waiting, ...lost])), rides, loop)),
+    [lines, paths, waiting, lost, rides, loop],
+  );
 }
 
 const NO_ROUTES: MapScene['routes'] = [];
