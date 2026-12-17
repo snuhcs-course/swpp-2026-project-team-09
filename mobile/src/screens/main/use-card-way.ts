@@ -5,19 +5,17 @@
  * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { useFocusEffect } from 'expo-router';
-import { type RefObject, useCallback, useEffect, useRef } from 'react';
 import type { LookupAction } from '@/api/lookup-types';
-import type { LatLng } from '@/api/types';
-import { usePlaceGuide } from '@/features/assistant/use-place-guide';
+import { useTapAnswer } from '@/features/assistant/use-tap-answer';
 import type { CardView } from '@/features/map/adapter';
 import { type RouteTarget, targetOfGuide } from '@/features/map/route-target';
+import { useHeldPress } from './held-press';
 import type { MainRoute } from './use-route';
 
 type GuideAction = Extract<LookupAction, { kind: 'guide' }>;
 
 // The way of a card by the shuttle, from the main server's way to its Place: to the card's own point, by the ride the
-// answer gives. Null for a way that takes no shuttle, which the walk already drawn is.
+// answer gives. Null for a way that takes no shuttle, which is the walk to the card's point.
 export function shuttleWayOf(
   card: Pick<CardView, 'title' | 'position'>,
   guide: GuideAction | null,
@@ -28,77 +26,17 @@ export function shuttleWayOf(
   return { ...targetOfGuide(guide), title: card.title, position: card.position };
 }
 
-const sameSpot = (one: LatLng, other: LatLng): boolean =>
-  one.latitude === other.latitude && one.longitude === other.longitude;
-
-// The shuttle way a card's "길찾기" drew, kept for as long as that card stays chosen and its screen in front: also while
-// the answer frame hides the card, so that the next press brings that way into view and does not draw the walk over it.
-export type KeptWay = RefObject<RouteTarget | null>;
-
-export function useKeptWay(cardId: string | null): KeptWay {
-  const kept = useRef<RouteTarget | null>(null);
-  useEffect(
-    () => (): void => {
-      kept.current = null;
-    },
-    [cardId],
-  );
-  useFocusEffect(
-    useCallback(
-      () => (): void => {
-        kept.current = null;
-      },
-      [],
-    ),
-  );
-  return kept;
-}
-
-// A card's "길찾기": the walk there at once, then by the shuttle when the main server's way to the card's Place takes
-// it, as a building's card gives. Only the answer to the last press draws, and none after the card closed or its screen
-// was left, also when the User came back before it: leaving dropped the way. A second press brings the shuttle way
-// that was drawn into view again, with no walk in between (P06-189): the answer asked anew changes it only when the
-// way changed.
-export function useCardWay(route: Pick<MainRoute, 'routeTo'>, byShuttle: KeptWay): (card: CardView) => void {
-  const guideTo = usePlaceGuide();
-  // Counts the presses, and the leavings of the card and of its screen: an answer draws only while its own press is
-  // the last of them.
-  const turn = useRef(0);
-  useFocusEffect(
-    useCallback(
-      () => (): void => {
-        turn.current += 1;
-      },
-      [],
-    ),
-  );
-  const { routeTo } = route;
-  return useCallback(
-    (card) => {
-      turn.current += 1;
-      const mine = turn.current;
-      if (byShuttle.current !== null && !sameSpot(byShuttle.current.position, card.position)) {
-        byShuttle.current = null;
-      }
-      if (!routeTo(byShuttle.current ?? card) || card.placeId === undefined) {
-        return;
-      }
-      guideTo(card.placeId)
-        .then((guide) => {
-          if (turn.current !== mine) {
-            return;
-          }
-          const way = shuttleWayOf(card, guide);
-          if (way !== null) {
-            byShuttle.current = way;
-            routeTo(way);
-          } else if (byShuttle.current !== null) {
-            byShuttle.current = null;
-            routeTo(card);
-          }
-        })
-        .catch(() => null);
-    },
-    [routeTo, guideTo, byShuttle],
-  );
+// A card's "길찾기", as a building's card gives it (the owner, 2026-12-17): the main server is asked the way to the
+// card's Place when the card opens, as a press on the building asks it, and the press draws that way once, by the
+// shuttle when it takes it. A press before the answer is held until it comes, and dropped when the screen is left. An
+// answer that failed, and a card that names no Place, give the walk.
+export function useCardWay(route: Pick<MainRoute, 'routeTo'>, card: CardView): () => void {
+  const placeId = card.placeId ?? null;
+  const tap = useTapAnswer(placeId === null ? null : { kind: 'place', placeId });
+  const known = placeId === null || tap.answer !== null || tap.failed;
+  const { press } = useHeldPress(known, () => {
+    const guide = tap.answer?.actions.find((one): one is GuideAction => one.kind === 'guide') ?? null;
+    route.routeTo(shuttleWayOf(card, guide) ?? card);
+  });
+  return press;
 }

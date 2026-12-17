@@ -6,6 +6,7 @@
  * 2026-12-02  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  * 2026-12-14  Fable 5.2  prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -16,7 +17,7 @@ import { useNotReadyToast } from '@/design-system';
 import type { PickedEvent } from '@/screens/events/event-sheets';
 import { useOpenPartyCreate } from '@/screens/events/use-party-create';
 import { useSetQuestDone } from '@/features/quests/use-quest-done';
-import { type KeptWay, useCardWay, useKeptWay } from './use-card-way';
+import { useCardWay } from './use-card-way';
 import { withSceneAction } from './answer/quest-scene-frame';
 import type { ChatSheetControl } from './chat-sheet';
 import { ROUTE_PADDING } from './layout';
@@ -63,7 +64,7 @@ function usePrimaryPress(
   props: SelectedCardProps,
   join: MapJoin,
   guide: GuideCard,
-  routeTo: (card: CardView) => void,
+  routeTo: () => void,
 ): (card: CardView) => void {
   const { selection, map, shuttleLine, onActiveParty, onEventParties, chat } = props;
   const showNotReady = useNotReadyToast();
@@ -103,7 +104,7 @@ function usePrimaryPress(
       router.push({ pathname: '/party-form', params: { friendId: primary.userId } });
     } else if (primary.action === 'route') {
       // The card stays: the way is drawn above it, and goes with it (P06-189).
-      routeTo(card);
+      routeTo();
     } else {
       showNotReady();
     }
@@ -115,13 +116,11 @@ export function ThingCard(props: SelectedCardProps): ReactElement | null {
   const { selection, chat } = props;
   const join = useMapJoin();
   const { shown: card } = selection;
-  // Kept here, where the card's hiding under the answer frame does not end it.
-  const keptWay = useKeptWay(card?.id ?? null);
   if (card === null || chat.framed || card.kind === 'invitation' || card.kind === 'made-quest') {
     return join.sheet;
   }
   // One per card: the meet asked from a card is dropped with it, as `usePlanAsk` drops an answer by its unmount.
-  return <ShownCard {...props} card={card} join={join} keptWay={keptWay} key={card.id} />;
+  return <ShownCard {...props} card={card} join={join} key={card.id} />;
 }
 
 // The kinds whose card has a place and a way there, which "길찾기 ›" on its place line starts (P06 ticket 144).
@@ -135,11 +134,11 @@ export const ROUTED: ReadonlySet<CardView['kind']> = new Set([
   'class',
 ]);
 
-function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin; keptWay: KeptWay }): ReactElement {
+function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin }): ReactElement {
   const { selection, chat, onHeight, join, route } = props;
   const guide = useGuideCard(props.tutorial, selection);
   const card = guide.cardOf(props.card);
-  const routeTo = useCardWay(route, props.keptWay);
+  const routeTo = useCardWay(route, card);
   const press = usePrimaryPress(props, join, guide, routeTo);
   const meet = useMeet(join.cardOf(card), chat);
   const setDone = useSetQuestDone();
@@ -164,9 +163,7 @@ function ShownCard(props: SelectedCardProps & { card: CardView; join: MapJoin; k
         }}
         {...(ROUTED.has(card.kind)
           ? {
-              onRoute: (): void => {
-                routeTo(card);
-              },
+              onRoute: routeTo,
             }
           : {})}
         selection={selection}

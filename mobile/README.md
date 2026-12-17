@@ -610,9 +610,10 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   A press on the map uses `selection.select`, which does nothing for an id that no card has.
 - **The route.** `useRoute(map, me)` gives the one line for `<Map>` and `routeTo(place)`. The screen draws no way by
   itself: a way is drawn for a "길찾기" alone (the way to the next Quest that it drew when it opened, a walk with no
-  word on what the line was, is gone since 2026-12-17). A class's, a Quest's and a 파티's card draws the walk at once
-  and then, when the main server's way to the card's Place takes the shuttle, that way, as a building's card gives
-  (`useCardWay`). "길찾기", on a
+  word on what the line was, is gone since 2026-12-17). A class's, a Quest's and a 파티's card asks the main
+  server the way to its Place when it opens, as a press on the building does, and its "길찾기" draws that way once, by
+  the shuttle when it takes it (`useCardWay`); a press before the answer is held until it comes (`useHeldPress`, which
+  a building's card shares), and a failed answer or a card without a Place gives the walk. "길찾기", on a
   Shared Quest's card, closes the card, asks the way from the User's position, fits both ends into what the screen's
   controls and a pin's name leave of the map (`ROUTE_PADDING` in `layout.ts`), no closer than the `pins` level as
   in the wireframe, and says "…까지 길 안내"; it replaces the line that is drawn. Without a position to start from it

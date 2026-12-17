@@ -6,46 +6,60 @@
  ******************************************************************************/
 
 import { act, renderHook } from '@testing-library/react-native';
-import { usePlaceGuide } from '@/features/assistant/use-place-guide';
+import { type TapAnswer, useTapAnswer } from '@/features/assistant/use-tap-answer';
 import type { CardView } from '@/features/map/adapter';
-import { shuttleWayOf, useCardWay, useKeptWay } from '@/screens/main/use-card-way';
+import { shuttleWayOf, useCardWay } from '@/screens/main/use-card-way';
 import type * as CardWaySupport from './support/card-way';
 import {
   ALIGHT,
-  type Answer,
+  ASKING,
   BOARD,
   BY_SHUTTLE,
-  byShuttle,
   CLASS,
-  failing,
+  FAILED,
   HERE,
+  leaveScreen,
   NO_PLACE,
-  none,
+  NO_WAY,
   ON_FOOT,
-  onFoot,
+  SHUTTLE,
+  WALK,
 } from './support/card-way';
 
 // A card's "길찾기" on the everyday map (the owner's phone, 2026-12-14): a class's card walked to 301동 while the
-// building's own card, and the Assistant, took the shuttle. One rule: the walk at once, then the main server's way.
+// building's own card, and the Assistant, took the shuttle. One rule for both (the owner, 2026-12-17): the main server
+// is asked the way when the card opens, and the press draws that way once.
 
-jest.mock('@/features/assistant/use-place-guide');
+jest.mock('@/features/assistant/use-tap-answer');
 jest.mock('expo-router', () => jest.requireActual<typeof CardWaySupport>('./support/card-way').router);
 
-function asked(answer: Answer): jest.Mock {
-  const guideTo = jest.fn(answer);
-  jest.mocked(usePlaceGuide).mockReturnValue(guideTo);
-  return guideTo;
+function answers(answer: TapAnswer): void {
+  jest.mocked(useTapAnswer).mockReturnValue(answer);
 }
 
-// Presses the card's 길찾기 and lets the answer come.
-async function pressed(routeTo: jest.Mock, shown: CardView): Promise<void> {
-  const { result } = await renderHook(() => useCardWay({ routeTo }, useKeptWay(CLASS.id)));
-  await act(async () => {
-    result.current(shown);
-    await Promise.resolve();
-    await Promise.resolve();
-  });
+// The card open, with the main server's answer as it stands.
+async function opened(
+  shown: CardView,
+  answer: TapAnswer,
+): Promise<{ press: () => Promise<void>; comes: (next: TapAnswer) => Promise<void>; routeTo: jest.Mock }> {
+  answers(answer);
+  const routeTo = jest.fn((_target: unknown) => true);
+  const { result, rerender } = await renderHook(() => useCardWay({ routeTo }, shown));
+  return {
+    routeTo,
+    press: async (): Promise<void> => {
+      await act(() => {
+        result.current();
+      });
+    },
+    comes: async (next): Promise<void> => {
+      answers(next);
+      await rerender({});
+    },
+  };
 }
+
+const drawn = (routeTo: jest.Mock): unknown[] => routeTo.mock.calls.map(([target]: unknown[]) => target);
 
 describe("a card's way by the shuttle", () => {
   it("ends at the card's own point, by the ride the main server's way gives", () => {
@@ -65,78 +79,99 @@ describe("a card's way by the shuttle", () => {
   });
 });
 
-describe("a card's 길찾기", () => {
-  it('draws the walk at once, then the shuttle way of its Place', async () => {
-    const guideTo = asked(byShuttle);
-    const routeTo = jest.fn(() => true);
+describe('a card that opens', () => {
+  it('asks the main server the way to its Place, as a press on the building does', async () => {
+    await opened(CLASS, ASKING);
 
-    await pressed(routeTo, CLASS);
-
-    expect(guideTo).toHaveBeenCalledWith('p301');
-    expect(routeTo).toHaveBeenCalledTimes(2);
-    expect(routeTo).toHaveBeenNthCalledWith(1, CLASS);
-    expect(routeTo).toHaveBeenNthCalledWith(2, shuttleWayOf(CLASS, BY_SHUTTLE));
+    expect(useTapAnswer).toHaveBeenLastCalledWith({ kind: 'place', placeId: 'p301' });
   });
 
-  it.each([
-    ['the way takes no shuttle', onFoot],
-    ['the answer gives no way', none],
-    ['the answer fails', failing],
-  ])('keeps the walk when %s', async (_when, answer) => {
-    asked(answer);
-    const routeTo = jest.fn(() => true);
+  it('asks nothing when it names no Place', async () => {
+    await opened(NO_PLACE, ASKING);
 
-    await pressed(routeTo, CLASS);
-
-    expect(routeTo).toHaveBeenCalledTimes(1);
-  });
-
-  it('asks nothing for a card that names no Place, nor when the walk was not drawn', async () => {
-    const guideTo = asked(byShuttle);
-
-    await pressed(
-      jest.fn(() => true),
-      NO_PLACE,
-    );
-    await pressed(
-      jest.fn(() => false),
-      CLASS,
-    );
-
-    expect(guideTo).not.toHaveBeenCalled();
+    expect(useTapAnswer).toHaveBeenLastCalledWith(null);
   });
 });
 
-// Presses the card's 길찾기 twice, each answer let in, and gives what was drawn, in order.
-async function pressedTwice(first: Answer, second: Answer): Promise<unknown[]> {
-  const guideTo = jest.fn<ReturnType<Answer>, [string]>().mockImplementationOnce(first).mockImplementationOnce(second);
-  jest.mocked(usePlaceGuide).mockReturnValue(guideTo);
-  const routeTo = jest.fn((_target: unknown) => true);
-  const { result } = await renderHook(() => useCardWay({ routeTo }, useKeptWay(CLASS.id)));
-  const press = async (): Promise<void> => {
-    await act(async () => {
-      result.current(CLASS);
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-  };
-  await press();
-  await press();
-  return routeTo.mock.calls.map(([target]) => target);
-}
+describe("a card's 길찾기 once the answer came", () => {
+  it('draws the shuttle way at once, with no walk before it', async () => {
+    const card = await opened(CLASS, SHUTTLE);
 
-// The reviewer's find (2026-12-17): the second press drew the walk again over the shuttle way, and then the shuttle
-// way again, so the line blinked and both were asked twice. The same way pressed again only comes into view (P06-189).
-describe("a second press of a card's 길찾기", () => {
-  it('brings the shuttle way into view again, with no walk in between', async () => {
-    const way = shuttleWayOf(CLASS, BY_SHUTTLE);
+    await card.press();
 
-    expect(await pressedTwice(byShuttle, byShuttle)).toEqual([CLASS, way, way, way]);
+    expect(drawn(card.routeTo)).toEqual([shuttleWayOf(CLASS, BY_SHUTTLE)]);
   });
 
-  it('goes back to the walk when the shuttle is the way no more', async () => {
-    const way = shuttleWayOf(CLASS, BY_SHUTTLE);
+  it.each([
+    ['the way takes no shuttle', WALK],
+    ['the answer gives no way', NO_WAY],
+    ['the answer failed', FAILED],
+  ])('draws the walk when %s', async (_when, answer) => {
+    const card = await opened(CLASS, answer);
 
-    expect(await pressedTwice(byShuttle, onFoot)).toEqual([CLASS, way, way, CLASS]);
+    await card.press();
+
+    expect(drawn(card.routeTo)).toEqual([CLASS]);
+  });
+
+  it('draws the walk for a card that names no Place, without waiting', async () => {
+    const card = await opened(NO_PLACE, ASKING);
+
+    await card.press();
+
+    expect(drawn(card.routeTo)).toEqual([NO_PLACE]);
+  });
+
+  it('draws the same way again on a second press, which only brings it into view', async () => {
+    const card = await opened(CLASS, SHUTTLE);
+
+    await card.press();
+    await card.press();
+
+    const way = shuttleWayOf(CLASS, BY_SHUTTLE);
+    expect(drawn(card.routeTo)).toEqual([way, way]);
+  });
+});
+
+describe("a card's 길찾기 pressed before the answer came", () => {
+  it('is held, and draws the way once the answer comes', async () => {
+    const card = await opened(CLASS, ASKING);
+
+    await card.press();
+    expect(card.routeTo).not.toHaveBeenCalled();
+    await card.comes(SHUTTLE);
+
+    expect(drawn(card.routeTo)).toEqual([shuttleWayOf(CLASS, BY_SHUTTLE)]);
+  });
+
+  it('draws the walk once the answer fails', async () => {
+    const card = await opened(CLASS, ASKING);
+
+    await card.press();
+    await card.comes(FAILED);
+
+    expect(drawn(card.routeTo)).toEqual([CLASS]);
+  });
+
+  it('draws once for several presses', async () => {
+    const card = await opened(CLASS, ASKING);
+
+    await card.press();
+    await card.press();
+    await card.comes(WALK);
+
+    expect(drawn(card.routeTo)).toEqual([CLASS]);
+  });
+
+  it('draws nothing when the screen was left before the answer came', async () => {
+    const card = await opened(CLASS, ASKING);
+
+    await card.press();
+    await act(() => {
+      leaveScreen();
+    });
+    await card.comes(SHUTTLE);
+
+    expect(card.routeTo).not.toHaveBeenCalled();
   });
 });
