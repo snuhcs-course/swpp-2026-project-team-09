@@ -121,6 +121,7 @@ describe('"길찾기"', () => {
     expect(screen.queryByText(GUIDING)).toBeNull();
     // The frame's dashed line: a dash of 2 with round ends, 3 wide, in the Quest's colour, the party's navy (the user's
     // rule of 2026-11-28).
+    // The mock's way to the dinner is nine dashes long.
     const dashes = screen.getAllByTestId('route-stroke');
     expect(dashes.length).toBeGreaterThan(1);
     expect(dashes[0]).toHaveStyle({ width: 5, height: 3, backgroundColor: '#001A72' });

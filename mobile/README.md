@@ -610,7 +610,9 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   A press on the map uses `selection.select`, which does nothing for an id that no card has.
 - **The route.** `useRoute(map, me)` gives the one line for `<Map>` and `routeTo(place)`. The screen draws no way by
   itself: a way is drawn for a "길찾기" alone (the way to the next Quest that it drew when it opened, a walk with no
-  word on what the line was, is gone since 2026-12-17). "길찾기", on a
+  word on what the line was, is gone since 2026-12-17). A class's, a Quest's and a 파티's card draws the walk at once
+  and then, when the main server's way to the card's Place takes the shuttle, that way, as a building's card gives
+  (`useCardWay`). "길찾기", on a
   Shared Quest's card, closes the card, asks the way from the User's position, fits both ends into what the screen's
   controls and a pin's name leave of the map (`ROUTE_PADDING` in `layout.ts`), no closer than the `pins` level as
   in the wireframe, and says "…까지 길 안내"; it replaces the line that is drawn. Without a position to start from it
@@ -1074,7 +1076,7 @@ own, Leader or member, and changes no other Holder's list. A Quest that ended by
 lists until the day ends, is in "완료" too; its ✓ looks the same and does nothing on a press. A class that ended
 leaves the list. Under the list, one filled "퀘스트 만들기" with the 파티 tab's
 pencil opens the form. A Quest marked done is off the map: its mark, its way, its row on the map's
-Quest list and the next Quest's route; its own card on the map has "완료" outlined left of "퀘스트 보기", which closes
+Quest list; its own card on the map has "완료" outlined left of "퀘스트 보기", which closes
 the card and marks it. A class's row closes the screen and goes back to the map by `/main?quest=<id>`, which the
 Quest list on the map carries out as a press of its own row. A booking party's row whose room request is out goes back
 and opens that answer again (`/main?card=party:<id>`). A 파티's or a Quest alone's row goes back and opens its party scene

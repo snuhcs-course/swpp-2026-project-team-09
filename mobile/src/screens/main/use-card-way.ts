@@ -2,9 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-12-14  Fable 5.2  prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useRef } from 'react';
 import type { LookupAction } from '@/api/lookup-types';
 import { usePlaceGuide } from '@/features/assistant/use-place-guide';
 import type { CardView } from '@/features/map/adapter';
@@ -26,27 +28,41 @@ export function shuttleWayOf(
 }
 
 // A card's "길찾기": the walk there at once, then by the shuttle when the main server's way to the card's Place takes
-// it, as a building's card gives. An answer that fails, or comes after the card closed, leaves the walk.
+// it, as a building's card gives. An answer that fails, or comes after the card closed or its screen was left, leaves
+// what is drawn. A second press brings the shuttle way that was drawn into view again, with no walk in between
+// (P06-189): the answer asked anew changes it only when the way changed.
 export function useCardWay(route: Pick<MainRoute, 'routeTo'>): (card: CardView) => void {
   const guideTo = usePlaceGuide();
   const open = useRef(true);
-  useEffect(() => {
-    open.current = true;
-    return (): void => {
-      open.current = false;
-    };
-  }, []);
+  // The shuttle way drawn for this card, until its screen is left.
+  const byShuttle = useRef<RouteTarget | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      open.current = true;
+      return (): void => {
+        open.current = false;
+        byShuttle.current = null;
+      };
+    }, []),
+  );
   const { routeTo } = route;
   return useCallback(
     (card) => {
-      if (!routeTo(card) || card.placeId === undefined) {
+      if (!routeTo(byShuttle.current ?? card) || card.placeId === undefined) {
         return;
       }
       guideTo(card.placeId)
         .then((guide) => {
+          if (!open.current) {
+            return;
+          }
           const way = shuttleWayOf(card, guide);
-          if (open.current && way !== null) {
+          if (way !== null) {
+            byShuttle.current = way;
             routeTo(way);
+          } else if (byShuttle.current !== null) {
+            byShuttle.current = null;
+            routeTo(card);
           }
         })
         .catch(() => null);

@@ -2,9 +2,11 @@
  * AI-generated with Claude
  *
  * 2026-12-14  Fable 5.2  prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { act, renderHook } from '@testing-library/react-native';
+import type * as React from 'react';
 import type { LookupAction } from '@/api/lookup-types';
 import { usePlaceGuide } from '@/features/assistant/use-place-guide';
 import type { CardView } from '@/features/map/adapter';
@@ -14,6 +16,12 @@ import { shuttleWayOf, useCardWay } from '@/screens/main/use-card-way';
 // building's own card, and the Assistant, took the shuttle. One rule: the walk at once, then the main server's way.
 
 jest.mock('@/features/assistant/use-place-guide');
+// The screen's focus, which the hook follows, is the hook's own life here: no screen stands around it.
+jest.mock('expo-router', () => ({
+  useFocusEffect: (effect: () => (() => void) | undefined): void => {
+    jest.requireActual<typeof React>('react').useEffect(effect, [effect]);
+  },
+}));
 
 type GuideAction = Extract<LookupAction, { kind: 'guide' }>;
 type Answer = () => Promise<GuideAction | null>;
@@ -123,6 +131,40 @@ describe("a card's 길찾기", () => {
     );
 
     expect(guideTo).not.toHaveBeenCalled();
+  });
+});
+
+// Presses the card's 길찾기 twice, each answer let in, and gives what was drawn, in order.
+async function pressedTwice(first: Answer, second: Answer): Promise<unknown[]> {
+  const guideTo = jest.fn<ReturnType<Answer>, [string]>().mockImplementationOnce(first).mockImplementationOnce(second);
+  jest.mocked(usePlaceGuide).mockReturnValue(guideTo);
+  const routeTo = jest.fn((_target: unknown) => true);
+  const { result } = await renderHook(() => useCardWay({ routeTo }));
+  const press = async (): Promise<void> => {
+    await act(async () => {
+      result.current(CLASS);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+  };
+  await press();
+  await press();
+  return routeTo.mock.calls.map(([target]) => target);
+}
+
+// The reviewer's find (2026-12-17): the second press drew the walk again over the shuttle way, and then the shuttle
+// way again, so the line blinked and both were asked twice. The same way pressed again only comes into view (P06-189).
+describe("a second press of a card's 길찾기", () => {
+  it('brings the shuttle way into view again, with no walk in between', async () => {
+    const way = shuttleWayOf(CLASS, BY_SHUTTLE);
+
+    expect(await pressedTwice(byShuttle, byShuttle)).toEqual([CLASS, way, way, way]);
+  });
+
+  it('goes back to the walk when the shuttle is the way no more', async () => {
+    const way = shuttleWayOf(CLASS, BY_SHUTTLE);
+
+    expect(await pressedTwice(byShuttle, onFoot)).toEqual([CLASS, way, way, CLASS]);
   });
 });
 
