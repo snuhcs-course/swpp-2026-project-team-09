@@ -8,10 +8,13 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
 import type * as FakeSocketModule from './support/fake-socket';
+import { act, within } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { Share } from 'react-native';
 import type { FakeServer } from './support/fake-server';
 import { sockets } from './support/fake-socket';
@@ -26,6 +29,8 @@ import {
   INTERESTS,
   later,
   OPERATING_SYSTEMS,
+  TIMETABLE,
+  TIMETABLE_WHERE,
   type User,
 } from './support/first-run';
 import { givePhone, ON_CAMPUS } from './support/main';
@@ -76,6 +81,24 @@ async function choose(user: User, select: string, choice: string): Promise<void>
 }
 
 describe('the Timetable card', () => {
+  // The first run asks for no Timetable on the spot: neither the classes' form nor the reading of a picture, which
+  // takes some twenty seconds, belongs to a User's first minute. The card says where, and 다음 passes on.
+  it('tells where a Timetable is put in, and passes on with 다음 without leaving the map', async () => {
+    const user = await finishOnboardingPastTour();
+    expect(cardsShown()).toEqual([TIMETABLE]);
+    const card = within(screen.getByTestId('first-run-card'));
+    expect(card.getByText(TIMETABLE_WHERE)).toBeVisible();
+    expect(card.queryByRole('button', { name: '시간표 넣기' })).toBeNull();
+    expect(card.queryByRole('button', { name: '나중에' })).toBeNull();
+
+    await user.press(card.getByRole('button', { name: '다음' }));
+    await pass(500);
+
+    expect(cardsShown()).toEqual([INTERESTS]);
+    expect(screen.queryByRole('button', { name: '수업 추가' })).toBeNull();
+    expect(server.received('POST /timetable/classes')).toEqual([]);
+  });
+
   it('is answered by a Class added on 시간표', async () => {
     server.on('POST /timetable/classes', () => {
       held.classes = [OPERATING_SYSTEMS];
@@ -83,7 +106,10 @@ describe('the Timetable card', () => {
     });
     const user = await finishOnboardingPastTour();
 
-    await user.press(screen.getByRole('button', { name: '시간표 넣기' }));
+    // 시간표, as 내 정보's 직접 입력/수정 opens it.
+    await act(() => {
+      router.push('/me/timetable');
+    });
     await pass(500);
     await user.press(screen.getByRole('button', { name: '수업 추가' }));
     await pass(500);

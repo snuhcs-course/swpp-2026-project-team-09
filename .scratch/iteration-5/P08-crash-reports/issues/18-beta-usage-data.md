@@ -367,7 +367,7 @@ the text above:
   names is gone. `input_focused` is sent once from the input's focus until the keyboard goes down or the focus goes.
 - `onboarding_step`: the Onboarding form and its interests are one screen with one save, so both are sent at the save
   (`interests` skipped when none was chosen); signing out of Onboarding sends `onboarding_form` skipped.
-  `first_run_question` is sent once for each of the three first run cards that waited (나중에 skips it; an answer, also
+  `first_run_question` is sent once for each of the three first run cards that waited (나중에, or the Timetable card's 다음, skips it; an answer, also
   one given elsewhere such as a Class added on 시간표, finishes it). `tab_tour` is sent for the tour after Onboarding
   only, not a replay from 내 정보; 건너뛰기, 다시 보지 않기 and Android's back skip it.
 - `guide_viewed` takes a key only from the 12 in `GUIDE_KEYS` (a unit test checks them against

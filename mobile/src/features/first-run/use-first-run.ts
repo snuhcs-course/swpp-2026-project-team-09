@@ -6,6 +6,7 @@
  * 2026-11-18  Opus 5.5   prompted by Jaehyun0320
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { type UseQueryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -24,7 +25,7 @@ export interface FirstRun {
   // The line over the input that opens the interests card again.
   asksForInterests: boolean;
   openInterests: () => void;
-  // The card was answered, or skipped by 나중에: the phone remembers it.
+  // The card was answered, or skipped by 나중에 or by the Timetable's 다음: the phone remembers it.
   answer: (card: FirstRunCard, skipped?: boolean) => void;
 }
 

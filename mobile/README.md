@@ -909,8 +909,9 @@ selectedId)` turns them into the `markers` and `avatars` of `<Map>`, each under 
   and the 편의기능 button stay.
 - **The first run** (`src/features/first-run/`, `first-run/first-run-ask.tsx`, P05 ticket 09). A User who finishes
   Onboarding on this phone is asked three things, one card at a time at the bottom card's place, each under
-  "시작하기 · n/3" and with "나중에", which skips it: "시간표부터 넣어 주세요" ("수업 사이의 빈 시간에 맞춰 짜요",
-  "친구에게는 수업 건물과 끝나는 시각만 보여요"), whose "시간표 넣기" opens 시간표; "무엇에 관심이 있어요?" ("맞는 행사와 모집이 새로 뜨면 알려 드려요", "고른 주제는
+  "시작하기 · n/3": "시간표부터 넣어 주세요" ("수업 사이의 빈 시간에 맞춰 짜요",
+  "친구에게는 수업 건물과 끝나는 시각만 보여요", "내 정보 탭에서 넣을 수 있어요"), which only tells where a Timetable is put in and
+  passes on with its one button, "다음"; and two with "나중에", which skips them: "무엇에 관심이 있어요?" ("맞는 행사와 모집이 새로 뜨면 알려 드려요", "고른 주제는
   내 정보 → 관심사에서 언제든 바꿀 수 있어요"), whose "관심 주제 고르기" opens 관심사, where the User chooses topics; and "친구 한 명을 불러 보세요" ("친구에게는 먼저 내가 있는 건물이
   보여요"), whose "초대 링크 보내기" makes an Invite Link and opens the share sheet as 친구 추가 does
   (`useSendInviteLink`). The end of Onboarding keeps the three cards for the signed-in User (`src/storage/first-run.ts`,
@@ -2467,7 +2468,7 @@ with its kind's word.
 until the keyboard goes down or the focus goes), `sheet_raised` when the bar's middle raises a lowered AI.
 `onboarding_step` is sent as each set-up step is left, with `skipped`: `onboarding_form` saved (or left by signing out,
 skipped), `interests` with the form (skipped when none was chosen), `first_run_question` for each first run card that
-waited (나중에 skips it; an answer, also one given elsewhere, finishes it), and `tab_tour` for the Tour after
+waited (나중에, or the Timetable card's 다음, skips it; an answer, also one given elsewhere, finishes it), and `tab_tour` for the Tour after
 Onboarding, under the name the tour of the tabs had (진짜로 시작하기 on its end sheet finishes it; 건너뛰기, on its start sheet
 or in the guide's bubble, and Android's back skip it; a replay from 내 정보 sends none). `guide_viewed` is sent with `list` as the
 새내기 가이드's list opens and with a guide's key as its guide or window opens; the 12 keys (`GUIDE_KEYS` in

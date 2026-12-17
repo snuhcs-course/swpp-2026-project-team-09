@@ -6,6 +6,7 @@
  * 2026-12-01  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by fyoon46
  * 2026-12-04  Opus 5.5   prompted by AhnJinYoung
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import { router } from 'expo-router';
@@ -40,15 +41,16 @@ interface FrameProps {
   lines: readonly string[];
   // Under the lines: a line with its icon.
   more?: ReactNode;
-  later: () => void;
+  // 나중에, which skips the card. Without it the primary one is the card's only button.
+  later?: () => void;
   primary: RowAction;
   foot: string;
   onHeight: (height: number) => void;
 }
 
 // One card of the first run at the bottom card's place, as the wireframe draws it (AmStart o1, o2): "시작하기 · n/3",
-// its question, why it is asked, "나중에" beside its answer, and a line under them. It comes down with the lowered AI's
-// input, as an open card does (P06 ticket 81).
+// its question, why it is asked, "나중에" beside its answer, and a line under them. The Timetable's has one button
+// alone. It comes down with the lowered AI's input, as an open card does (P06 ticket 81).
 function Frame({ step, icon, title, lines, more, later, primary, foot, onHeight }: FrameProps): ReactElement {
   const follows = useFollowsLowered(CARD_DROP);
   return (
@@ -77,27 +79,25 @@ function Frame({ step, icon, title, lines, more, later, primary, foot, onHeight 
       </View>
       {more}
       {/* "초대 링크 보내기" with its icon does not fit half the card at a larger font (PR 935's review). */}
-      <ButtonRow main={primary} other={{ label: LATER, onPress: later }} stackWhenLong />
+      <ButtonRow main={primary} other={later === undefined ? null : { label: LATER, onPress: later }} stackWhenLong />
       <Text style={styles.foot}>{foot}</Text>
     </Animated.View>
   );
 }
 
 interface AskProps {
-  // `skipped`: 나중에.
+  // `skipped`: 나중에, or the Timetable's 다음.
   onAnswer: (card: FirstRunCard, skipped?: boolean) => void;
   onHeight: (height: number) => void;
 }
 
-// Answered once the User comes back from 시간표 with a Class: the main screen sees it and passes on.
+// Tells where a Timetable is put in, and passes on with 다음: the first run opens neither the classes' form nor the
+// reading of a picture, which takes some twenty seconds. A User who has a Class never sees it (`rules.ts`).
 function TimetableAsk({ onAnswer, onHeight }: AskProps): ReactElement {
   return (
     <Frame
-      foot="넘기면 수업 없이 답해요. 내 정보에서 언제든 넣어요"
+      foot="내 정보 탭에서 넣을 수 있어요"
       icon="calendar"
-      later={() => {
-        onAnswer('timetable', true);
-      }}
       lines={['수업 사이의 빈 시간에 맞춰 짜요']}
       more={
         <View style={styles.note}>
@@ -107,9 +107,9 @@ function TimetableAsk({ onAnswer, onHeight }: AskProps): ReactElement {
       }
       onHeight={onHeight}
       primary={{
-        label: '시간표 넣기',
+        label: '다음',
         onPress: () => {
-          router.push('/me/timetable');
+          onAnswer('timetable', true);
         },
       }}
       step={1}

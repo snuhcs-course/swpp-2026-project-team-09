@@ -8,6 +8,7 @@
  * 2026-11-23  Opus 5.5   prompted by fyoon46
  * 2026-11-29  Opus 5.5   prompted by fyoon46
  * 2026-12-05  Opus 5.5   prompted by fyoon46
+ * 2026-12-17  Fable 5.2  prompted by fyoon46
  ******************************************************************************/
 
 import type * as SecureStoreFake from './support/secure-store';
@@ -77,7 +78,7 @@ async function restart(): Promise<void> {
 }
 
 describe('the first run after Onboarding', () => {
-  it('asks for the Timetable, then interests, then one Friend, each skipped with 나중에', async () => {
+  it('tells of the Timetable, then asks for interests, then one Friend, each passed on by its own button', async () => {
     const user = await finishOnboardingPastTour();
     expect(cardsShown()).toEqual([TIMETABLE]);
     expect(screen.getByText('시작하기 · 1/3')).toBeVisible();
