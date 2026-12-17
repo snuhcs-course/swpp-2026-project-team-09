@@ -260,6 +260,39 @@ describe("a card's kept shuttle way", () => {
   });
 });
 
+describe("a card's 길찾기 pressed again before the first answer came", () => {
+  it('draws the answer to the last press alone', async () => {
+    const answers: ((guide: GuideAction | null) => void)[] = [];
+    asked(
+      () =>
+        new Promise((resolve) => {
+          answers.push(resolve);
+        }),
+    );
+    const routeTo = jest.fn((_target: unknown) => true);
+    const { result } = await renderHook(() => useCardWay({ routeTo }, useKeptWay(CLASS.id)));
+    await act(async () => {
+      result.current(CLASS);
+      result.current(CLASS);
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      answers[0]?.(BY_SHUTTLE);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(routeTo.mock.calls.map(([target]) => target)).toEqual([CLASS, CLASS]);
+
+    await act(async () => {
+      answers[1]?.(BY_SHUTTLE);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(routeTo.mock.calls.map(([target]) => target)).toEqual([CLASS, CLASS, shuttleWayOf(CLASS, BY_SHUTTLE)]);
+  });
+});
+
 describe("a screen left and come back to before the way's answer came", () => {
   it('draws nothing more: leaving dropped the way', async () => {
     const waiting: { answer: (guide: GuideAction) => void } = { answer: noop };
